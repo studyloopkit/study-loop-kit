@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Python 3.9 (the kit's floor) has no build for ubuntu-latest (26.04)
     permissions:
       contents: read
     steps:
@@ -56,7 +56,7 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Python 3.9 (the kit's floor) has no build for ubuntu-latest (26.04)
     permissions:
       pages: write
       id-token: write
