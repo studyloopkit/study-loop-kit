@@ -1,10 +1,11 @@
 """slk.py guides - the project's guides as web pages in the front page's look (tools/slk_guides.py). Python 3.9 stdlib.
 
-    python3 slk.py guides            write guides/parents.html, contribute.html, modules.html, films.html
+    python3 slk.py guides            write guides/parents.html, assistant.html, contribute.html,
+                                     modules.html, films.html
     python3 slk.py guides --check    exit 1 when a page is stale (nothing written)
     python3 slk.py guides --out DIR  write them somewhere else (index.html is then left alone)
 
-From docs/PARENTS.md, CONTRIBUTING.md, components/README.md and film/README.md. The front page's guides section
+From docs/PARENTS.md, docs/ASSISTANT.md, CONTRIBUTING.md, components/README.md and film/README.md. The front page's guides section
 (index.html, between the `<!-- GUIDES ar|fr|en -->` markers) is rewritten too, so its cards keep the guides' titles. The pages are kept in the repository
 (a folder copy opened by double-click shows them too) and published by .github/workflows/pages.yml.
 """

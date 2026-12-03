@@ -8,10 +8,10 @@ from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "index.html")
-SECTIONS = ["top", "why", "how", "inside", "modules", "ai", "privacy", "join", "support", "status", "faq", "guides"]
+SECTIONS = ["top", "assistant", "why", "how", "inside", "modules", "ai", "privacy", "join", "support", "status", "faq", "guides"]
 # what .github/workflows/pages.yml publishes (folders copied whole, single files)
 PUBLISHED_DIRS = ("app/", "site/", "assets/", "guides/")
-PUBLISHED_FILES = ("CONTRIBUTING.md", "LICENSE", "docs/PARENTS.md", "index.html")
+PUBLISHED_FILES = ("CONTRIBUTING.md", "LICENSE", "docs/PARENTS.md", "docs/ASSISTANT.md", "index.html")
 # the demo film in each hero (demo/README.md builds it): what the page and the published files must hold
 DEMO = os.path.join(ROOT, "assets", "home", "demo")
 DEMO_MAX_MP4 = 6 * 1024 * 1024
@@ -297,8 +297,8 @@ class HomePage(unittest.TestCase):
         text, s = scan()
         self.assertNotIn("data-md", text)
         hrefs = [a["href"] for a in s.links]
-        for page, n in (("guides/parents.html", 9), ("guides/contribute.html", 9), ("guides/modules.html", 6),
-                        ("guides/films.html", 6)):
+        for page, n in (("guides/parents.html", 12), ("guides/assistant.html", 9), ("guides/contribute.html", 9),
+                        ("guides/modules.html", 6), ("guides/films.html", 6)):
             self.assertEqual(hrefs.count(page), n, page)
         self.assertNotIn("CONTRIBUTING.md", hrefs)
         self.assertNotIn("docs/PARENTS.md", hrefs)
@@ -317,15 +317,89 @@ class HomePage(unittest.TestCase):
             for g in G.GUIDES:
                 self.assertIn('href="guides/%s"' % g["out"], sec, (lang, g["key"]))
                 self.assertIn("<b>%s</b>" % G.esc(g["menu"][lang]), sec, (lang, g["key"]))
-                self.assertIn(G.esc(g["purpose"][lang]), sec, (lang, g["key"]))
+                self.assertIn(G._typo(lang, G.esc(g["purpose"][lang])), sec, (lang, g["key"]))
         self.assertEqual(text.count('class="hguides"'), 3)
         self.assertNotRegex(text, "[٠-٩]")  # Western digits in the reading times
+
+    def test_start_with_an_assistant_on_a_computer(self):
+        """Each language: two start cards under the hero (the phone: the app + any chat; the computer: a coding
+        assistant), a menu link, and #<lang>-assistant with the four steps, the real ZIP and clone addresses, a
+        first message to copy, a terminal-style example, what it needs (Python 3.9) and the guide."""
+        text, s = scan()
+        zip_url = "https://github.com/studyloopkit/study-loop-kit/archive/refs/heads/main.zip"
+        says = {"ar": "اِصنعْ درسًا لطفلي من الصور في", "fr": "Fais une leçon pour mon enfant à partir des photos dans",
+                "en": "Make a lesson for my child from the photos in"}
+        for lang in ("ar", "fr", "en"):
+            part = text[text.index('<div data-l="%s"' % lang):]
+            part = part[:part.index("</footer>")]
+            menu = part[part.index('class="menu"'):part.index("</nav>")]
+            self.assertIn('href="#%s-assistant"' % lang, menu, lang)
+            hero = part[part.index('<section class="hero">'):part.index("</section>")]
+            starts = hero[hero.index('<div class="starts">'):hero.index('class="wrap facts-wrap"')]
+            self.assertEqual(len(re.findall(r'<div class="start( pc)?">', starts)), 2, lang)
+            self.assertIn('href="app/index.html"', starts, lang)
+            self.assertIn('href="#%s-assistant"' % lang, starts, lang)
+            self.assertIn('href="%s"' % zip_url, starts, lang)
+            for name in ("Claude Code", "Codex", "Antigravity", "Cursor"):
+                self.assertIn(name, starts, (lang, name))
+            self.assertLess(hero.index('class="btn primary"'), hero.index("data-demo"))  # the app's button stays first
+            # the two ways to start ARE the hero's call to action: right under the lead, before the loop picture; the
+            # demo, the Android app and the ready lessons are a quieter row of links (M1)
+            first = hero[:hero.index('<div class="loopbox">')]
+            self.assertIn('<div class="starts">', first, lang)
+            self.assertLess(first.index('<p class="lead">'), first.index('<div class="starts">'))
+            self.assertEqual(first.count('class="btn primary"'), 2, lang)  # one per way: the app, the assistant
+            more = first[first.index('<p class="hero-more">'):]
+            for h in ('href="#%s-demo" data-demo' % lang, 'data-gh="releases"', 'href="site/index.html"'):
+                self.assertIn(h, more, (lang, h))
+            self.assertNotIn('class="btn', more)
+            # what the computer card promises is what the kit does: it starts the app, you open the address (F2, F4)
+            self.assertNotRegex(starts, "No app to install|Rien à installer|لا تطبيق يُثبَّت|opens it in your browser|"
+                                        "l’ouvre dans votre navigateur|ويفتحه لكم في المتصفّح")
+            sec = part[part.index('id="%s-assistant"' % lang):]
+            sec = sec[:sec.index("</section>")]
+            self.assertEqual(sec.count('class="as-step"'), 4, lang)
+            self.assertIn('href="%s"' % zip_url, sec, lang)
+            self.assertIn("git clone https://github.com/studyloopkit/study-loop-kit<", sec, lang)
+            self.assertIn(says[lang], sec, lang)
+            self.assertIn('href="guides/assistant.html"', sec, lang)
+            for cmd in ("AGENTS.md", "CLAUDE.md", "python3 slk.py check", "python3 slk.py serve", "Python 3.9",
+                        "http://127.0.0.1:8765/app/"):
+                self.assertIn(cmd, sec, (lang, cmd))
+            # copy buttons: each names an element of the page and says "copied" in the page's language
+            copies = re.findall(r'<button type="button" class="copy" data-copy="([^"]+)" data-done="([^"]+)">([^<]+)</button>', sec)
+            self.assertEqual(len(copies), 2, lang)
+            for target, done, label in copies:
+                self.assertIn('id="%s"' % target, sec, (lang, target))
+                self.assertTrue(target.startswith(lang + "-"), target)
+                self.assertNotEqual(done, label)
+            self.assertIn('<q id="%s-say">%s' % (lang, says[lang]), sec, lang)
+            term = sec[sec.index('<figure class="term"'):sec.index("</figure>")]
+            self.assertIn("Study Loop app: http://127.0.0.1:8765/app/", term)  # what `slk serve` prints
+            self.assertIn("Read CLAUDE.md", term)  # the session is `claude`: Claude Code reads CLAUDE.md (F12)
+            self.assertNotIn("Read AGENTS.md", term)
+            # serve names the private folder: answers go to subjects/<subject>/evidence.jsonl, never the kit's root (F3)
+            self.assertRegex(sec, r"<code class=\"cmd\">python3 slk\.py serve subjects/&lt;[^&]+&gt;</code>")
+            self.assertIn("OK", term)
+            self.assertIn('aria-labelledby="%s-term-cap"' % lang, term)
+            self.assertIn('href="guides/assistant.html"', part[part.index("<footer>"):], lang)
+        # the copy buttons need JavaScript: hidden until home.js marks the page (.js), the text stays selectable
+        with open(os.path.join(ROOT, "assets", "home", "site.css"), encoding="utf-8") as f:
+            css = f.read()
+        self.assertIn(".copy{display:none;", css)
+        self.assertIn(".js .copy{display:inline-flex}", css)
+        with open(os.path.join(ROOT, "assets", "home", "home.js"), encoding="utf-8") as f:
+            js = f.read()
+        self.assertIn('button[data-copy]', js)
+        self.assertIn("clipboard", js)
+        self.assertNotRegex(text, "[٠-٩]")
 
     def test_pages_workflow_publishes_the_front_page(self):
         with open(os.path.join(ROOT, ".github", "workflows", "pages.yml"), encoding="utf-8") as f:
             wf = f.read()
         self.assertIn("cp index.html _site/index.html", wf)
         self.assertIn("cp docs/PARENTS.md _site/docs/", wf)
+        self.assertIn("cp docs/ASSISTANT.md _site/docs/", wf)
         self.assertIn("cp -R app site assets guides _site/", wf)
         self.assertIn("python3 slk.py guides --check", wf)
         self.assertNotIn("http-equiv=\"refresh\"", wf)

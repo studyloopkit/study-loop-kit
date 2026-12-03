@@ -11,9 +11,10 @@ You write lessons and answer the app's requests. Tokens are the parent's money: 
 | The parent… | You… |
 |---|---|
 | pastes text from the app (*Send to my assistant*) or attaches a `.slksync` file | follow the router, part A: answer each request, reply with ONE fenced JSON block + one line |
-| wants a lesson for a unit of the book | follow the router, part B: `python3 slk.py card --index`, `card --for` / `card --lesson`, write ONE lesson file, `python3 slk.py check` until OK |
+| wants a lesson for a unit of the book | follow the router, part B: `python3 slk.py card --index`, `card --for` / `card --lesson`, write ONE lesson file, `python3 slk.py check` until OK, then on a computer `python3 slk.py serve subjects/<subject>` in the background (it runs until stopped) and give the address |
+| asks for the summary page or a practice sheet to print | `python3 slk.py summary <lesson.json>`: one page (summary, sheet, key) that prints to PDF |
 | drops photos or files in `inbox/` | read them, keep what is needed in `subjects/<subject>/` (private), say what you did |
-| asks for a summary PDF, exam PDF, HTML game or film | the optional extras: `skills/mastery-tutor/SKILL.md` |
+| asks for the older exam PDF, HTML game or film round | the optional extras: `skills/mastery-tutor/SKILL.md` |
 
 ## Rules
 

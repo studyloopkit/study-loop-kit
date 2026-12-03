@@ -160,6 +160,30 @@
         var s = store(); try { if (s) s.setItem("slk.home.theme", next); } catch (e) { /* private mode */ }
       });
     });
+    // a text to copy (the first message for the assistant, a command): the button copies the element its
+    // data-copy names, then says so for two seconds (data-done, in the page's language). Without JavaScript the
+    // buttons stay hidden (site.css) and the text is plain to select.
+    // The button's own label is read once, before any click: a second click while it says "copied" must not take
+    // "copied" as its label.
+    Array.prototype.forEach.call(doc.querySelectorAll("button[data-copy]"), function (b) {
+      var label = b.textContent, timer = 0;
+      b.addEventListener("click", function () {
+        var src = doc.getElementById(b.getAttribute("data-copy"));
+        if (!src) return;
+        var text = (src.textContent || "").replace(/\s+/g, " ").trim();
+        function done() {
+          b.setAttribute("data-copied", "");
+          b.textContent = b.getAttribute("data-done") || label;
+          root.clearTimeout(timer);
+          timer = root.setTimeout(function () { b.removeAttribute("data-copied"); b.textContent = label; }, 2000);
+        }
+        function select() {  // no clipboard API (a file: page, an old browser): select the text instead
+          try { var r = doc.createRange(), s = root.getSelection(); r.selectNodeContents(src); s.removeAllRanges(); s.addRange(r); } catch (e) { /* nothing */ }
+        }
+        var c = root.navigator && root.navigator.clipboard;
+        if (c && c.writeText) c.writeText(text).then(done, select); else select();
+      });
+    });
     doc.documentElement.classList.add("js");
   }
 

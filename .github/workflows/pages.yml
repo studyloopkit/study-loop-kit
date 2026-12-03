@@ -48,6 +48,7 @@ jobs:
           mkdir -p _site/film && cp film/README.md _site/film/
           cp index.html _site/index.html
           mkdir -p _site/docs && cp docs/PARENTS.md _site/docs/
+          cp docs/ASSISTANT.md _site/docs/
           touch _site/.nojekyll
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3

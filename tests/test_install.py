@@ -214,10 +214,13 @@ class DocsTest(unittest.TestCase):
         text = self.read("skills", "study-loop", "SKILL.md")
         # 2300 until Stage 7 added Part C (films: outline, storyboard, narration, video), about 110 bytes net;
         # 2450 until Stage 8 added the creative-mode line of Part C (73 bytes);
-        # 2525 until Stage 9 added the film / focus_film lines of A.2 (359 bytes)
-        self.assertLessEqual(len(text.encode("utf-8")), 2875, "the router is read every time: keep it ~2 KB")
+        # 2525 until Stage 9 added the film / focus_film lines of A.2 (359 bytes);
+        # 2875 until B.4 (the computer: `serve subjects/<subject>` in the background, `summary` to print; 220 bytes)
+        self.assertLessEqual(len(text.encode("utf-8")), 3100, "the router is read every time: keep it ~2 KB")
         self.assertTrue(text.startswith("---\nname: study-loop\ndescription: "))
-        for needed in ("card --index", "card --for", "slk.py check", "ONE fenced", "by:\"assistant\""):
+        # the front page and docs/ASSISTANT.md promise that the assistant starts the app and makes the printed page
+        for needed in ("card --index", "card --for", "slk.py check", "ONE fenced", "by:\"assistant\"",
+                       "slk.py serve subjects/<subject>", "BACKGROUND", "slk.py summary"):
             self.assertIn(needed, text)
         built = self.commands()
         for cmd in re.findall(r"slk\.py (\w+)", text):

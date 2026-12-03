@@ -348,7 +348,11 @@ section.alt .buildbox{background:var(--bg)}
 .g-steps .g-steps>li::before{width:26px;height:26px;border-radius:8px;font-size:.8rem;background:var(--soft);color:var(--brand)}
 .g-steps .g-steps>li::after{inset-inline-start:12px;top:32px}
 /* code */
-.g-prose :not(pre)>code{font:500 .86em/1.5 "JBMono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0;background:var(--soft);color:var(--ink);padding:.12em .42em;border-radius:6px;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+.g-prose :not(pre)>code{font:500 .86em/1.5 "JBMono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0;background:var(--soft);color:var(--ink);padding:.12em .36em;border-radius:6px;direction:ltr;unicode-bidi:isolate;overflow-wrap:break-word}
+/* a file name or a short command (up to 30 letters, tools/slk_guides.py) never breaks in the middle */
+.g-prose :not(pre)>code.nw{white-space:nowrap}
+/* the first message to the assistant, with its Copy button (home.js) */
+.g-prose .g-say{margin:0 0 1.3em}
 .g-code{margin:0 0 1.3em;direction:ltr;text-align:left;border-radius:16px;overflow:hidden;background:#141a17;box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
 .g-code[data-lang]::before{content:attr(data-lang);display:block;padding:8px 18px;background:#1c2521;color:#8fa79e;font:700 11px/1.4 "Readex",system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;border-bottom:1px solid #26322d}
 .g-code pre{margin:0;padding:16px 20px;overflow-x:auto;color:#d9e4df;font:500 13.5px/1.7 "JBMono","Readex",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0;tab-size:4;scrollbar-width:thin}
@@ -389,7 +393,7 @@ section.alt .buildbox{background:var(--bg)}
 /* the other guides */
 .g-more{padding:48px 0 56px;background:var(--paper);border-top:1px solid var(--line)}
 .g-more h2{font-size:1.3rem;margin-bottom:18px}
-.g-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media (max-width:860px){.g-cards{grid-template-columns:1fr}}
 .g-card{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;transition:transform .15s,box-shadow .15s}
 .g-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
@@ -458,3 +462,123 @@ section.alt .buildbox{background:var(--bg)}
   .g-table tbody tr:hover td{background:none}
 }
 .g-prose h2 code,.g-prose h3 code{font-size:.78em;vertical-align:.08em}
+
+/* ======================================== start with your AI assistant on a computer (index.html: hero cards, #<lang>-assistant) */
+/* two ways to start are the hero's call to action, right under the lead: the phone (the app + any chat) and the
+   computer (a coding assistant). The demo, the Android app and the ready lessons are a quieter row of links below. */
+.hero .lead{margin-bottom:20px}
+.starts{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media (min-width:620px) and (max-width:900px){.starts{grid-template-columns:1fr 1fr}}
+/* a laptop: the text column takes a little more room and the two cards sit side by side, so both are on the first screen */
+@media (min-width:1001px){.hero{padding-top:36px}.hero .wrap:not(.facts-wrap):not(.demo-wrap){grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:36px}.hero h1{font-size:clamp(2rem,3.6vw,2.7rem);margin-bottom:14px}.starts{grid-template-columns:1fr 1fr}.loop{--size:min(430px,34vw)}.start{padding:14px 16px 16px}.start-h{align-items:flex-start}.start .ico{width:38px;height:38px;border-radius:11px}.start .ico svg{width:20px;height:20px}.start h3{font-size:1.06rem}}
+.start{display:flex;flex-direction:column;gap:8px;padding:16px 20px 18px;border-radius:20px;border:1px solid var(--line);background:var(--paper);box-shadow:var(--shadow)}
+.start.pc{border-color:color-mix(in srgb,var(--brand) 45%,var(--line));background:linear-gradient(150deg,var(--soft),var(--paper) 72%)}
+.start-h{display:flex;align-items:center;gap:12px}
+.start-h .ico{margin:0;flex:none}
+.start.pc .start-h .ico{background:var(--brand);color:var(--brand-ink)}
+.start-where{display:block;font-size:.85rem;font-weight:700;color:var(--accent);line-height:1.3}
+.start h3{font-size:1.15rem;line-height:1.35}
+.start p{color:var(--muted);font-size:.94rem;line-height:1.6}
+.start .tools{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.start .tools li{padding:2px 10px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font:600 .8rem/1.8 "Readex",system-ui,sans-serif;color:var(--ink);direction:ltr}
+.start .btns{margin-top:auto;padding-top:2px;gap:10px}
+.start .btn{min-height:44px;padding:6px 16px;font-size:.94rem}
+@media (max-width:600px){.start{padding:14px 16px 16px}.start h3{font-size:1.08rem}}
+.hero .start .tools{gap:2px 0;font-size:.84rem}
+.hero .start .tools li{padding:0;border:0;background:none;direction:inherit;unicode-bidi:isolate;font:600 .84rem/1.6 "Readex",system-ui,sans-serif;color:var(--ink)}
+.hero .start .tools li+li::before{content:"·";margin:0 7px;color:var(--muted)}
+.start-zip{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-size:.9rem;font-weight:600;color:var(--brand);text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--brand) 35%,transparent)}
+.start-zip svg{width:18px;height:18px;flex:none}
+.hero-more{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:16px;font-size:.93rem;color:var(--muted)}
+.hero-more>span{font-weight:700}
+.hero-more a{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--brand);font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--brand) 35%,transparent);text-underline-offset:4px}
+.hero-more a[hidden]{display:none}
+.hero-more a:hover{text-decoration-color:currentColor}
+.hero-more svg{width:18px;height:18px;flex:none}
+
+/* the section: four steps beside a terminal-style example */
+section.as-sec{background:var(--soft);border-block:1px solid var(--line)}
+.as-sec h2,.as-sec .intro{text-wrap:balance}
+.as-sec .kicker{color:var(--brand)}
+.as-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:36px;align-items:start}
+@media (max-width:960px){.as-grid{grid-template-columns:minmax(0,1fr);gap:28px}}
+.as-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.as-step{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 16px;padding:18px 20px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+.as-step .num{grid-row:1 / span 3;margin:0}
+.as-step h3{font-size:1.08rem;line-height:1.4;margin-top:6px}
+.as-step p{color:var(--muted);font-size:.96rem;line-height:1.65}
+.as-step .btns{margin-top:10px;gap:10px}
+.as-step .btn{min-height:44px;padding:6px 16px;font-size:.93rem}
+.as-step code,.as-need code{font:500 .86em/1.5 "JBMono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-ligatures:none;background:var(--soft);color:var(--ink);padding:.1em .4em;border-radius:6px;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+.as-or{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:.9rem}
+.as-cmd{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;background:#141a17;color:#d9e4df;border-radius:10px;padding:6px 6px 6px 12px;direction:ltr}
+.as-cmd code{background:none;color:inherit;padding:0;font-size:.82rem;white-space:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
+.as-cmd code::before{content:"$ ";color:#8fd3c4}
+/* the first message, ready to copy (the copy button needs JavaScript; without it the text is plain to select) */
+div.say{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--bg);border:1.5px dashed color-mix(in srgb,var(--brand) 50%,var(--line))}
+.say q{flex:1 1 14em;min-width:0;quotes:none;font-weight:700;font-size:1.05rem;line-height:1.55;color:var(--ink)}
+.say q bdi{font:500 .86em/1.5 "JBMono",ui-monospace,monospace}
+.copy{display:none;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border-radius:10px;border:1px solid var(--brand);background:transparent;color:var(--brand);font:700 .88rem/1.2 "Readex",system-ui,sans-serif;cursor:pointer;flex:none}
+.copy:hover{background:var(--soft)}
+.copy[data-copied]{background:var(--brand);color:var(--brand-ink)}
+.as-cmd .copy{min-height:32px;padding:2px 10px;border-color:#3b4a44;color:#8fd3c4;font-size:.8rem}
+.as-cmd .copy:hover{background:#1f2925}
+.js .copy{display:inline-flex}
+/* the terminal-style example */
+.term{position:sticky;top:84px;margin:0;border-radius:18px;overflow:hidden;background:#141a17;color:#d9e4df;box-shadow:var(--shadow);direction:ltr;text-align:left}
+@media (max-width:960px){.term{position:static}}
+:root[data-theme="dark"] .term{border:1px solid var(--line)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .term{border:1px solid var(--line)}}
+.term-bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#1c2521;border-bottom:1px solid #26322d}
+.term-bar i{width:11px;height:11px;border-radius:50%;background:#3b4a44}
+.term-bar i:nth-child(1){background:#e5786d}.term-bar i:nth-child(2){background:#e9c46a}.term-bar i:nth-child(3){background:#7fc8a9}
+.term-bar span{margin-left:8px;color:#8fa79e;font:600 12px/1.4 "JBMono",ui-monospace,monospace}
+.term pre{margin:0;padding:16px 18px 18px;font:500 13px/1.75 "JBMono","Readex",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-ligatures:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .p{color:#8fd3c4}
+.term .u{display:block;margin:2px 0 8px;padding:8px 12px;border-radius:10px;background:#22302a;color:#fff;font-family:"Readex",system-ui,sans-serif;font-size:14px}
+.term .a{color:#f4c27a}
+.term .o{color:#9fb0a9}
+.term .ok{color:#7fc8a9;font-weight:700}
+.term .c{color:#7f978e}
+.term figcaption{padding:10px 18px 14px;border-top:1px solid #26322d;color:#8fa79e;font:400 12.5px/1.5 "Readex",system-ui,sans-serif}
+.term figcaption:lang(ar){direction:rtl;text-align:right;font-size:13px}
+@media (max-width:600px){.term pre{font-size:12px;padding:14px}.term .u{font-size:13px}}
+/* after the lesson: the rest of the loop, and what it needs */
+.as-then{margin-top:34px}
+.as-then h3{font-size:1.15rem;margin-bottom:14px}
+.as-loop{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:960px){.as-loop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.as-loop{grid-template-columns:minmax(0,1fr)}}
+.as-loop li{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}
+.as-loop li svg{color:var(--brand);margin-bottom:4px}
+.as-loop b{font-size:1rem;line-height:1.4}
+.as-loop span{color:var(--muted);font-size:.92rem;line-height:1.6}
+.as-need{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.as-need{grid-template-columns:1fr}}
+.as-need p{padding:14px 18px;border-radius:14px;background:var(--warm);border-inline-start:4px solid var(--accent);font-size:.95rem;line-height:1.65;color:var(--ink)}
+.as-need p.priv{background:var(--soft);border-inline-start-color:var(--brand)}
+.as-go{margin-top:22px}
+/* the guides section holds five cards: the two for parents first, wider */
+.hguides{grid-template-columns:repeat(6,minmax(0,1fr))}
+.hguides .hg{grid-column:span 2}
+.hguides .hg.main{grid-column:span 3}
+@media (max-width:1000px){.hguides{grid-template-columns:repeat(2,minmax(0,1fr))}.hguides .hg,.hguides .hg.main{grid-column:auto}.hguides .hg:last-child:nth-child(odd){grid-column:1 / -1}}
+@media (max-width:600px){.hguides{grid-template-columns:minmax(0,1fr)}.hguides .hg:last-child:nth-child(odd){grid-column:auto}}
+.start code{font:500 .86em/1.5 "JBMono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--paper);border:1px solid var(--line);color:var(--ink);padding:.05em .4em;border-radius:6px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.as-step h3 code{font-size:.8em}
+.as-step p code{white-space:nowrap}
+/* a whole command may wrap, between its words only */
+.as-step p code.cmd{white-space:normal}
+.as-loop code,.as-need code{white-space:nowrap}
+.as-loop code{font:500 .86em/1.5 "JBMono",ui-monospace,monospace;background:var(--soft);padding:.05em .35em;border-radius:6px;direction:ltr;unicode-bidi:isolate;color:var(--ink)}
+.say q bdi{white-space:nowrap}
+[data-l][dir="rtl"] svg:has(.fwd){transform:scaleX(-1)}
+/* eight menu entries on a laptop screen: a little tighter so the bar keeps one line */
+@media (min-width:1101px){.menu{gap:4px 12px;font-size:.9rem}}
+/* narrower: the bar keeps the menu it had; the hero's «start now» card links to the section */
+@media (max-width:1179px){.menu a[href$="-assistant"]{display:none}}
+/* the clone command: one line that scrolls sideways when the box is narrower (an address never breaks in the middle) */
+.as-cmd{flex:1 1 18em;align-items:center;justify-content:space-between}
+.as-cmd code{white-space:pre;overflow-x:auto;overflow-wrap:normal;padding:4px 0;flex:1 1 auto;scrollbar-width:thin;scrollbar-color:#3b4a44 transparent}
+/* a file name or a command in the text wraps only between words, and the chip sits close to the punctuation after it */
+.as-step code,.as-need code{overflow-wrap:break-word;padding:.08em .3em}

@@ -15,7 +15,8 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import slk_guides as G  # noqa: E402
 
-PAGES = ("parents.html", "contribute.html", "modules.html", "films.html")
+PAGES = ("parents.html", "assistant.html", "contribute.html", "modules.html", "films.html")
+GUIDE = {g["key"]: g for g in G.GUIDES}
 HOSTILE = '<img src=x onerror="alert(1)"><script>alert(2)</script>'
 VOID = {"meta", "link", "br", "hr", "img", "input", "source", "wbr", "path", "circle", "rect"}
 
@@ -100,15 +101,15 @@ class Converter(unittest.TestCase):
         ])
         title, body, _ = md(text, chips=True)
         self.assertEqual(title, "Title " + HOSTILE)  # plain text: the page escapes it
-        page = G.page(G.GUIDES[1], text)
+        page = G.page(GUIDE["contribute"], text)
         out = body + page.split("<body", 1)[1].split('<script src="../app/config.js">')[0]
-        self.assertIn('<a href="contribute.html" aria-current="page">', page)
+        self.assertIn('<a href="../index.html#en-guides" aria-current="page">', page)  # the site's bar: Guides
         for bad in ("<img", "<script", "<details open", "<summary>x", "onclick=\"", "javascript:", "data:text", "vbscript:",
                     "//evil"):
             self.assertNotIn(bad, out, bad)
         self.assertIn("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;", body)
         self.assertIn('<div dir="rtl">', body)  # the one raw block the docs use
-        self.assertIn("<code>x | y</code>", body)
+        self.assertIn('<code class="nw">x | y</code>', body)
         self.assertEqual(tree("<div>" + body + "</div>").errors, [])
 
     def test_blocks(self):
@@ -123,7 +124,7 @@ class Converter(unittest.TestCase):
         _, body, ctx = md(text)
         self.assertIn("<em>it</em>", body)
         self.assertIn("<strong>bold</strong>", body)
-        self.assertIn("<code>a&lt;b&gt;</code>", body)
+        self.assertIn('<code class="nw">a&lt;b&gt;</code>', body)
         self.assertIn("*not italic*", body)
         self.assertIn("snake_case_name", body)
         self.assertIn('<ol class="g-steps" start="3"><li data-n="3">three</li><li data-n="4">four\n<ul><li>sub a</li>'
@@ -183,7 +184,7 @@ class Converter(unittest.TestCase):
         _, body, _ = md("**Creative film (optional):** if you ask for scenes.\n\n**Code:** `x` stays.", chips=True,
                         lead_heads=True)
         self.assertIn("<p>If you ask for scenes.</p>", body)
-        self.assertIn("<p><code>x</code> stays.</p>", body)
+        self.assertIn('<p><code class="nw">x</code> stays.</p>', body)
 
     def test_split_needs_the_three_language_headings(self):
         with self.assertRaises(ValueError):
@@ -256,7 +257,7 @@ class Pages(unittest.TestCase):
             text = read(name)
             for m in re.finditer(r'<div class="wrap g-layout( no-toc)?"[^>]*>\n(<nav class="g-toc")?', text):
                 self.assertTrue(bool(m.group(1)) != bool(m.group(2)), (name, m.group(0)))
-        page = G.page(G.GUIDES[2], "# T\n\nNo sections at all.\n")
+        page = G.page(GUIDE["modules"], "# T\n\nNo sections at all.\n")
         self.assertIn('class="wrap g-layout no-toc"', page)
         self.assertNotIn('class="g-toc"', page)
         with open(os.path.join(ROOT, "assets", "home", "site.css"), encoding="utf-8") as f:
@@ -326,7 +327,151 @@ class Pages(unittest.TestCase):
         self.assertIn('<span class="key">Start</span>', text)
         self.assertNotIn('href="../inbox/README.md"', text)  # not published: text until a repository is named
         self.assertNotIn("words in quotes", text)  # the hero's tip says how buttons look (framed keys)
-        self.assertIn('<code>#open=…</code>', text.split('data-l="fr"')[0])  # Arabic part: code, like FR / EN
+        self.assertIn('<code class="nw">#open=…</code>', text.split('data-l="fr"')[0])  # Arabic part: code, like FR / EN
+
+    def test_assistant_guide_has_three_languages(self):
+        """docs/ASSISTANT.md -> guides/assistant.html: the quickest start with a coding assistant on a computer, in the
+        three languages (Arabic right to left), the app's buttons as keys, the real download and clone addresses."""
+        text = read("assistant.html")
+        t = tree(text)
+        self.assertEqual(t.blocks, [("ar", "rtl", False), ("fr", "ltr", True), ("en", "ltr", True)])
+        self.assertEqual(text.count('class="g-toc"'), 3)
+        self.assertIn('<div class="wrap g-layout" lang="ar" dir="rtl">', text)
+        for hid in ("ar-1-احصلوا-على-المجلد", "fr-1-récupérez-le-dossier", "en-1-get-the-folder", "ar-الخصوصية",
+                    "fr-confidentialité", "en-privacy"):
+            self.assertIn('id="%s"' % hid, text)
+        parts = {lang: text[text.index('<div data-l="%s"' % lang):] for lang in ("ar", "fr", "en")}
+        parts = {"ar": parts["ar"][:parts["ar"].index('<div data-l="fr"')],
+                 "fr": parts["fr"][:parts["fr"].index('<div data-l="en"')], "en": parts["en"]}
+        zip_url = "https://github.com/studyloopkit/study-loop-kit/archive/refs/heads/main.zip"
+        for lang, part in parts.items():
+            self.assertIn('<a href="%s">' % zip_url, part, lang)
+            self.assertIn("git clone https://github.com/studyloopkit/study-loop-kit", part, lang)
+            for name in ("Claude Code", "Codex", "Antigravity", "Cursor", "AGENTS.md", "CLAUDE.md", "Python 3.9",
+                         "python3 slk.py check", "python3 slk.py serve", "http://127.0.0.1:8765/app/"):
+                self.assertIn(name, part, (lang, name))
+            self.assertIn('class="g-tip"', part, lang)  # framed words are the app's buttons
+        # the app's own button names, as keys, in each language (app/ui/i18n.js)
+        self.assertIn('<span class="key">دُروسٌ في هذا المُجَلَّد</span>', parts["ar"])
+        self.assertIn('<span class="key">حِفْظٌ في مِلَفّ</span>', parts["ar"])
+        self.assertIn('<span class="key">Leçons de ce dossier</span>', parts["fr"])
+        self.assertIn('<span class="key">Enregistrer dans un fichier</span>', parts["fr"])
+        self.assertIn('<span class="key">Lessons in this folder</span>', parts["en"])
+        self.assertIn('<span class="key">Save as a file</span>', parts["en"])
+        # the first message, as the front page gives it, with the same Copy button (home.js button[data-copy])
+        says = {"ar": ("اِصنعْ درسًا لطفلي من الصور في", "نُسخ ✓", "نسخ"),
+                "fr": ("Fais une leçon pour mon enfant à partir des photos dans", "Copié ✓", "Copier"),
+                "en": ("Make a lesson for my child from the photos in", "Copied ✓", "Copy")}
+        for lang, (say, done, label) in says.items():
+            self.assertIn('<div class="say g-say"><q id="%s-say">%s <code class="nw">inbox/</code></q><button type="button" '
+                          'class="copy" data-copy="%s-say" data-done="%s">%s</button></div>' % (lang, say, lang, done, label),
+                          parts[lang], lang)
+        self.assertIn('<script src="../assets/home/home.js"></script>', text)
+        # one language at a time: the download link in the page's language (m7)
+        self.assertIn('<a href="%s">تنزيل ZIP</a>' % zip_url, parts["ar"])
+        self.assertIn('<a href="%s">Télécharger le ZIP</a>' % zip_url, parts["fr"])
+        self.assertIn('<a href="%s">Download ZIP</a>' % zip_url, parts["en"])
+        self.assertNotIn("Download ZIP", parts["ar"] + parts["fr"])
+        # sentences to say are dashed keys, not English quotes in Arabic and French (m6, F5)
+        self.assertIn('<span class="key say">اصنع فيلم الدرس</span>', parts["ar"])
+        self.assertIn('<span class="key say">fais le film de la leçon</span>', parts["fr"])
+        for lang in ("ar", "fr"):
+            self.assertNotRegex(parts[lang], "[“”]", lang)
+        # the serve command names its folder (answers in the private subjects/, never at the kit's root: F3)
+        for lang, folder in (("ar", "&lt;المادّة&gt;"), ("fr", "&lt;matière&gt;"), ("en", "&lt;subject&gt;")):
+            self.assertIn("python3 slk.py serve subjects/%s" % folder, parts[lang], lang)
+            self.assertIn('id="%s"' % G.ready_anchor(lang), parts[lang], lang)  # the gallery cards link here
+        # French spacing: a narrow no-break space before the colon, inside « »
+        self.assertIn("Ce qu’il faut", parts["fr"])
+        self.assertNotRegex(re.sub(r"<(code|pre)\b.*?</\1>", "", parts["fr"], flags=re.S), r"[^\S\u202f][:;?!»]|«[^\S\u202f]")
+        # it starts the app; it does not open the browser by itself (F2)
+        for lang in ("ar", "fr", "en"):
+            self.assertNotRegex(G.GUIDES[1]["purpose"][lang], "ouvre|opens it|يفتحه")
+
+    def test_assistant_guide_matches_the_kit(self):
+        """What the guide tells a parent to run exists: the commands, the install options, the folders."""
+        with open(os.path.join(ROOT, "docs", "ASSISTANT.md"), encoding="utf-8") as f:
+            md_text = f.read()
+        import slk_cmd_install as I
+        import slk_cmd_serve as SV
+        self.assertEqual([t[0] for t in I.TARGETS], ["claude", "agents", "cursor"])
+        self.assertIn(os.path.join(".agents", "skills"), [t[1] for t in I.TARGETS])  # where Antigravity looks too
+        self.assertEqual(md_text.count("python3 slk.py install --project . --only agents --copy"), 3)
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "slk.py"), "install", "--project", ".", "--only", "agents",
+                            "--copy", "--dry-run"], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(os.path.join(".agents", "skills"), r.stdout)
+        self.assertIn("study-loop", r.stdout)
+        for f in ("AGENTS.md", "CLAUDE.md", "skills/study-loop/SKILL.md", "inbox/README.md"):
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, f)), f)
+        for f in ("AGENTS.md", "CLAUDE.md"):
+            with open(os.path.join(ROOT, f), encoding="utf-8") as fh:
+                self.assertIn("skills/study-loop/SKILL.md", fh.read(), f)
+        self.assertIn("inbox", SV.SKIP_DIRS)  # photos in inbox/ are never listed as lessons
+        with open(os.path.join(ROOT, "tools", "slk_cmd_serve.py"), encoding="utf-8") as fh:
+            serve = fh.read()
+        # what `serve` prints, by running it (port 0: any free port), and its default port
+        with tempfile.TemporaryDirectory() as tmp:
+            p = subprocess.Popen([sys.executable, os.path.join(ROOT, "slk.py"), "serve", tmp, "--port", "0"], cwd=ROOT,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            try:
+                line = p.stdout.readline().strip()
+            finally:
+                p.terminate()
+                p.wait(timeout=10)
+                p.stdout.close()
+                p.stderr.close()
+        self.assertRegex(line, r"^Study Loop app: http://127\.0\.0\.1:\d+/app/$")
+        import argparse
+        ap = argparse.ArgumentParser()
+        SV._add_args(ap)
+        self.assertEqual(ap.parse_args([]).port, 8765)
+        # the kit's private folders are ignored by git, also in a clone the assistant writes into (F3, F7)
+        r = subprocess.run(["git", "check-ignore", "--no-index", "subjects/history/page1.jpg",
+                            "subjects/history/t1/lesson.json", "subjects/history/ROUND-NOTES.md", "evidence.jsonl",
+                            "inbox/page1.jpg", ".agents/skills/study-loop/SKILL.md"], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode in (0, 1):  # 128: git is missing, or this copy is not a repository
+            self.assertEqual(sorted(r.stdout.split()), sorted([
+                "subjects/history/page1.jpg", "subjects/history/t1/lesson.json", "subjects/history/ROUND-NOTES.md",
+                "evidence.jsonl", "inbox/page1.jpg", ".agents/skills/study-loop/SKILL.md"]))
+            r = subprocess.run(["git", "check-ignore", "--no-index", "subjects/_template/sources/book/.gitkeep"],
+                               cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, "the template stays tracked")
+        with open(os.path.join(ROOT, "app", "ui", "i18n.js"), encoding="utf-8") as fh:
+            i18n = fh.read()
+        for label in ("دُروسٌ في هذا المُجَلَّد", "Leçons de ce dossier", "Lessons in this folder", "حِفْظٌ في مِلَفّ",
+                      "Enregistrer dans un fichier", "Save as a file", "فَتْحُ مِلَفّ", "Ouvrir un fichier", "Open a file"):
+            self.assertIn('"%s"' % label, i18n, label)
+        self.assertTrue(os.path.isfile(os.path.join(ROOT, "inbox", ".gitignore")))
+
+    def test_code_chips_read_in_order(self):
+        """A code chip is right to left only for Arabic words alone: a path or a command with an Arabic part stays left
+        to right, or `subjects/<المادّة>/` would show as `/<المادّة>/subjects` (M2). Short ones never break (m5)."""
+        for name in ("parents.html", "assistant.html", "contribute.html", "modules.html", "films.html"):
+            text = read(name)
+            for body in re.findall(r'<code dir="rtl"[^>]*>(.*?)</code>', text):
+                self.assertNotRegex(body, "[A-Za-z/]", (name, body))
+        ctx = G.Ctx(lambda u: u)
+        self.assertEqual(G.inline("`subjects/<المادّة>/`", ctx), '<code dir="ltr" class="nw">subjects/&lt;المادّة&gt;/</code>')
+        self.assertEqual(G.inline("`الأَعْداد`", ctx), '<code dir="rtl" class="nw">الأَعْداد</code>')
+        long_cmd = "python3 slk.py install --project . --only agents --copy"
+        self.assertEqual(G.inline("`%s`" % long_cmd, ctx), "<code>%s</code>" % long_cmd)
+
+    def test_guides_share_the_site_bar_and_footer(self):
+        """The guides' top bar and footer are the lesson pages' (tools/slk_registry.py): the same five pages, the
+        same footer links (m10); the language links work without JavaScript (#<lang>-top)."""
+        import slk_registry as R
+        text = read("assistant.html")
+        for lang in ("ar", "fr", "en"):
+            for href, _, _ in R.site_menu(lang):
+                self.assertIn('href="%s"' % href, text, (lang, href))
+            for href, _ in R.footer_links(lang):
+                self.assertIn('href="%s"' % href, text, (lang, href))
+            self.assertIn('href="#%s-top" data-set-lang="%s"' % (lang, lang), text)
+            self.assertIn('id="%s-top"' % lang, text)
+        self.assertNotIn("Generated by", text)
+        with open(os.path.join(ROOT, "assets", "home", "noscript.css"), encoding="utf-8") as fh:
+            self.assertIn(".theme{display:none!important}", fh.read())  # no dead switch without JavaScript (m12)
 
     def test_english_guides_say_so_in_arabic_and_french(self):
         for name in ("contribute.html", "modules.html", "films.html"):
@@ -335,7 +480,7 @@ class Pages(unittest.TestCase):
             self.assertIn("هذا الدليل بالإنجليزية فقط", text)
             self.assertIn("Ce guide n’existe qu’en anglais", text)
             self.assertEqual(text.count("data-theme-toggle"), 3)
-            self.assertEqual(text.count('href="../index.html"'), 6)  # brand + back, in each language
+            self.assertEqual(text.count('href="../index.html"'), 9)  # brand + menu + back, in each language
         self.assertIn('href="modules.html"', read("contribute.html"))
         self.assertIn('href="films.html"', read("contribute.html"))
 

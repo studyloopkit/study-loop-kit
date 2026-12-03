@@ -1,6 +1,6 @@
 """The project's guides as web pages (guides/*.html), written from the Markdown the repository keeps. Python 3.9 stdlib.
 
-    python3 slk.py guides            write guides/parents.html, contribute.html, modules.html, films.html
+    python3 slk.py guides            write guides/parents.html, assistant.html, contribute.html, modules.html, films.html
     python3 slk.py guides --check    exit 1 when a page is stale (nothing written)
 
 The published site served the guides as raw Markdown (plain text). These pages have the front page's look
@@ -14,7 +14,7 @@ docs use. Any other HTML is shown as text. Two deliberate choices: a line that s
 lazy continuation), and in the parents' guide a paragraph that opens with a bold lead ("**Keep a backup:** ...")
 becomes a heading, so the guide gets a table of contents.
 
-Links: a relative link to one of the four Markdown files goes to its guide page; another relative link goes to
+Links: a relative link to one of the guides' Markdown files goes to its guide page; another relative link goes to
 https://github.com/<repo>/blob/main/<path> when app/config.js names a repository, else stays relative (from guides/).
 Only http(s), mailto, relative and #anchor links are kept; any other scheme is shown as text.
 """
@@ -43,6 +43,7 @@ ICONS = {
     "contribute": '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
     "modules": '<rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 13.5v6M13.5 16.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     "films": '<rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>',
+    "assistant": '<rect x="4" y="4.5" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 19.5h20M8.5 8.5l2.5 2-2.5 2M12.5 12.5h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
 }
 
 # what each page is made of; titles and one-line purposes in the three languages
@@ -56,6 +57,19 @@ GUIDES: List[Dict[str, Any]] = [
                  "fr": "Tout ce qu’il faut pour une semaine avec l’application : la boucle, les fiches imprimées, "
                        "l’assistant, la copie de sauvegarde.",
                  "en": "Everything for a week with the app: the loop, printed sheets, your assistant and backups."}},
+    # the quickest start: a coding assistant on a computer opens the kit's folder (three languages, like the parents')
+    {"key": "assistant", "src": "docs/ASSISTANT.md", "out": "assistant.html", "split": True, "chips": True, "say": True,
+     "title": {"ar": "ابدؤوا الآن مع مساعدكم على الحاسوب",
+               "fr": "Commencer avec votre assistant sur ordinateur",
+               "en": "Start with your AI assistant on a computer"},
+     "menu": {"ar": "ابدؤوا مع مساعدكم", "fr": "Avec votre assistant", "en": "With your assistant"},
+     # (Arabic: the folder name between U+2066 and U+2069, so "inbox/" keeps its slash at the end in RTL text)
+     "purpose": {"ar": "مع Claude Code أو Codex أو Antigravity أو Cursor، بلا نسخ ولصق: صور الكتاب في "
+                       "\u2066inbox/\u2069 وجملة واحدة، فيكتب المساعد الدرس ويتحقّق منه ويشغّل التطبيق.",
+                 "fr": "Avec Claude Code, Codex, Antigravity ou Cursor, sans copier-coller : les photos du livre dans "
+                       "inbox/, une phrase, et l’assistant écrit la leçon, la vérifie et lance l’application.",
+                 "en": "With Claude Code, Codex, Antigravity or Cursor, no copy and paste: book photos in inbox/, one "
+                       "sentence, and the assistant writes the lesson, checks it and starts the app."}},
     {"key": "contribute", "src": "CONTRIBUTING.md", "out": "contribute.html",
      "title": {"ar": "كيف تساهمون في المشروع", "fr": "Contribuer au projet", "en": "Contributing"},
      "menu": {"ar": "المساهمة", "fr": "Contribuer", "en": "Contributing"},
@@ -79,11 +93,18 @@ GUIDES: List[Dict[str, Any]] = [
                  "en": "A film look or a beat effect in one folder, and how the tests check it."}},
 ]
 GUIDE_OF = {g["src"]: g["out"] for g in GUIDES}
+# docs/ASSISTANT.md's part on a ready lesson from the gallery, per language: site/index.html's cards link to it
+READY_HEAD = {"ar": "درس جاهز من المعرض", "fr": "Une leçon prête de la galerie", "en": "A ready lesson from the gallery"}
+
+
+def ready_anchor(lang: str) -> str:
+    """The id of that part on guides/assistant.html (the guide's ids are the language, then the heading's slug)."""
+    return lang + "-" + slug(READY_HEAD[lang])
 # what .github/workflows/pages.yml publishes: with no repository in app/config.js, a relative link to anything else
 # would be a dead link on the site, so it is shown as text (tests/test_guides.py checks the workflow copies these)
 PUBLISHED_DIRS = ("app/", "site/", "assets/", "guides/")
-PUBLISHED_FILES = ("index.html", "CONTRIBUTING.md", "LICENSE", "docs/PARENTS.md", "film/README.md")
-# the parents' guide is split on these headings into its three languages
+PUBLISHED_FILES = ("index.html", "CONTRIBUTING.md", "LICENSE", "docs/PARENTS.md", "docs/ASSISTANT.md", "film/README.md")
+# the parents' guide and the assistant guide are split on these headings into their three languages
 LANG_HEADS = {"ar": "بالعربية", "fr": "En français", "en": "In English"}
 
 WORDS: Dict[str, Dict[str, str]] = {
@@ -93,6 +114,7 @@ WORDS: Dict[str, Dict[str, str]] = {
            "source": "المصدر على GitHub", "app": "التطبيق", "shared": "الدروس المشارَكة",
            "missing": "الدروس الناقصة", "gallery": "معرض الأفلام", "table": "جدول",
            "tip": "الكلمات في إطار، مثل {chip}، هي أزرار التطبيق نفسها.", "tip_chip": "لِنَبْدَأ",
+           "copy": "نسخ", "copied": "نُسخ ✓",
            "foot": 'حلقة المراجعة (Study Loop Kit) — مشروع مفتوح المصدر برخصة <bdi dir="ltr">MIT</bdi>. الدروس برخصة '
                    '<bdi dir="ltr">CC BY-SA 4.0</bdi>. يبنيه أولياء ومساهمون، في العلن.'},
     "fr": {"brand": "Study Loop", "brand2": "حلقة المراجعة", "guide": "Guide", "back": "Retour au projet",
@@ -101,6 +123,7 @@ WORDS: Dict[str, Dict[str, str]] = {
            "source": "La source sur GitHub", "app": "L’application", "shared": "Leçons partagées",
            "missing": "Leçons manquantes", "gallery": "Galerie des films", "table": "Tableau",
            "tip": "Les mots encadrés, comme {chip}, sont les boutons de l’application.", "tip_chip": "Commencer",
+           "copy": "Copier", "copied": "Copié ✓",
            "foot": "Study Loop Kit (حلقة المراجعة) — projet open source sous licence MIT. Leçons sous CC BY-SA 4.0. "
                    "Construit en public par des parents et des contributeurs."},
     "en": {"brand": "Study Loop", "brand2": "حلقة المراجعة", "guide": "Guide", "back": "Back to the project",
@@ -109,6 +132,7 @@ WORDS: Dict[str, Dict[str, str]] = {
            "source": "Source on GitHub", "app": "The app", "shared": "Shared lessons",
            "missing": "Missing lessons", "gallery": "Film gallery", "table": "Table",
            "tip": "Words in a frame, like {chip}, are the app’s own buttons.", "tip_chip": "Start",
+           "copy": "Copy", "copied": "Copied ✓",
            "foot": "Study Loop Kit (حلقة المراجعة) — open source under the MIT licence. Lessons under CC BY-SA 4.0. "
                    "Built in the open by parents and contributors."},
 }
@@ -180,7 +204,7 @@ class Ctx:
 
     def __init__(self, link: Callable[[str], Optional[str]], chips: bool = False, chip_bold: bool = False,
                  chip_em: bool = False, lead_heads: bool = False, id_prefix: str = "",
-                 ids: Optional[set] = None, table_label: str = "Table"):
+                 ids: Optional[set] = None, table_label: str = "Table", copy: Optional[Tuple[str, str]] = None):
         self.link = link
         self.chips = chips
         self.chip_bold = chip_bold
@@ -190,6 +214,8 @@ class Ctx:
         self.ids = ids if ids is not None else set()
         self.headings: List[Tuple[int, str, str]] = []
         self.table_label = table_label
+        self.copy = copy  # (label, done): a quote of one paragraph is a sentence to copy, with a Copy button
+        self.copies = 0
 
 
 PUNCT = set("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
@@ -202,6 +228,8 @@ RE_EM = re.compile(r"(?<![\w*])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![\w*])|(?<![\w\\
                    re.S)
 RE_CHIP = re.compile("«([^«»]{1,160})»")
 RE_ARABIC = re.compile("[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]")
+RE_LATIN = re.compile("[A-Za-z/]")
+CODE_NOWRAP = 30
 
 
 def _key(body: str, extra: str = "") -> str:
@@ -232,8 +260,15 @@ def _scan_code(text: str, keep: Callable[[str], str]) -> str:
                 body = text[j:m.start()].replace("\n", " ")
                 if len(body) > 2 and body[0] == " " and body[-1] == " " and body.strip():
                     body = body[1:-1]
-                rtl = ' dir="rtl"' if RE_ARABIC.search(body) else ""  # Arabic in code reads right to left
-                out.append(keep("<code%s>%s</code>" % (rtl, esc(body).replace("\x01", "|"))))
+                # Arabic words alone read right to left; a command or a path with an Arabic part (`subjects/<المادّة>/`,
+                # `slk.py serve <المجلّد>`) stays left to right, or its parts would show in reverse order
+                if RE_ARABIC.search(body):
+                    attrs = ' dir="ltr"' if RE_LATIN.search(body) else ' dir="rtl"'
+                else:
+                    attrs = ""
+                if len(body) <= CODE_NOWRAP:  # a file name or a short command never breaks in the middle
+                    attrs += ' class="nw"'
+                out.append(keep("<code%s>%s</code>" % (attrs, esc(body).replace("\x01", "|"))))
                 i = m.end()
                 continue
             out.append(text[i:j])
@@ -577,6 +612,13 @@ def render(blocks: List[Tuple[Any, ...]], ctx: Ctx, top: bool = False, tight: bo
         elif kind == "div":
             attrs = (' dir="%s"' % b[1] if b[1] else "") + (' lang="%s"' % esc(b[2]) if b[2] else "")
             out.append("<div%s>%s</div>" % (attrs, render(b[3], ctx, top=False)))
+        elif kind == "quote" and ctx.copy and not b[1] and len(b[2]) == 1 and b[2][0][0] == "p":
+            # the first message for the assistant: a sentence to copy (home.js button[data-copy]; hidden without JS)
+            ctx.copies += 1
+            qid = "%ssay%s" % (ctx.id_prefix, "" if ctx.copies == 1 else "-%d" % ctx.copies)
+            out.append('<div class="say g-say"><q id="%s">%s</q><button type="button" class="copy" data-copy="%s" '
+                       'data-done="%s">%s</button></div>' % (qid, inline(b[2][0][1], ctx), qid, esc(ctx.copy[1]),
+                                                              esc(ctx.copy[0])))
         elif kind == "quote":
             title = '<p class="g-callout-t">%s</p>' % ALERTS[b[1]] if b[1] else ""
             cls = "g-callout" + (" " + b[1] if b[1] else "")
@@ -667,7 +709,7 @@ def split_langs(text: str) -> Tuple[str, Dict[str, str]]:
                 if (m.group(2) or "").strip() == head:
                     at.append((k, lang))
     if [lang for _, lang in at] != list(LANGS):
-        raise ValueError("docs/PARENTS.md needs the headings ## %s" % ", ## ".join(LANG_HEADS.values()))
+        raise ValueError("a guide in three languages needs the headings ## %s" % ", ## ".join(LANG_HEADS.values()))
     intro = "\n".join(_balance(lines[:at[0][0]]))
     out = {}
     for n, (k, lang) in enumerate(at):
@@ -710,21 +752,14 @@ def _attrs(lang: str) -> str:
 
 
 def _bar(g: Dict[str, Any], lang: str) -> str:
-    w = WORDS[lang]
-    menu = "".join('<a href="%s"%s>%s</a>' % (o["out"], ' aria-current="page"' if o["key"] == g["key"] else "", esc(o["menu"][lang]))
-                   for o in GUIDES)
-    return ('<header class="bar">\n  <div class="wrap">\n'
-            '    <a class="brand" href="../index.html" aria-label="%s">%s<span>%s<small lang="%s">%s</small></span></a>\n'
-            '    <nav class="menu" aria-label="%s">%s</nav>\n'
-            '    <button type="button" class="theme" data-theme-toggle aria-label="%s" title="%s">%s</button>\n'
-            '    <nav class="langs" aria-label="%s"><a href="?lang=ar" data-set-lang="ar" lang="ar">ع</a>'
-            '<a href="?lang=fr" data-set-lang="fr" lang="fr">FR</a><a href="?lang=en" data-set-lang="en" lang="en">EN</a>'
-            '</nav>\n  </div>\n</header>' % (
-                esc(w["brand"]), BRAND_SVG, esc(w["brand"]), "en" if lang == "ar" else "ar", esc(w["brand2"]),
-                esc(w["menu"]), menu, esc(w["theme"]), esc(w["theme"]), THEME_SVG, esc(w["lang"])))
+    """The site's top bar (tools/slk_registry.py site_bar: the project, lessons, missing lessons, films, guides), the
+    same as on the lesson pages and the film gallery; the guides themselves are in "Other guides" and the footer."""
+    import slk_registry as R
+    return R.site_bar(lang, "guides").rstrip("\n")
 
 
 def _hero(g: Dict[str, Any], lang: str, minutes: int, repo: str, english_only: bool) -> str:
+    # id="<lang>-top": where the bar's language links (#ar-top, #fr-top, #en-top) land without JavaScript
     w = WORDS[lang]
     meta = ['<span>%s%s</span>' % (CLOCK_SVG, esc(minutes_label(minutes, lang)))]
     if english_only and lang != "en":
@@ -732,16 +767,16 @@ def _hero(g: Dict[str, Any], lang: str, minutes: int, repo: str, english_only: b
     if repo:
         meta.append('<a href="https://github.com/%s/blob/main/%s">%s</a>' % (esc(repo), esc(g["src"]), esc(w["source"])))
     tip = ""
-    if g["key"] == "parents":
+    if g.get("chips"):
         tip = '<p class="g-tip">%s</p>' % esc(w["tip"]).replace(
             "{chip}", '<span class="key">%s</span>' % esc(w["tip_chip"]))
-    return ('<section class="g-hero">\n  <div class="wrap">\n'
+    return ('<section class="g-hero" id="%s-top">\n  <div class="wrap">\n'
             '    <a class="g-back" href="../index.html">%s%s</a>\n'
             '    <div class="g-head"><span class="g-icon">%s</span><div>\n'
             '      <p class="eyebrow"><span class="chip">%s</span></p>\n'
             '      <h1>%s</h1>\n      <p class="lead">%s</p>\n'
             '      <p class="g-meta">%s</p>%s\n    </div></div>\n  </div>\n</section>' % (
-                BACK_SVG, esc(w["back"]), _icon(g["key"], 32), esc(w["guide"]), esc(g["title"][lang]),
+                lang, BACK_SVG, esc(w["back"]), _icon(g["key"], 32), esc(w["guide"]), esc(g["title"][lang]),
                 esc(g["purpose"][lang]), "".join(meta), tip))
 
 
@@ -779,21 +814,31 @@ def _more(g: Dict[str, Any], lang: str) -> str:
             '  </div>\n</section>' % (esc(WORDS[lang]["more"]), cards))
 
 
-def _footer(lang: str) -> str:
-    w = WORDS[lang]
-    links = [("../app/index.html", w["app"]), ("../site/index.html", w["shared"]),
-             ("../site/coverage.html", w["missing"]), ("../site/film.html", w["gallery"])]
-    links += [(o["out"], o["menu"][lang]) for o in GUIDES]
-    cols = "\n".join('      <a href="%s">%s</a>' % (h, esc(t)) for h, t in links)
-    return ('<footer>\n  <div class="wrap">\n    <div class="cols">\n%s\n      <a data-gh="repo" href="#" hidden>GitHub'
-            '</a>\n    </div>\n    <p>%s</p>\n  </div>\n</footer>' % (cols, w["foot"]))
+def _footer(lang: str, repo: str = "") -> str:
+    """The site's footer (tools/slk_registry.py site_footer), the same links on every page one folder down."""
+    import slk_registry as R
+    return R.site_footer(lang, repo).rstrip("\n")
 
 
 def _ctx(g: Dict[str, Any], src: str, repo: str, root: str, lang: str, ids: set) -> Ctx:
+    # the parents' guide: «buttons» as keys (in English **bold** too), bold leads as headings; the assistant guide:
+    # «buttons» as keys, its own ## headings. A guide in three languages prefixes its ids with the language.
+    # The assistant guide: *a sentence to say* is a dashed key in every language (its quotes would be chips), and
+    # the first message (a one-paragraph quote) gets a Copy button.
     parents = g["key"] == "parents"
-    return Ctx(link_rewriter(src, repo, root), chips=parents, chip_bold=parents and lang == "en",
-               chip_em=parents and lang == "en", lead_heads=parents, id_prefix=lang + "-" if parents else "",
-               ids=ids, table_label=WORDS[lang]["table"])
+    say = bool(g.get("say"))
+    return Ctx(link_rewriter(src, repo, root), chips=parents or bool(g.get("chips")), chip_bold=parents and lang == "en",
+               chip_em=(parents and lang == "en") or say, lead_heads=parents,
+               id_prefix=lang + "-" if g.get("split") else "", ids=ids, table_label=WORDS[lang]["table"],
+               copy=(WORDS[lang]["copy"], WORDS[lang]["copied"]) if say else None)
+
+
+def _typo(lang: str, markup: str) -> str:
+    """French spacing (a narrow no-break space before : ; ? ! and inside « ») on a French block."""
+    if lang != "fr":
+        return markup
+    import slk_registry as R
+    return R.fr_typography(markup)
 
 
 def page(g: Dict[str, Any], text: str, repo: str = "", root: str = ROOT) -> str:
@@ -817,9 +862,9 @@ def page(g: Dict[str, Any], text: str, repo: str = "", root: str = ROOT) -> str:
                 "<div %s data-title=\"%s\" data-description=\"%s\">" % (
                     _attrs(lang), esc(titles[lang] + " — " + WORDS[lang]["brand"]), esc(g["purpose"][lang])),
                 _bar(g, lang), "<main>", _hero(g, lang, minutes, repo, False),
-                _layout(lead + art, ctx.headings, lang, lang, True), "</main>", _more(g, lang), _footer(lang),
+                _layout(lead + art, ctx.headings, lang, lang, True), "</main>", _more(g, lang), _footer(lang, repo),
                 "</div>"])
-        body_html = "\n\n".join(blocks[lang] for lang in LANGS)
+        body_html = "\n\n".join(_typo(lang, blocks[lang]) for lang in LANGS)
     else:
         ctx = _ctx(g, g["src"], repo, root, "en", ids)
         md_title, art = convert(text, ctx)
@@ -831,12 +876,12 @@ def page(g: Dict[str, Any], text: str, repo: str = "", root: str = ROOT) -> str:
         bars, heroes, bottoms = [], [], []
         gl = dict(g, title=titles)
         for lang in LANGS:
-            bars.append("\n".join([
+            bars.append(_typo(lang, "\n".join([
                 "<div %s data-title=\"%s\" data-description=\"%s\">" % (
                     _attrs(lang), esc(titles[lang] + " — " + WORDS[lang]["brand"]), esc(g["purpose"][lang])),
-                _bar(gl, lang), "</div>"]))
-            heroes.append("\n".join(["<div %s>" % _attrs(lang), _hero(gl, lang, minutes, repo, True), "</div>"]))
-            bottoms.append("\n".join(["<div %s>" % _attrs(lang), _more(g, lang), _footer(lang), "</div>"]))
+                _bar(gl, lang), "</div>"])))
+            heroes.append(_typo(lang, "\n".join(["<div %s>" % _attrs(lang), _hero(gl, lang, minutes, repo, True), "</div>"])))
+            bottoms.append(_typo(lang, "\n".join(["<div %s>" % _attrs(lang), _more(g, lang), _footer(lang, repo), "</div>"])))
         body_html = "\n\n".join(bars) + "\n\n<main>\n" + "\n".join(heroes) + "\n" + \
             _layout(art, ctx.headings, "en", None, False) + "\n</main>\n\n" + "\n\n".join(bottoms)
     return """<!doctype html>
@@ -886,18 +931,19 @@ def pages(root: str = ROOT, repo: Optional[str] = None) -> Dict[str, str]:
 # ------------------------------------------------------------------ the front page's guides section
 
 HOME_WORDS: Dict[str, Dict[str, str]] = {
-    "ar": {"kicker": "الأدلّة", "h2": "أربعة أدلّة قصيرة، لكلّ واحد منكم",
-           "intro": "دليل للأولياء لأسبوع كامل مع التطبيق، وثلاثة أدلّة لمن يريد أن يساهم: درسًا أو ترجمة، "
-                    "أو نوع تمرين جديدًا، أو مظهرًا للأفلام.",
-           "parents": "للأولياء", "contribute": "للجميع", "modules": "للمطوّرين", "films": "للمطوّرين والمصمّمين", "read": "اقرؤوا الدليل", "english": "بالإنجليزية"},
-    "fr": {"kicker": "Guides", "h2": "Quatre guides courts, un pour chacun",
-           "intro": "Un guide pour une semaine entière avec l’application, et trois pour contribuer : une leçon ou "
-                    "une traduction, un nouveau type d’exercice, un style de film.",
-           "parents": "Parents", "contribute": "Tous", "modules": "Développeurs", "films": "Développeurs et designers", "read": "Lire le guide", "english": "En anglais"},
-    "en": {"kicker": "Guides", "h2": "Four short guides, one for each of you",
-           "intro": "One for a whole week with the app, and three for anyone who wants to help: a lesson or a "
-                    "translation, a new kind of exercise, a film look.",
-           "parents": "Parents", "contribute": "Everyone", "modules": "Developers", "films": "Developers and designers", "read": "Read the guide", "english": "In English"},
+    "ar": {"kicker": "الأدلّة", "h2": "خمسة أدلّة قصيرة، لكلّ واحد منكم",
+           "intro": "دليلان للأولياء: أسبوع كامل مع التطبيق، والبدء مع مساعدكم على الحاسوب. وثلاثة أدلّة لمن يريد أن "
+                    "يساهم: درسًا أو ترجمة، أو نوع تمرين جديدًا، أو مظهرًا للأفلام.",
+           "parents": "للأولياء", "assistant": "للأولياء، على الحاسوب", "contribute": "للجميع", "modules": "للمطوّرين", "films": "للمطوّرين والمصمّمين", "read": "اقرؤوا الدليل", "english": "بالإنجليزية"},
+    "fr": {"kicker": "Guides", "h2": "Cinq guides courts, un pour chacun",
+           "intro": "Deux pour les parents : une semaine entière avec l’application, et commencer avec votre assistant "
+                    "sur ordinateur. Trois pour contribuer : une leçon ou une traduction, un nouveau type d’exercice, "
+                    "un style de film.",
+           "parents": "Parents", "assistant": "Parents, sur ordinateur", "contribute": "Tous", "modules": "Développeurs", "films": "Développeurs et designers", "read": "Lire le guide", "english": "En anglais"},
+    "en": {"kicker": "Guides", "h2": "Five short guides, one for each of you",
+           "intro": "Two for parents: a whole week with the app, and starting with your assistant on a computer. "
+                    "Three for anyone who wants to help: a lesson or a translation, a new kind of exercise, a film look.",
+           "parents": "Parents", "assistant": "Parents, on a computer", "contribute": "Everyone", "modules": "Developers", "films": "Developers and designers", "read": "Read the guide", "english": "In English"},
 }
 ARROW_SVG = ('<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" '
              'stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
@@ -924,7 +970,7 @@ def home_section(lang: str, minutes: Dict[str, Dict[str, int]]) -> str:
     w = HOME_WORDS[lang]
     cards = []
     for g in GUIDES:
-        main = g["key"] == "parents"
+        main = g["key"] in ("parents", "assistant")
         meta = '<span class="hg-time">%s%s</span>' % (CLOCK_SVG, esc(minutes_label(minutes[g["key"]][lang], lang)))
         if not g.get("split") and lang != "en":
             meta += '<span class="hg-en">%s%s</span>' % (GLOBE_SVG, esc(w["english"]))
@@ -934,7 +980,7 @@ def home_section(lang: str, minutes: Dict[str, Dict[str, int]]) -> str:
             '<span class="hg-go">%s%s</span></a>' % (
                 " main" if main else "", g["out"], _icon(g["key"]), esc(w[g["key"]]),
                 esc(g["menu"][lang]), esc(g["purpose"][lang]), meta, esc(w["read"]), ARROW_SVG))
-    return "\n".join([
+    return _typo(lang, "\n".join([
         HOME_MARK % lang,
         '  <section class="s alt hgsec" id="%s-guides">' % lang,
         '    <div class="wrap">',
@@ -946,7 +992,7 @@ def home_section(lang: str, minutes: Dict[str, Dict[str, int]]) -> str:
         "      </div>",
         "    </div>",
         "  </section>",
-        HOME_END % lang])
+        HOME_END % lang]))
 
 
 def home_page(index_text: str, root: str = ROOT, repo: Optional[str] = None) -> str:

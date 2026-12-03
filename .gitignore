@@ -35,16 +35,17 @@ build/
 tmp/
 .cache/
 
-# Private student work (keep subjects/_template/ and examples/ tracked!)
-subjects/*/sources/book/*
-subjects/*/sources/exams/*
-subjects/*/sources/crops/*
-subjects/*/sources/manifest.json
-subjects/*/answers/*
-subjects/*/round-*/
+# Private student work: everything in subjects/ (photos, lessons, notes, results), except the empty template.
+# Keep subjects/_template/ and examples/ tracked!
+subjects/*
 !subjects/_template/
 !subjects/_template/**
 !**/.gitkeep
+# `python3 slk.py serve` with no folder writes the answers at the kit's root
+/evidence.jsonl
+/child.json
+# `slk.py install --project . --only agents --copy` (Antigravity's skill list): a copy, redone after each update
+/.agents/
 
 # Child data written by the app or `slk serve` (never commit)
 subjects/*/evidence.jsonl

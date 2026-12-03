@@ -166,6 +166,14 @@ class TestCurriculumProfile(unittest.TestCase):
 HOSTILE = "<script>alert(1)</script>\"'><img src=x onerror=alert(1)> & ‏"
 
 
+def part(page, lang):
+    """One language's block of a generated page."""
+    start = page.index('<div data-l="%s"' % lang)
+    nxt = [page.find('<div data-l="%s"' % l, start + 1) for l in ("ar", "fr", "en")]
+    nxt = [n for n in nxt if n > start]
+    return page[start:min(nxt)] if nxt else page[start:]
+
+
 class TestBuild(unittest.TestCase):
     """`registry build|check` on a copy of the kit's data in a temporary folder (--root)."""
 
@@ -328,20 +336,74 @@ class TestBuild(unittest.TestCase):
         self.assertIn("zz-new", res["texts"]["site/coverage.html"])
 
     def test_pages_escape_strangers_text_and_load_nothing_from_outside(self):
-        self.put("dz/3ap/history/d2", self.variant("d2", title=HOSTILE))
+        self.put("dz/3ap/history/d2", self.variant("d2", title=HOSTILE, unit_title=HOSTILE))
         res = R.build(self.tmp)
         self.assertEqual(res["errors"], [])
         for rel in ("site/index.html", "site/coverage.html"):
             page = res["texts"][rel]
-            self.assertNotIn("<script", page.lower(), rel)
+            # scripts only from the site itself, never inline (CSP script-src 'self')
+            self.assertEqual(re.findall(r"<script[^>]*>", page.lower()),
+                             ['<script src="../assets/home/theme.js">', '<script src="../assets/home/home.js">',
+                              '<script src="../assets/home/pages.js">'], rel)
+            self.assertNotRegex(page, r"<script[^>]*>[^<]", rel + ": no inline script")
             self.assertNotIn("<img", page.lower(), rel)
             self.assertNotIn("onerror=alert", page.replace("onerror=alert(1)&gt;", ""), rel)
             self.assertNotRegex(page, r"(src|href)=\"(https?:)?//", rel + ": nothing external (no repository set)")
             self.assertNotIn("@import", page)
+            self.assertNotRegex(page, r"\sstyle=\"", rel + ": no style attributes (CSP style-src)")
+            self.assertNotRegex(page, r"<[a-z][^>]*\son[a-z]+=", rel + ": no inline handlers")
             self.assertIn('lang="ar" dir="rtl"', page)
             self.assertIn('name="viewport"', page)
-            self.assertIn("Content-Security-Policy", page)
+            csp = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', page).group(1)
+            self.assertIn("default-src 'none'", csp)
+            self.assertIn("script-src 'self'", csp)
+            self.assertNotIn("unsafe-inline", csp)
+            # the one <style> (the gallery's subject filter) is allowed by its hash, nothing else inline
+            styles = re.findall(r"<style>(.*?)</style>", page, re.S)
+            self.assertLessEqual(len(styles), 1, rel)
+            for css in styles:
+                self.assertIn(R._style_hash(css), csp, rel)
         self.assertIn("&lt;script&gt;", res["texts"]["site/index.html"])
+
+    def test_one_language_at_a_time(self):
+        """Three blocks (ar, fr, en) like the front page: the page's words in one language each, the lesson's own text
+        in its language in every block."""
+        res = R.build(self.tmp)
+        for rel in ("site/index.html", "site/coverage.html"):
+            page = res["texts"][rel]
+            blocks = re.findall(r'<div data-l="(ar|fr|en)" lang="\1" dir="(rtl|ltr)"( hidden)? data-title="[^"]+"', page)
+            self.assertEqual([(b[0], b[1], bool(b[2])) for b in blocks],
+                             [("ar", "rtl", False), ("fr", "ltr", True), ("en", "ltr", True)], rel)
+            self.assertIn('class="p-page"', page)
+            self.assertIn('<link rel="stylesheet" href="../assets/home/site.css">', page)
+            self.assertIn('<link rel="stylesheet" href="../assets/home/pages.css">', page)
+            parts = {l: part(page, l) for l in R.LANGS}
+            for l, text in parts.items():
+                self.assertEqual(text.count('<header class="bar">'), 1, (rel, l))
+                self.assertEqual(text.count("<footer>"), 1, (rel, l))
+                self.assertIn('href="../index.html"', text, "the logo and menu go back to the project (%s)" % l)
+                for h in ("../site/index.html", "../site/coverage.html", "../site/film.html", "../index.html#%s-guides" % l):
+                    self.assertIn('href="%s"' % h, text.split("</header>")[0], (rel, l, h))
+                # the language links work without JavaScript: anchors to each language's main (m12)
+                for o in R.LANGS:
+                    self.assertIn('href="#%s-top" data-set-lang="%s"' % (o, o), text.split("</header>")[0])
+                self.assertIn('<main id="%s-top">' % l, text)
+                # the footer: the site's links, no note for developers (m10, m11)
+                foot = text[text.index("<footer>"):]
+                for h, _ in R.footer_links(l):
+                    self.assertIn('href="%s"' % h, foot, (rel, l, h))
+                self.assertNotIn("slk.py registry build", foot)
+                self.assertIn('aria-current="page"', text.split("</header>")[0])
+                self.assertNotIn(" · Download", text, "no more three languages on one line")
+            self.assertNotIn("Télécharger", parts["ar"] + parts["en"])
+            self.assertNotIn("تحميل", parts["fr"] + parts["en"])
+            self.assertNotRegex(parts["en"], "Leçon|Unité")
+            self.assertNotRegex(page, "[٠-٩]", "Western digits")
+        g = res["texts"]["site/index.html"]
+        for l in R.LANGS:
+            self.assertIn("الحَدَثُ وَالمَكانُ وَالزَّمان", part(g, l), "the lesson title stays Arabic (%s)" % l)
+        self.assertIn("in Arabic", part(g, "en"))
+        self.assertIn("en arabe", part(g, "fr"))
 
     def test_gallery_cards_and_coverage_cells(self):
         res = R.build(self.tmp)
@@ -349,20 +411,122 @@ class TestBuild(unittest.TestCase):
         self.assertIn('href="../app/index.html#open=dz/3ap/history/t1-d1"', g)
         self.assertNotIn('href="../app/#', g, "a folder address shows a file list on file:// (F17)")
         self.assertIn("السَّنَةُ الثّالِثَةُ ابْتِدائي", g, "the class is named (F14)")
+        self.assertIn("Year 3 primary", part(g, "en"))
         self.assertIn('href="../packs/dz/3ap/history/t1-d1/lesson.json"', g)
-        self.assertIn("لَمْ يُراجِعْهُ مُعَلِّمٌ بَعْد", g)
+        self.assertIn('download="dz-3ap-history-t1-d1.lesson.json"', g)
+        self.assertIn('href="../guides/assistant.html"', g, "Use with my assistant: the guide for the computer")
+        self.assertIn("لم يراجعه معلّم بعد", part(g, "ar"), "honest: not reviewed by a teacher")
+        self.assertIn("Not reviewed by a teacher yet", part(g, "en"))
         self.assertIn("التّاريخ", g)
+        # the grid: one card per lesson and language, in a 3-column grid, with the kinds of exercise in each language
+        en = part(g, "en")
+        self.assertEqual(en.count('<article class="lcard s-history"'), 1)
+        self.assertIn('id="en-dz/3ap/history/t1-d1"', en)
+        self.assertIn('<div class="p-grid">', en)
+        self.assertIn("Kinds of exercise", en)
+        kinds = en[en.index('<div class="lc-kinds">'):]
+        kinds = kinds[:kinds.index("</div>")]
+        self.assertIn("I put in order", kinds)
+        self.assertIn("أُرَتِّبُ", part(g, "ar"))
+        # at most four kinds on a card: past four, three and "+N" (the rest in its title), never a line for "+N" (m13)
+        for box in re.findall(r'<div class="lc-kinds">.*?</div>', g):
+            items = re.findall(r"<li[ >]", box)
+            self.assertLessEqual(len(items), R.KINDS_SHOWN, box)
+            if 'class="more"' in box:
+                self.assertEqual(len(items), R.KINDS_SHOWN - 1, box)
+                self.assertRegex(box, r'<span class="more" title="[^"]+"><bdi dir="ltr">\+\d+</bdi></span></li></ul>')
+        # "With my assistant": the guide in the page's language, at its part on a ready lesson (m1, F8)
+        import slk_guides as G
+        for l in R.LANGS:
+            self.assertIn('href="../guides/assistant.html?lang=%s#%s"' % (l, G.ready_anchor(l)), part(g, l))
+        self.assertIn(">With my assistant</a>", en)
+        self.assertIn(">Avec l’assistant</a>", part(g, "fr"))
+        # it starts the app; it does not open the browser by itself (F2)
+        self.assertNotRegex(g, "opens it in the browser|l’ouvre dans le navigateur|ويفتحه في المتصفّح")
+        self.assertIn("36 questions", en)
+        self.assertIn("36 سؤالًا", part(g, "ar"))
+        # the subject filter: links to markers, no JavaScript
+        self.assertIn('<span class="p-mark" id="en-f-history" data-f="history"></span>', en)
+        self.assertIn('href="#en-f-history"', en)
+        self.assertIn('.p-mark[data-f="history"]:target~.p-grid .lcard:not([data-subject="history"]){display:none}', g)
+        # the two ways to make a lesson: the computer's assistant guide and the app
+        self.assertIn('href="../guides/assistant.html"', en.split('class="p-make"')[1])
+        self.assertIn('href="../app/index.html#make"', en.split('class="p-make"')[1])
         c = res["texts"]["site/coverage.html"]
         self.assertIn('data-unit="t1-d1"', c)
-        self.assertIn('class="cell full"', c)
-        self.assertIn("no lesson yet — make one", c)
+        self.assertIn('class="p-u full"', c)
+        # a unit with a lesson: the status is a label, "Open" is the one link (m9)
+        self.assertRegex(c, r'<span class="pill ok"><svg[^>]*>.*?</svg>Leçon prête</span><a class="pill go" '
+                            r'href="\.\./app/index\.html#open=dz/3ap/history/t1-d1">')
+        self.assertNotIn('<a class="pill ok" href="index.html?lang=fr#fr-dz/3ap/history/t1-d1"', c)
+        self.assertIn("Make it with your assistant", part(c, "en"))
+        self.assertIn("No lesson yet", part(c, "en"))
         self.assertIn("../CONTRIBUTING.md#add-a-lesson", c)
-        self.assertIn('href="../app/index.html#make"', c, "a parent makes a lesson in the app, not on GitHub (F8)")
-        self.assertIn("<code>dz/3ap/islamic/t1-adhan</code>", c, "the contributors' list names the lesson id to make")
-        self.assertNotIn("<code>", c.split('class="helpers"')[0], "no code-like ids in the parents' cells (F9)")
-        for s in ("arabic", "islamic", "science", "history", "mathematics"):
+        self.assertIn('class="pill make" href="../app/index.html#make"', c, "a parent makes a lesson in the app, not on GitHub (F8)")
+        self.assertIn('<progress class="p-bar"', c)
+        self.assertRegex(part(c, "en"), r"1 of \d+ units have a ready lesson")
+        self.assertRegex(part(c, "ar"), r"وحدة واحدة من \d+ لها درس جاهز")
+        # the contributors' ids: folded, in a table, copyable; never in the parents' cells (F9)
+        for l in R.LANGS:
+            text = part(c, l)
+            self.assertIn("<code>dz/3ap/islamic/t1-adhan</code>", text)
+            self.assertIn('data-copy-text="dz/3ap/islamic/t1-adhan"', text)
+            self.assertNotIn("<code>", text.split('class="helpers p-ids"')[0].split("</header>")[1],
+                             "no code-like ids in the parents' cells (F9)")
+            self.assertIn("<details>", text.split('class="helpers p-ids"')[1])
+        for s in ("arabic", "islamic", "science", "history", "mathematics", "civic", "geography", "french"):
             self.assertIn('data-subject="%s"' % s, c)
-        self.assertRegex(c, r"<bdi>1</bdi> مِنْ <bdi>\d+</bdi>")
+        self.assertRegex(c, r'<div class="p-big"><bdi dir="ltr"><b>1</b><span> / \d+</span>')
+
+    def test_numbers_keep_their_digit_groups(self):
+        """'9 999' in a right-to-left title: a no-break space between the groups (one number, never '999 9' or split
+        across lines) (M3)."""
+        self.assertEqual(R.text("الأَعْدادُ إِلى 9 999"), "الأَعْدادُ إِلى 9\u00a0999")
+        self.assertEqual(R.text("12 345 678 et 3 4 <b>"), "12\u00a0345\u00a0678 et 3 4 &lt;b&gt;")
+        res = R.build(self.tmp)
+        c = res["texts"]["site/coverage.html"]
+        self.assertIn("9\u00a0999", c)
+        self.assertNotRegex(c, r"\d \d{3}(?!\d)")
+
+    def test_kind_names_come_from_the_tree_built(self):
+        """The kinds of exercise are named from the built tree's components/ (the kit's when it has none), read on
+        every build: never another tree's, never stale (F10)."""
+        names = R.component_names(self.tmp)  # no components/ here: the kit's own
+        self.assertEqual(names["sequence"]["en"], "I put in order")
+        comp = os.path.join(self.tmp, "components", "sequence")
+        os.makedirs(comp)
+        with open(os.path.join(comp, "component.json"), "w", encoding="utf-8") as fh:
+            json.dump({"verb": {"ar": "أ", "fr": "f", "en": "Line them up"}}, fh)
+        self.assertEqual(R.component_names(self.tmp), {"sequence": {"ar": "أ", "fr": "f", "en": "Line them up"}})
+        with open(os.path.join(comp, "component.json"), "w", encoding="utf-8") as fh:
+            json.dump({"verb": {"en": "Changed"}}, fh)
+        self.assertEqual(R.component_names(self.tmp)["sequence"]["en"], "Changed")
+        self.assertEqual(R.component_names(ROOT)["sequence"]["en"], "I put in order")
+
+    def test_french_spacing(self):
+        """French text: a narrow no-break space before : ; ? ! and inside « », never in code (m6)."""
+        self.assertEqual(R.fr_text("Prête ? « Oui » : non ; si !"), "Prête\u202f? «\u202fOui\u202f»\u202f: non\u202f; si\u202f!")
+        self.assertEqual(R.fr_typography('<p title="a : b">x : y <code>a : b</code></p>'),
+                         '<p title="a\u202f: b">x\u202f: y <code>a : b</code></p>')
+        res = R.build(self.tmp)
+        fr = part(res["texts"]["site/index.html"], "fr")
+        self.assertNotRegex(re.sub(r"<(code|pre)\b.*?</\1>", "", fr, flags=re.S), r" [:;?!»]|« ")
+
+    def test_empty_gallery(self):
+        shutil.rmtree(os.path.join(self.tmp, "packs"))
+        res = R.build(self.tmp)
+        g = res["texts"]["site/index.html"]
+        self.assertIn('class="p-empty"', g)
+        self.assertIn("No shared lessons yet", part(g, "en"))
+        self.assertNotIn('class="p-grid"', g)
+        self.assertIn('href="../guides/assistant.html"', g)
+
+    def test_counts_in_arabic(self):
+        self.assertEqual([R.count(n, "ar", "q") for n in (1, 2, 3, 10, 11, 36, 100, 103, 111)],
+                         ["سؤال واحد", "سؤالان", "3 أسئلة", "10 أسئلة", "11 سؤالًا", "36 سؤالًا", "100 سؤال",
+                          "103 أسئلة", "111 سؤالًا"])
+        self.assertEqual((R.count(1, "en", "q"), R.count(2, "en", "q"), R.count(0, "fr", "unit")),
+                         ("1 question", "2 questions", "0 unité"))
 
     def test_with_a_repository_the_pages_link_to_the_offer_form(self):
         with open(os.path.join(self.tmp, "app", "config.js"), "w", encoding="utf-8") as fh:

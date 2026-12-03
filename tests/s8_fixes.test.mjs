@@ -78,9 +78,12 @@ test("creative: every page that holds scene frames forbids frame navigation (fra
   const meta = `<meta http-equiv="Content-Security-Policy" content="frame-src 'none'">`;
   assert.ok(read("app/index.html").includes(meta));
   assert.ok(read("tools/slk_film.py").includes(meta), "the storyboard and film pages");
-  for (const f of ["examples/history-3ap-film/film-creative.html", "examples/history-3ap-film/storyboard-creative.html", "site/film.html"]) {
+  for (const f of ["examples/history-3ap-film/film-creative.html", "examples/history-3ap-film/storyboard-creative.html"]) {
     assert.ok(read(f).includes(meta), f);
   }
+  // the film gallery has a fuller policy (nothing from outside at all); frame navigation is refused there too
+  const fg = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(read("site/film.html"));
+  assert.ok(fg && fg[1].split(";").map((d) => d.trim()).includes("frame-src 'none'"), "site/film.html");
 });
 
 test("creative: the storyboard's question is tri-state; Approve waits; the cost is in a parent's words", () => {

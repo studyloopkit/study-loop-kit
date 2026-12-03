@@ -10,7 +10,8 @@
     python3 slk.py apk --prepare        only write the web copy and the Capacitor config (no Gradle)
 
 The APK carries a copy of the study app, made here and never edited by hand: app/, the fonts it uses
-(assets/fonts), the shared lessons' pages and index (site/, the publishable files of packs/), and a first page
+(assets/fonts), the shared lessons' pages and index (site/ with the assets/home styles and scripts it names, the
+publishable files of packs/), and a first page
 that opens app/index.html. That is the same folder layout as the published site, so every "../" address of the app
 works. What `npx cap sync` would do for an app without npm plugins (copy the web folder, write
 capacitor.config.json and capacitor.plugins.json) is done here, so the build needs no Node.
@@ -101,6 +102,15 @@ def web_files(root: str = ROOT, hosted: bool = False) -> List[str]:
         if "../" + rel in texts:
             files.append(rel)
     files += _walk(os.path.join(root, "site"), "site/")
+    # the shared lessons' pages wear the front page's look: the stylesheets and scripts of assets/home they name
+    pages = ""
+    for rel in _walk(os.path.join(root, "site"), "site/"):
+        if rel.endswith(".html"):
+            with open(os.path.join(root, *rel.split("/")), encoding="utf-8", errors="replace") as fh:
+                pages += fh.read()
+    for rel in _walk(os.path.join(root, "assets", "home"), "assets/home/"):
+        if rel.endswith((".css", ".js")) and ('"../' + rel + '"') in pages:
+            files.append(rel)
     files += R.publish_files(root)
     return sorted(files)
 

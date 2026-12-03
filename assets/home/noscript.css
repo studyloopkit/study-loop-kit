@@ -1,3 +1,5 @@
 /* Study Loop Kit — the guides without JavaScript: every language shows (assets/home/home.js picks one otherwise). */
 div[data-l][hidden]{display:block!important}
 span[data-l][hidden]{display:inline!important}
+/* the light / dark switch needs JavaScript (the system's choice still applies) */
+.theme{display:none!important}

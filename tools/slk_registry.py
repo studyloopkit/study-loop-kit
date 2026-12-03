@@ -5,8 +5,11 @@ curricula/<id>.json, the repository address in app/config.js. `python3 slk.py re
 files from them (never edit them by hand); `registry check` exits 1 when one is stale or a lesson fails:
 
     packs/index.json      what the app reads for "Lessons for my child's class" and #open=<id> links
-    site/index.html       the gallery: one card per lesson (Open in the app, Download the file)
+    site/index.html       the gallery: one card per lesson (Open in the app, Download the file, Use with my assistant)
     site/coverage.html    the coverage board: every unit of the profiles, filled or "no lesson yet"
+    site/shared.js        the index and the lessons as texts, for the app opened from the folder
+
+The two pages look like the front page (assets/home/site.css + pages.css, one language at a time).
 
 Pure part, mirrored by app/core/registry.js and tested on the same files (tests/fixtures/registry/):
 
@@ -623,7 +626,7 @@ def build(root: str = ROOT) -> Dict[str, Any]:
     index_text = json.dumps(index, ensure_ascii=False, sort_keys=True, indent=1) + "\n"
     texts = {
         "packs/index.json": index_text,
-        "site/index.html": gallery_html(index, cfg),
+        "site/index.html": gallery_html(index, cfg, root),
         "site/coverage.html": coverage_html(index, cfg),
         "site/shared.js": shared_js(root, index_text, entries),
     }
@@ -683,61 +686,309 @@ def stale(root: str, texts: Dict[str, str]) -> List[str]:
     return out
 
 
-# ==================================================================== the two pages (static, escaped, no scripts)
+
+
+# ==================================================================== the two pages (static, escaped, the front page's look)
+# One block per language (data-l, switched by assets/home/home.js as on the front page and the guides): the page's
+# words are in one language at a time; a lesson's own text (title, unit) stays in the lesson's language. The look is
+# assets/home/site.css (the front page's tokens, top bar, buttons, footer) + assets/home/pages.css. Scripts only from
+# the site itself (theme.js, home.js, pages.js); the gallery's subject filter is links and CSS (:target), its few
+# rules in one <style> allowed by its hash.
 
 def esc(v: Any) -> str:
     return html.escape("" if v is None else str(v), quote=True)
 
 
-SITE_CSS = """
-@font-face{font-family:"Readex";src:url("../assets/fonts/readex-arabic-400.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Readex";src:url("../assets/fonts/readex-arabic-700.woff2") format("woff2");font-weight:700;font-display:swap}
-:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2421;--muted:#55605b;--line:#d9d5cc;--brand:#0b6e60;--brand-ink:#fff;--soft:#e6f2ef;--warn:#8a4b00;--empty:#faf8f3}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141816;--card:#1d2321;--ink:#eef2f0;--muted:#a9b4af;--line:#34403b;--brand:#3fb39f;--brand-ink:#0b1412;--soft:#1f3530;--warn:#f0b36b;--empty:#181d1b}}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:16px}
-header h1{font-size:1.5rem;margin:8px 0 0;line-height:1.3}
-.alt{display:block;color:var(--muted);font-size:.85rem;font-weight:400;text-align:right;line-height:1.4}
-nav.top{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
-nav.top .btn{flex:1 1 140px}
-a{color:var(--brand)}
-.btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--brand);color:var(--brand);background:transparent;text-decoration:none;font-weight:700;text-align:center;line-height:1.3}
-.btn.primary{background:var(--brand);color:var(--brand-ink)}
-.btn small{display:block;font-weight:400;font-size:.72rem;opacity:.9;margin-top:2px}
-h2{font-size:1.2rem;margin:24px 0 8px;line-height:1.4}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.card h3{margin:0;font-size:1.05rem;line-height:1.45;overflow-wrap:anywhere}
-.meta{margin:0;color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
-.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;background:var(--soft);color:var(--ink);margin:2px 0}
-.badge.no{background:transparent;border:1px solid var(--line);color:var(--muted)}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.row .btn{flex:1 1 130px}
-.empty-page{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:16px}
-.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:start}
-.col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
-.col h3{margin:0 0 8px;font-size:1.05rem;line-height:1.4}
-.col ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.cell{border-radius:10px;padding:8px 10px;border:1px solid var(--line);overflow-wrap:anywhere}
-.cell.full{background:var(--soft);border-color:var(--brand)}
-.cell.full>a{font-weight:700;text-decoration:none;display:block}
-.cell.gap{background:var(--empty);border-style:dashed}
-.cell .u{display:block}
-.cell .grp{display:block;color:var(--muted);font-size:.8rem}
-.cell .todo{display:block;font-size:.85rem;color:var(--warn)}
-.cell .todo a{color:inherit;font-weight:700}
-.cell a{display:flex;align-items:center;min-height:44px}
-.helpers{margin-top:24px}
-.helpers ul{padding-inline-start:20px;margin:4px 0}
-.helpers code{direction:ltr;unicode-bidi:isolate;font-size:.85rem}
-.note{color:var(--muted);font-size:.9rem;margin:4px 0 0}
-.count{font-weight:700;margin:12px 0 0}
-footer{margin:32px 0 8px;color:var(--muted);font-size:.85rem}
-footer p{margin:4px 0}
-bdi{unicode-bidi:isolate}
-"""
+LANGS = ("ar", "fr", "en")
+DIRS = {"ar": "rtl", "fr": "ltr", "en": "ltr"}
+MAKE = "../app/index.html#make"   # the app's "Make one with my assistant" (a parent's way to make a lesson)
+ASSISTANT = "../guides/assistant.html"   # starting on a computer with a coding assistant (no app needed)
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'%s; font-src 'self'; img-src 'self'; base-uri 'none'; "
+       "form-action 'none'")
+
+BRAND_SVG = ('<svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" '
+             'fill="#0b6e60"/><path d="M28.5 14.5a10 10 0 1 0 1.4 8" fill="none" stroke="#fff" stroke-width="3.2" '
+             'stroke-linecap="round"/><path d="M29.6 8.8l-.6 6.4-6.3-1.1" fill="none" stroke="#fff" '
+             'stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="20.5" r="3" '
+             'fill="#f4c27a"/></svg>')
+THEME_SVG = ('<svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 '
+             '1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg><svg class="i-sun" width="20" '
+             'height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/>'
+             '<path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6'
+             'M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>')
+
+_S = ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+ICONS = {
+    # subjects
+    "arabic": '<path d="M3 5.5c3-1 6-.8 9 1 3-1.8 6-2 9-1v13c-3-1-6-.8-9 1-3-1.8-6-2-9-1z"%s/><path d="M12 6.5v13"%s/>' % (_S, _S),
+    "mathematics": '<path d="M4.5 7.5h6M7.5 4.5v6M13.5 7.5h6M5 15l5 5M10 15l-5 5M13.5 16h6M13.5 19.5h6"%s/>' % _S,
+    "islamic": '<path d="M14.5 3.5a8.5 8.5 0 1 0 6 14 7 7 0 0 1-6-14z"%s/><path d="M18 6.5l.7 1.6 1.7.2-1.3 1.1.4 1.7-1.5-.9-1.5.9.4-1.7-1.3-1.1 1.7-.2z" fill="currentColor"/>' % _S,
+    "civic": '<path d="M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16.5 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 19.5c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5M13.5 15.2c.9-.8 1.9-1.2 3-1.2 2.5 0 4.5 2 4.5 4.8"%s/>' % _S,
+    "science": '<path d="M9 3h6M10 3v6.5l-5.2 8.6A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.9L14 9.5V3M7.2 15h9.6"%s/>' % _S,
+    "history": '<path d="M6.5 3h11M6.5 21h11M7.5 3c0 5 9 5.5 9 9s-9 4-9 9M16.5 3c0 5-9 5.5-9 9s9 4 9 9"%s/>' % _S,
+    "geography": '<circle cx="12" cy="12" r="9"%s/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"%s/>' % (_S, _S),
+    "french": '<path d="M4 5h16v11H10l-5 4v-4H4z"%s/><path d="M8.5 13l2-6 2 6M9.2 11h2.6M14.5 9.5h2.5"%s/>' % (_S, _S),
+    "book": '<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"%s/><path d="M5 17a3 3 0 0 1 3-3h11"%s/>' % (_S, _S),
+    # actions and facts
+    "play": '<path d="M8 5v14l11-7z" fill="currentColor"/>',
+    "download": '<path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"%s/>' % _S,
+    "terminal": '<rect x="3" y="4.5" width="18" height="15" rx="3"%s/><path d="M7 10l3 2.5L7 15M12.5 15h4.5"%s/>' % (_S, _S),
+    "phone": '<rect x="6" y="2.5" width="12" height="19" rx="3"%s/><path d="M10.5 18.5h3"%s/>' % (_S, _S),
+    "question": '<circle cx="12" cy="12" r="9"%s/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.5"%s/><circle cx="12" cy="17" r="1.1" fill="currentColor"/>' % (_S, _S),
+    "globe": '<circle cx="12" cy="12" r="9"%s/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"%s/>' % (_S, _S),
+    "check": '<path d="M5 12.5l4.5 4.5L19 7.5"%s/>' % _S,
+    "plus": '<path d="M12 5v14M5 12h14"%s/>' % _S,
+    "arrow": '<path d="M9 5l7 7-7 7"%s/>' % _S,
+}
+
+
+def _svg(key: str, size: int = 24) -> str:
+    return '<svg width="%d" height="%d" viewBox="0 0 24 24" aria-hidden="true">%s</svg>' % (
+        size, size, ICONS.get(key) or ICONS["book"])
+
+
+def _subject_icon(subject: str) -> str:
+    return _svg(subject if subject in ICONS and subject not in ("play", "download") else "book")
+
+
+WORDS: Dict[str, Dict[str, str]] = {
+    "ar": {
+        "brand": "حلقة المراجعة", "brand2": "Study Loop", "menu": "صفحات المشروع", "lang": "اللغة",
+        "theme": "تبديل الوضع الفاتح والداكن",
+        "m_project": "المشروع", "m_lessons": "الدروس الجاهزة", "m_missing": "الدروس الناقصة", "m_films": "الأفلام",
+        "m_guides": "الأدلّة",
+        "g_title": "دروس جاهزة، تشاركها العائلات",
+        "g_doc": "الدروس الجاهزة — حلقة المراجعة",
+        "g_lead": "افتحوا الدرس في التطبيق على الهاتف، أو اعملوا به مع مساعدكم الذكيّ على الحاسوب. مجّانًا، وبلا حساب.",
+        "g_desc": "دروس جاهزة صنعتها عائلات لدروس الكتاب المدرسي: افتحوها في التطبيق أو اعملوا بها مع مساعدكم.",
+        "free": "مجّانية", "st_lessons": "دروس جاهزة", "st_questions": "سؤالًا وتمرينًا", "st_units": "وحدات لها درس",
+        "filter": "المواد", "all": "كلّ المواد",
+        "unit": "الوحدة", "kinds": "أنواع التمارين", "in_lang": "بالعربية",
+        "open": "افتحوه في التطبيق", "download": "تحميل الملفّ", "assistant": "مع مساعدي",
+        "assistant_t": "اعملوا بهذا الدرس مع مساعدكم البرمجي على الحاسوب",
+        "reviewed": "راجعه معلّم", "not_reviewed": "لم يراجعه معلّم بعد",
+        "empty_t": "لا توجد دروس مشارَكة بعد",
+        "empty_p": "كونوا أوّل من يصنع درسًا: يكتبه مساعدكم من صور صفحات الكتاب، ثمّ يمكنكم مشاركته مع العائلات الأخرى.",
+        "make_t": "لا درس لوحدة طفلكم بعد؟",
+        "make_p": "اصنعوه في دقائق من صور صفحات الكتاب، بإحدى الطريقتين، ثمّ شاركوه مع العائلات الأخرى إن شئتم.",
+        "pc_who": "الأسرع", "pc_t": "على الحاسوب، مع مساعدكم البرمجي",
+        "pc_p": "Claude Code أو Codex أو Antigravity: افتحوا مجلّد المشروع فيه، وضعوا صور صفحات الكتاب في {inbox}، "
+                "واطلبوا درسًا. يكتبه ويتحقّق منه ويشغّل التطبيق، فتفتحون العنوان الذي يعطيكم. بلا نسخ ولصق.",
+        "pc_btn": "ابدؤوا مع مساعدكم",
+        "ph_who": "بلا حاسوب", "ph_t": "على الهاتف، بالتطبيق وأيّ محادثة ذكاء اصطناعي",
+        "ph_p": "زرّ «صنع درس مع مساعدي» في التطبيق ينسخ رسالة جاهزة: الصقوها مع صور الكتاب في أيّ محادثة، ثمّ الصقوا الجواب في التطبيق.",
+        "ph_btn": "اصنعوا درسًا في التطبيق",
+        "offer_p": "صنعتم درسًا جيّدًا؟ اقترحوه لتجده العائلات الأخرى هنا.", "offer": "اقتراح درس",
+        "c_title": "الدروس الموجودة والناقصة", "c_doc": "الدروس الناقصة — حلقة المراجعة",
+        "c_lead": "كلّ وحدات الكتاب، مادّةً بمادّة. وحدة بلا درس؟ يصنعه مساعدكم من صور صفحاتها، ثمّ يمكنكم مشاركته.",
+        "c_desc": "كلّ وحدات الكتاب المدرسي، مادّة بمادّة: ما له درس جاهز، وما ينتظر من يصنعه.",
+        "c_have": "{n} من {t} لها درس جاهز", "c_sub": "ابدؤوا بالوحدات التي يدرسها طفلكم الآن.",
+        "term": "الفصل {n}", "ready": "درس جاهز", "open_short": "افتحوه",
+        "make_pill": "اصنعوه مع مساعدكم", "make_short": "اصنعوه", "missing": "لا درس بعد", "other": "درس لا يطابق وحدة من القائمة",
+        "later_t": "مواد لم تُكتب وحداتها بعد",
+        "later_p": "أضيفوا وحداتها من فهرس الكتاب، فتظهر هنا مع غيرها.", "later_link": "طريقة الإضافة",
+        "ids_t": "للمساهمين: معرّفات الدروس الناقصة",
+        "ids_p": "كلّ معرّف هو مجلّد الدرس المطلوب: {path}. الخطوات في {contrib}.",
+        "th_id": "المعرّف", "th_unit": "الوحدة", "th_subject": "المادّة", "copy": "نسخ", "copied": "نُسخ ✓",
+        "f_app": "التطبيق", "f_parents": "دليل الأولياء", "f_contrib": "المساهمة", "f_films": "معرض الأفلام",
+        "f_license": "مشروع مفتوح المصدر برخصة {mit}. الدروس مشارَكة برخصة {cc}، ولا تحمل أيّ معلومة عن الأطفال.",
+        "f_assistant": "ابدؤوا مع مساعدكم",
+    },
+    "fr": {
+        "brand": "Study Loop", "brand2": "حلقة المراجعة", "menu": "Pages du projet", "lang": "Langue",
+        "theme": "Basculer entre mode clair et mode sombre",
+        "m_project": "Le projet", "m_lessons": "Leçons prêtes", "m_missing": "Leçons manquantes", "m_films": "Films",
+        "m_guides": "Guides",
+        "g_title": "Des leçons prêtes, partagées par des familles",
+        "g_doc": "Leçons prêtes — Study Loop",
+        "g_lead": "Ouvrez une leçon dans l’application sur le téléphone, ou travaillez-la avec votre assistant IA sur "
+                  "l’ordinateur. Gratuit, sans compte.",
+        "g_desc": "Des leçons prêtes, faites par des familles à partir du livre de classe : à ouvrir dans l’application "
+                  "ou avec votre assistant.",
+        "free": "Gratuites", "st_lessons": "leçons prêtes", "st_questions": "questions et exercices",
+        "st_units": "unités avec une leçon",
+        "filter": "Matières", "all": "Toutes",
+        "unit": "Unité", "kinds": "Types d’exercices", "in_lang": "En français",
+        "open": "Ouvrir dans l’app", "download": "Télécharger", "assistant": "Avec l’assistant",
+        "assistant_t": "Travailler cette leçon avec votre assistant de code sur l’ordinateur",
+        "reviewed": "Relue par un enseignant", "not_reviewed": "Pas encore relue par un enseignant",
+        "empty_t": "Aucune leçon partagée pour l’instant",
+        "empty_p": "Soyez la première famille : votre assistant écrit la leçon à partir de photos des pages du livre, "
+                   "puis vous pouvez la partager.",
+        "make_t": "Pas encore de leçon pour l’unité de votre enfant ?",
+        "make_p": "Faites-la en quelques minutes à partir de photos des pages du livre, de l’une de ces deux façons, "
+                  "puis partagez-la si vous le souhaitez.",
+        "pc_who": "Le plus rapide", "pc_t": "Sur l’ordinateur, avec votre assistant de code",
+        "pc_p": "Claude Code, Codex ou Antigravity : ouvrez-y le dossier du projet, mettez les photos des pages dans "
+                "{inbox} et demandez une leçon. Il l’écrit, la vérifie et lance l’application : vous ouvrez l’adresse "
+                "qu’il donne. Aucun copier-coller.",
+        "pc_btn": "Commencer avec votre assistant",
+        "ph_who": "Sans ordinateur", "ph_t": "Sur le téléphone, avec l’app et n’importe quel chat IA",
+        "ph_p": "Le bouton « En faire une avec mon assistant » de l’application copie un message prêt : collez-le avec "
+                "les photos du livre dans n’importe quel chat, puis collez la réponse dans l’app.",
+        "ph_btn": "Faire une leçon dans l’app",
+        "offer_p": "Vous avez fait une bonne leçon ? Proposez-la pour que d’autres familles la trouvent ici.",
+        "offer": "Proposer une leçon",
+        "c_title": "Leçons faites et à faire", "c_doc": "Leçons manquantes — Study Loop",
+        "c_lead": "Toutes les unités du livre, matière par matière. Une unité sans leçon ? Votre assistant la fait à "
+                  "partir de photos de ses pages, puis vous pouvez la partager.",
+        "c_desc": "Toutes les unités du livre de classe, matière par matière : celles qui ont une leçon prête et celles "
+                  "qui attendent.",
+        "c_have": "Unités avec une leçon prête : {n} sur {t}", "c_sub": "Commencez par les unités que votre enfant étudie en ce moment.",
+        "term": "Trimestre {n}", "ready": "Leçon prête", "open_short": "Ouvrir",
+        "make_pill": "À faire avec votre assistant", "make_short": "À faire", "missing": "Pas encore de leçon",
+        "other": "Leçon qui ne correspond à aucune unité de la liste",
+        "later_t": "Matières dont les unités ne sont pas encore listées",
+        "later_p": "Ajoutez leurs unités depuis le sommaire du livre : elles apparaîtront ici.",
+        "later_link": "Comment les ajouter",
+        "ids_t": "Pour les contributeurs : les identifiants des leçons à faire",
+        "ids_p": "Chaque identifiant est le dossier de la leçon à faire : {path}. Les étapes sont dans {contrib}.",
+        "th_id": "Identifiant", "th_unit": "Unité", "th_subject": "Matière", "copy": "Copier", "copied": "Copié ✓",
+        "f_app": "L’application", "f_parents": "Guide des parents", "f_contrib": "Contribuer",
+        "f_films": "Galerie des films",
+        "f_license": "Projet open source sous licence {mit}. Leçons sous licence {cc}, sans aucune donnée d’enfant.",
+        "f_assistant": "Avec votre assistant",
+    },
+    "en": {
+        "brand": "Study Loop", "brand2": "حلقة المراجعة", "menu": "Project pages", "lang": "Language",
+        "theme": "Switch between light and dark mode",
+        "m_project": "The project", "m_lessons": "Ready lessons", "m_missing": "Missing lessons", "m_films": "Films",
+        "m_guides": "Guides",
+        "g_title": "Ready lessons, shared by families",
+        "g_doc": "Ready lessons — Study Loop",
+        "g_lead": "Open one in the app on a phone, or work through it with your AI assistant on a computer. Free, "
+                  "no account.",
+        "g_desc": "Ready lessons made by families from the school book: open them in the app or use them with your "
+                  "assistant.",
+        "free": "Free", "st_lessons": "ready lessons", "st_questions": "questions and exercises",
+        "st_units": "units with a lesson",
+        "filter": "Subjects", "all": "All",
+        "unit": "Unit", "kinds": "Kinds of exercise", "in_lang": "In English",
+        "open": "Open in the app", "download": "Download", "assistant": "With my assistant",
+        "assistant_t": "Work through this lesson with your coding assistant on a computer",
+        "reviewed": "Reviewed by a teacher", "not_reviewed": "Not reviewed by a teacher yet",
+        "empty_t": "No shared lessons yet",
+        "empty_p": "Be the first family: your assistant writes the lesson from photos of the book pages, then you can "
+                   "share it.",
+        "make_t": "No lesson for your child’s unit yet?",
+        "make_p": "Make it in a few minutes from photos of the book pages, one of these two ways, then share it if you "
+                  "like.",
+        "pc_who": "The quickest", "pc_t": "On a computer, with your coding assistant",
+        "pc_p": "Claude Code, Codex or Antigravity: open the project folder in it, put photos of the pages in {inbox} "
+                "and ask for a lesson. It writes it, checks it and starts the app: you open the address it gives "
+                "you. No copy and paste.",
+        "pc_btn": "Start with your assistant",
+        "ph_who": "No computer", "ph_t": "On a phone, with the app and any AI chat",
+        "ph_p": "The app’s “Make one with my assistant” button copies a ready message: paste it with the book photos "
+                "into any chat, then paste the answer back into the app.",
+        "ph_btn": "Make a lesson in the app",
+        "offer_p": "Made a good lesson? Offer it so other families find it here.", "offer": "Offer a lesson",
+        "c_title": "Lessons made and missing", "c_doc": "Missing lessons — Study Loop",
+        "c_lead": "Every unit of the book, subject by subject. A unit with no lesson? Your assistant makes it from "
+                  "photos of its pages, then you can share it.",
+        "c_desc": "Every unit of the school book, subject by subject: which have a ready lesson and which are waiting.",
+        "c_have": "{n} of {t} units have a ready lesson", "c_sub": "Start with the units your child is studying now.",
+        "term": "Term {n}", "ready": "Lesson ready", "open_short": "Open",
+        "make_pill": "Make it with your assistant", "make_short": "Make it", "missing": "No lesson yet",
+        "other": "A lesson that matches no unit of the list",
+        "later_t": "Subjects whose units are not listed yet",
+        "later_p": "Add their units from the book’s table of contents and they show up here.",
+        "later_link": "How to add them",
+        "ids_t": "For contributors: the ids of the lessons to make",
+        "ids_p": "Each id is the folder of the lesson to make: {path}. The steps are in {contrib}.",
+        "th_id": "Id", "th_unit": "Unit", "th_subject": "Subject", "copy": "Copy", "copied": "Copied ✓",
+        "f_app": "The app", "f_parents": "Parents’ guide", "f_contrib": "Contributing", "f_films": "Film gallery",
+        "f_license": "Open source under the {mit} licence. Lessons under {cc}, with no child data.",
+        "f_assistant": "With your assistant",
+    },
+}
+LANG_NAMES = {"ar": {"ar": "بالعربية", "fr": "en arabe", "en": "in Arabic"},
+              "fr": {"ar": "بالفرنسية", "fr": "en français", "en": "in French"},
+              "en": {"ar": "بالإنجليزية", "fr": "en anglais", "en": "in English"}}
+COUNTS = {
+    "q": {"ar": ("سؤال واحد", "سؤالان", "أسئلة", "سؤالًا", "سؤال"), "fr": ("question", "questions"),
+          "en": ("question", "questions")},
+    "unit": {"ar": ("وحدة واحدة", "وحدتان", "وحدات", "وحدةً", "وحدة"), "fr": ("unité", "unités"),
+             "en": ("unit", "units")},
+}
+
+
+def count(n: int, lang: str, key: str) -> str:
+    """"36 سؤالًا", "3 أسئلة", "1 question": a number with its noun, in the grammar of the language."""
+    forms = COUNTS[key][lang]
+    if lang == "ar":
+        one, two, few, many, hundred = forms
+        if n == 1:
+            return one
+        if n == 2:
+            return two
+        r = n % 100
+        return "%d %s" % (n, few if 3 <= r <= 10 else many if 11 <= r <= 99 else hundred)
+    return "%d %s" % (n, forms[0] if (n <= 1 if lang == "fr" else n == 1) else forms[1])
+
+
+def _t(title: Dict[str, str], lang: str, fallback: str) -> str:
+    """A {ar, fr, en} title in the page's language (then English, French, Arabic, the id)."""
+    return title.get(lang) or title.get("en") or title.get("fr") or title.get("ar") or fallback
+
+
+def component_names(root: str = ROOT) -> Dict[str, Dict[str, str]]:
+    """{component: {ar, fr, en}}: the kind of exercise as the app names it (<root>/components/*/component.json "verb";
+    a tree without components/ is checked with the kit's own, so it is named with them too). Read each time (a few
+    small files): a build of another tree, or a changed component.json, is never stale."""
+    out: Dict[str, Dict[str, str]] = {}
+    folder = os.path.join(root, "components")
+    if not os.path.isdir(folder):
+        folder = os.path.join(ROOT, "components")
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        try:
+            with open(os.path.join(folder, name, "component.json"), encoding="utf-8") as fh:
+                verb = json.load(fh).get("verb")
+        except (OSError, ValueError):
+            continue
+        if _is_obj(verb):
+            out[name] = {k: v for k, v in verb.items() if _is_str(v)}
+    return out
+
+
+def kinds_of(p: Dict[str, Any], lang: str, root: str = ROOT,
+             names: Optional[Dict[str, Dict[str, str]]] = None) -> List[str]:
+    """The kinds of exercise of a lesson in the page's language, the most used first, each name once."""
+    names = component_names(root) if names is None else names
+    types = p.get("types") if _is_obj(p.get("types")) else {}
+    out: List[str] = []
+    for t in sorted(types, key=lambda k: (-types[k], k)):
+        n = names.get(t, {})
+        label = n.get(lang) or n.get("en") or t.replace("_", " ")
+        if lang != "ar":
+            label = label[:1].upper() + label[1:]
+        if label not in out:
+            out.append(label)
+    return out
+
+
+_AR_MARKS = re.compile("[ً-ٰـ۟]")
+# "9 999": a plain space between digit groups is a neutral for the bidi algorithm, so in a right-to-left title the
+# number shows as "999 9" and may break across lines. A no-break space (U+00A0) is a number separator: one number.
+_DIGIT_GROUP = re.compile(r"(?<=\d) (?=\d{3}(?!\d))")
+
+
+def text(v: Any) -> str:
+    """Lesson or unit text, escaped, with its number groups held together (see _DIGIT_GROUP)."""
+    return esc(_DIGIT_GROUP.sub("\u00a0", "" if v is None else str(v)))
+
+
+def _plain(t: str) -> str:
+    return _AR_MARKS.sub("", t or "").strip()
+
+
+def short_title(title: str, subject: Dict[str, str]) -> str:
+    """A lesson title without the subject's name in front ("اللغة العربية — التاء…" -> "التاء…"): the card's band
+    already names the subject."""
+    head, sep, rest = (title or "").partition(" — ")
+    if sep and rest.strip() and any(_plain(head) == _plain(v) for v in subject.values() if v):
+        return rest.strip()
+    return title
 
 
 def _subject_title(index: Dict[str, Any], entry: Dict[str, Any]) -> Dict[str, str]:
@@ -751,53 +1002,6 @@ def _subject_title(index: Dict[str, Any], entry: Dict[str, Any]) -> Dict[str, st
                 if s["id"] == entry["subject"]:
                     return s["title"]
     return {}
-
-
-def _three(t: Dict[str, str], fallback: str) -> Tuple[str, str]:
-    """(Arabic main line, "fr · en" line) of a {ar, fr, en} title."""
-    main = t.get("ar") or t.get("fr") or t.get("en") or fallback
-    alt = " · ".join(x for x in (t.get("fr"), t.get("en")) if x)
-    return main, alt
-
-
-def _alt(fr: str, en: str = "", tag: str = "span") -> str:
-    """The French and English words, on their own line, left-to-right (never mixed into an Arabic line)."""
-    text = " · ".join(x for x in (fr, en) if x)
-    return "<%s class=\"alt\" dir=\"ltr\" lang=\"fr\">%s</%s>" % (tag, esc(text), tag) if text else ""
-
-
-def _page(title: str, alt: str, body: str, links: str) -> str:
-    return (
-        "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n"
-        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-        "<meta name=\"referrer\" content=\"no-referrer\">\n"
-        "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; "
-        "font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'\">\n"
-        "<title>" + esc(title) + "</title>\n<style>" + SITE_CSS + "</style>\n</head>\n<body>\n<div class=\"wrap\">\n"
-        "<header>\n<h1>" + esc(title) + "</h1>\n" + _alt(alt, tag="p") + "\n"
-        "<nav class=\"top\">" + links + "</nav>\n</header>\n" + body +
-        "<footer>\n<p>الدُّروسُ مُشارَكَةٌ بِرُخْصَةِ <bdi dir=\"ltr\">CC BY-SA 4.0</bdi>، وَلا تَحْمِلُ أَيَّ مَعْلومَةٍ "
-        "عَنِ الأَطْفال.</p>\n" + _alt("Leçons sous licence CC BY-SA 4.0, sans aucune donnée d’enfant.",
-                                         "Lessons under CC BY-SA 4.0, with no child data.", "p") + "\n"
-        "<p>صَفْحَةٌ مُوَلَّدَة: <code dir=\"ltr\">python3 slk.py registry build</code></p>\n</footer>\n"
-        "</div>\n</body>\n</html>\n")
-
-
-_AR_MARKS = re.compile("[\u064b-\u0670\u0640\u06df]")
-MAKE = "../app/index.html#make"   # the app's "Make one with my assistant" (a parent's way to make a lesson)
-
-
-def _plain(t: str) -> str:
-    return _AR_MARKS.sub("", t or "").strip()
-
-
-def short_title(title: str, subject: Dict[str, str]) -> str:
-    """A lesson title without the subject's name in front ("اللغة العربية — التاء…" -> "التاء…"): the card's heading
-    already names the subject."""
-    head, sep, rest = (title or "").partition(" — ")
-    if sep and rest.strip() and any(_plain(head) == _plain(v) for v in subject.values() if v):
-        return rest.strip()
-    return title
 
 
 def _grade_title(index: Dict[str, Any], entry: Dict[str, Any]) -> Dict[str, str]:
@@ -815,23 +1019,9 @@ def _contrib(cfg: Dict[str, str]) -> str:
     return "../CONTRIBUTING.md#add-a-lesson"
 
 
-def _btn(href: str, ar: str, alt: str, cls: str = "btn", extra: str = "") -> str:
-    return ("<a class=\"" + cls + "\" href=\"" + esc(href) + "\"" + extra + "><span>" + esc(ar) + "</span>"
-            "<small dir=\"ltr\" lang=\"fr\">" + esc(alt) + "</small></a>")
-
-
-def _nav(cfg: Dict[str, str], here: str) -> str:
-    out = [_btn("../index.html", "عَنِ المَشْروع", "Le projet · About the project")]
-    if here != "gallery":
-        out.append(_btn("index.html", "كُلُّ الدُّروس", "Toutes les leçons · All lessons"))
-    if here != "coverage":
-        out.append(_btn("coverage.html", "الدُّروسُ النّاقِصَة", "Leçons manquantes · Missing lessons"))
-    out.append(_btn("../app/index.html", "فَتْحُ التَّطْبيق", "Ouvrir l’app · Open the app"))
-    # a parent makes a lesson in the app with an assistant (and offers it from there); the GitHub form needs a
-    # repository and an account
-    offer = issue_url(cfg.get("repo"), "new")
-    out.append(_btn(offer or MAKE, "اِقْتِراحُ دَرْس", "Proposer une leçon · Offer a lesson", extra=" rel=\"noopener\""))
-    return "".join(out)
+def _offer(cfg: Dict[str, str]) -> str:
+    # the GitHub form needs a repository and an account; without one, the contributing steps
+    return issue_url(cfg.get("repo"), "new") or _contrib(cfg)
 
 
 def _open_href(p: Dict[str, Any]) -> str:
@@ -839,42 +1029,274 @@ def _open_href(p: Dict[str, Any]) -> str:
     return "../app/index.html#open=" + quote(p["id"], safe="/")
 
 
-def gallery_html(index: Dict[str, Any], cfg: Dict[str, str]) -> str:
+def _card_id(lang: str, p: Dict[str, Any]) -> str:
+    return lang + "-" + p["id"]
+
+
+def _subject_class(sid: str) -> str:
+    return "s-" + sid if SEG.match(sid or "") else "s-other"
+
+
+def site_menu(lang: str) -> List[Tuple[str, str, str]]:
+    """The project's pages, as every page outside the front page lists them (site/, guides/: one folder down):
+    [(href, label, key)]. The lesson pages, the film gallery and the guides share it."""
+    w = WORDS[lang]
+    return [("../index.html", w["m_project"], "project"), ("../site/index.html", w["m_lessons"], "gallery"),
+            ("../site/coverage.html", w["m_missing"], "coverage"), ("../site/film.html", w["m_films"], "films"),
+            ("../index.html#%s-guides" % lang, w["m_guides"], "guides")]
+
+
+def site_bar(lang: str, here: str) -> str:
+    """The top bar (the front page's): logo, the project's pages, light / dark, ع / FR / EN. The language links are
+    anchors to each language's <main id="<lang>-top">, so they work without JavaScript too (home.js switches)."""
+    return _bar(lang, here)
+
+
+def _bar(lang: str, here: str) -> str:
+    w = WORDS[lang]
+    menu = "".join('<a href="%s"%s>%s</a>' % (esc(h), ' aria-current="page"' if k == here else "", esc(t))
+                   for h, t, k in site_menu(lang))
+    return ('<header class="bar">\n  <div class="wrap">\n'
+            '    <a class="brand" href="../index.html" aria-label="%s">%s<span>%s<small lang="%s">%s</small></span></a>\n'
+            '    <nav class="menu" aria-label="%s">%s</nav>\n'
+            '    <button type="button" class="theme" data-theme-toggle aria-label="%s" title="%s">%s</button>\n'
+            '    <nav class="langs" aria-label="%s"><a href="#ar-top" data-set-lang="ar" lang="ar">ع</a>'
+            '<a href="#fr-top" data-set-lang="fr" lang="fr">FR</a><a href="#en-top" data-set-lang="en" lang="en">EN</a>'
+            '</nav>\n  </div>\n</header>\n' % (
+                esc(w["brand"]), BRAND_SVG, esc(w["brand"]), "en" if lang == "ar" else "ar", esc(w["brand2"]),
+                esc(w["menu"]), menu, esc(w["theme"]), esc(w["theme"]), THEME_SVG, esc(w["lang"])))
+
+
+def footer_links(lang: str, repo: str = "") -> List[Tuple[str, str]]:
+    """The footer's links, the same on the lesson pages, the film gallery and the guides (one folder down)."""
+    w = WORDS[lang]
+    links = [("../app/index.html", w["f_app"]), ("../site/index.html", w["m_lessons"]),
+             ("../site/coverage.html", w["m_missing"]), ("../site/film.html", w["f_films"]),
+             ("../guides/parents.html", w["f_parents"]), ("../guides/assistant.html", w["f_assistant"]),
+             ("../guides/contribute.html", w["f_contrib"])]
+    if repo:
+        links.append(("https://github.com/" + repo, "GitHub"))
+    return links
+
+
+def footer_line(lang: str) -> str:
+    """The licence line under the footer's links (HTML)."""
+    return esc(WORDS[lang]["f_license"]).replace("{cc}", '<bdi dir="ltr">CC BY-SA 4.0</bdi>').replace(
+        "{mit}", '<bdi dir="ltr">MIT</bdi>')
+
+
+def site_footer(lang: str, repo: str = "") -> str:
+    cols = "".join('<a href="%s">%s</a>' % (esc(h), esc(t)) for h, t in footer_links(lang, repo))
+    return ('<footer>\n  <div class="wrap">\n    <div class="cols">%s</div>\n    <p>%s</p>\n'
+            '  </div>\n</footer>\n' % (cols, footer_line(lang)))
+
+
+def _footer(lang: str, cfg: Dict[str, str]) -> str:
+    return site_footer(lang, cfg.get("repo", ""))
+
+
+_FR_SKIP = re.compile(r"<(code|pre|script|style)\b[^>]*>.*?</\1>", re.S)
+_FR_PIECE = re.compile(r"(<[^>]*>)|([^<]+)")
+_FR_ATTR = re.compile(r'((?:aria-label|title|alt|data-title|data-description|data-done)=")([^"]*)(")')
+
+
+def fr_text(s: str) -> str:
+    """French spacing in plain text: a narrow no-break space (U+202F) before : ; ? ! and inside « », so the mark
+    never starts a line alone."""
+    s = re.sub(r"(?:[ \u00a0]|&nbsp;)([:;?!»])", "\u202f\\1", s)
+    return re.sub(r"«(?:[ \u00a0]|&nbsp;)", "«\u202f", s)
+
+
+def fr_typography(markup: str) -> str:
+    """fr_text on the text and the readable attributes of an HTML fragment; code, pre, script and style untouched."""
+    def piece(m: "re.Match[str]") -> str:
+        if m.group(1):
+            return _FR_ATTR.sub(lambda a: a.group(1) + fr_text(a.group(2)) + a.group(3), m.group(1))
+        return fr_text(m.group(2))
+    out, pos = [], 0
+    for m in _FR_SKIP.finditer(markup):
+        out.append(_FR_PIECE.sub(piece, markup[pos:m.start()]))
+        out.append(m.group(0))
+        pos = m.end()
+    out.append(_FR_PIECE.sub(piece, markup[pos:]))
+    return "".join(out)
+
+
+def _style_hash(css: str) -> str:
+    import base64
+    import hashlib
+    return "'sha256-" + base64.b64encode(hashlib.sha256(css.encode("utf-8")).digest()).decode("ascii") + "'"
+
+
+def _page(doc_key: str, desc_key: str, here: str, mains: Dict[str, str], cfg: Dict[str, str], css: str = "") -> str:
+    """The whole page: one block per language (top bar, main, footer), the front page's look and scripts."""
+    blocks = []
+    for lang in LANGS:
+        w = WORDS[lang]
+        block = '<div data-l="%s" lang="%s" dir="%s"%s data-title="%s" data-description="%s">\n%s%s%s</div>\n' % (
+            lang, lang, DIRS[lang], "" if lang == "ar" else " hidden", esc(w[doc_key]), esc(w[desc_key]),
+            _bar(lang, here), mains[lang], _footer(lang, cfg))
+        blocks.append(fr_typography(block) if lang == "fr" else block)
+    style = "<style>%s</style>\n" % css if css else ""
+    return (
+        "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n"
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+        "<meta name=\"referrer\" content=\"no-referrer\">\n"
+        "<meta http-equiv=\"Content-Security-Policy\" content=\"" + CSP % ((" " + _style_hash(css)) if css else "") + "\">\n"
+        "<meta name=\"description\" content=\"" + esc(WORDS["ar"][desc_key]) + "\">\n"
+        "<meta name=\"color-scheme\" content=\"light dark\">\n"
+        "<script src=\"../assets/home/theme.js\"></script>\n"
+        "<title>" + esc(WORDS["ar"][doc_key]) + "</title>\n"
+        "<!-- GENERATED by `python3 slk.py registry build` (tools/slk_registry.py): never edit by hand. -->\n"
+        "<link rel=\"stylesheet\" href=\"../assets/home/site.css\">\n"
+        "<link rel=\"stylesheet\" href=\"../assets/home/pages.css\">\n"
+        "<noscript><link rel=\"stylesheet\" href=\"../assets/home/noscript.css\"></noscript>\n" + style +
+        "</head>\n<body class=\"p-page\">\n\n" + "\n".join(blocks) +
+        "\n<script src=\"../assets/home/home.js\"></script>\n<script src=\"../assets/home/pages.js\"></script>\n"
+        "</body>\n</html>\n")
+
+
+def _ways(lang: str, cfg: Dict[str, str], title_key: str = "make_t", lead_key: str = "make_p") -> str:
+    """The two ways to make a lesson (computer + coding assistant, phone + app), and offering one."""
+    w = WORDS[lang]
+    inbox = '<code dir="ltr">inbox/</code>'
+    return (
+        '<section class="p-make">\n  <div class="wrap">\n'
+        '    <h2>%s</h2>\n    <p class="intro">%s</p>\n    <div class="p-ways">\n'
+        '      <div class="p-way pc"><span class="p-ico">%s</span><span class="who">%s</span><h3>%s</h3><p>%s</p>'
+        '<div class="btns"><a class="btn primary" href="%s">%s%s</a></div></div>\n'
+        '      <div class="p-way phone"><span class="p-ico">%s</span><span class="who">%s</span><h3>%s</h3><p>%s</p>'
+        '<div class="btns"><a class="btn" href="%s">%s</a></div></div>\n'
+        '    </div>\n    <div class="p-offer"><p>%s</p><a href="%s" rel="noopener">%s</a></div>\n  </div>\n</section>\n' % (
+            esc(w[title_key]), esc(w[lead_key]),
+            _svg("terminal"), esc(w["pc_who"]), esc(w["pc_t"]), esc(w["pc_p"]).replace("{inbox}", inbox),
+            esc(ASSISTANT), _svg("terminal", 20), esc(w["pc_btn"]),
+            _svg("phone"), esc(w["ph_who"]), esc(w["ph_t"]), esc(w["ph_p"]), esc(MAKE), esc(w["ph_btn"]),
+            esc(w["offer_p"]), esc(_offer(cfg)), esc(w["offer"])))
+
+
+def _coverage_numbers(index: Dict[str, Any]) -> Tuple[int, int]:
+    have = set((p["curriculum"], p["grade"], p["subject"], p["unit"]) for p in index["packs"])
+    total = filled = 0
+    for c in index["curricula"]:
+        for g in c["grades"]:
+            for s in g["subjects"]:
+                for u in s["units"]:
+                    total += 1
+                    filled += (c["id"], g["id"], s["id"], u["id"]) in have
+    return filled, total
+
+
+def _scope_chips(index: Dict[str, Any], lang: str) -> str:
+    """The country and class of the lessons, when there is one of each (the case of the kit today)."""
+    pairs = sorted(set((p["curriculum"], p["grade"]) for p in index["packs"])) or \
+        [(c["id"], g["id"]) for c in index["curricula"] for g in c["grades"]]
+    if len(pairs) != 1:
+        return ""
+    cur = [c for c in index["curricula"] if c["id"] == pairs[0][0]]
+    if not cur:
+        return ""
+    grade = [g for g in cur[0]["grades"] if g["id"] == pairs[0][1]]
+    chips = [_t(cur[0]["title"], lang, cur[0]["id"])]
+    if grade:
+        chips.append(_t(grade[0]["title"], lang, grade[0]["id"]))
+    return "".join('<span class="chip">%s</span>' % esc(c) for c in chips)
+
+
+KINDS_SHOWN = 4   # a card lists at most this many kinds of exercise; past it, three, the third with "+N" in it
+
+
+def assistant_href(lang: str) -> str:
+    """The assistant guide, in the page's language, at its part on a ready lesson from the gallery."""
+    import slk_guides as G
+    return "%s?lang=%s#%s" % (ASSISTANT, lang, G.ready_anchor(lang))
+
+
+def gallery_html(index: Dict[str, Any], cfg: Dict[str, str], root: str = ROOT) -> str:
     packs = select(index)
-    body: List[str] = []
-    if not packs:
-        body.append("<section class=\"empty-page\"><p>لا تُوجَدُ دُروسٌ مُشْتَرَكَةٌ بَعْد.</p>" +
-                    _alt("Aucune leçon pour l’instant.", "No lessons yet.", "p") + "</section>\n")
-    group = None
+    names = component_names(root)
+    filled, total = _coverage_numbers(index)
+    questions = sum(p["items"] for p in packs)
+    subjects: List[Tuple[str, Dict[str, str], int]] = []   # (id, title, lessons) in book order
     for p in packs:
-        g = (p["curriculum"], p["grade"], p["subject"])
-        subj = _subject_title(index, p)
-        st_main, st_alt = _three(subj, p["subject"])
-        gt_main, gt_alt = _three(_grade_title(index, p), p["grade"])
-        if g != group:
-            if group is not None:
-                body.append("</div>\n</section>\n")
-            group = g
-            # the class is named with the subject: a parent picks lessons for a child's class (F14)
-            body.append("<section>\n<h2>" + esc(st_main) + " — " + esc(gt_main) +
-                        _alt(" — ".join(x for x in (st_alt, gt_alt) if x)) + "</h2>\n<div class=\"grid\">\n")
-        meta = ("الوَحْدَة: " + esc(p["unit_title"]) + " · " if p["unit_title"] else "") + esc(gt_main)
-        reviewed = ("<span class=\"badge\">راجَعَهُ مُعَلِّم</span>" if p["reviewed_by_teacher"] else
-                    "<span class=\"badge no\">لَمْ يُراجِعْهُ مُعَلِّمٌ بَعْد</span>")
-        body.append(
-            "<article class=\"card\" id=\"" + esc(p["id"]) + "\" data-id=\"" + esc(p["id"]) + "\">\n"
-            "<h3 dir=\"auto\" lang=\"" + esc(p["lang"] or "ar") + "\">" + esc(short_title(p["title"], subj)) + "</h3>\n"
-            "<p class=\"meta\">" + meta + "</p>\n"
-            "<p class=\"meta\">عَدَدُ الأَسْئِلَة: <bdi>" + esc(p["items"]) + "</bdi></p>\n<p>" + reviewed + "</p>\n"
-            "<div class=\"row\">" +
-            _btn(_open_href(p), "اِفْتَحوهُ في التَّطْبيق", "Ouvrir dans l’app · Open in the app", "btn primary") +
-            _btn("../packs/" + p["path"], "تَحْميلُ المِلَفّ", "Télécharger · Download",
-                 extra=" download=\"" + esc(p["id"].replace("/", "-") + ".lesson.json") + "\" type=\"application/json\"") +
-            "</div>\n</article>\n")
-    if group is not None:
-        body.append("</div>\n</section>\n")
-    return _page("دُروسٌ تُشارِكُها العائِلات", "Leçons partagées par des familles · Lessons shared by families",
-                 "".join(body), _nav(cfg, "gallery"))
+        if subjects and subjects[-1][0] == p["subject"]:
+            subjects[-1] = (subjects[-1][0], subjects[-1][1], subjects[-1][2] + 1)
+        elif p["subject"] not in [s[0] for s in subjects]:
+            subjects.append((p["subject"], _subject_title(index, p), 1))
+        else:
+            i = [s[0] for s in subjects].index(p["subject"])
+            subjects[i] = (subjects[i][0], subjects[i][1], subjects[i][2] + 1)
+    mains = {}
+    for lang in LANGS:
+        w = WORDS[lang]
+        hero = (
+            '<section class="p-hero">\n  <div class="wrap">\n    <div>\n'
+            '      <p class="eyebrow">%s<span class="chip">%s</span></p>\n      <h1>%s</h1>\n      <p class="lead">%s</p>\n'
+            '    </div>\n    <div class="p-stats"><div><b>%s</b><span>%s</span></div><div><b>%s</b><span>%s</span></div>'
+            '<a href="coverage.html"><b><bdi dir="ltr">%s<small> / %s</small></bdi></b><span>%s</span></a></div>\n  </div>\n</section>\n' % (
+                _scope_chips(index, lang), esc(w["free"]), esc(w["g_title"]), esc(w["g_lead"]),
+                len(packs), esc(w["st_lessons"]), questions, esc(w["st_questions"]), filled, total, esc(w["st_units"])))
+        if not packs:
+            body = ('<section class="p-lessons" id="%s-lessons">\n  <div class="wrap">\n    <div class="p-empty">'
+                    '<span class="p-ico">%s</span><h2>%s</h2><p>%s</p></div>\n  </div>\n</section>\n' % (
+                        lang, _svg("book"), esc(w["empty_t"]), esc(w["empty_p"])))
+            mains[lang] = '<main id="%s-top">\n%s%s%s</main>\n' % (lang, hero, body, _ways(lang, cfg))
+            continue
+        marks = "".join('<span class="p-mark" id="%s-f-%s" data-f="%s"></span>' % (lang, esc(s), esc(s))
+                        for s, _, _ in subjects)
+        chips = ['<a href="#%s-lessons" data-f="all">%s <span class="n">%d</span></a>' % (lang, esc(w["all"]), len(packs))]
+        chips += ['<a class="%s" href="#%s-f-%s" data-f="%s"><span class="fdot">%s</span>%s <span class="n">%d</span></a>' % (
+            _subject_class(s), lang, esc(s), esc(s), _subject_icon(s), esc(_t(t, lang, s)), n) for s, t, n in subjects]
+        cards = []
+        for p in packs:
+            subj = _subject_title(index, p)
+            kinds = kinds_of(p, lang, names=names)
+            shown = kinds if len(kinds) <= KINDS_SHOWN else kinds[:KINDS_SHOWN - 1]
+            more = len(kinds) - len(shown)
+            unit = ('<p class="lc-unit"><b>%s</b> · <bdi dir="auto" lang="%s">%s</bdi></p>\n' % (
+                esc(w["unit"]), esc(p["lang"] or "ar"), text(p["unit_title"])) if p["unit_title"] else "")
+            lesson_lang = p["lang"] or "ar"
+            facts = '<span class="lc-q">%s%s</span>' % (_svg("question", 15), esc(count(p["items"], lang, "q")))
+            if lesson_lang != lang and lesson_lang in LANG_NAMES:
+                facts += '<span>%s%s</span>' % (_svg("globe", 15), esc(LANG_NAMES[lesson_lang][lang]))
+            status = ('<p class="lc-status ok">%s</p>' % esc(w["reviewed"]) if p["reviewed_by_teacher"] else
+                      '<p class="lc-status">%s</p>' % esc(w["not_reviewed"]))
+            kinds_html = ""
+            if kinds:
+                # "+N" rides inside the last chip shown, so it never wraps onto a line of its own (m13)
+                lis = ["<li>%s</li>" % esc(k) for k in shown]
+                if more > 0:
+                    lis[-1] = '<li>%s <span class="more" title="%s"><bdi dir="ltr">+%d</bdi></span></li>' % (
+                        esc(shown[-1]), esc(" · ".join(kinds[len(shown):])), more)
+                kinds_html = '<div class="lc-kinds"><p>%s</p><ul>%s</ul></div>\n' % (esc(w["kinds"]), "".join(lis))
+            cards.append(
+                '<article class="lcard %s" id="%s" data-id="%s" data-subject="%s">\n'
+                '<div class="lc-top"><span class="p-ico">%s</span><span class="lc-subj"><b>%s</b><small>%s</small></span></div>\n'
+                '<div class="lc-body">\n%s<h3 dir="auto" lang="%s">%s</h3>\n<p class="lc-facts">%s</p>\n%s%s\n</div>\n'
+                '<div class="lc-act"><a class="btn primary" href="%s">%s%s</a><div class="lc-sub">'
+                '<a href="%s" download="%s" type="application/json">%s%s</a>'
+                '<a href="%s" title="%s">%s%s</a></div></div>\n</article>\n' % (
+                    _subject_class(p["subject"]), esc(_card_id(lang, p)), esc(p["id"]), esc(p["subject"]),
+                    _subject_icon(p["subject"]), esc(_t(subj, lang, p["subject"])),
+                    esc(_t(_grade_title(index, p), lang, p["grade"])),
+                    unit, esc(lesson_lang), text(short_title(p["title"], subj)), facts, kinds_html, status,
+                    esc(_open_href(p)), _svg("play", 18), esc(w["open"]),
+                    esc("../packs/" + p["path"]), esc(p["id"].replace("/", "-") + ".lesson.json"),
+                    _svg("download", 17), esc(w["download"]),
+                    esc(assistant_href(lang)), esc(w["assistant_t"]), _svg("terminal", 17), esc(w["assistant"])))
+        body = ('<section class="p-lessons" id="%s-lessons">\n  <div class="wrap">\n    %s\n'
+                '    <nav class="p-filter" aria-label="%s">%s</nav>\n    <div class="p-grid">\n%s    </div>\n'
+                '  </div>\n</section>\n' % (lang, marks, esc(w["filter"]), "".join(chips), "".join(cards)))
+        mains[lang] = '<main id="%s-top">\n%s%s%s</main>\n' % (lang, hero, body, _ways(lang, cfg))
+    # the subject filter without JavaScript: a chip is a link to its marker; the marker in the address hides the
+    # other subjects' cards and marks its chip
+    css = "".join(
+        '.p-mark[data-f="%s"]:target~.p-grid .lcard:not([data-subject="%s"]){display:none}'
+        '.p-mark[data-f="%s"]:target~.p-filter a[data-f="%s"]{background:var(--s);border-color:var(--s);color:var(--paper)}'
+        '.p-mark[data-f="%s"]:target~.p-filter a[data-f="%s"] .n{color:inherit}'
+        '.p-mark[data-f="%s"]:target~.p-filter a[data-f="%s"] .fdot{background:var(--paper)}' % ((s, s) * 4)
+        for s, _, _ in subjects if SEG.match(s))
+    return _page("g_doc", "g_desc", "gallery", mains, cfg, css)
 
 
 def coverage_html(index: Dict[str, Any], cfg: Dict[str, str]) -> str:
@@ -882,60 +1304,90 @@ def coverage_html(index: Dict[str, Any], cfg: Dict[str, str]) -> str:
     for p in index["packs"]:
         by_unit[(p["curriculum"], p["grade"], p["subject"], p["unit"])] = p
     contrib = _contrib(cfg)
-    body: List[str] = []
-    todo: List[Tuple[str, str]] = []  # (lesson id to make, unit title): for contributors, at the bottom
-    total = filled = 0
-    for c in index["curricula"]:
-        for g in c["grades"]:
-            gt_main, gt_alt = _three(g["title"], g["id"])
-            ct_main, ct_alt = _three(c["title"], c["id"])
-            body.append("<section>\n<h2>" + esc(ct_main) + " — " + esc(gt_main) + _alt(gt_alt) + "</h2>\n"
-                        "<div class=\"board\">\n")
-            for s in g["subjects"]:
-                st_main, st_alt = _three(s["title"], s["id"])
-                body.append("<div class=\"col\" data-subject=\"" + esc(s["id"]) + "\">\n<h3>" + esc(st_main) +
-                            _alt(st_alt) + "</h3>\n")
-                known = set()
-                cells = []
-                for u in s["units"]:
-                    known.add(u["id"])
-                    total += 1
-                    p = by_unit.get((c["id"], g["id"], s["id"], u["id"]))
-                    uid = "/".join([c["country"] or "", g["id"], s["id"], u["id"]])
-                    if p:
-                        filled += 1
-                        cells.append("<li class=\"cell full\" data-unit=\"" + esc(u["id"]) + "\"><a href=\"index.html#" +
-                                     esc(p["id"]) + "\" dir=\"auto\">" + esc(u["title"]) + "</a><span class=\"grp\" "
-                                     "dir=\"auto\">" + esc(p["title"]) + "</span><span class=\"grp\">الأَسْئِلَة: <bdi>" +
-                                     esc(p["items"]) + "</bdi></span><a href=\"" + esc(_open_href(p)) + "\">اِفْتَحوهُ في "
-                                     "التَّطْبيق</a></li>")
-                    else:
-                        todo.append((uid, u["title"]))
-                        cells.append("<li class=\"cell gap\" data-unit=\"" + esc(u["id"]) + "\" title=\"" + esc(uid) +
-                                     "\"><span class=\"u\">" + esc(u["title"]) + "</span><span class=\"todo\"><a href=\"" +
-                                     MAKE + "\">لا دَرْسَ بَعْد — اِصْنَعوهُ مَعَ مُساعِدِكُم</a></span>" +
-                                     _alt("pas encore de leçon — à faire", "no lesson yet — make one") + "</li>")
-                for key in sorted(k for k in by_unit if k[:3] == (c["id"], g["id"], s["id"]) and k[3] not in known):
-                    p = by_unit[key]
-                    cells.append("<li class=\"cell full other\" data-unit=\"" + esc(p["unit"]) + "\"><a href=\"index.html#" +
-                                 esc(p["id"]) + "\" dir=\"auto\">" + esc(p["title"]) + "</a><span class=\"grp\">"
-                                 "دَرْسٌ لا يُطابِقُ وَحْدَةً مِنْ وَحَداتِ القائِمَة</span><span class=\"grp\" dir=\"ltr\">" +
-                                 esc(p["id"]) + "</span></li>")
-                if cells:
-                    body.append("<ol>" + "".join(cells) + "</ol>\n")
-                else:
-                    body.append("<p class=\"note\">لَمْ تُكْتَبْ وَحَداتُ هذِهِ المادَّةِ بَعْد — <a href=\"" +
-                                esc(contrib) + "\">أَضيفوها مِنَ الكِتاب</a>.</p>" +
-                                _alt("Unités pas encore listées.", "Units not listed yet.", "p") + "\n")
-                body.append("</div>\n")
-            body.append("</div>\n</section>\n")
-    head = ("<p class=\"count\">وَحَداتٌ لَها دَرْس: <bdi>" + esc(filled) + "</bdi> مِنْ <bdi>" + esc(total) + "</bdi></p>" +
-            _alt("Unités couvertes : %d / %d" % (filled, total), "units covered: %d of %d" % (filled, total), "p") + "\n")
-    # the lesson ids to make, for contributors (CONTRIBUTING.md "Add a lesson"): out of the parents' cells (F9)
-    if todo:
-        body.append("<section class=\"helpers\">\n<h2>لِلْمُساهِمين" + _alt("Pour les contributeurs", "For contributors") +
-                    "</h2>\n<p class=\"note\"><a href=\"" + esc(contrib) + "\">CONTRIBUTING.md — Add a lesson</a></p>\n<ul>" +
-                    "".join("<li><code>" + esc(i) + "</code> <span dir=\"auto\">" + esc(t) + "</span></li>" for i, t in todo) +
-                    "</ul>\n</section>\n")
-    return _page("الدُّروسُ المَوْجودَةُ وَالنّاقِصَة", "Leçons faites et à faire · Lessons made and missing",
-                 head + "".join(body), _nav(cfg, "coverage"))
+    filled, total = _coverage_numbers(index)
+    mains = {}
+    for lang in LANGS:
+        w = WORDS[lang]
+        todo: List[Tuple[str, str, str]] = []  # (lesson id to make, unit title, subject): for contributors (F9)
+        have = esc(w["c_have"]).replace("{n}", esc(count(filled, lang, "unit") if lang == "ar" else str(filled))).replace(
+            "{t}", str(total))
+        hero = (
+            '<section class="p-hero">\n  <div class="wrap">\n    <div>\n'
+            '      <p class="eyebrow">%s</p>\n      <h1>%s</h1>\n      <p class="lead">%s</p>\n    </div>\n'
+            '    <div class="p-progress"><div class="p-big"><bdi dir="ltr"><b>%d</b><span> / %d</span></bdi></div>'
+            '<progress class="p-bar" max="%d" value="%d"></progress><p>%s</p><p class="p-sub">%s</p></div>\n'
+            '  </div>\n</section>\n' % (
+                _scope_chips(index, lang), esc(w["c_title"]), esc(w["c_lead"]), filled, total, max(total, 1), filled,
+                have, esc(w["c_sub"])))
+        body: List[str] = []
+        for c in index["curricula"]:
+            for g in c["grades"]:
+                body.append('<section class="p-grade">\n<h2>%s — %s</h2>\n<div class="p-board">\n' % (
+                    esc(_t(c["title"], lang, c["id"])), esc(_t(g["title"], lang, g["id"]))))
+                later = []
+                for s in g["subjects"]:
+                    sname = _t(s["title"], lang, s["id"])
+                    extra = sorted(k for k in by_unit if k[:3] == (c["id"], g["id"], s["id"]) and
+                                   k[3] not in set(u["id"] for u in s["units"]))
+                    if not s["units"] and not extra:
+                        later.append('<li class="%s" data-subject="%s"><span class="p-ico">%s</span>%s</li>' % (
+                            _subject_class(s["id"]), esc(s["id"]), _subject_icon(s["id"]), esc(sname)))
+                        continue
+                    rows = []
+                    got = 0
+                    for u in s["units"]:
+                        p = by_unit.get((c["id"], g["id"], s["id"], u["id"]))
+                        uid = "/".join([c["country"] or "", g["id"], s["id"], u["id"]])
+                        tt = w["term"].replace("{n}", str(u["term"])) if u.get("term") is not None else ""
+                        term = '<small>%s</small>' % esc(tt) if tt else ""
+                        if p:
+                            got += 1
+                            rows.append(
+                                '<li class="p-u full" data-unit="%s"><span class="p-u-t"><span dir="auto">%s</span>%s</span>'
+                                '<span class="p-acts"><span class="pill ok">%s%s</span>'
+                                '<a class="pill go" href="%s">%s%s</a></span></li>' % (
+                                    esc(u["id"]), text(u["title"]), term, _svg("check", 14),
+                                    esc(w["ready"]), esc(_open_href(p)), _svg("play", 14), esc(w["open_short"])))
+                        else:
+                            todo.append((uid, u["title"], sname))
+                            rows.append(
+                                '<li class="p-u gap" data-unit="%s" title="%s"><span class="p-u-t"><span dir="auto">%s</span>%s'
+                                '</span><span class="p-acts"><a class="pill make" href="%s">%s<span class="lg">%s</span><span class="sm">%s</span></a></span></li>' % (
+                                    esc(u["id"]), esc(uid), text(u["title"]),
+                                    '<small>%s</small>' % esc(" · ".join(x for x in (tt, w["missing"]) if x)), MAKE, _svg("plus", 14), esc(w["make_pill"]), esc(w["make_short"])))
+                    for key in extra:
+                        p = by_unit[key]
+                        rows.append(
+                            '<li class="p-u full other" data-unit="%s"><span class="p-u-t"><span dir="auto">%s</span>'
+                            '<small>%s</small><span class="p-id">%s</span></span><span class="p-acts">'
+                            '<a class="pill ok" href="index.html?lang=%s#%s">%s%s</a></span></li>' % (
+                                esc(p["unit"]), text(p["title"]), esc(w["other"]), esc(p["id"]), lang,
+                                esc(_card_id(lang, p)), _svg("check", 14), esc(w["ready"])))
+                    n_units = len(s["units"])
+                    body.append(
+                        '<article class="p-subj %s" data-subject="%s">\n<header><span class="p-ico">%s</span><h3>%s</h3>'
+                        '<span class="p-frac" dir="ltr">%d / %d</span><progress class="p-bar" max="%d" value="%d"></progress>'
+                        '</header>\n<ol class="p-units">%s</ol>\n</article>\n' % (
+                            _subject_class(s["id"]), esc(s["id"]), _subject_icon(s["id"]), esc(sname), got, n_units,
+                            max(n_units, 1), got, "".join(rows)))
+                if later:
+                    body.append('<article class="p-subj p-later">\n<h3>%s</h3>\n<ul>%s</ul>\n<p>%s <a href="%s">%s</a></p>\n'
+                                '</article>\n' % (esc(w["later_t"]), "".join(later), esc(w["later_p"]), esc(contrib),
+                                                  esc(w["later_link"])))
+                body.append("</div>\n</section>\n")
+        ids = ""
+        if todo:
+            rows = "".join(
+                '<tr><td><code>%s</code><button type="button" class="p-copy" data-copy-text="%s" data-done="%s" hidden>%s'
+                '</button></td><td dir="auto">%s</td><td>%s</td></tr>' % (
+                    esc(i), esc(i), esc(w["copied"]), esc(w["copy"]), text(t), esc(sn)) for i, t, sn in todo)
+            ids = ('<section class="helpers p-ids">\n<details>\n<summary>%s <span class="g-count">%d</span></summary>\n'
+                   '<div class="p-in">\n<p>%s</p>\n<div class="g-table"><table class="wide"><thead><tr><th>%s</th><th>%s</th>'
+                   '<th>%s</th></tr></thead><tbody>%s</tbody></table></div>\n</div>\n</details>\n</section>\n' % (
+                       esc(w["ids_t"]), len(todo),
+                       esc(w["ids_p"]).replace("{path}", '<code dir="ltr">packs/&lt;id&gt;/lesson.json</code>').replace(
+                           "{contrib}", '<a href="%s">CONTRIBUTING.md</a>' % esc(contrib)),
+                       esc(w["th_id"]), esc(w["th_unit"]), esc(w["th_subject"]), rows))
+        mains[lang] = ('<main id="%s-top">\n%s<div class="p-cov">\n  <div class="wrap">\n%s%s  </div>\n</div>\n%s</main>\n' % (
+            lang, hero, "".join(body), ids, _ways(lang, cfg)))
+    return _page("c_doc", "c_desc", "coverage", mains, cfg)
