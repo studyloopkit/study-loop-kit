@@ -687,6 +687,16 @@
     if (!A.api || typeof root.fetch !== "function") return box;
     root.fetch(A.api + "lessons").then(function (r) { return r.json(); }).then(function (j) {
       ((j && j.lessons) || []).filter(function (l) { return !l.unreadable; }).forEach(function (l) {
+        // the lesson's film beside it, and the film made for the child after a test (slk.py make, contract §8.13): kept
+        // like the films of a reply, so the lesson's row gets its buttons; their book pictures come from the lesson's folder
+        [["film", "lesson"], ["focus", "child"]].forEach(function (k) {
+          if (typeof l[k[0]] !== "string" || !l.id || !SLK.filmUi || !SLK.filmUi.keepFilms) return;
+          root.fetch(A.api + "film?path=" + encodeURIComponent(l[k[0]])).then(function (r) { return r.json(); }).then(function (x) {
+            var f = null;
+            try { f = JSON.parse(x && x.text); } catch (e) { f = null; }
+            if (f && f.outline && f.narration) SLK.filmUi.keepFilms([{ "for": k[1], lesson: l.id, outline: f.outline, narration: f.narration }]);
+          }, function () { /* the film is optional */ });
+        });
         var b = btn(num(l.title || l.id || l.path), "btn-small folder-btn", function () {
           root.fetch(A.api + "lesson?path=" + encodeURIComponent(l.path)).then(function (r) { return r.json(); })
             .then(function (x) { addLesson(x && typeof x.text === "string" ? x.text : "", { path: l.path }); },
@@ -2456,6 +2466,7 @@
     sendLan: function () { return sendLan(); }, getLan: getLan, lanOn: lanOn,
     saveBackup: saveBackup, shareLesson: shareLesson, sent: function () { return sentGet(); },
     plan: function (at) { return plan(at); }, toast: toast,
-    lang: function () { return A.lang; }, g: function () { return A.g; }
+    lang: function () { return A.lang; }, g: function () { return A.g; },
+    assetUrlFor: function (L) { return assetUrlFor(L); }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

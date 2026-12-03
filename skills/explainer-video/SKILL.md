@@ -1,6 +1,11 @@
 ---
 name: explainer-video
-description: Compiles high-level video_plan.json specs into AAA deterministic 1920x1080 Prezi-canvas visual explainer videos (with auto-zoom, 7-layer 3D Kashida stretch, stamp slams, boxed words, 12fps line boil, timeline train tracking, and full-world overview pull-out) using tools/build_video.py, tools/verify.mjs, tools/render_stream.mjs, tools/motion.js, and tools/fx/. Covers all 7 typed Prezi slide blocks and when to use typed JSON blocks versus custom seek(t) HTML.
+description: >-
+  Renders AAA 1920x1080 Prezi-canvas explainer videos (MP4) for the Study Loop Kit from a video_plan.json
+  spec, with tools/build_video.py, tools/verify.mjs, tools/render_stream.mjs, tools/motion.js and tools/fx/
+  (auto-zoom, kashida stretch, stamp slams, timeline tracking, overview pull-out). Use only when the parent asks
+  for an MP4 or a hand-made cinematic film. The lesson film the app plays is made by the study-loop skill
+  (`slk.py make`), so start there for a lesson, homework or revision.
 ---
 
 # Explainer Video — AAA Prezi-Canvas Visual Films

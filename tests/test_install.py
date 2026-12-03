@@ -303,18 +303,22 @@ class DocsTest(unittest.TestCase):
         # 2875 until B.4 (the computer: `serve subjects/<subject>` in the background, `summary` to print; 220 bytes)
         # 3100 until it named KIT (a new conversation opened in any folder finds the kit), SETUP.md, "open Study
         # Loop" and the no-command fallback of B.4 (about 700 bytes)
-        self.assertLessEqual(len(text.encode("utf-8")), 3850, "the router is read every time: keep it short")
+        # 3850 until AUTO MODE (the FIRST MATCH table, part B as the complete pack with `make`, part D, the folded
+        # description with the parents' words in three languages: about 1,300 bytes, 760 of them the description)
+        self.assertLessEqual(len(text.encode("utf-8")), 5600, "the router is read every time: keep it short")
         self.assertTrue(text.startswith("---\nname: study-loop\ndescription: "))
         # the front page and docs/ASSISTANT.md promise that the assistant starts the app and makes the printed page
         for needed in ("card --index", "card --for", "slk.py check", "ONE fenced", "by:\"assistant\"",
-                       "slk.py serve subjects/<subject>", "BACKGROUND", "slk.py summary"):
+                       "slk.py app", "detached", "no `cd … &&`", "slk.py summary"):
             self.assertIn(needed, text)
         # installed skills are used from any folder: the router says where the kit is, and how to set up / update
         head = text[:text.index("## A.")]
         for needed in ("**KIT**", "real path", "KIT/skills/study-loop", ".study-loop-kit.json", "source", "~/StudyLoop",
-                       "SETUP.md", "step 8"):
+                       "SETUP.md", "step 6"):
             self.assertIn(needed, head, needed)
-        desc = text.split("\n")[2]
+        sys.path.insert(0, os.path.join(ROOT, "tests"))
+        import test_flow  # the description may be folded YAML (`>-`): read it as YAML would
+        desc = test_flow.frontmatter(text)["description"]
         for words in ("open, set up or update Study Loop", "ready lessons"):
             self.assertIn(words, desc)
         self.assertNotIn("or ask the parent to", text)  # never a command for the parent (SETUP.md rule 2)
@@ -371,7 +375,7 @@ class DocsTest(unittest.TestCase):
         for cmd in re.findall(r"slk\.py (\w+(?:-\w+)*)", text):
             self.assertIn(cmd, known, "SETUP.md names `slk.py %s`" % cmd)
         for needed in ("slk.py install", "slk.py install --check", "slk.py serve subjects/<subject>", "slk.py check",
-                       "BACKGROUND", "skills/study-loop/SKILL.md", "AGENTS.md",
+                       "BACKGROUND", "slk.py setup", "slk.py app", "skills/study-loop/SKILL.md", "AGENTS.md",
                        "git clone --depth 1 https://github.com/studyloopkit/study-loop-kit",
                        "https://github.com/studyloopkit/study-loop-kit/archive/refs/heads/main.zip",
                        "winget install", "xcode-select", "~/StudyLoop", "Update Study Loop", "Never ask the parent to type",

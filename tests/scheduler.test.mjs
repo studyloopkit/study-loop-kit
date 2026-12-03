@@ -134,3 +134,22 @@ test("scheduler: the shipped history lesson gets a first check of one item per s
   assert.deepEqual(r.items.map((x) => x.skill), L.skills.map((s) => s.id));
   assert.ok(r.items.every((x) => x.purpose === "first"));
 });
+
+test("scheduler: a check sheet mixes question types (never a fill-in for every skill)", () => {
+  // every skill offers a fill-in (the highest exam weight) and other types: the sheet takes the least used type first
+  const L = { id: "x/1/h/mix", version: "1.0.0", lang: "ar", skills: [{ id: "S1" }, { id: "S2" }, { id: "S3" }, { id: "S4" }],
+    items: [
+      { id: "a1", skill: "S1", type: "cloze" }, { id: "a2", skill: "S1", type: "choice" }, { id: "a3", skill: "S1", type: "classify" },
+      { id: "b1", skill: "S2", type: "cloze" }, { id: "b2", skill: "S2", type: "match" },
+      { id: "c1", skill: "S3", type: "cloze" }, { id: "c2", skill: "S3", type: "truefalse" }, { id: "c3", skill: "S3", type: "fact" },
+      { id: "d1", skill: "S4", type: "cloze" }, { id: "d2", skill: "S4", type: "choice" }] };
+  const r = SLK.scheduler.sheet({ lessons: [L], events: [] }, "2026-12-10T17:00:00Z", { recipe: "check" });
+  const types = r.items.map((x) => x.type);
+  assert.equal(types.length, 4);
+  assert.equal(new Set(types).size, 4, types.join(","));
+  assert.equal(types[0], "cloze", "the first skill still gets the exam-like format");
+  // one type only: still one question per skill
+  const one = { ...L, id: "x/1/h/one", items: L.items.filter((it) => it.type === "cloze") };
+  assert.deepEqual(plain(SLK.scheduler.sheet({ lessons: [one], events: [] }, "2026-12-10T17:00:00Z", { recipe: "check" })
+    .items.map((x) => x.type)), ["cloze", "cloze", "cloze", "cloze"]);
+});

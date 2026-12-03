@@ -1,0 +1,30 @@
+[
+ {
+  "about": "crop in a box (the film)",
+  "html": "<span class=\"slk-pic\" role=\"img\" aria-label=\"أَدَواتٌ &lt;b&gt;حَجَرِيَّة&lt;/b&gt;\" style=\"position:relative;display:block;overflow:hidden;margin:0 auto;width:739.273px;height:610px\"><img src=\"sources/p21.jpg\" alt=\"\" style=\"position:absolute;display:block;max-width:none;max-height:none;margin:0;width:166.667%;height:285.714%;left:-16.667%;top:-57.143%\"></span>"
+ },
+ {
+  "about": "crop on paper (default 8cm)",
+  "html": "<span class=\"slk-pic\" role=\"img\" aria-label=\"أَدَواتٌ &lt;b&gt;حَجَرِيَّة&lt;/b&gt;\" style=\"position:relative;display:block;overflow:hidden;margin:0 auto;width:min(100%,calc(8cm * 1.212));aspect-ratio:744 / 613.9\"><img src=\"data:image/png;base64,AAAA\" alt=\"\" style=\"position:absolute;display:block;max-width:none;max-height:none;margin:0;width:166.667%;height:285.714%;left:-16.667%;top:-57.143%\"></span>"
+ },
+ {
+  "about": "crop, maxH and a class",
+  "html": "<span class=\"slk-pic sm\" role=\"img\" aria-label=\"أَدَواتٌ &lt;b&gt;حَجَرِيَّة&lt;/b&gt;\" style=\"position:relative;display:block;overflow:hidden;margin:0 auto;width:min(100%,calc(42mm * 1.212));aspect-ratio:744 / 613.9\"><img src=\"x.jpg\" alt=\"\" style=\"position:absolute;display:block;max-width:none;max-height:none;margin:0;width:166.667%;height:285.714%;left:-16.667%;top:-57.143%\"></span>"
+ },
+ {
+  "about": "whole photo with a size",
+  "html": "<span class=\"slk-pic\" role=\"img\" aria-label=\"\" style=\"position:relative;display:block;overflow:hidden;margin:0 auto;width:813.333px;height:610px\"><img src=\"p.jpg\" alt=\"\" style=\"position:absolute;display:block;max-width:none;max-height:none;margin:0;width:100%;height:100%;left:0;top:0\"></span>"
+ },
+ {
+  "about": "crop without a size: the whole photo",
+  "html": "<img class=\"slk-pic\" src=\"p.jpg\" alt=\"\" style=\"display:block;margin:0 auto;object-fit:contain;max-width:1160px;max-height:610px\">"
+ },
+ {
+  "about": "hostile url and alt",
+  "html": "<span class=\"slk-pic\" role=\"img\" aria-label=\"&quot;&gt;&lt;script&gt;x()&lt;/script&gt;\" style=\"position:relative;display:block;overflow:hidden;margin:0 auto;width:min(100%,calc(8cm * 1));aspect-ratio:10 / 10\"><img src=\"p.jpg&quot;&gt;&lt;img src=x onerror=1&gt;\" alt=\"\" style=\"position:absolute;display:block;max-width:none;max-height:none;margin:0;width:100%;height:100%;left:0%;top:0%\"></span>"
+ },
+ {
+  "about": "no url",
+  "html": ""
+ }
+]

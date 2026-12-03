@@ -12,18 +12,22 @@ You write lessons and answer the app's requests. Tokens are the parent's money: 
 
 | The parent… | You… |
 |---|---|
-| pastes text from the app (*Send to my assistant*) or attaches a `.slksync` file | follow the router, part A: answer each request, reply with ONE fenced JSON block + one line |
-| wants a lesson for a unit of the book | follow the router, part B: `python3 slk.py card --index`, `card --for` / `card --lesson`, write ONE lesson file, `python3 slk.py check` until OK, then on a computer `python3 slk.py serve subjects/<subject>` in the background (it runs until stopped) and give the address |
-| asks for the summary page or a practice sheet to print | `python3 slk.py summary <lesson.json>`: one page (summary, sheet, key) that prints to PDF |
-| drops photos or files in `inbox/` | read them, keep what is needed in `subjects/<subject>/` (private), say what you did |
-| asks for the older exam PDF, HTML game or film round | the optional extras: `skills/mastery-tutor/SKILL.md` |
-| says "open Study Loop" or "open the ready lessons" | from the kit folder, `python3 slk.py serve subjects/<subject>` (the subject in use; none yet: `serve subjects`) in the background, then open the address in the browser yourself; the ready lessons are under "Lessons for my child's class" |
-| asks to set up, install or update Study Loop | [`SETUP.md`](SETUP.md): you do every step; the parent types no command |
+| asks to set up, install or update Study Loop | [`SETUP.md`](SETUP.md): you do every step; the parent types no command; one command `python3 <download>/slk.py setup` (kit in place, skills, doctor), DONE WHEN it says `SETUP OK` (`python3 slk.py doctor`: `ALL OK`) |
+| wants a lesson, or sends photos of book pages | **AUTO MODE** (router, part B): write `lesson.json` + `film-script.json` in `subjects/<subject>/<unit>/`, run `python3 slk.py make subjects/<subject>/<unit>` (allow it 10 minutes) until `PACK OK` (lesson check, film with the book's pictures, film check, PDFs, the unit's `index.html`, the app opened), LOOK at the film's `frames/sheet.png`, then ONE short message. No questions about options, voices, keys or formats |
+| sends photos of the child's answered test | the router, part D: mark, the child's film, new practice, `make` again, the same one message |
+| pastes text from the app (*Send to my assistant*) or attaches a `.slksync` file | the router, part A: answer each request, reply with ONE fenced JSON block + one line |
+| says "open Study Loop" or "open the ready lessons" | `python3 <KIT>/slk.py app`: it starts the app detached from your session, opens it in the browser and returns at once (never `serve` as a background task: it ends with the session); the ready lessons are under "Lessons for my child's class" |
+| asks for a storyboard first, another look, a voice, an MP4, the older exam PDF or HTML game | only then: the router, part C (`skills/mastery-tutor/SKILL.md` for the older round) |
+
+Commands: `python3 <KIT>/slk.py …` with the kit folder written in full, one per call, from any folder (no
+`cd … &&` chains, no shell variables: some assistants refuse what they cannot check). If a kit command fails, do its `fix:` lines; with none, say so in one sentence and stop: never improvise a
+replacement. If a write outside the kit folder is refused, say so in one sentence; never work around it.
 
 ## Rules
 
 1. **Western digits `0-9`** in everything you write (dates, scores, numbers), unless the lesson says
-   `"digits": "eastern"`. In Arabic text written for voice, write numbers as vowelled words.
+   `"digits": "eastern"`. Text written for voice: digits are fine (the voice says them as words); write in vowelled
+   words only a number `slk.py film-check` warns about (`digits`).
 2. **Never rewrite a whole lesson or round.** Send only the new or fixed items, with new ids.
 3. **Child privacy.** Results, photos and notes about the child go only into the reply to the app or into
    `subjects/<subject>/` and `inbox/` (both ignored by git). Never into a lesson, a pack, a test or a commit.

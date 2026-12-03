@@ -34,7 +34,9 @@ import slk_voice as V  # noqa: E402
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,24}$")
 MAX_BEATS, MAX_ITEMS, INTENT_MAX, TEXT_MAX, TITLE_MAX, ITEM_WORDS_MAX = 40, 4, 200, 700, 160, 60
 OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "beats"]
-BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom"]
+BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media"]
+MAX_MEDIA = 3
+SAFE_PATH = re.compile(r"^(?![\\/])(?!.*(^|[\\/])\.\.([\\/]|$))(?!.*:)[^\x00]+$")
 CUSTOM = "custom"  # an effect name kept for beats made by hand later (creative mode): passes through untouched
 NARRATION_KEYS = ["slk", "kind", "outline", "lang", "beats"]
 NBEAT_KEYS = ["id", "text"]
@@ -67,8 +69,27 @@ Words spoken over the film: one text per beat the parent KEPT, in the kept order
 - Never a removed beat. A beat marked "too long": half as long. Answer each parent comment.
 - text: 1-4 short sentences (≤ 60 words), in the lesson's language; Arabic fully vowelled.
 - Say what the screen shows as it appears (it shows the answers step by step). Warm, simple, no names.
-- Numbers as digits (1954): the voice says them as words.
+- Digits are fine (1954): the voice says them as words; film-check warns on a number it cannot say: write that one in words.
 - Then: python3 slk.py video outline.json narration.json --lesson <lesson.json> (a film page; nothing to render)."""
+
+SCRIPT_CARD = """## script (the default film: plan and words together, no storyboard; contract section 8.13)
+Write film-script.json next to lesson.json; `python3 slk.py make <unit folder>` (or `slk.py film film-script.json`) builds it.
+{"slk":1,"kind":"script","lesson":"<lesson id>","title":"<film title>","beats":[
+ {"id":"b1","items":[],"text":"<what the voice says>"},
+ {"id":"b2","items":["a7"],"media":{"image":"sources/p21.jpg","crop":[8,12,84,40],"alt":"<what it shows>"},"text":"…"}]}
+- 6-10 beats in teaching order: title beat first (items []), every skill of the lesson, recap beat last (items []).
+- items: 0-3 lesson item ids the beat shows (slides with the answers, step by step).
+- media: the BOOK'S OWN PICTURE (a photo in sources/) wherever the book shows something (tools, engravings, a map, a
+  scene): {"image": path from the lesson folder, "crop": [x, y, w, h] = left, top, width, height in PERCENT of the photo,
+  "alt": a few words}. ALWAYS crop to the one picture, inside its frame, leaving out captions, text and watermarks
+  (read the box off the photo; a whole page is unreadable on screen). Up to 3 per beat; pictures show first, then
+  the items. Every beat must show something: items, a picture, or the title / recap.
+- text: 1-4 short sentences (<= 60 words), lesson language, Arabic fully vowelled. ONE SENTENCE PER PART, in order:
+  pictures first, then items (a beat with a picture and an item: 2 sentences, the first about the picture); the
+  screen changes part at each sentence. Digits are fine (the voice says them; film-check warns on one it cannot
+  say: write that one in words). No child's name.
+- intent (optional, one line for the parent), style / effect + params (optional, card effects): leave them out by default."""
+
 
 def _with_kit(card: str) -> str:
     """The outline card with the looks and effects film/ holds (one short line each)."""
@@ -115,7 +136,7 @@ def effects_card() -> str:
 
 
 OUTLINE_CARD = _with_kit(OUTLINE_CARD)
-CARDS = {"outline": OUTLINE_CARD, "narration": NARRATION_CARD, "effects": effects_card()}
+CARDS = {"outline": OUTLINE_CARD, "narration": NARRATION_CARD, "effects": effects_card(), "script": SCRIPT_CARD}
 
 
 def _is_obj(v: Any) -> bool:
@@ -477,6 +498,7 @@ def outline(inp: Any, lesson: Any = None, registry: Any = None, kit: Any = None)
         look: Dict[str, Any] = {}
         _beat_look(b, path, kits, res, look)
         _unknown(b, BEAT_KEYS, path, res)
+        med = beat_media(b, path, res, errs)
 
         if errs:
             reject(bid)
@@ -488,6 +510,8 @@ def outline(inp: Any, lesson: Any = None, registry: Any = None, kit: Any = None)
         for k in ("effect", "params", "custom"):
             if k in look:
                 beat[k] = look[k]
+        if med:
+            beat["media"] = med
         beats.append(beat)
         res["accepted"].append(bid)
     out["beats"] = beats
@@ -495,6 +519,39 @@ def outline(inp: Any, lesson: Any = None, registry: Any = None, kit: Any = None)
     res["outline"] = out
     res["ok"] = len(beats) > 0 and not any(e["rule"] in ("unreadable", "kind") for e in res["errors"])
     return res
+
+
+def beat_media(b: Dict[str, Any], path: str, res: Dict[str, Any], errs: List[dict]) -> List[Dict[str, Any]]:
+    """A beat's book pictures (contract §8.13): one or a list of up to 3, each checked by slk_lesson.media, the path a
+    photo next to the lesson file -> the accepted pictures as a list. Twin of beatMedia in app/core/film.js."""
+    out: List[Dict[str, Any]] = []
+    if "media" not in b or b["media"] is None:
+        return out
+    mp = _join_key(path, "media")
+    many = isinstance(b["media"], list)
+    lst = b["media"] if many else [b["media"]]
+    if len(lst) > MAX_MEDIA:
+        errs.append(_err(mp, "maxItems", "at most %d pictures in a beat" % MAX_MEDIA, "%d pictures" % len(lst),
+                         "Split this beat in two, or show fewer pictures."))
+        return out
+    for k, m in enumerate(lst):
+        pp = _join_index(mp, k) if many else mp
+        r = L.media(m, pp, res["repairs"])
+        bad = list(r["errors"])
+        img = r["value"].get("image") if isinstance(r["value"], dict) else None
+        if not bad and (not isinstance(img, str) or L.trim(img) == "" or not SAFE_PATH.match(img)):
+            bad.append(_err(_join_key(pp, "image"), "path", 'a photo next to the lesson file ("sources/p21.jpg")', _got(img),
+                            "Copy the photo into the lesson's folder (sources/) and write its path from there."))
+        if bad:
+            errs.extend(bad)
+            continue
+        out.append(r["value"])
+    return out
+
+
+def media_list(m: Any) -> List[Dict[str, Any]]:
+    lst = m if isinstance(m, list) else [m] if isinstance(m, dict) else []
+    return [x for x in lst if isinstance(x, dict) and isinstance(x.get("image"), str) and x["image"] != ""]
 
 
 def _busy(beats: List[Dict[str, Any]], res: Dict[str, Any]) -> None:
@@ -610,7 +667,7 @@ def film(o: Any, n: Any) -> List[Dict[str, Any]]:
         x: Dict[str, Any] = {"id": b["id"], "intent": b["intent"], "items": list(b.get("items") or [])}
         if b.get("component"):
             x["component"] = b["component"]
-        for k in ("effect", "params", "custom"):
+        for k in ("effect", "params", "custom", "media"):
             if k in b:
                 x[k] = json.loads(json.dumps(b[k]))
         x["text"] = nb["text"]
@@ -647,7 +704,7 @@ def plan(o: Any, lesson: Any) -> Dict[str, Any]:
         x: Dict[str, Any] = {"id": b["id"], "intent": b["intent"], "items": list(b.get("items") or [])}
         if b.get("component"):
             x["component"] = b["component"]
-        for k in ("effect", "params", "custom"):
+        for k in ("effect", "params", "custom", "media"):
             if k in b:
                 x[k] = json.loads(json.dumps(b[k]))
         x["seconds"] = s
@@ -657,10 +714,58 @@ def plan(o: Any, lesson: Any) -> Dict[str, Any]:
     return {"beats": beats, "total": total}
 
 
+_SENTENCE = re.compile(r"[^.!?؟…]+[.!?؟…]*[\"»”)]?[ ]*")
+
+
+def sentences(text: Any) -> List[str]:
+    """The narration's sentences (twin of sentences in app/core/film.js): a beat with one sentence per part changes
+    part at each sentence."""
+    s = L.trim(WS_RUN.sub(" ", text)) if isinstance(text, str) else ""
+    if not s:
+        return []
+    found = _SENTENCE.findall(s) or [s]
+    return [x for x in (L.trim(y) for y in found) if x != ""]
+
+
+def beat_parts(beat: Dict[str, Any], items: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """What a beat shows, in order (twin of parts in app/core/film.js): its pictures, then each item (an item's own
+    picture just before it), each picture once -> [{"kind": "pic", "image"} | {"kind": "item", "id"}]"""
+    out: List[Dict[str, Any]] = []
+    seen = set()
+
+    def key(m: Dict[str, Any]) -> str:
+        c = m.get("crop")
+        return m["image"] + "|" + (",".join(_js_num(x) for x in c) if isinstance(c, list) else "")
+
+    for m in media_list(beat.get("media")):
+        if key(m) not in seen:
+            seen.add(key(m))
+            out.append({"kind": "pic", "image": m["image"]})
+    for i in beat.get("items") or []:
+        it = items.get(i)
+        if not isinstance(it, dict):
+            continue
+        ms = media_list(it.get("media"))
+        if ms and key(ms[0]) not in seen:
+            seen.add(key(ms[0]))
+            out.append({"kind": "pic", "image": ms[0]["image"], "item": i})
+        out.append({"kind": "item", "id": i})
+    return out
+
+
+def _js_num(x: Any) -> str:
+    if isinstance(x, bool):
+        return "true" if x else "false"
+    if isinstance(x, float) and x.is_integer():
+        return str(int(x))
+    return str(x)
+
+
 def _mark_recap(beats: List[Dict[str, Any]]) -> None:
     """The closing beat with no items draws the recap (one line per skill), not the title card again."""
     last = beats[-1] if len(beats) > 1 else None
-    if last is not None and not last.get("items") and not last.get("component") and last.get("effect") != "custom":
+    if (last is not None and not last.get("items") and not media_list(last.get("media")) and not last.get("component")
+            and last.get("effect") != "custom"):
         last["recap"] = True
 
 
@@ -847,7 +952,18 @@ def lesson_for_page(lesson: Dict[str, Any], ids: List[str]) -> Dict[str, Any]:
         if isinstance(ref, str) and ref in by_id and ref not in keep:
             keep.add(ref)
             todo.append(ref)
+    # the closing recap draws one line per skill (its name, then its summary or its first fact): the page keeps the
+    # skills' names and summaries and each skill's first fact, else the last beat would fall back to the title card
+    for sk in lesson.get("skills") or []:
+        if not _is_obj(sk):
+            continue
+        first = next((it for it in (lesson.get("items") or []) if _is_obj(it) and it.get("skill") == sk.get("id")
+                      and it.get("type") == "fact" and isinstance(it.get("back"), str) and it["back"]), None)
+        if first is not None:
+            keep.add(first.get("id"))
     out = {k: lesson[k] for k in ("id", "version", "title", "lang", "dir", "digits") if k in lesson}
+    out["skills"] = [{k: sk[k] for k in ("id", "name", "summary") if k in sk} for sk in (lesson.get("skills") or [])
+                     if _is_obj(sk)]
     out["items"] = [it for it in (lesson.get("items") or []) if _is_obj(it) and it.get("id") in keep]
     return out
 

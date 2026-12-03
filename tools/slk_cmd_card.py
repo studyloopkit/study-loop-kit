@@ -41,10 +41,10 @@ MAX_IDS = 80
 
 # The rules common to every card, printed once: at the end of the first card's fields line.
 SHARED = ('ITEMS: {"id":"<new id>","skill":"<skill id>","type":"<card name>",…fields}; * = required, '
-          '=x = the default when left out, no type = text. Any item may add "hint" (text) and "media" {"image":"assets/…","alt":"…"}. '
-          '"prompt" (only if the fields list it): instruction in the first person, like the verb by the card name (أُصَنِّفُ, never صَنِّفْ), no answer in it. '
+          '=x = default when left out, no type = text. Any item may add "hint" (text) and "media" {"image":"sources/<photo>","crop":[x,y,w,h]}. '
+          '"prompt" (if the fields list it): instruction in the first person, like the verb by the card name (أُصَنِّفُ, never صَنِّفْ), no answer in it. '
           '`show` = how many are drawn each time: write more, so each sheet is new. '
-          'Examples are tiny: write the counts the card asks for.')
+          'Examples are tiny: write the counts asked.')
 
 LESSON_FORMAT = """LESSON FILE: one JSON object, nothing else.
 {"slk":1,"kind":"lesson","id":"dz/3ap/history/t1-d1","version":"1.0.0","title":"…","lang":"ar","dir":"rtl",
@@ -320,7 +320,7 @@ def run(args: argparse.Namespace) -> int:
             if r is None and n.strip().lower() == "film_reply":  # Stage 9: films in a reply (tools/slk_exchange.py)
                 import slk_exchange
                 extra.append(slk_exchange.FILM_REPLY)
-            elif r is None and n.strip().lower() in ("outline", "narration", "effects"):
+            elif r is None and n.strip().lower() in ("outline", "narration", "effects", "script"):
                 import slk_film
                 extra.append(slk_film.CARDS[n.strip().lower()])
             elif r is None:

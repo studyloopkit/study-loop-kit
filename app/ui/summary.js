@@ -112,7 +112,7 @@
   function prepend(target, lesson, built, opts) {
     opts = opts || {};
     var d = SLK.summary.data(lesson);
-    var blocks = SLK.summary.blocks(d, { g: opts.g || null });
+    var blocks = SLK.summary.blocks(d, { g: opts.g || null, assetUrl: opts.assetUrl || null });
     var holder = target.ownerDocument.createElement("div");
     holder.setAttribute("data-summary", "1");
     target.parentNode.insertBefore(holder, target);
@@ -297,8 +297,14 @@
     var names = Object.keys(SLK.components || {}).filter(function (n) {
       var c = SLK.components[n]; return c && c.paper && typeof c.paper.render === "function";
     });
+    // P.mode "sheet" (slk.py sheet): the sheet and its key only, recipe P.recipe ("check": the diagnostic test, one
+    // question per skill; else "review"); ?part=sheet | key (or P.part) keeps only those pages, numbered again
+    var sheetOnly = P.mode === "sheet", recipe = P.recipe === "check" ? "check" : "review";
+    var qs = "";
+    try { qs = String(root.location && root.location.search || ""); } catch (e) { qs = ""; }
+    var pm = /[?&]part=(sheet|key)\b/.exec(qs), part = pm ? pm[1] : (P.part === "sheet" || P.part === "key" ? P.part : null);
     var state = { lessons: [L], events: [], profile: {}, pending: { requests: [] } };
-    var p = SLK.scheduler.sheet(state, P.now, { recipe: "review", lesson: L.id, seed: P.seed, tzOffsetMinutes: 0, components: names });
+    var p = SLK.scheduler.sheet(state, P.now, { recipe: recipe, lesson: L.id, seed: P.seed, tzOffsetMinutes: 0, components: names });
     var variants = [];
     p.items.forEach(function (row) {
       var it = (L.items || []).filter(function (x) { return x && x.id === row.item; })[0];
@@ -308,7 +314,7 @@
       if (!SLK.paper.unprintable(v, { assetUrl: assetUrl, lesson: L })) variants.push(v);
     });
     // the sheet's number in its footer: the seed without its "pdf-" prefix (the same file prints the same sheet)
-    var built = SLK.paper.build(L, variants, { code: L.id + " · #" + String(P.seed).replace(/^pdf-/, ""), g: null, assetUrl: assetUrl });
+    var built = SLK.paper.build(L, variants, { code: L.id + " · #" + String(P.seed).replace(/^pdf-/, ""), g: null, assetUrl: assetUrl, recipe: recipe });
     var target = doc.getElementById("paper-pages");
     var bar = doc.querySelector(".paper-bar");
     if (bar && SLK.i18n) {
@@ -321,16 +327,28 @@
     var out = root.__slkSummary = { ready: false, pages: 0, summaryPages: 0, problems: [] };
     // on a phone (a file sent by message, opened on a 360 px screen) the A4 pages would be a few px tall: the summary
     // reads as on the app's screen instead, and Print still prints the A4 pages
-    if (target && target.parentNode) {
+    if (target && target.parentNode && !sheetOnly) {
       var phone = doc.createElement("div");
       phone.className = "smu-phone";
-      phone.innerHTML = SLK.summary.html(SLK.summary.data(L), { screen: true }); // escaped text only (SLK.summary)
+      phone.innerHTML = SLK.summary.html(SLK.summary.data(L), { screen: true, assetUrl: assetUrl }); // escaped text only (SLK.summary)
       if (phone.firstChild) phone.firstChild.classList.add("sm-screen");
       target.parentNode.insertBefore(phone, target);
     }
     SLK.paper.layout(target, built).then(function () {
-      return prepend(target, L, built, { g: null });
+      if (sheetOnly) return { pages: target.querySelectorAll(".p-pnum").length, summaryPages: 0 };
+      return prepend(target, L, built, { g: null, assetUrl: assetUrl });
     }).then(function (r) {
+      if (part) {
+        // only the child's pages (part=sheet) or only the parent's key (part=key), numbered again
+        Array.prototype.forEach.call(target.querySelectorAll(".page"), function (pg) {
+          var keep = part === "key" ? pg.classList.contains("page-adult") : !pg.classList.contains("page-adult") && !pg.classList.contains("page-summary");
+          if (!keep && pg.parentNode) pg.parentNode.removeChild(pg);
+        });
+        var left = target.querySelectorAll(".p-pnum");
+        Array.prototype.forEach.call(left, function (n, i) { n.textContent = SLK.digits.show((i + 1) + " / " + left.length, L.digits); });
+        r = { pages: left.length, summaryPages: 0 };
+        SLK.paper.fit(target);
+      }
       out.pages = r.pages;
       out.summaryPages = r.summaryPages;
       out.problems = built.problems.slice();

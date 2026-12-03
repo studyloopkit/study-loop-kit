@@ -239,7 +239,9 @@
   }
 
   // mode: check · second · recall · writing · reading · fact · other · easy
-  function pick(rec, mode, used, opts) {
+  // sheetTypes (a "check" sheet only): {component: times already on the sheet}; the least used type comes first, so a
+  // diagnostic mixes question types (a fill-in for every skill is a worse test than fill-in, sorting, matching, choice)
+  function pick(rec, mode, used, opts, sheetTypes) {
     var best = null, bestKey = null;
     rec.items.forEach(function (it) {
       var k = rec.lesson + "\u0000" + it.id;
@@ -256,6 +258,7 @@
       } else if (mode === "reading") key = [isFact, it.type === "do_the_verb" ? 0 : 1, rot, w, lp, it.idx];
       else if (mode === "other") key = [isFact, it.type === rec.p.wrongComp ? 1 : 0, rot, easeOf(it.type), lp, it.idx];
       else if (mode === "easy") key = [isFact, easeOf(it.type), lp, it.idx];
+      else if (sheetTypes) key = [isFact, sheetTypes[it.type] || 0, rot, w, lp, it.idx];
       else key = [isFact, rot, w, lp, it.idx];
       if (!bestKey || cmp(key, bestKey) < 0) { best = it; bestKey = key; }
     });
@@ -435,7 +438,8 @@
     return build(state, nowMs, opts, sizeOf(opts, 8));
   }
 
-  // A printed sheet. "check": every skill once (or twice, opts.perSkill 2) in exam-like formats, a diagnostic
+  // A printed sheet. "check": every skill once (or twice, opts.perSkill 2), mixing question types (the type least used
+  // on the sheet so far, then exam-like formats), a diagnostic
   // (plan rule 6). "review": what a session would pick, sized for paper (default 10 items).
   function sheet(state, now, opts) {
     opts = isObj(opts) ? opts : {};
@@ -455,14 +459,15 @@
     var size = typeof opts.size === "number" && isFinite(opts.size) ? sizeOf(opts, 40) : 60;
     var per = opts.perSkill === 2 ? 2 : 1;
     var seedBase = opts.seed !== undefined && opts.seed !== null ? String(opts.seed) : dayText(P.today);
-    var items = [], used = Object.create(null);
+    var items = [], used = Object.create(null), sheetTypes = Object.create(null);
     for (var round = 0; round < per; round++) {
       P.recs.forEach(function (rec) {
         if (items.length >= size) return;
-        var it = pick(rec, "check", used, opts);
+        var it = pick(rec, "check", used, opts, sheetTypes);
         if (!it || (round > 0 && it.type === "fact")) return;
         used[rec.lesson + "\u0000" + it.id] = true;
         rec.comps[it.type] = true;
+        sheetTypes[it.type] = (sheetTypes[it.type] || 0) + 1;
         items.push({ lesson: rec.lesson, item: it.id, seed: makeSeed(seedBase, rec.lesson, it.id),
           purpose: rec.fresh ? "first" : "check", skill: rec.skill, type: it.type, why: "diagnostic" });
       });

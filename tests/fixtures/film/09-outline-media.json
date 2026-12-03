@@ -1,0 +1,152 @@
+{
+ "about": "book pictures on beats (contract §8.13): one picture or a list, repaired (src, crop {x,y,w,h}); rejected: an unsafe path, a crop in pixels, more than 3 pictures; the last beat with a picture is not the recap; a crop number followed by a new line is not a number (both readers)",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": {
+  "slk": 1,
+  "kind": "outline",
+  "lesson": "dz/3ap/history/t1-d1",
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "العنوان",
+    "items": []
+   },
+   {
+    "id": "b2",
+    "intent": "صورة من الكتاب",
+    "items": [
+     "a7"
+    ],
+    "media": {
+     "image": "sources/p21.jpg",
+     "crop": [
+      10,
+      20,
+      60,
+      35
+     ],
+     "alt": "أدوات حجرية"
+    }
+   },
+   {
+    "id": "b3",
+    "intent": "صورتان",
+    "items": [],
+    "media": [
+     {
+      "src": "sources/p22.jpg",
+      "crop": {
+       "x": 0,
+       "y": 50,
+       "w": 100,
+       "h": 50
+      }
+     },
+     {
+      "image": "sources/p23.jpg"
+     }
+    ]
+   },
+   {
+    "id": "b4",
+    "intent": "مسار خطر",
+    "items": [],
+    "media": {
+     "image": "../secret.jpg"
+    }
+   },
+   {
+    "id": "b5",
+    "intent": "مسار مطلق",
+    "items": [],
+    "media": {
+     "image": "/etc/p.jpg"
+    }
+   },
+   {
+    "id": "b6",
+    "intent": "بكسل",
+    "items": [],
+    "media": {
+     "image": "sources/p21.jpg",
+     "crop": [
+      120,
+      300,
+      800,
+      500
+     ]
+    }
+   },
+   {
+    "id": "b7",
+    "intent": "كثير",
+    "items": [],
+    "media": [
+     {
+      "image": "a.jpg"
+     },
+     {
+      "image": "b.jpg"
+     },
+     {
+      "image": "c.jpg"
+     },
+     {
+      "image": "d.jpg"
+     }
+    ]
+   },
+   {
+    "id": "b8",
+    "intent": "رابط",
+    "items": [],
+    "media": {
+     "image": "https://example.org/p.jpg"
+    }
+   },
+   {
+    "id": "b10",
+    "intent": "سطر جديد",
+    "items": [],
+    "media": {
+     "image": "sources/p21.jpg",
+     "crop": [
+      "12\n",
+      0,
+      50,
+      50
+     ]
+    }
+   },
+   {
+    "id": "b9",
+    "intent": "الخاتمة بصورة",
+    "items": [],
+    "media": {
+     "image": "sources/p24.jpg",
+     "alt": "متحف"
+    }
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1",
+   "b2",
+   "b3",
+   "b9"
+  ],
+  "rejected": [
+   "b4",
+   "b5",
+   "b6",
+   "b7",
+   "b8",
+   "b10"
+  ],
+  "errors": [],
+  "warnings": 0
+ }
+}

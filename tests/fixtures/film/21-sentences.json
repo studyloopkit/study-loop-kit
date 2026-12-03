@@ -1,0 +1,26 @@
+{
+ "about": "the narration's sentences: a beat with one sentence per part changes part at each sentence (split); both readers cut the same",
+ "kind": "sentences",
+ "cases": [
+  "",
+  "   ",
+  "هذا مَوْقِعُ تيغَنِّيف. هذِهِ أَدَواتٌ حَجَرِيَّةٌ!  وَهذِهِ فَأْسٌ",
+  "أَيْنَ عاشَ؟ في الكُهوف… ثُمَّ في القُرى.",
+  "He said «yes.» Then: no!",
+  "C'est l'outil. «Voilà !» Et la carte.",
+  "1954 - 1962. Then.",
+  "no stop at all",
+  "a\tb\nc. d"
+ ],
+ "expect": [
+  [],
+  [],
+  ["هذا مَوْقِعُ تيغَنِّيف.", "هذِهِ أَدَواتٌ حَجَرِيَّةٌ!", "وَهذِهِ فَأْسٌ"],
+  ["أَيْنَ عاشَ؟", "في الكُهوف…", "ثُمَّ في القُرى."],
+  ["He said «yes.»", "Then: no!"],
+  ["C'est l'outil.", "«Voilà !»", "Et la carte."],
+  ["1954 - 1962.", "Then."],
+  ["no stop at all"],
+  ["a b c.", "d"]
+ ]
+}

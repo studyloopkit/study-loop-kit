@@ -2,7 +2,8 @@
  * The variant keeps the item's other fields and replaces "true" / "false" by "statements": the drawn sentences in the
  * order the child sees them, each {text, answer: true|false, fix?}. About half are true and half false (as far as
  * the lists allow; both kinds whenever `show` ≥ 2 and both exist), so guessing one answer for all never pays.
- * A text written twice is kept once (a text that is both "true" and "false" is kept as true).
+ * A text written twice is kept once (a text that is both "true" and "false" is kept as true). A true sentence that
+ * is the correction ("fix") of a drawn false one is never drawn with it (it would give the answer away).
  */
 (function (root) {
   "use strict";
@@ -29,6 +30,11 @@
     return out;
   };
 
+  // a sentence as compared for "the same words": spaces and the closing full stop do not count
+  C.norm = function (t) {
+    return String(t || "").replace(/[\s\u00a0]+/g, " ").replace(/^ | $/g, "").replace(/[.。؟?!]+$/, "").replace(/ $/, "");
+  };
+
   C.sample = function (item, rng) {
     var pool = C.pool(item);
     var show = typeof item.show === "number" && item.show >= 1 ? Math.floor(item.show) : 4;
@@ -38,7 +44,17 @@
     var k = Math.floor(want / 2) + (want % 2 ? rng.int(2) : 0);
     if (want >= 2 && yes.length && no.length) k = Math.max(1, Math.min(k, want - 1));
     k = Math.max(want - no.length, Math.min(k, yes.length));
-    var picked = rng.shuffle(rng.sample(yes, k).concat(rng.sample(no, want - k)));
+    var ys = rng.sample(yes, k), ns = rng.sample(no, want - k);
+    // a true sentence that is the correction of a drawn false one gives the answer away: swap it for another true
+    // sentence (never drawn by the rng: the same seed draws the same sheet), or leave it out
+    var fixes = Object.create(null);
+    ns.forEach(function (s) { if (typeof s.fix === "string" && s.fix) fixes[C.norm(s.fix)] = true; });
+    var clash = function (s) { return fixes[C.norm(s.text)] === true; };
+    if (ys.some(clash)) {
+      var spare = yes.filter(function (s) { return !clash(s) && !ys.some(function (y) { return y.text === s.text; }); });
+      ys = ys.map(function (s) { return clash(s) ? spare.shift() : s; }).filter(function (s) { return !!s; });
+    }
+    var picked = rng.shuffle(ys.concat(ns));
     var v = {};
     Object.keys(item).forEach(function (k) { if (k !== "true" && k !== "false") v[k] = item[k]; });
     v.statements = picked.map(function (s) { return SLK.util.clone(s); });

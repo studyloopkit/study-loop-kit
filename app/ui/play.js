@@ -148,6 +148,12 @@
       var alt = typeof m.alt === "string" ? K.digits(m.alt, ctx) : "";
       var url = ctx.assetUrl ? ctx.assetUrl(m.image) : null;
       var fig = el(doc, "figure", "play-media");
+      if (url && Array.isArray(m.crop) && K.picture) {
+        // the crop box of the book's photo (contract §8.13): SLK.kit.picture builds it from escaped values only
+        fig.className = "play-media play-media-crop";
+        fig.innerHTML = K.picture(m, url, { maxH: "38vh" });
+        return fig;
+      }
       if (url) {
         var img = doc.createElement("img");
         img.src = url;        // an address from the app (data: picture or the lesson folder), never lesson HTML

@@ -203,6 +203,10 @@
     ".fu-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
     /* render mode (MP4 export): the stage on top, the caption under it, no buttons */
     "body.fu-render{margin:0;overflow:hidden;background:#faf6ef}",
+    ".fu-sheet{display:grid;grid-template-columns:repeat(4,400px);gap:14px;padding:14px;background:#efe9df;width:max-content}",
+    ".fu-cell{margin:0;display:flex;flex-direction:column;gap:4px}.fu-cellbox{width:400px;height:225px;overflow:hidden;position:relative;border:1px solid #cfc6b8;background:#faf6ef}",
+    ".fu-cellbox .slk-stage{transform:scale(.3125);transform-origin:0 0}",
+    ".fu-cell figcaption{font:13px/1.35 system-ui,sans-serif;color:#2b2620;max-height:3.9em;overflow:hidden}",
     ".fu-render .fu-player{max-width:none;padding:0;gap:0;width:1920px;height:1080px}.fu-render .fu-stagewrap{gap:0}",
     ".fu-render .fu-player>:not(.fu-stagewrap){display:none}",
     ".fu-render .fu-player .fu-frame{width:1728px;min-width:0;margin:0 auto;border:0;border-radius:0}",
@@ -575,7 +579,11 @@
     var asking = !!(SLK.creative && opts.scenes === "ask" && SLK.creative.fingerprint(rawBeats));
     function prepBeats(run) { if (SLK.creative) beats = SLK.creative.prepare({ mode: data.mode }, rawBeats, { run: run }).beats; }
     prepBeats(!asking);
-    var lang = lang2(opts.lang || lesson.lang), ctx = F.ctx(lesson), title = data.title || lesson.title || "";
+    // book pictures (contract §8.13): data.pictures {path: address} (the film page), else opts.assetUrl (the app)
+    var pics = isObj(data.pictures) ? data.pictures : null;
+    var assetUrl = pics ? function (p) { return Object.prototype.hasOwnProperty.call(pics, p) ? pics[p] : null; }
+      : typeof opts.assetUrl === "function" ? opts.assetUrl : null;
+    var lang = lang2(opts.lang || lesson.lang), ctx = F.ctx(lesson, null, assetUrl), title = data.title || lesson.title || "";
     var lessonLang = String(lesson.lang || "ar").slice(0, 2);
     var clips = isObj(data.clips) ? data.clips : {};
     var look = SLK.film.look ? SLK.film.look(data.style) : "clean";
@@ -671,8 +679,10 @@
       if (!beats.length) return;
       var i = S.i, d = S.tl.durations[i], sec = S.sec;
       if (S.light && S.playing) sec = Math.floor(sec * 5) / 5;
-      // before the first Play the first beat stands as a poster (its still at t = 1), never an empty frame
-      var t = S.started ? Math.min(1, sec / d) : 1;
+      // before the first Play, and on a beat stepped to while paused (prev / next, its time 0), the beat stands as a
+      // poster: its first part at rest, never the empty frame of an entrance's first instant (cold runs showed
+      // captions over empty stages and a sorting scene with empty boxes, contract §8.13)
+      var t = !S.started || (!S.playing && sec <= 0) ? restT(i) : Math.min(1, sec / d);
       if (F.compose) {
         // the look and the beat's effect, in layers; the background follows the film's own clock
         paint(box._stage, F.compose(beats[i], lesson, ctx, t, { title: title, style: look, light: S.light, time: S.tl.starts[i] + Math.min(sec, d), index: i }));
@@ -688,6 +698,11 @@
       prevB.disabled = i === 0;
       nextB.disabled = i === beats.length - 1;
       voiceLine.textContent = T(lang, S.modes[i] === "clip" ? "v_clip" : S.modes[i] === "device" ? "v_device" : "v_read");
+    }
+    // the end of a beat's first part (t = 1 for a beat of one part): what a still of the beat shows
+    function restT(i) {
+      var sp = F.split ? F.split(beats[i], lesson, 0) : null;
+      return sp && sp.n > 1 ? Math.max(0, sp.cuts[1] - 0.0005) : 1;
     }
     function stopVoice() {
       try { audio.pause(); } catch (e) { /* ignore */ }
@@ -825,6 +840,17 @@
         return SLK.creativeUi ? SLK.creativeUi.settled() : undefined;
       };
       root.__ready = true;
+      // ?still=<beat id or number>[&at=0..1]: that frame, as the MP4 export draws it (slk.py film-check photographs it)
+      var sm = /[?&]still=([A-Za-z0-9_-]{1,24})/.exec(q), am = /[?&]at=([0-9.]+)/.exec(q);
+      if (sm) {
+        var si = -1;
+        beats.forEach(function (b, k) { if (b.id === sm[1]) si = k; });
+        if (si < 0 && /^[0-9]+$/.test(sm[1])) si = +sm[1] - 1;
+        if (si >= 0 && si < beats.length) {
+          var at = am ? Math.max(0, Math.min(1, +am[1])) : 1;
+          root.__seek(S.tl.starts[si] + Math.min(S.tl.durations[si] * at, S.tl.durations[si] - 0.001));
+        }
+      }
       if (opts.autoplay) play();
     }
     // clips the app keeps (opts.clip) are looked up first; then the device's voices may still be loading
@@ -851,6 +877,57 @@
 
   // ------------------------------------------------------------------ the static pages
 
+  // ?sheet=1 on a film page: every part of every beat (its pictures, then its items) at rest, small, with the beat's id
+  // and its caption's first words, on one page (slk.py film-check photographs it for the assistant to look at)
+  function contactSheet(mount, beats, P) {
+    injectCss();
+    var F = SLK.film, K = SLK.kit, lesson = P.lesson || {}, pics = isObj(P.pictures) ? P.pictures : {};
+    var ctx = F.ctx(lesson, null, function (p) { return Object.prototype.hasOwnProperty.call(pics, p) ? pics[p] : null; });
+    var look = F.look ? F.look(P.outline && P.outline.style) : "clean", title = P.title || lesson.title || "";
+    var grid = el("div", "fu-sheet fs-" + look + "-page");
+    grid.setAttribute("dir", "ltr");
+    beats.forEach(function (b, i) {
+      var sp = F.split(b, lesson, 1), n = Math.max(1, sp.n);
+      for (var k = 0; k < n; k++) {
+        // the end of part k: just before the next part starts (the last part: t = 1)
+        var t = k + 1 < n ? Math.max(0, sp.cuts[k + 1] - 0.0005) : 1;
+        var cell = el("figure", "fu-cell"), box = el("div", "fu-cellbox"), stage = el("div", "slk-stage");
+        box.appendChild(stage);
+        cell.appendChild(box);
+        var c = F.compose ? F.compose(b, lesson, ctx, t, { title: title, style: look, light: false, time: 0, index: i }) : null;
+        if (c) paint(stage, c); else stage.innerHTML = F.frame(b, lesson, ctx, t, title);
+        var cap = el("figcaption", null, (i + 1) + ". " + b.id + (n > 1 ? " (" + (k + 1) + "/" + n + ")" : "") + " — " + K.digits(F.captions(b.text)[0] || "", ctx));
+        cap.setAttribute("dir", "auto");
+        cell.appendChild(cap);
+        cell.setAttribute("data-beat", b.id);
+        cell.setAttribute("data-part", String(k + 1));
+        cell.setAttribute("data-at", String(Math.round(t * 10000) / 10000));
+        cell.setAttribute("data-kind", sp.parts[k] ? sp.parts[k].kind : (b.recap ? "recap" : "title"));
+        grid.appendChild(cell);
+      }
+    });
+    mount.appendChild(grid);
+    // what each still shows, for slk.py film-check (read with the browser's --dump-dom): its letters, its pictures and
+    // the pictures that did not load
+    var report = el("pre", "fu-sheet-report");
+    report.id = "fu-sheet-report";
+    report.hidden = true;
+    mount.appendChild(report);
+    setTimeout(function () {
+      var rows = [];
+      Array.prototype.forEach.call(grid.querySelectorAll(".fu-cell"), function (c) {
+        var st = c.querySelector(".slk-stage"), imgs = st.querySelectorAll("img"), broken = 0;
+        Array.prototype.forEach.call(imgs, function (im) { if (!im.complete || !im.naturalWidth) broken++; });
+        rows.push({ beat: c.getAttribute("data-beat"), part: +c.getAttribute("data-part"), at: +c.getAttribute("data-at"), kind: c.getAttribute("data-kind"),
+          letters: String(st.textContent || "").replace(/\s+/g, "").length, pictures: imgs.length, broken: broken });
+      });
+      report.textContent = JSON.stringify(rows);
+      root.__sheetReady = true;
+    }, 1200);
+    root.__ready = true;
+    return grid;
+  }
+
   function pageBoot() {
     var P = root.SLK_FILM_PAGE;
     if (!isObj(P) || !doc) return;
@@ -862,8 +939,9 @@
       SLK.filmUi.board = storyboard(mount, { outline: P.outline, lesson: P.lesson, title: P.title }, { lang: lang });
     } else {
       var beats = SLK.film.film(P.outline, P.narration);
+      if (/[?&]sheet=1\b/.test(q)) { SLK.filmUi.sheet = contactSheet(mount, beats, P); return; }
       SLK.filmUi.film = player(mount, { beats: beats, lesson: P.lesson, title: P.title, clips: P.clips || {}, style: P.outline && P.outline.style,
-        mode: P.outline && P.outline.mode },
+        mode: P.outline && P.outline.mode, pictures: P.pictures || null },
         { lang: lang, autoplay: /[?&]play=1\b/.test(q) });
     }
   }
@@ -949,7 +1027,8 @@
     var ov = overlay(T(lang, "film"), lang, o && o.back);
     var beats = SLK.film.film(entry.outline, entry.narration);
     ov.set(player(ov.body, { beats: beats, lesson: lesson, title: entry.outline.title, style: entry.outline.style, mode: entry.outline.mode },
-      { lang: lang, clip: appClip, scenes: scenesFor(entry.outline.beats, entry), onScenes: function (yes) { keepScenes(lessonId, yes); } }));
+      { lang: lang, clip: appClip, scenes: scenesFor(entry.outline.beats, entry), onScenes: function (yes) { keepScenes(lessonId, yes); },
+        assetUrl: SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(lesson) : null }));
   }
 
   // the parent's answer about a film's hand-made scenes, kept on this device for exactly that scene code: a film
@@ -1131,7 +1210,7 @@
     var beats = SLK.film.film(f.outline, f.narration);
     // never a creative film here (refused when kept): its scenes are not run
     ov.set(player(ov.body, { beats: beats, lesson: lesson, title: f.outline.title, style: f.outline.style },
-      { lang: lang, clip: appClip, scenes: "ask" }));
+      { lang: lang, clip: appClip, scenes: "ask", assetUrl: SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(lesson) : null }));
     return true;
   }
 

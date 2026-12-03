@@ -1,6 +1,11 @@
 ---
 name: diagnostic-pdf
-description: Builds print-ready A4 educational PDFs for the Study Loop Kit using tools/build_pdf.py, tools/mark_exam.py, and tools/validate_plan.py — covering 1-page Visual Summaries ("مُلَخَّص"), multi-page Diagnostic Exams (with two help tick boxes beside every question, Parent Guide, Skill Map, and Answer Key), and Annotated Marking Reports with optional Pillow score-badge stamping on scanned answer pages. Use whenever creating printable study sheets, diagnostic tests, or parent correction reports.
+description: >-
+  Builds the older print-ready A4 PDFs of the Study Loop Kit with tools/build_pdf.py, tools/mark_exam.py and
+  tools/validate_plan.py: a one-page visual summary (مُلَخَّص), a multi-page diagnostic exam with help tick boxes, a
+  parent guide, a skill map and an answer key, and an annotated marking report. Use only when the parent asks for
+  this older exam PDF or marking report by name. The summary and test sheets of a new lesson come from the
+  study-loop skill (`slk.py make`), so start there for lessons, homework and revision.
 ---
 
 # Diagnostic PDF, Visual Summary & Marking Reports

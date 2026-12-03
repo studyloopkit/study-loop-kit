@@ -54,7 +54,8 @@
   var ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
   var MAX_BEATS = 40, MAX_ITEMS = 4, INTENT_MAX = 200, TEXT_MAX = 700, TITLE_MAX = 160, ITEM_WORDS_MAX = 60;
   var OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "beats"];
-  var BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom"];
+  var BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media"];
+  var MAX_MEDIA = 3;
   var NARRATION_KEYS = ["slk", "kind", "outline", "lang", "beats"];
   var NBEAT_KEYS = ["id", "text"];
   var WS = " \\t\\n\\r\\v\\f\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff";
@@ -68,6 +69,13 @@
   function trim(s) { return SLK.lesson.trim(s); }
   function headCp(s, n) { var a = Array.from(s); return a.length > n ? a.slice(0, n).join("") + "…" : s; }
   function cpLen(s) { return Array.from(s).length; }
+  // at most n letters, cut at the last space before the limit (never in the middle of a word), then "…"
+  function headWords(s, n) {
+    var a = Array.from(s);
+    if (a.length <= n) return s;
+    var cut = a.slice(0, n).join(""), sp = cut.lastIndexOf(" ");
+    return (sp > n / 2 ? cut.slice(0, sp) : cut).replace(/[\s,،;؛:.\-–—]+$/, "") + "…";
+  }
   function joinKey(p, k) { return p ? p + "." + k : String(k); }
   function joinIndex(p, i) { return p + "[" + i + "]"; }
 
@@ -220,6 +228,30 @@
     return v;
   }
 
+  // a beat's book pictures (contract §8.13): one picture or a list of up to 3, each checked by SLK.lesson.media, the
+  // path a photo next to the lesson file -> the accepted pictures as a list (errors pushed to errs)
+  var SAFE_PATH = /^(?![\\/])(?!.*(^|[\\/])\.\.([\\/]|$))(?!.*:)[^\u0000]+$/;
+  function beatMedia(b, path, res, errs) {
+    var out = [];
+    if (!has(b, "media") || b.media === null) return out;
+    var mp = joinKey(path, "media"), many = Array.isArray(b.media), list = many ? b.media : [b.media];
+    if (list.length > MAX_MEDIA) {
+      errs.push(err(mp, "maxItems", "at most " + MAX_MEDIA + " pictures in a beat", list.length + " pictures", "Split this beat in two, or show fewer pictures."));
+      return out;
+    }
+    list.forEach(function (m, k) {
+      var pp = many ? joinIndex(mp, k) : mp, r = SLK.lesson.media(m, pp, res.repairs), bad = r.errors.slice();
+      var img = isObj(r.value) ? r.value.image : undefined;
+      if (!bad.length && (typeof img !== "string" || trim(img) === "" || !SAFE_PATH.test(img))) {
+        bad.push(err(joinKey(pp, "image"), "path", "a photo next to the lesson file (\"sources/p21.jpg\")", got(img),
+          "Copy the photo into the lesson's folder (sources/) and write its path from there."));
+      }
+      if (bad.length) { bad.forEach(function (e) { errs.push(e); }); return; }
+      out.push(r.value);
+    });
+    return out;
+  }
+
   // ------------------------------------------------------------------ the outline
 
   function outline(input, opts) {
@@ -359,12 +391,14 @@
       var look = {};
       beatLook(b, path, kit, res, look);
       unknownKeys(b, BEAT_KEYS, path, res);
+      var med = beatMedia(b, path, res, errs);
 
       if (errs.length) return reject(id);
       taken[id] = true;
       var beat = { id: id, intent: intent, items: list };
       if (comp) beat.component = comp;
       ["effect", "params", "custom"].forEach(function (k) { if (has(look, k)) beat[k] = look[k]; });
+      if (med.length) beat.media = med;
       beats.push(beat);
       res.accepted.push(id);
     });
@@ -464,7 +498,7 @@
       if (!b) return;
       var x = { id: b.id, intent: b.intent, items: (b.items || []).slice() };
       if (b.component) x.component = b.component;
-      ["effect", "params", "custom"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
+      ["effect", "params", "custom", "media"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
       x.text = nb.text;
       out.push(x);
     });
@@ -474,7 +508,7 @@
   // the closing beat with no items (the outline card: "end with a recap beat") draws the recap, not the title again
   function markRecap(list) {
     var last = list.length > 1 ? list[list.length - 1] : null;
-    if (last && !(last.items || []).length && !last.component && last.effect !== "custom") last.recap = true;
+    if (last && !(last.items || []).length && !mediaList(last.media).length && !last.component && last.effect !== "custom") last.recap = true;
   }
 
   // ------------------------------------------------------------------ lengths
@@ -506,7 +540,7 @@
     (isObj(o) && Array.isArray(o.beats) ? o.beats : []).forEach(function (b) {
       var s = beatSeconds(b, lesson), x = { id: b.id, intent: b.intent, items: (b.items || []).slice() };
       if (b.component) x.component = b.component;
-      ["effect", "params", "custom"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
+      ["effect", "params", "custom", "media"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
       x.seconds = s;
       total += s;
       beats.push(x);
@@ -605,6 +639,15 @@
     return res;
   }
 
+  // the narration's sentences (the cuts of captions() before short ones are joined): a beat with one sentence per
+  // part changes part at each sentence (split). Twin of sentences() in tools/slk_film.py.
+  var SENTENCE = /[^.!?؟…]+[.!?؟…]*["»”)]?\s*/g;
+  function sentences(text) {
+    var s = typeof text === "string" ? trim(text.replace(WS_RUN, " ")) : "";
+    if (!s) return [];
+    return (s.match(SENTENCE) || [s]).map(function (x) { return trim(x); }).filter(function (x) { return x !== ""; });
+  }
+
   function captionAt(chunks, t) {
     if (!chunks || !chunks.length) return "";
     var total = 0, i;
@@ -665,10 +708,10 @@
     return last;
   }
 
-  function filmCtx(lesson, lang) {
+  function filmCtx(lesson, lang, assetUrl) {
     var L = lang || (isObj(lesson) && lesson.lang) || "ar";
     var c = SLK.kit.ctx({ lang: L, dir: isObj(lesson) && lesson.dir ? lesson.dir : undefined,
-      digits: isObj(lesson) && lesson.digits === "eastern" ? "eastern" : "western" });
+      digits: isObj(lesson) && lesson.digits === "eastern" ? "eastern" : "western", assetUrl: assetUrl });
     c.film = true;
     return c;
   }
@@ -708,19 +751,74 @@
       "</div>";
   }
 
-  // a beat's time between its items: each gets a share by the words it shows (4 + its words), so a long answer stays
-  // on screen longer than a short one -> {k: the item shown at t, local: its own 0..1, n, cuts: [start of each]}
+  // a beat's book pictures (contract §8.13): its own (beat.media, one or a list), then the pictures of its items
+  // (item.media), each once -> [{kind: "pic", media, item?} | {kind: "item", id}] in the order they show: the beat's
+  // pictures first, an item's picture just before the item
+  function mediaList(m) { return (Array.isArray(m) ? m : isObj(m) ? [m] : []).filter(function (x) { return isObj(x) && typeof x.image === "string" && x.image !== ""; }); }
+  function parts(beat, lesson) {
+    var map = lessonItems(lesson), out = [], seen = Object.create(null);
+    var key = function (m) { return m.image + "|" + (Array.isArray(m.crop) ? m.crop.join(",") : ""); };
+    mediaList(beat && beat.media).forEach(function (m) { if (!seen[key(m)]) { seen[key(m)] = true; out.push({ kind: "pic", media: m }); } });
+    ((beat && beat.items) || []).forEach(function (id) {
+      var it = map[id];
+      if (!it) return;
+      var im = mediaList(it.media)[0];
+      if (im && !seen[key(im)]) { seen[key(im)] = true; out.push({ kind: "pic", media: im, item: id }); }
+      out.push({ kind: "item", id: id });
+    });
+    return out;
+  }
+  var PIC_WEIGHT = 12; // a picture stays about as long as an item that shows 8 words
+
+  // where each part starts (0..1 of the beat), from the narration when it has ONE SENTENCE PER PART (the card asks for
+  // it): part k starts with sentence k, at its share of the letters, as the captions and the voice reach it; else null
+  function sentenceCuts(text, n) {
+    var ss = sentences(text);
+    if (n < 2 || ss.length !== n) return null;
+    var all = cpLen(ss.join(" "));
+    if (!all) return null;
+    var cuts = [0];
+    for (var i = 1; i < n; i++) cuts.push(cpLen(ss.slice(0, i).join(" ") + " ") / all);
+    return cuts;
+  }
+
+  // a beat's time between its parts (pictures, then items): with one sentence per part, each part shows while its
+  // sentence is said (sentenceCuts); else each gets a share by the words it shows (4 + its words; a picture 12), so a
+  // long answer stays on screen longer than a short one -> {k: the part shown at t, local: its own 0..1, n, cuts:
+  // [start of each], list: [item id, or null for a picture], parts, synced: true when cut at the sentences}
   function split(beat, lesson, t) {
-    var map = lessonItems(lesson), list = ((beat && beat.items) || []).filter(function (id) { return map[id]; }), n = list.length;
+    var map = lessonItems(lesson), ps = parts(beat, lesson), n = ps.length;
+    var list = ps.map(function (x) { return x.kind === "item" ? x.id : null; });
     t = clamp01(+t || 0);
-    if (n <= 1) return { k: 0, local: t, n: n, cuts: [0], list: list };
-    var w = list.map(function (id) { return 4 + itemWords(map[id]); }), sum = w.reduce(function (a, b) { return a + b; }, 0);
-    var cuts = [], acc = 0;
-    w.forEach(function (x) { cuts.push(acc / sum); acc += x; });
+    if (n <= 1) return { k: 0, local: t, n: n, cuts: [0], list: list, parts: ps, synced: false };
+    var cuts = sentenceCuts(beat && beat.text, n), synced = !!cuts;
+    if (!cuts) {
+      var w = ps.map(function (x) { return x.kind === "pic" ? PIC_WEIGHT : 4 + itemWords(map[x.id]); }), sum = w.reduce(function (a, b) { return a + b; }, 0), acc = 0;
+      cuts = [];
+      w.forEach(function (x) { cuts.push(acc / sum); acc += x; });
+    }
     var k = 0;
     for (var i = 1; i < n; i++) if (t >= cuts[i]) k = i;
     var end = k + 1 < n ? cuts[k + 1] : 1;
-    return { k: k, local: k === n - 1 && t >= 1 ? 1 : clamp01((t - cuts[k]) / (end - cuts[k])), n: n, cuts: cuts, list: list };
+    return { k: k, local: k === n - 1 && t >= 1 ? 1 : clamp01((t - cuts[k]) / (end - cuts[k])), n: n, cuts: cuts, list: list, parts: ps, synced: synced };
+  }
+
+  var PIC_WORD = { ar: "مِنَ الكِتاب", fr: "Dans le livre", en: "From the book" };
+  // a book picture on the stage: the photo (its crop box) as a print on the board with a slow push-in (pure of t, at
+  // rest when t = 1), its description under it; without an address, the description in a card (never an empty frame)
+  function picSlide(m, ctx, t) {
+    var K = SLK.kit, url = ctx && typeof ctx.assetUrl === "function" ? ctx.assetUrl(m.image) : null;
+    var alt = typeof m.alt === "string" ? m.alt : "", p1 = ease(phase(t, 0, 0.18)), zoom = 1 + 0.035 * ease(phase(t, 0, 1));
+    var pic = url ? K.picture(m, url, { box: [alt ? 1100 : 1160, alt ? 540 : 610], cls: "sl-pic-img" }) : "";
+    if (!pic) {
+      return "<div class=\"sl sl-pic sl-pic-none\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
+        "<div class=\"sl-head\"" + enter(p1, 16) + ">" + K.show(pick(ctx, PIC_WORD), ctx) + "</div>" +
+        "<div class=\"sl-card sl-pic-alt\"" + enter(p1, 12) + ">" + K.show(alt || m.image, ctx) + "</div></div>";
+    }
+    return "<div class=\"sl sl-pic\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
+      "<div class=\"sl-pic-print\"" + (p1 < 1 ? " style=\"opacity:" + n3(p1) + ";transform:scale(" + n3(0.97 + 0.03 * p1) + ")\"" : "") + ">" +
+      "<div class=\"sl-pic-zoom\" style=\"transform:scale(" + n3(zoom) + ")\">" + pic + "</div></div>" +
+      (alt ? "<div class=\"sl-pic-alt\"" + enter(ease(phase(t, 0.1, 0.3)), 10) + ">" + K.show(alt, ctx) + "</div>" : "") + "</div>";
   }
 
   // the closing beat with no items: what the lesson asks the child to know, one line per skill (its name, then its
@@ -730,7 +828,7 @@
     var rows = (Array.isArray(L.skills) ? L.skills : []).filter(function (s) { return isObj(s) && typeof s.name === "string" && s.name; }).slice(0, 5).map(function (s) {
       var fact = items.filter(function (it) { return isObj(it) && it.skill === s.id && it.type === "fact" && typeof it.back === "string" && it.back; })[0];
       var line = typeof s.summary === "string" && s.summary ? s.summary : fact ? fact.front + " " + fact.back : "";
-      return { name: s.name, line: headCp(String(line).replace(WS_RUN, " "), 110) };
+      return { name: s.name, line: headWords(String(line).replace(WS_RUN, " "), 110) };
     });
     if (!rows.length) return null;
     var p = steps(t, rows.length + 1, 0.05, 0.85);
@@ -747,15 +845,18 @@
   function frame(beat, lesson, ctx, t, title) {
     t = clamp01(+t || 0);
     var sp = split(beat, lesson, t), list = sp.list, map = lessonItems(lesson);
-    if (!list.length) {
+    if (!sp.parts.length) {
       if (beat && beat.recap) { var rc = recapSlide(lesson, ctx, t, title); if (rc) return rc; }
       var main = title || (isObj(lesson) && lesson.title) || "";
       var sub = isObj(lesson) && lesson.title && lesson.title !== main ? lesson.title : "";
       return titleSlide(main, sub, ctx, t);
     }
     var n = sp.n, k = sp.k, local = sp.local;
-    var html;
-    try { html = slide(variantOf(map[list[k]], lesson), ctx, local); } catch (e) { html = paperSlide(variantOf(map[list[k]], lesson), ctx, local); }
+    var html, part = sp.parts[k];
+    if (part.kind === "pic") html = picSlide(part.media, ctx, local);
+    else {
+      try { html = slide(variantOf(map[list[k]], lesson), ctx, local); } catch (e) { html = paperSlide(variantOf(map[list[k]], lesson), ctx, local); }
+    }
     if (n > 1) {
       var dots = "";
       for (var i = 0; i < n; i++) dots += "<i class=\"" + (i === k ? "on" : i < k ? "done" : "") + "\"></i>";
@@ -790,6 +891,13 @@
     ".sl-paper-in{zoom:1.45;flex:1;min-height:0;overflow:hidden}",
     ".sl-paper-key{zoom:1.3;background:#e3f4e8;border:2px solid #17703c;border-radius:16px;padding:8px 16px}",
     ".sl-paper-key b{display:block;color:#17703c}",
+    ".sl-pic{align-items:center;justify-content:center;gap:14px;padding:30px 60px 40px}",
+    ".sl-pic-print{background:#fff;padding:12px;border-radius:6px;box-shadow:0 18px 40px rgba(60,40,10,.22),0 2px 6px rgba(60,40,10,.12);transform-origin:50% 50%}",
+    ".sl-pic-zoom{overflow:hidden;transform-origin:50% 45%}",
+    ".sl-pic-zoom .slk-pic{border-radius:2px}",
+    ".sl-pic-alt{font-size:30px;line-height:1.35;color:#4a4238;text-align:center;max-width:1100px;overflow-wrap:anywhere}",
+    ".sl-pic-none .sl-pic-alt{font-size:40px;padding:30px 40px}",
+    ".slk-light .sl-pic-print{box-shadow:none;border:2px solid #e4dccd}",
     ".sl-dots{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:10px}",
     ".sl-dots i{width:14px;height:14px;border-radius:50%;background:#ddd3c3}.sl-dots i.on{background:#0b6e60}.sl-dots i.done{background:#8fbfb5}",
     ".slk-light .slk-stage{background-image:none}.slk-light .sl-card{box-shadow:none}",
@@ -799,9 +907,9 @@
   SLK.film = {
     outline: outline, narration: narration, outlineId: outlineId, film: film,
     words: words, itemWords: itemWords, beatSeconds: beatSeconds, beatWords: beatWords, split: split, recapSlide: recapSlide, plan: plan, minutes: minutes, result: result,
-    readSeconds: readSeconds, captions: captions, captionAt: captionAt, timeline: timeline, at: at,
-    variant: variantOf, slide: slide, paperSlide: paperSlide, frame: frame, ctx: filmCtx,
+    readSeconds: readSeconds, captions: captions, captionAt: captionAt, sentences: sentences, sentenceCuts: sentenceCuts, headWords: headWords, timeline: timeline, at: at,
+    variant: variantOf, slide: slide, paperSlide: paperSlide, frame: frame, ctx: filmCtx, parts: parts, picSlide: picSlide, mediaList: mediaList,
     phase: phase, ease: ease, steps: steps, enter: enter, pick: pick, size: size, n3: n3,
-    css: CSS, LIMITS: { beats: MAX_BEATS, items: MAX_ITEMS, intent: INTENT_MAX, text: TEXT_MAX, title: TITLE_MAX }
+    css: CSS, LIMITS: { media: MAX_MEDIA, beats: MAX_BEATS, items: MAX_ITEMS, intent: INTENT_MAX, text: TEXT_MAX, title: TITLE_MAX }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -7,15 +7,25 @@ plays lessons and keeps results on the device; the parent's assistant (you) writ
 app's requests. Same instructions as [`AGENTS.md`](AGENTS.md).
 
 ## Primary entry point
-Read [`skills/study-loop/SKILL.md`](skills/study-loop/SKILL.md) first whenever the parent pastes text from the app,
-attaches a `.slksync` file, drops files in `inbox/`, or asks for a lesson. The older PDF / HTML game / film round is
-optional: [`skills/mastery-tutor/SKILL.md`](skills/mastery-tutor/SKILL.md), only when the parent asks for it.
+Read [`skills/study-loop/SKILL.md`](skills/study-loop/SKILL.md) first whenever the parent wants a lesson, sends book
+photos or photos of an answered test, pastes text from the app, attaches a `.slksync` file or drops files in `inbox/`.
+Its FIRST MATCH table routes; the default is **AUTO MODE**: from the book photos, the complete pack (lesson, film
+with the book's pictures, PDFs, the unit's page, the app) by `python3 slk.py make`, then one short message, with no
+questions about options. Storyboard, looks, MP4 and the older PDF / HTML game round
+([`skills/mastery-tutor/SKILL.md`](skills/mastery-tutor/SKILL.md)) only when the parent asks.
 
 ## Commands
+Write the kit folder in full (`python3 /Users/ana/StudyLoop/slk.py make subjects/…`), one command per call, from any
+folder: no `cd … &&` chains, no shell variables (they may be refused). A `subjects/…` path is read from the kit.
+- `python3 <download>/slk.py setup`: the whole setup in one command (the kit into ~/StudyLoop, skills, doctor) until `SETUP OK`
+- `python3 slk.py doctor [--json]`: is everything ready (setup is DONE WHEN it says `ALL OK`); each problem has a `fix`
+- `python3 slk.py app [subjects/<subject>]`: "open Study Loop": the app started detached and opened; returns at once
+- `python3 slk.py make subjects/<subject>/<unit> [--photos …]`: the whole pack after you wrote `lesson.json` + `film-script.json`
+  (the full unit path; allow it 10 minutes)
 - `python3 slk.py card --index` · `card --for <lesson.json>` · `card --lesson` · `card <names>`: what to read before writing items
 - `python3 slk.py check <lesson.json>`: run after writing a lesson; fix every line until `OK`
-- `python3 slk.py serve [dir]`: the app on 127.0.0.1, saving answers into `dir` (runs until stopped: start it in the
-  background, e.g. `serve subjects/<subject>`, and give the parent the address it prints)
+- `python3 slk.py serve [dir]`: the app on 127.0.0.1 in a terminal (runs until stopped; for the parent use `app`,
+  which never dies with your session)
 - `python3 slk.py summary <lesson.json>`: the summary + a practice sheet + its key, one page that prints to PDF
 - `python3 slk.py install [--dry-run|--copy|--project DIR|--uninstall|--check]`: the skills for Claude Code, Codex,
   Cursor and Antigravity (`~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills`)
@@ -25,7 +35,8 @@ optional: [`skills/mastery-tutor/SKILL.md`](skills/mastery-tutor/SKILL.md), only
 ## Non-negotiable conventions
 - **Digits**: Western `0-9` unless the lesson sets `"digits": "eastern"`.
 - **Never rewrite a whole lesson or round**: new or fixed items only, with new ids.
-- **Arabic TTS**: numbers in spoken Arabic as full vowelled words.
+- **Arabic TTS**: digits are fine in narration (the voice says them as words); write in full vowelled words only a
+  number `slk.py film-check` warns about (`digits`).
 - **RTL timelines**: right (oldest) to left (newest).
 - **Mastery wording**: *secure* = answered alone on fresh questions (one produced answer, or two chosen answers in
   two formats); *retained* = still alone a week later. No percentage threshold.

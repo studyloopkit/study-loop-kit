@@ -1,41 +1,61 @@
-# SETUP.md — for the assistant: set up Study Loop for a parent, then help with a lesson
+# SETUP.md — for the assistant: set up Study Loop for a parent, then make the lesson pack
 
 You are a coding assistant (Claude Code, Codex, Antigravity, Cursor…). A parent asked you to install Study Loop
 (Arabic name «حلقة المراجعة») from https://github.com/studyloopkit/study-loop-kit, or to update it. The parent is not
-technical. Do every step yourself.
+technical. Do every step yourself. The whole setup is ONE command, `slk.py setup` (step 3): **DONE WHEN it ends with
+`SETUP OK`** (its doctor says `ALL OK`). Then go on with the parent's request in AUTO MODE (step 4): book photos in,
+the complete pack out, no questions about options.
 
 ## Rules while you do it
 
-0. First check that you run on the parent's own computer. In a cloud or remote sandbox (a web or cloud task, a
-   background agent, a remote or SSH workspace; signs: Linux with no desktop (`$DISPLAY` / `$WAYLAND_DISPLAY`
-   empty), `/.dockerenv`, `SSH_CONNECTION` or `CLAUDE_CODE_REMOTE` set) the parent's browser cannot reach what you
-   install: stop and say in one sentence to send this same message in the assistant's app on their computer.
+0. Run on the parent's own computer. `slk.py setup` checks it: in a cloud or remote sandbox (a web or cloud task, a
+   background agent, an SSH workspace) the parent's browser cannot reach what you install; it stops and its `fix:`
+   says what to tell the parent (one sentence: send this same message in the assistant's app on their computer).
 1. Talk to the parent in the language of their message (Arabic, French, English…), in short plain sentences. No
    jargon: say "the Study Loop folder", "a free tool called Python", "the app in your browser".
 2. Never ask the parent to type a command, open a terminal or move files. You run the commands.
 3. Ask before you install any software or run anything that needs their password, in one plain sentence
-   (what, why, how long). If they say no, use the fallback given in that step.
-4. If your tool asks the parent to approve a command (a download, writing outside this folder, a sandbox), say
-   first in plain words what it does and why. A download fails: try once more; still failing, say the internet
-   connection seems down and offer to try later.
-5. Work in the kit folder (`KIT` below) with absolute paths: `KIT` is e.g. `$HOME/StudyLoop`, expanded, and
-   `"$KIT"` below means that path (never put `~` inside quotes: it is not expanded there). Do not change files
-   outside `KIT`, except the skills folders that `slk.py install` writes in step 5.
+   (what, why, how long). If they say no, use the fallback given in that step. Nothing else needs a question:
+   never ask about looks, voices, keys, storyboards or file formats.
+4. **Plain commands.** One command per call, with full absolute paths written out: `python3 /Users/ana/StudyLoop/slk.py
+   make subjects/history/t2-u1`. No `cd … &&` chains and no shell variables other than `$HOME` (`H=…; mv "$H/…"`):
+   some assistants refuse what they cannot check before it runs. Every kit command works from any folder, and a
+   `subjects/…` path is read from the kit folder. Never put `~` inside quotes (it is not expanded there).
+5. **Never improvise.** Run the kit's commands as written. If one fails, show the parent nothing technical: read its
+   `fix:` lines and do them; no `fix:` line, or still failing after its fix: say in one sentence what did not work,
+   quote its last output line, and stop. Never write a replacement script, never install a tool the step does not
+   name, never claim something needs a tool the kit did not ask for (a film needs no ffmpeg; PDFs need no install).
+6. **One home, one kit.** `HOME` is what the shell says: run `echo "$HOME"` once and write that absolute path in
+   every tool you use, the file-writing tools too (they may read `~` differently from the shell). `KIT` is
+   `$HOME/StudyLoop` expanded (`slk.py setup` prints it: `SETUP OK KIT=<path>`). Write only inside `KIT`, plus the
+   three skills folders that `slk.py install` writes. Never write into another home folder than `$HOME`, never under
+   `/Users/...`, `/home/...` or `C:\Users\...` paths that are not `$HOME`.
+7. **A refused write stays refused.** If your tool or its sandbox refuses a write (to `KIT`, to a skills folder,
+   anywhere), say so to the parent in one sentence and stop that step. Never work around a block: no other folder,
+   no copy elsewhere, no other tool, no sudo.
 
-## 1. Find or choose the kit folder (`KIT`)
+## 1. Get the kit (once)
 
-- You cloned or downloaded the kit just now to read this file: never download it again. If `~/StudyLoop`
-  (Windows: `%USERPROFILE%\StudyLoop`) already holds `slk.py`, use that and delete your download; else move your
-  download to `~/StudyLoop` (if that name is free) and use it.
-- Else the folder you are in holds `slk.py` and `SETUP.md`: that is `KIT`.
-- Else `~/StudyLoop` (Windows: `%USERPROFILE%\StudyLoop`) holds `slk.py`: that is `KIT`.
-- Else an earlier copy: `~/.claude/skills/study-loop` or `~/.agents/skills/study-loop` is a link (`KIT` is two
-  levels above its target), or one of them or `~/.gemini/config/skills/study-loop` holds `.study-loop-kit.json`
-  (`KIT` is its `source` minus `/skills/study-loop`). Never make a second copy (its skills would be skipped).
-- Found one and asked to update? Go to step 8.
-- Else `KIT` is `~/StudyLoop` (Windows: `%USERPROFILE%\StudyLoop`), a new folder. Do not ask where to put it.
-  It exists without `slk.py` (an unfinished download, or the parent's own folder): empty, remove it; else use
-  `~/StudyLoop-kit` and tell the parent the folder's name in one sentence.
+- You cloned or downloaded the kit just now to read this file: keep that folder (never download it again), go to
+  step 2. `slk.py setup` moves it into place.
+- Else, if `~/StudyLoop` (Windows: `%USERPROFILE%\StudyLoop`) holds `slk.py`, that is `KIT`; or an earlier copy:
+  `~/.claude/skills/study-loop` or `~/.agents/skills/study-loop` is a link (`KIT` is two levels above its target),
+  or one of them or `~/.gemini/config/skills/study-loop` holds `.study-loop-kit.json` (`KIT` is its `source` minus
+  `/skills/study-loop`). Asked to update? Step 6.
+- Else get it, straight into its place:
+  - git works (macOS: only after `xcode-select -p` succeeds; `git --version`):
+    `git clone --depth 1 https://github.com/studyloopkit/study-loop-kit "$HOME/StudyLoop"`.
+    A clone refused in the current folder is not a dead end: clone into `"$HOME/StudyLoop"` as written here.
+  - No git, macOS / Linux / Git Bash (about 15 MB):
+    `curl -fL -o "$HOME/slk-download.zip" https://github.com/studyloopkit/study-loop-kit/archive/refs/heads/main.zip`,
+    then `unzip -q "$HOME/slk-download.zip" -d "$HOME"` (no unzip: `tar -xf "$HOME/slk-download.zip" -C "$HOME"`);
+    the kit is then `$HOME/study-loop-kit-main` (setup moves it); delete the zip.
+  - No git, Windows PowerShell: `curl.exe -fL -o "$env:USERPROFILE\slk-download.zip"
+    https://github.com/studyloopkit/study-loop-kit/archive/refs/heads/main.zip`, then
+    `tar -xf "$env:USERPROFILE\slk-download.zip" -C "$env:USERPROFILE"` (both built into Windows 10 and later).
+    Older Windows: `$ProgressPreference='SilentlyContinue'` (else very slow), `Invoke-WebRequest <zip url> -OutFile
+    <zip>`, `Expand-Archive <zip> $env:USERPROFILE`.
+  - Windows: find out which shell your tool runs first (Claude Code uses Git Bash: the macOS / Linux lines work there).
 
 ## 2. Find Python 3.9 or newer (do not install anything yet)
 
@@ -45,12 +65,8 @@ technical. Do every step yourself.
 - Windows: `py -3 --version`, else `python --version` (ignore the Microsoft Store stub that prints nothing).
 - Linux: `python3 --version`.
 
-Use whichever command works as `PY` below. Missing or older than 3.9: step 3. Found: step 4.
-
-## 3. Install Python (only with the parent's OK)
-
-Say: "Study Loop needs a free tool called Python to check lessons and open the app. May I install it? It takes a
-few minutes." Then:
+Use whichever command works as `PY` below. Found: step 3. Missing or older than 3.9: say "Study Loop needs a free
+tool called Python to check lessons and open the app. May I install it? It takes a few minutes." Then:
 
 - macOS: Homebrew present (`brew --version`)? `brew install python`. Else `xcode-select --install`, and tell the
   parent: "A window opens: click Install, then wait until it says it is done." (It also brings git.) Check again.
@@ -60,82 +76,87 @@ few minutes." Then:
 - Linux: the package manager (`sudo apt install -y python3`, `sudo dnf install -y python3`…). If `sudo` asks for a
   password your tool cannot pass, tell the parent where to type it.
 
-The parent says no, or it fails: go on with step 4, skip step 5, and see "Without Python" in step 7.
+The parent says no, or it fails: see "Without Python" in step 5.
 
-## 4. Get the kit (skip if `KIT` already holds `slk.py`)
+## 3. One command: `PY <the kit folder you have>/slk.py setup`
 
-Windows: find out which shell your tool runs first (Claude Code uses Git Bash: the macOS / Linux lines work there).
+For example `python3 /Users/ana/work/study-loop-kit/slk.py setup` (the full path of the folder you cloned). It:
 
-- git works (macOS: only after `xcode-select -p` succeeds; `git --version`):
-  `git clone --depth 1 https://github.com/studyloopkit/study-loop-kit "$KIT"`
-- No git, macOS / Linux / Git Bash (about 15 MB): `T=$(mktemp -d)`, then
-  `curl -fL -o "$T/slk.zip" https://github.com/studyloopkit/study-loop-kit/archive/refs/heads/main.zip`,
-  `unzip -q "$T/slk.zip" -d "$T"` (no unzip: `tar -xf "$T/slk.zip" -C "$T"`) and
-  `mv "$T/study-loop-kit-main" "$KIT"`.
-- No git, Windows PowerShell: `$T = Join-Path $env:TEMP ("slk-" + [guid]::NewGuid()); mkdir $T`, then
-  `curl.exe -fL -o "$T\slk.zip" https://github.com/studyloopkit/study-loop-kit/archive/refs/heads/main.zip`,
-  `tar -xf "$T\slk.zip" -C $T` (both built into Windows 10 and later) and
-  `Move-Item "$T\study-loop-kit-main" "$KIT"`. Older Windows: `$ProgressPreference='SilentlyContinue'`
-  (else very slow), `Invoke-WebRequest <zip url> -OutFile "$T\slk.zip"`, `Expand-Archive "$T\slk.zip" $T`.
+1. checks this is the parent's own computer (rule 0);
+2. puts the kit in `~/StudyLoop` (it moves your download there; a kit already in `~/StudyLoop` is used as it is,
+   with the family's lessons; `~/StudyLoop` holding other files: `~/StudyLoop-kit`, and it says so);
+3. runs `PY slk.py install`: the skills in `~/.claude/skills` (Claude Code), `~/.agents/skills` (Codex, Cursor) and
+   `~/.gemini/config/skills` (Antigravity, copied). It replaces only its own entries and reports another folder
+   with the same name as `[skipped]`;
+4. runs `PY slk.py doctor`: Python, the kit's files, that `KIT` can be written, the skills where each assistant reads
+   them (and duplicates or a second kit), that the app serves, a Chromium that really prints (optional).
 
-Check: `KIT/slk.py` and `KIT/AGENTS.md` exist.
+It ends with `SETUP OK KIT=<path>`, or `SETUP NOT OK: <step>` with one `fix:` line per problem: do each fix, then
+run `PY KIT/slk.py doctor` until `ALL OK` (DONE WHEN `python3 slk.py doctor` says `ALL OK`). Lines marked `note`
+(no Chromium for PDF files, no voice key) are fine: never install anything or ask for a key because of them. A fix
+that needs a write your tool refuses: rule 7. This session needs no restart: read the files directly (step 4).
 
-## 5. Make the skills available to every assistant on this computer
+The same by hand, when `setup` cannot run: move the download to `~/StudyLoop`, then `PY KIT/slk.py install`, then
+`PY KIT/slk.py doctor`.
 
-From `KIT`: `PY slk.py install`. It links the skills into `~/.claude/skills` (Claude Code), `~/.agents/skills`
-(Codex, Cursor) and copies them into `~/.gemini/config/skills` (Antigravity). It replaces only its own entries and
-reports any other folder with the same name as `[skipped]` (leave it; exit code 1 then is not a failure).
-An assistant with no skills folder still works: opened in `KIT`, it reads `AGENTS.md` (Claude Code: `CLAUDE.md`).
-This session does not need a restart: read the files directly (step 6).
-
-Optional tools (only if the parent wants MP4 films): `PY slk.py install --check`, and mention only what is missing
-for what they asked.
+MP4 films are only for a parent who asks for one: then `PY KIT/slk.py install --check` and mention only what is
+missing.
 
 Tell the parent in one sentence that Study Loop is ready, then go on with their request.
 
-## 6. Help with the parent's goal
+## 4. The parent's goal: AUTO MODE (the default)
 
-1. Read `KIT/AGENTS.md`, then `KIT/skills/study-loop/SKILL.md`, and follow it (part B for a new lesson).
-2. Ask for the book: "Please drag the photos of the book pages into this chat (and the teacher's list if there is
-   one), or tell me which folder they are in, for example Downloads." Photos in a folder: copy them into
-   `KIT/subjects/<subject>/sources/book/`. Photos only in the chat: read them there; no copy needed.
-   Files the app saved (a `.slksync` from *Send to my assistant*): the same; the router's part A answers them.
-3. Write the lesson to `KIT/subjects/<subject>/lesson.json` (`<subject>`: a short ASCII name such as `history`),
-   run `PY slk.py check <file>` until `OK`.
+1. Read `KIT/AGENTS.md`, then `KIT/skills/study-loop/SKILL.md`, and follow its FIRST MATCH table.
+2. No book photos yet: ask for them in ONE sentence, nothing else: "Please drag the photos of the book pages into
+   this chat (and the teacher's list if there is one), or tell me which folder they are in, for example Downloads."
+3. With the photos, do router part B in one go, without asking anything: the lesson, the film with the book's own
+   pictures, the summary and the test sheet (PDF files when a Chromium browser exists), the unit's page, the app
+   opened — all by `PY KIT/slk.py make subjects/<subject>/<unit>` (the full unit path, e.g. `subjects/history/t2-u1`;
+   allow it 10 minutes) after you write the lesson and the film text. Photos pasted with no file path: ask once
+   which folder they are in; that is the only question. Checks must pass (`slk.py check`, the film check inside
+   `make`); look at `frames/sheet.png` before you say the film is ready.
+4. Then ONE short message in the parent's language: what is ready, the one next thing to do (print the test, the
+   child answers it alone, send its photos), and at most one closing line: "Want a different look, a voice, or the
+   storyboard first? Just ask." End it with the sentence for next time (step 7).
 
-## 7. Open the app for the parent
+## 5. Open the app for the parent (`make` does this; here when it cannot)
 
-- Start `PY slk.py serve subjects/<subject>` from `KIT` in the BACKGROUND (it runs until stopped). It prints
-  `Study Loop app: http://127.0.0.1:8765/app/`. "cannot listen", or 8765 already answers but its
-  `/api/lessons` does not list this lesson (an older one still runs): add `--port 0`, use the address it prints.
-- Open that address in the browser yourself: macOS `open <url>`, Windows PowerShell `Start-Process <url>`
-  (cmd: `start "" <url>`; Git Bash: `cmd //c start "" <url>`), Linux `xdg-open <url>`. Check it answers: fetch
-  `<url>` (or `http://127.0.0.1:<port>/app/api.json`).
-- Tell the parent in one or two sentences what to do, in the app's words: the lesson is under "Lessons in this
-  folder"; press "Start"; "Practice sheet" prints a sheet. Then offer the next steps of the router (film, summary
-  page, marking photos of an answered sheet). Add: the app stays open while this conversation is open; next
-  time they just say "open Study Loop" to you.
-- Your tool cannot keep a process running: open `KIT/app/index.html` in the browser instead and tell the parent to
-  press "I received a lesson" and pick `KIT/subjects/<subject>/lesson.json` (results then stay in the browser).
+- `make` starts the app and opens the unit's page itself. Later ("open Study Loop"), or when `make` says the app
+  could not start: `PY KIT/slk.py app` (one subject: `PY KIT/slk.py app subjects/<subject>`). It starts the app
+  detached from your session (it keeps running after this conversation, until the computer restarts), opens it in
+  the browser and returns at once, printing `Study Loop app: http://127.0.0.1:8765/app/`. Never start
+  `slk.py serve subjects/<subject>` as a BACKGROUND task of your tool for the parent: such tasks end with the session.
+  `serve` is for a person in a terminal (`--port 0` when 8765 is taken). It says it could not open a tab: open the
+  address yourself, macOS `open <url>`, Windows PowerShell `Start-Process <url>`, Linux `xdg-open <url>`.
+- In the app's words: the lesson is under "Lessons in this folder"; press "Start"; its "Film" button plays the film.
+  Next time they just say "open Study Loop" to you.
+- No server possible: open `KIT/app/index.html` in the browser instead (macOS `open <file>`, Windows PowerShell
+  `Start-Process <file>`, cmd `start "" <file>`, Git Bash `cmd //c start "" <file>`, Linux `xdg-open <file>`) and
+  tell the parent to press "I received a lesson" and pick the unit's `lesson.json` (results then stay in the browser).
 - Without Python: write the lesson anyway (skip `check`), open `KIT/app/index.html` as above; the app checks the
   file and offers *Copy the fix request* if something is wrong.
 
-Next time the parent opens the assistant in any folder and asks (for example "open Study Loop", "mark this
-sheet"): the `study-loop` skill starts and finds `KIT` itself (its first lines); without skills, work in `KIT` again.
-
-## 8. "Update Study Loop"
+## 6. "Update Study Loop"
 
 1. Never touch `KIT/subjects/`, `KIT/inbox/` or `KIT/.env`: they hold the family's lessons, photos and keys.
-2. `KIT/.git` exists: `git -C "$KIT" pull --ff-only`. If git refuses because kit files were changed, show the parent
-   nothing technical: say some kit files were changed and ask before you put them back (`git stash` keeps them).
-3. No `.git`: download and unzip as in step 4 into a new temporary folder `T` (do not move it), then copy it over
+2. `KIT/.git` exists: `git -C "$HOME/StudyLoop" pull --ff-only` (KIT written out). If git refuses because kit files
+   were changed, show the parent nothing technical: say some kit files were changed and ask before you put them back
+   (`git -C <KIT> stash` keeps them).
+3. No `.git`: download and unzip as in step 1 into a new folder `$HOME/slk-update` (do not move it), then copy it over
    `KIT`, keeping the family's folders: macOS / Linux
-   `rsync -a --exclude /subjects/ --exclude /inbox/ --exclude /.env "$T/study-loop-kit-main/" "$KIT/"`; Windows
-   `robocopy "$T\study-loop-kit-main" "$KIT" /E /XD "$T\study-loop-kit-main\subjects" "$T\study-loop-kit-main\inbox" /XF .env`
-   (exit codes below 8 are success).
-4. `PY slk.py install` again (it refreshes the copies). If it notes this kit's skills in `~/.cursor/skills` (an
-   older install; Cursor would list each skill twice), also run `PY slk.py install --uninstall --only cursor`.
-   Then say in one sentence that Study Loop is up to date.
+   `rsync -a --exclude /subjects/ --exclude /inbox/ --exclude /.env "$HOME/slk-update/study-loop-kit-main/" "$HOME/StudyLoop/"`;
+   Windows `robocopy <T>\study-loop-kit-main <KIT> /E /XD <T>\study-loop-kit-main\subjects <T>\study-loop-kit-main\inbox /XF .env`
+   (exit codes below 8 are success). Then delete `$HOME/slk-update`.
+4. `PY KIT/slk.py install` again (it refreshes the copies). If it notes this kit's skills in `~/.cursor/skills` (an
+   older install; Cursor would list each skill twice), also run `PY KIT/slk.py install --uninstall --only cursor`.
+   Then `PY KIT/slk.py doctor` until `ALL OK`, and say in one sentence that Study Loop is up to date.
+
+## 7. The sentence for next time
+
+End your last message of the setup with one line in the parent's language, for example: "Next time, open me in any
+folder and say: «Study Loop: here are the pages of the next lesson», or «open Study Loop»." (Arabic: «حلقة المراجعة:
+هذه صفحات الدرس التالي» ; French : « Study Loop : voici les pages de la leçon suivante ».) The `study-loop` skill
+starts by itself and finds `KIT` (its first lines); without skills, open the assistant in `KIT` again.
 
 ## Privacy (always)
 

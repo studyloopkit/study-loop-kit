@@ -340,7 +340,32 @@ def main(argv: Any = None) -> int:
     if not getattr(args, "_run", None):
         parser.print_help()
         return 2
+    _kit_relative(args)
     return int(args._run(args) or 0)
+
+
+def _kit_relative(args: argparse.Namespace) -> None:
+    """Commands run from any folder: a path given as subjects/… or inbox/… that does not exist from the current
+    folder is read from the kit folder (`python3 ~/StudyLoop/slk.py check subjects/history/t2-u1/lesson.json` works
+    without a `cd`, which some assistants refuse to chain)."""
+    if os.path.abspath(os.getcwd()) == ROOT:
+        return
+
+    def fix(v: Any) -> Any:
+        if not isinstance(v, str) or not v or os.path.isabs(v):
+            return v
+        head = v.replace("\\", "/").split("/")[0]
+        if head in ("subjects", "inbox") and not os.path.exists(v):
+            return os.path.join(ROOT, v)
+        return v
+
+    for k, v in list(vars(args).items()):
+        if k.startswith("_"):
+            continue
+        if isinstance(v, list):
+            setattr(args, k, [fix(x) for x in v])
+        else:
+            setattr(args, k, fix(v))
 
 
 if __name__ == "__main__":

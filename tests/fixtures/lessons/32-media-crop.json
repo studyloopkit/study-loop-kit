@@ -1,0 +1,290 @@
+{
+ "name": "32-media-crop",
+ "about": "book pictures: a crop box in percent repaired (src, {x,y,w,h}, '5%', a little past the edge) or rejected (pixels, too small, outside, not four numbers); a bad size dropped",
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "dz/3ap/history/t1-d1",
+  "version": "1.0.0",
+  "title": "التاريخ — الحدث والمكان والزمان",
+  "lang": "ar",
+  "dir": "rtl",
+  "digits": "western",
+  "curriculum": "dz-primary",
+  "grade": "3ap",
+  "subject": "history",
+  "unit": "t1-d1",
+  "license": "CC-BY-SA-4.0",
+  "authors": [
+   "Study Loop Kit"
+  ],
+  "reviewed_by_teacher": false,
+  "extends": null,
+  "skills": [
+   {
+    "id": "S1",
+    "name": "أنواع الأحداث",
+    "pages": "8-9",
+    "traps": [
+     "الخلط بين الشخصيّ والعائليّ"
+    ]
+   },
+   {
+    "id": "S2",
+    "name": "أحداث وطنية",
+    "pages": "10"
+   },
+   {
+    "id": "S3",
+    "name": "الزمان",
+    "pages": "11-12",
+    "teacher_wording": "أُرَتِّبُ الأحداث من الماضي إلى الحاضر"
+   }
+  ],
+  "items": [
+   {
+    "id": "m1",
+    "skill": "S1",
+    "type": "classify",
+    "media": {
+     "image": "sources/p21.jpg",
+     "crop": [
+      10,
+      20,
+      60,
+      35
+     ],
+     "alt": "أدوات"
+    },
+    "prompt": "أُصَنِّفُ",
+    "groups": {
+     "أَدَواتٌ حَجَرِيَّة": [
+      "صَنَعَها الإِنْسانُ القَديمُ مِنَ الحِجارَة",
+      "صَنَعَها الإِنْسانُ القَديمُ مِنَ الحِجارَة أَيْضًا"
+     ],
+     "غَيْرُ ذلِك": [
+      "شَيْءٌ آخَر m1",
+      "شَيْءٌ ثالِث m1"
+     ]
+    }
+   },
+   {
+    "id": "m2",
+    "skill": "S1",
+    "type": "classify",
+    "media": {
+     "src": "sources/p22.jpg",
+     "crop": {
+      "x": "5%",
+      "y": 0,
+      "w": "96",
+      "h": 50
+     }
+    },
+    "prompt": "أُصَنِّفُ",
+    "groups": {
+     "نُقوش": [
+      "رُسومٌ عَلى الصُّخور",
+      "رُسومٌ عَلى الصُّخور أَيْضًا"
+     ],
+     "غَيْرُ ذلِك": [
+      "شَيْءٌ آخَر m2",
+      "شَيْءٌ ثالِث m2"
+     ]
+    }
+   },
+   {
+    "id": "m3",
+    "skill": "S1",
+    "type": "classify",
+    "media": {
+     "image": "sources/p23.jpg",
+     "crop": [
+      120,
+      340,
+      800,
+      600
+     ]
+    },
+    "prompt": "أُصَنِّفُ",
+    "groups": {
+     "التّاسيلي": [
+      "مَنْطِقَةٌ في الجَنوب",
+      "مَنْطِقَةٌ في الجَنوب أَيْضًا"
+     ],
+     "غَيْرُ ذلِك": [
+      "شَيْءٌ آخَر m3",
+      "شَيْءٌ ثالِث m3"
+     ]
+    }
+   },
+   {
+    "id": "m4",
+    "skill": "S1",
+    "type": "classify",
+    "media": {
+     "image": "sources/p23.jpg",
+     "crop": [
+      60,
+      10,
+      70,
+      20
+     ]
+    },
+    "prompt": "أُصَنِّفُ",
+    "groups": {
+     "خَريطَة": [
+      "صورَةٌ لِلْمَكان",
+      "صورَةٌ لِلْمَكان أَيْضًا"
+     ],
+     "غَيْرُ ذلِك": [
+      "شَيْءٌ آخَر m4",
+      "شَيْءٌ ثالِث m4"
+     ]
+    }
+   },
+   {
+    "id": "m5",
+    "skill": "S1",
+    "type": "classify",
+    "media": {
+     "image": "sources/p24.jpg",
+     "crop": [
+      10,
+      10,
+      2,
+      20
+     ],
+     "size": "big"
+    },
+    "prompt": "أُصَنِّفُ",
+    "groups": {
+     "مَتْحَف": [
+      "مَكانُ الآثار",
+      "مَكانُ الآثار أَيْضًا"
+     ],
+     "غَيْرُ ذلِك": [
+      "شَيْءٌ آخَر m5",
+      "شَيْءٌ ثالِث m5"
+     ]
+    }
+   },
+   {
+    "id": "m6",
+    "skill": "S1",
+    "type": "classify",
+    "media": {
+     "image": "sources/p24.jpg",
+     "crop": [
+      1,
+      2,
+      3
+     ],
+     "size": [
+      1240,
+      1754
+     ]
+    },
+    "prompt": "أُصَنِّفُ",
+    "groups": {
+     "آثار": [
+      "مُخَلَّفاتُ الإِنْسان",
+      "مُخَلَّفاتُ الإِنْسان أَيْضًا"
+     ],
+     "غَيْرُ ذلِك": [
+      "شَيْءٌ آخَر m6",
+      "شَيْءٌ ثالِث m6"
+     ]
+    }
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "m1",
+   "m2"
+  ],
+  "rejected": [
+   "m3",
+   "m4",
+   "m5",
+   "m6"
+  ],
+  "rejected_errors": [
+   [
+    [
+     "crop",
+     "items[2].media.crop"
+    ]
+   ],
+   [
+    [
+     "crop",
+     "items[3].media.crop"
+    ]
+   ],
+   [
+    [
+     "crop",
+     "items[4].media.crop"
+    ]
+   ],
+   [
+    [
+     "crop",
+     "items[5].media.crop"
+    ]
+   ]
+  ],
+  "repairs": [
+   [
+    "renamed",
+    "items[1].media.src"
+   ],
+   [
+    "crop_list",
+    "items[1].media.crop"
+   ],
+   [
+    "crop_numbers",
+    "items[1].media.crop"
+   ],
+   [
+    "crop_edge",
+    "items[1].media.crop"
+   ],
+   [
+    "dropped",
+    "items[4].media.size"
+   ]
+  ],
+  "errors": [],
+  "warnings": [],
+  "items": {
+   "m1": {
+    "media": {
+     "image": "sources/p21.jpg",
+     "crop": [
+      10,
+      20,
+      60,
+      35
+     ],
+     "alt": "أدوات"
+    }
+   },
+   "m2": {
+    "media": {
+     "crop": [
+      5,
+      0,
+      95,
+      50
+     ],
+     "image": "sources/p22.jpg"
+    }
+   }
+  }
+ }
+}

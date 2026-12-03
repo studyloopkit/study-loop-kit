@@ -306,6 +306,63 @@
     return { path: path, rule: rule, expected: expected, got: got, fix: fix };
   }
 
+  // ------------------------------------------------------------ book pictures (contract §8.13)
+  // media = {image: "sources/p21.jpg", crop?: [x, y, w, h] in percent of the picture (left, top, width, height),
+  // alt?, size?: [W, H] px (written by slk.py make)}. Same rules and messages in tools/slk_lesson.py media().
+  // -> {value, errors}; repairs: "src" read as "image", a crop {x, y, w, h} or "12%" texts, a crop a little past
+  // the edge (up to 2) cut at it, a size that is not [W, H] dropped
+  var CROP_MIN = 5, CROP_NUM = /^[ ]*[0-9]+(\.[0-9]+)?[ ]*%?[ ]*$/;
+  function boxText(c) { return Array.isArray(c) ? "[" + c.map(function (x) { return typeof x === "number" ? U.fmtNum(x) : S.describe(x); }).join(", ") + "]" : S.describe(c); }
+  function media(m, path, repairs) {
+    var errs = [];
+    if (!U.isObject(m)) {
+      errs.push(mkErr(path, "type", "a picture {\"image\": \"sources/p21.jpg\", \"crop\": [x, y, w, h]}", S.describe(m),
+        "Write media as an object: \"image\" (the photo's path next to the lesson file) and an optional \"crop\"."));
+      return { value: m, errors: errs };
+    }
+    var v = {};
+    Object.keys(m).forEach(function (k) { v[k] = m[k]; });
+    if (!U.has(v, "image") && typeof v.src === "string") {
+      v.image = v.src;
+      delete v.src;
+      repairs.push({ kind: "renamed", path: S.joinKey(path, "src"), note: "\"src\" read as \"image\"" });
+    }
+    if (U.has(v, "crop") && v.crop !== null) {
+      var cp = S.joinKey(path, "crop"), c = v.crop;
+      if (U.isObject(c) && U.has(c, "x") && U.has(c, "y") && U.has(c, "w") && U.has(c, "h")) {
+        c = [c.x, c.y, c.w, c.h];
+        repairs.push({ kind: "crop_list", path: cp, note: "crop {x, y, w, h} written as [x, y, w, h]" });
+      }
+      if (Array.isArray(c) && c.some(function (x) { return typeof x === "string" && CROP_NUM.test(x); })) {
+        c = c.map(function (x) { return typeof x === "string" && CROP_NUM.test(x) ? parseFloat(x.replace("%", "")) : x; });
+        repairs.push({ kind: "crop_numbers", path: cp, note: "crop texts read as numbers" });
+      }
+      var fix = "Write the crop as [left, top, width, height] in percent of the photo (0-100), for example [10, 20, 60, 35]; leave it out to show the whole photo.";
+      if (!Array.isArray(c) || c.length !== 4 || !c.every(function (x) { return typeof x === "number" && isFinite(x); })) {
+        errs.push(mkErr(cp, "crop", "[x, y, w, h]: four numbers in percent of the picture", boxText(v.crop), fix));
+      } else if (c.some(function (x) { return x > 100; })) {
+        errs.push(mkErr(cp, "crop", "four numbers from 0 to 100 (percent of the picture)", boxText(c),
+          "The crop is in percent of the photo, not in pixels: x and w are pixels / the photo's width x 100, y and h pixels / its height x 100."));
+      } else if (c.some(function (x) { return x < 0; }) || c[2] < CROP_MIN || c[3] < CROP_MIN) {
+        errs.push(mkErr(cp, "crop", "x, y from 0; a width and a height of at least " + CROP_MIN + " (percent)", boxText(c), fix));
+      } else if (c[0] + c[2] > 102 || c[1] + c[3] > 102) {
+        errs.push(mkErr(cp, "crop", "a box inside the picture: x + w and y + h at most 100", boxText(c),
+          "Keep the box inside the photo: x + w <= 100 and y + h <= 100 (percent)."));
+      } else {
+        if (c[0] + c[2] > 100 || c[1] + c[3] > 100) {
+          c = [c[0], c[1], Math.min(c[2], 100 - c[0]), Math.min(c[3], 100 - c[1])];
+          repairs.push({ kind: "crop_edge", path: cp, note: "crop cut at the picture's edge" });
+        }
+        v.crop = c;
+      }
+    }
+    if (U.has(v, "size") && !(Array.isArray(v.size) && v.size.length === 2 && v.size.every(function (x) { return typeof x === "number" && Math.floor(x) === x && x > 0; }))) {
+      delete v.size;
+      repairs.push({ kind: "dropped", path: S.joinKey(path, "size"), note: "size dropped (slk.py make writes it: [width, height] in px)" });
+    }
+    return { value: v, errors: errs };
+  }
+
   // ------------------------------------------------------------ declared checks (component.json "checks")
 
   // A coarse form for "is this answer one of the options": vowel marks, accents, hamza forms, ى/ي, ة/ه, case,
@@ -691,6 +748,11 @@
             : "No components are installed; run the bundle step first."));
       }
 
+      if (U.has(it, "media") && it.media !== null) {
+        var md = media(it.media, S.joinKey(p, "media"), result.repairs);
+        it.media = md.value;
+        errs = errs.concat(md.errors);
+      }
       var key = comp ? "c:" + it.type : "";
       var sch = schemas[key] || (schemas[key] = itemSchema(comp));
       var chk = S.check(sch, it, { path: p, defaults: !!opts.defaults });
@@ -763,6 +825,7 @@
     load: load,
     parse: parse,
     fixRequest: fixRequest,
+    media: media,
     resolveType: function (name, registry) { return resolveType(name, toRegistry(registry)); },
     itemSchema: itemSchema,
     registry: toRegistry,

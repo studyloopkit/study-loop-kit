@@ -11,8 +11,11 @@ of the kit and no hidden (.name) file, at http://127.0.0.1:N/app/ and answers:
                                    The kit also ships a static app/api.json saying {"ok": false}, so a page on
                                    static hosting (GitHub Pages, http.server) gets an answer and logs no error.
     GET  /api/ping                 {"ok": true, "app": "slk", "version": …}   (same answer, kept for scripts)
-    GET  /api/lessons              {"dir": …, "lessons": [{path, id, title, version, lang}]}  lesson files under dir
+    GET  /api/lessons              {"dir": …, "root_id": …, "lessons": [{path, id, title, version, lang, film?, focus?}]}  lesson
+                                   files under dir; "film" / "focus": the film.json / focus.json (the film made for
+                                   the child) beside a lesson.json (contract §8.13)
     GET  /api/lesson?path=REL      {"path": REL, "text": "…"}  one lesson file (lesson.json or *.lesson.json) in dir
+    GET  /api/film?path=REL        {"path": REL, "text": "…"}  one film file (film.json or *.film.json) in dir
     GET  /api/asset?path=REL       one picture (png, jpg, gif, webp) inside dir, for a lesson's "media"
     POST /api/events               body {"events": [...]} (or a list). Each event keeps only the fields of contract
                                    section 5 (plus "replaces" and "note"); texts are capped (MAX_TEXT, MAX_NOTE).
@@ -85,6 +88,10 @@ def find_lessons(base: str) -> List[Dict[str, Any]]:
                 continue
             rel = os.path.relpath(full, base).replace(os.sep, "/")
             entry: Dict[str, Any] = {"path": rel}
+            # the lesson's film (slk.py film / make: film.json beside lesson.json), for the lesson's "Film" button
+            for key, name in (("film", "film.json"), ("focus", "focus.json")):
+                if f == "lesson.json" and os.path.isfile(os.path.join(dirpath, name)):
+                    entry[key] = os.path.relpath(os.path.join(dirpath, name), base).replace(os.sep, "/")
             try:
                 with open(full, encoding="utf-8") as fh:
                     data = S.loads(fh.read())
@@ -115,6 +122,15 @@ def _resolve(base: str, rel: str, ok_name: Any) -> Optional[str]:
 def resolve_lesson(base: str, rel: str) -> Optional[str]:
     """The real path of a lesson file (lesson.json or *.lesson.json) named by `rel` inside base, or None."""
     return _resolve(base, rel, is_lesson_name)
+
+
+def is_film_name(name: str) -> bool:
+    return name in ("film.json", "focus.json") or name.endswith(".film.json")
+
+
+def resolve_film(base: str, rel: str) -> Optional[str]:
+    """The real path of a film file (film.json, focus.json or *.film.json) named by `rel` inside base, or None."""
+    return _resolve(base, rel, is_film_name)
 
 
 def resolve_asset(base: str, rel: str) -> Optional[str]:
@@ -289,11 +305,11 @@ class Handler(SimpleHTTPRequestHandler):
             self.wfile.write(data)
             return None
         if path == "/api/lessons":
-            return self._json(200, {"dir": os.path.basename(os.path.realpath(base)) or base,
+            return self._json(200, {"dir": os.path.basename(os.path.realpath(base)) or base, "root_id": root_id(base),
                                     "lessons": find_lessons(base)})
-        if path == "/api/lesson":
+        if path in ("/api/lesson", "/api/film"):
             rel = (query.get("path") or [""])[0]
-            full = resolve_lesson(base, rel)
+            full = resolve_lesson(base, rel) if path == "/api/lesson" else resolve_film(base, rel)
             if full is None:
                 return self._json(404, {"error": "no lesson file with that path inside the folder"})
             try:
@@ -327,6 +343,13 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(400, {"error": "the body is not JSON"})
         answer = take_events(payload, os.path.join(self.lesson_dir, "evidence.jsonl"))
         return self._json(400 if "error" in answer else 200, answer)
+
+
+def root_id(folder: str) -> str:
+    """Which folder a server serves, without saying its path: two kits (two homes) with the same subjects/<s>/<u>
+    names are told apart (`slk.py make` and `slk.py app` reuse only a server of THIS folder)."""
+    import hashlib
+    return hashlib.sha256(os.path.realpath(folder).encode("utf-8")).hexdigest()[:16]
 
 
 def make_server(lesson_dir: str, port: int = 8765, verbose: bool = False,

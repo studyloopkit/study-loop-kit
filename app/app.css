@@ -324,6 +324,14 @@ body.dragging::after { content: ""; position: fixed; inset: 8px; border: 4px das
 .tk > span { display: flex; align-items: center; gap: 1.4mm; white-space: nowrap; }
 .tk .bx { display: inline-block; width: 3.2mm; height: 3.2mm; border: .3mm solid #5b5348; border-radius: .5mm; background: #fff; flex: none; }
 .p-body { padding-inline-start: 1mm; }
+/* a sheet whose last page would hold one question alone is poured again tighter (SLK.paper.layout) */
+.page.p-tight { font-size: 10.5pt; line-height: 1.25; padding-top: 10mm; }
+.paper-pages[lang^="ar"] .page.p-tight { font-size: 13pt; line-height: 1.25; }
+.page.p-tight .p-head { padding: 1.5mm 4mm; margin-bottom: 2.5mm; }
+.page.p-tight .p-head h1 { font-size: 15pt; margin-bottom: .5mm; }
+.page.p-tight .p-item { padding: .5mm 0 1.2mm; margin-bottom: 1.2mm; }
+.page.p-tight .p-ih { margin-bottom: .4mm; }
+.page.p-tight td, .page.p-tight th { padding-top: .5mm; padding-bottom: .5mm; }
 .p-fail { color: #9a3412; }
 .p-media { margin: 0 0 2mm; }
 .p-media img { max-width: 70mm; max-height: 50mm; }

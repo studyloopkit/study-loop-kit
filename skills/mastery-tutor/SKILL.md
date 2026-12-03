@@ -1,6 +1,10 @@
 ---
 name: mastery-tutor
-description: Optional extras of the Study Loop Kit - the older round-based pack built with Python tools (1-page summary PDF, diagnostic exam PDF with help tick boxes, marking report PDF, single-file HTML game, Prezi-style film, one-page hub). Use only when the parent asks for one of these files. For app pastes, .slksync files and new lessons, use skills/study-loop first.
+description: >-
+  Makes the optional extras of the Study Loop Kit: the older round-based pack built with Python tools
+  (one-page summary PDF, diagnostic exam PDF with help tick boxes, marking report PDF, single-file HTML game,
+  Prezi-style film, one-page hub). Use only when the parent asks for one of these files by name. For a lesson, book
+  photos, homework, revision, app pastes and .slksync files, use the study-loop skill first.
 ---
 
 # Mastery Tutor: the optional PDF / game / film round

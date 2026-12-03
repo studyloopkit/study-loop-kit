@@ -1,6 +1,10 @@
 ---
 name: interactive-study-app
-description: Builds a single-file, offline-ready, touch-friendly HTML5 interactive study mini-game from a declarative app.json spec using tools/build_app.py and tools/validate_plan.py. Supports 4 modular game modes (Sort/Classify Cards, RTL/LTR Timeline Builder, 3D Flip Spaced-Repetition Flashcards, Gamified Quiz Arena), synthesized Web Audio SFX, and a Parent Practice Report with 1-click JSON export for Round 2 remediation. Use whenever creating interactive practice games for phone, tablet, or laptop.
+description: >-
+  Builds the older single-file offline HTML5 study game of the Study Loop Kit from an app.json spec with
+  tools/build_app.py and tools/validate_plan.py (sort cards, timeline builder, flip cards, quiz arena, a parent
+  report). Use only when the parent asks for this separate HTML game by name. Lessons for the study app come from
+  the study-loop skill, so start there for a lesson, homework or revision.
 ---
 
 # Interactive Study App — Single-File Offline HTML5 Mini-Games

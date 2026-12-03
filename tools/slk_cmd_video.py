@@ -111,7 +111,7 @@ def make_voice(args: argparse.Namespace, lines: List[Dict[str, Any]], adir: str)
     print("Narration: %d beats, %d already have a clip, %d to make (%d request(s))." % (len(lines), len(lines) - len(todo), len(todo), reqs))
     if args.dry_run or not todo:
         return 0
-    keys = CV.keys_from(CV.read_env(args.env))
+    keys = CV.keys_from(CV.read_env(args.env, environ=not getattr(args, "file_only", False)))
     if not keys:
         print("NOT OK: no key. Set GEMINI_API_KEY, or pass --env FILE.")
         return 1
@@ -130,14 +130,35 @@ def make_voice(args: argparse.Namespace, lines: List[Dict[str, Any]], adir: str)
         except OSError as exc:
             return {"ok": False, "code": "quota" if getattr(exc, "errno", 0) == 28 else "denied"}
 
+    budget = getattr(args, "budget_s", None)
+    deadline = time.monotonic() + budget if budget else None
+
+    class _OutOfTime(Exception):
+        pass
+
+    def sleep(sec: float) -> None:
+        # a time budget (slk.py make): no new wait or request once it is spent
+        if deadline is not None and time.monotonic() + sec > deadline:
+            raise _OutOfTime()
+        time.sleep(sec)
+
     res = None
+    late = False
     for i, key in enumerate(keys):
-        res = V.make_clips(todo, args.voice, have, save, CV.poster(key), time.sleep, gap_ms=22000, batch=5,
-                           max_requests=args.max_requests)
+        try:
+            res = V.make_clips(todo, args.voice, have, save, CV.poster(key), sleep, gap_ms=22000, batch=5,
+                               max_requests=args.max_requests)
+        except _OutOfTime:
+            late = True
+            break
         if res["stop"] != "daily" or i == len(keys) - 1:
             break
-    stop = res["stop"] if res else None
     ready = len([l for l in lines if CV.present(adir, l)])
+    if late:
+        print("Voice: %d of %d beats recorded in the time allowed (%d s); the device voice reads the others. "
+              "Run make again later to record the rest." % (ready, len(lines), int(budget)))
+        return 3 if ready < len(lines) else 0
+    stop = res["stop"] if res else None
     print(CV.WORDS[stop].format(n=ready, m=len(lines)) if stop in CV.WORDS else "%d of %d ready." % (ready, len(lines)))
     return 0 if stop in (None, "daily", "budget") else 1
 

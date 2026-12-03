@@ -978,6 +978,63 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     return { path: path, rule: rule, expected: expected, got: got, fix: fix };
   }
 
+  // ------------------------------------------------------------ book pictures (contract §8.13)
+  // media = {image: "sources/p21.jpg", crop?: [x, y, w, h] in percent of the picture (left, top, width, height),
+  // alt?, size?: [W, H] px (written by slk.py make)}. Same rules and messages in tools/slk_lesson.py media().
+  // -> {value, errors}; repairs: "src" read as "image", a crop {x, y, w, h} or "12%" texts, a crop a little past
+  // the edge (up to 2) cut at it, a size that is not [W, H] dropped
+  var CROP_MIN = 5, CROP_NUM = /^[ ]*[0-9]+(\.[0-9]+)?[ ]*%?[ ]*$/;
+  function boxText(c) { return Array.isArray(c) ? "[" + c.map(function (x) { return typeof x === "number" ? U.fmtNum(x) : S.describe(x); }).join(", ") + "]" : S.describe(c); }
+  function media(m, path, repairs) {
+    var errs = [];
+    if (!U.isObject(m)) {
+      errs.push(mkErr(path, "type", "a picture {\"image\": \"sources/p21.jpg\", \"crop\": [x, y, w, h]}", S.describe(m),
+        "Write media as an object: \"image\" (the photo's path next to the lesson file) and an optional \"crop\"."));
+      return { value: m, errors: errs };
+    }
+    var v = {};
+    Object.keys(m).forEach(function (k) { v[k] = m[k]; });
+    if (!U.has(v, "image") && typeof v.src === "string") {
+      v.image = v.src;
+      delete v.src;
+      repairs.push({ kind: "renamed", path: S.joinKey(path, "src"), note: "\"src\" read as \"image\"" });
+    }
+    if (U.has(v, "crop") && v.crop !== null) {
+      var cp = S.joinKey(path, "crop"), c = v.crop;
+      if (U.isObject(c) && U.has(c, "x") && U.has(c, "y") && U.has(c, "w") && U.has(c, "h")) {
+        c = [c.x, c.y, c.w, c.h];
+        repairs.push({ kind: "crop_list", path: cp, note: "crop {x, y, w, h} written as [x, y, w, h]" });
+      }
+      if (Array.isArray(c) && c.some(function (x) { return typeof x === "string" && CROP_NUM.test(x); })) {
+        c = c.map(function (x) { return typeof x === "string" && CROP_NUM.test(x) ? parseFloat(x.replace("%", "")) : x; });
+        repairs.push({ kind: "crop_numbers", path: cp, note: "crop texts read as numbers" });
+      }
+      var fix = "Write the crop as [left, top, width, height] in percent of the photo (0-100), for example [10, 20, 60, 35]; leave it out to show the whole photo.";
+      if (!Array.isArray(c) || c.length !== 4 || !c.every(function (x) { return typeof x === "number" && isFinite(x); })) {
+        errs.push(mkErr(cp, "crop", "[x, y, w, h]: four numbers in percent of the picture", boxText(v.crop), fix));
+      } else if (c.some(function (x) { return x > 100; })) {
+        errs.push(mkErr(cp, "crop", "four numbers from 0 to 100 (percent of the picture)", boxText(c),
+          "The crop is in percent of the photo, not in pixels: x and w are pixels / the photo's width x 100, y and h pixels / its height x 100."));
+      } else if (c.some(function (x) { return x < 0; }) || c[2] < CROP_MIN || c[3] < CROP_MIN) {
+        errs.push(mkErr(cp, "crop", "x, y from 0; a width and a height of at least " + CROP_MIN + " (percent)", boxText(c), fix));
+      } else if (c[0] + c[2] > 102 || c[1] + c[3] > 102) {
+        errs.push(mkErr(cp, "crop", "a box inside the picture: x + w and y + h at most 100", boxText(c),
+          "Keep the box inside the photo: x + w <= 100 and y + h <= 100 (percent)."));
+      } else {
+        if (c[0] + c[2] > 100 || c[1] + c[3] > 100) {
+          c = [c[0], c[1], Math.min(c[2], 100 - c[0]), Math.min(c[3], 100 - c[1])];
+          repairs.push({ kind: "crop_edge", path: cp, note: "crop cut at the picture's edge" });
+        }
+        v.crop = c;
+      }
+    }
+    if (U.has(v, "size") && !(Array.isArray(v.size) && v.size.length === 2 && v.size.every(function (x) { return typeof x === "number" && Math.floor(x) === x && x > 0; }))) {
+      delete v.size;
+      repairs.push({ kind: "dropped", path: S.joinKey(path, "size"), note: "size dropped (slk.py make writes it: [width, height] in px)" });
+    }
+    return { value: v, errors: errs };
+  }
+
   // ------------------------------------------------------------ declared checks (component.json "checks")
 
   // A coarse form for "is this answer one of the options": vowel marks, accents, hamza forms, ى/ي, ة/ه, case,
@@ -1363,6 +1420,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
             : "No components are installed; run the bundle step first."));
       }
 
+      if (U.has(it, "media") && it.media !== null) {
+        var md = media(it.media, S.joinKey(p, "media"), result.repairs);
+        it.media = md.value;
+        errs = errs.concat(md.errors);
+      }
       var key = comp ? "c:" + it.type : "";
       var sch = schemas[key] || (schemas[key] = itemSchema(comp));
       var chk = S.check(sch, it, { path: p, defaults: !!opts.defaults });
@@ -1435,6 +1497,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     load: load,
     parse: parse,
     fixRequest: fixRequest,
+    media: media,
     resolveType: function (name, registry) { return resolveType(name, toRegistry(registry)); },
     itemSchema: itemSchema,
     registry: toRegistry,
@@ -1642,6 +1705,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
  * SLK.kit.check(item, path, lesson?)  the loader's extra check (SLK.lesson.load opts.check): asks the component itself,
  *                                by drawing one variant; a variant with "problem" makes the item rejected, so the
  *                                fix request lists it ("37 of 40 ready") instead of the child meeting a skipped item
+ * SLK.kit.picture(media, url, opts?)  a book picture as HTML (contract §8.13): the whole photo, or only its crop box
+ *                                ([x, y, w, h] in percent) drawn by CSS: a box with the crop's own proportions
+ *                                (media.size = [W, H] px, written by slk.py make) and the photo moved inside it;
+ *                                no size -> the whole photo. opts: {box: [w, h] px (fitted inside: the film), maxH: a
+ *                                CSS length (default "8cm": the sheets, the app), cls}. Inline styles only: it needs no
+ *                                stylesheet. "" without a url.
  * SLK.kit.lessonKey(lesson)      the lesson id for answer records; a lesson without a usable id gets a stable
  *                                stand-in "local/untitled/<hash of the title>", so answers are still saved
  *                                (an id that breaks the id pattern is kept as written; the loader lists it)
@@ -1726,8 +1795,42 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     return "local/untitled/" + h.toString(36);
   }
 
+
+  // ---------------------------------------------------------------- a book picture with its crop box (§8.13)
+  function num(x) { var v = Math.round(x * 1000) / 1000; return String(v === 0 ? 0 : v); }
+  function goodCrop(c) {
+    return Array.isArray(c) && c.length === 4 && c.every(function (x) { return typeof x === "number" && isFinite(x) && x >= 0 && x <= 100; }) &&
+      c[2] > 0 && c[3] > 0 ? c : null;
+  }
+  function goodSize(z) { return Array.isArray(z) && z.length === 2 && z[0] > 0 && z[1] > 0 && isFinite(z[0]) && isFinite(z[1]) ? z : null; }
+  function picture(m, url, opts) {
+    opts = opts || {};
+    if (!m || typeof m !== "object" || !url) return "";
+    var alt = typeof m.alt === "string" ? esc(m.alt) : "", c = goodCrop(m.crop), z = goodSize(m.size), cls = "slk-pic" + (opts.cls ? " " + opts.cls : "");
+    // the part shown, in px of the photo (the whole photo without a crop); its proportions decide the box
+    var pw = z ? (c ? c[2] / 100 * z[0] : z[0]) : 0, ph = z ? (c ? c[3] / 100 * z[1] : z[1]) : 0;
+    var box = Array.isArray(opts.box) ? opts.box : null, maxH = typeof opts.maxH === "string" ? opts.maxH : "8cm";
+    var outer;
+    if (pw > 0 && ph > 0) {
+      if (box) {
+        var k = Math.min(box[0] / pw, box[1] / ph);
+        outer = "width:" + num(pw * k) + "px;height:" + num(ph * k) + "px";
+      } else outer = "width:min(100%,calc(" + maxH + " * " + num(pw / ph) + "));aspect-ratio:" + num(pw) + " / " + num(ph);
+    } else {
+      // no size known: the whole photo, as large as the box allows
+      var full = box ? "max-width:" + num(box[0]) + "px;max-height:" + num(box[1]) + "px" : "max-width:100%;max-height:" + maxH;
+      return "<img class=\"" + cls + "\" src=\"" + esc(url) + "\" alt=\"" + alt + "\" style=\"display:block;margin:0 auto;object-fit:contain;" + full + "\">";
+    }
+    var inner = c && z
+      ? "position:absolute;display:block;max-width:none;max-height:none;margin:0;width:" + num(10000 / c[2]) + "%;height:" + num(10000 / c[3]) +
+        "%;left:" + num(-c[0] / c[2] * 100) + "%;top:" + num(-c[1] / c[3] * 100) + "%"
+      : "position:absolute;display:block;max-width:none;max-height:none;margin:0;width:100%;height:100%;left:0;top:0";
+    return "<span class=\"" + cls + "\" role=\"img\" aria-label=\"" + alt + "\" style=\"position:relative;display:block;overflow:hidden;margin:0 auto;" + outer + "\">" +
+      "<img src=\"" + esc(url) + "\" alt=\"\" style=\"" + inner + "\"></span>";
+  }
+
   SLK.kit = { esc: esc, digits: digits, show: function (s, c) { return esc(digits(s, c)); },
-    seed: seed, variant: variant, ctx: ctx, spec: spec, check: check, lessonKey: lessonKey };
+    seed: seed, variant: variant, ctx: ctx, spec: spec, check: check, lessonKey: lessonKey, picture: picture };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
 <script>/* app/core/voice.js */
@@ -2842,7 +2945,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   var ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
   var MAX_BEATS = 40, MAX_ITEMS = 4, INTENT_MAX = 200, TEXT_MAX = 700, TITLE_MAX = 160, ITEM_WORDS_MAX = 60;
   var OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "beats"];
-  var BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom"];
+  var BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media"];
+  var MAX_MEDIA = 3;
   var NARRATION_KEYS = ["slk", "kind", "outline", "lang", "beats"];
   var NBEAT_KEYS = ["id", "text"];
   var WS = " \\t\\n\\r\\v\\f\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff";
@@ -2856,6 +2960,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   function trim(s) { return SLK.lesson.trim(s); }
   function headCp(s, n) { var a = Array.from(s); return a.length > n ? a.slice(0, n).join("") + "…" : s; }
   function cpLen(s) { return Array.from(s).length; }
+  // at most n letters, cut at the last space before the limit (never in the middle of a word), then "…"
+  function headWords(s, n) {
+    var a = Array.from(s);
+    if (a.length <= n) return s;
+    var cut = a.slice(0, n).join(""), sp = cut.lastIndexOf(" ");
+    return (sp > n / 2 ? cut.slice(0, sp) : cut).replace(/[\s,،;؛:.\-–—]+$/, "") + "…";
+  }
   function joinKey(p, k) { return p ? p + "." + k : String(k); }
   function joinIndex(p, i) { return p + "[" + i + "]"; }
 
@@ -3008,6 +3119,30 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     return v;
   }
 
+  // a beat's book pictures (contract §8.13): one picture or a list of up to 3, each checked by SLK.lesson.media, the
+  // path a photo next to the lesson file -> the accepted pictures as a list (errors pushed to errs)
+  var SAFE_PATH = /^(?![\\/])(?!.*(^|[\\/])\.\.([\\/]|$))(?!.*:)[^\u0000]+$/;
+  function beatMedia(b, path, res, errs) {
+    var out = [];
+    if (!has(b, "media") || b.media === null) return out;
+    var mp = joinKey(path, "media"), many = Array.isArray(b.media), list = many ? b.media : [b.media];
+    if (list.length > MAX_MEDIA) {
+      errs.push(err(mp, "maxItems", "at most " + MAX_MEDIA + " pictures in a beat", list.length + " pictures", "Split this beat in two, or show fewer pictures."));
+      return out;
+    }
+    list.forEach(function (m, k) {
+      var pp = many ? joinIndex(mp, k) : mp, r = SLK.lesson.media(m, pp, res.repairs), bad = r.errors.slice();
+      var img = isObj(r.value) ? r.value.image : undefined;
+      if (!bad.length && (typeof img !== "string" || trim(img) === "" || !SAFE_PATH.test(img))) {
+        bad.push(err(joinKey(pp, "image"), "path", "a photo next to the lesson file (\"sources/p21.jpg\")", got(img),
+          "Copy the photo into the lesson's folder (sources/) and write its path from there."));
+      }
+      if (bad.length) { bad.forEach(function (e) { errs.push(e); }); return; }
+      out.push(r.value);
+    });
+    return out;
+  }
+
   // ------------------------------------------------------------------ the outline
 
   function outline(input, opts) {
@@ -3147,12 +3282,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       var look = {};
       beatLook(b, path, kit, res, look);
       unknownKeys(b, BEAT_KEYS, path, res);
+      var med = beatMedia(b, path, res, errs);
 
       if (errs.length) return reject(id);
       taken[id] = true;
       var beat = { id: id, intent: intent, items: list };
       if (comp) beat.component = comp;
       ["effect", "params", "custom"].forEach(function (k) { if (has(look, k)) beat[k] = look[k]; });
+      if (med.length) beat.media = med;
       beats.push(beat);
       res.accepted.push(id);
     });
@@ -3252,7 +3389,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       if (!b) return;
       var x = { id: b.id, intent: b.intent, items: (b.items || []).slice() };
       if (b.component) x.component = b.component;
-      ["effect", "params", "custom"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
+      ["effect", "params", "custom", "media"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
       x.text = nb.text;
       out.push(x);
     });
@@ -3262,7 +3399,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   // the closing beat with no items (the outline card: "end with a recap beat") draws the recap, not the title again
   function markRecap(list) {
     var last = list.length > 1 ? list[list.length - 1] : null;
-    if (last && !(last.items || []).length && !last.component && last.effect !== "custom") last.recap = true;
+    if (last && !(last.items || []).length && !mediaList(last.media).length && !last.component && last.effect !== "custom") last.recap = true;
   }
 
   // ------------------------------------------------------------------ lengths
@@ -3294,7 +3431,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     (isObj(o) && Array.isArray(o.beats) ? o.beats : []).forEach(function (b) {
       var s = beatSeconds(b, lesson), x = { id: b.id, intent: b.intent, items: (b.items || []).slice() };
       if (b.component) x.component = b.component;
-      ["effect", "params", "custom"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
+      ["effect", "params", "custom", "media"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
       x.seconds = s;
       total += s;
       beats.push(x);
@@ -3393,6 +3530,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     return res;
   }
 
+  // the narration's sentences (the cuts of captions() before short ones are joined): a beat with one sentence per
+  // part changes part at each sentence (split). Twin of sentences() in tools/slk_film.py.
+  var SENTENCE = /[^.!?؟…]+[.!?؟…]*["»”)]?\s*/g;
+  function sentences(text) {
+    var s = typeof text === "string" ? trim(text.replace(WS_RUN, " ")) : "";
+    if (!s) return [];
+    return (s.match(SENTENCE) || [s]).map(function (x) { return trim(x); }).filter(function (x) { return x !== ""; });
+  }
+
   function captionAt(chunks, t) {
     if (!chunks || !chunks.length) return "";
     var total = 0, i;
@@ -3453,10 +3599,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     return last;
   }
 
-  function filmCtx(lesson, lang) {
+  function filmCtx(lesson, lang, assetUrl) {
     var L = lang || (isObj(lesson) && lesson.lang) || "ar";
     var c = SLK.kit.ctx({ lang: L, dir: isObj(lesson) && lesson.dir ? lesson.dir : undefined,
-      digits: isObj(lesson) && lesson.digits === "eastern" ? "eastern" : "western" });
+      digits: isObj(lesson) && lesson.digits === "eastern" ? "eastern" : "western", assetUrl: assetUrl });
     c.film = true;
     return c;
   }
@@ -3496,19 +3642,74 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       "</div>";
   }
 
-  // a beat's time between its items: each gets a share by the words it shows (4 + its words), so a long answer stays
-  // on screen longer than a short one -> {k: the item shown at t, local: its own 0..1, n, cuts: [start of each]}
+  // a beat's book pictures (contract §8.13): its own (beat.media, one or a list), then the pictures of its items
+  // (item.media), each once -> [{kind: "pic", media, item?} | {kind: "item", id}] in the order they show: the beat's
+  // pictures first, an item's picture just before the item
+  function mediaList(m) { return (Array.isArray(m) ? m : isObj(m) ? [m] : []).filter(function (x) { return isObj(x) && typeof x.image === "string" && x.image !== ""; }); }
+  function parts(beat, lesson) {
+    var map = lessonItems(lesson), out = [], seen = Object.create(null);
+    var key = function (m) { return m.image + "|" + (Array.isArray(m.crop) ? m.crop.join(",") : ""); };
+    mediaList(beat && beat.media).forEach(function (m) { if (!seen[key(m)]) { seen[key(m)] = true; out.push({ kind: "pic", media: m }); } });
+    ((beat && beat.items) || []).forEach(function (id) {
+      var it = map[id];
+      if (!it) return;
+      var im = mediaList(it.media)[0];
+      if (im && !seen[key(im)]) { seen[key(im)] = true; out.push({ kind: "pic", media: im, item: id }); }
+      out.push({ kind: "item", id: id });
+    });
+    return out;
+  }
+  var PIC_WEIGHT = 12; // a picture stays about as long as an item that shows 8 words
+
+  // where each part starts (0..1 of the beat), from the narration when it has ONE SENTENCE PER PART (the card asks for
+  // it): part k starts with sentence k, at its share of the letters, as the captions and the voice reach it; else null
+  function sentenceCuts(text, n) {
+    var ss = sentences(text);
+    if (n < 2 || ss.length !== n) return null;
+    var all = cpLen(ss.join(" "));
+    if (!all) return null;
+    var cuts = [0];
+    for (var i = 1; i < n; i++) cuts.push(cpLen(ss.slice(0, i).join(" ") + " ") / all);
+    return cuts;
+  }
+
+  // a beat's time between its parts (pictures, then items): with one sentence per part, each part shows while its
+  // sentence is said (sentenceCuts); else each gets a share by the words it shows (4 + its words; a picture 12), so a
+  // long answer stays on screen longer than a short one -> {k: the part shown at t, local: its own 0..1, n, cuts:
+  // [start of each], list: [item id, or null for a picture], parts, synced: true when cut at the sentences}
   function split(beat, lesson, t) {
-    var map = lessonItems(lesson), list = ((beat && beat.items) || []).filter(function (id) { return map[id]; }), n = list.length;
+    var map = lessonItems(lesson), ps = parts(beat, lesson), n = ps.length;
+    var list = ps.map(function (x) { return x.kind === "item" ? x.id : null; });
     t = clamp01(+t || 0);
-    if (n <= 1) return { k: 0, local: t, n: n, cuts: [0], list: list };
-    var w = list.map(function (id) { return 4 + itemWords(map[id]); }), sum = w.reduce(function (a, b) { return a + b; }, 0);
-    var cuts = [], acc = 0;
-    w.forEach(function (x) { cuts.push(acc / sum); acc += x; });
+    if (n <= 1) return { k: 0, local: t, n: n, cuts: [0], list: list, parts: ps, synced: false };
+    var cuts = sentenceCuts(beat && beat.text, n), synced = !!cuts;
+    if (!cuts) {
+      var w = ps.map(function (x) { return x.kind === "pic" ? PIC_WEIGHT : 4 + itemWords(map[x.id]); }), sum = w.reduce(function (a, b) { return a + b; }, 0), acc = 0;
+      cuts = [];
+      w.forEach(function (x) { cuts.push(acc / sum); acc += x; });
+    }
     var k = 0;
     for (var i = 1; i < n; i++) if (t >= cuts[i]) k = i;
     var end = k + 1 < n ? cuts[k + 1] : 1;
-    return { k: k, local: k === n - 1 && t >= 1 ? 1 : clamp01((t - cuts[k]) / (end - cuts[k])), n: n, cuts: cuts, list: list };
+    return { k: k, local: k === n - 1 && t >= 1 ? 1 : clamp01((t - cuts[k]) / (end - cuts[k])), n: n, cuts: cuts, list: list, parts: ps, synced: synced };
+  }
+
+  var PIC_WORD = { ar: "مِنَ الكِتاب", fr: "Dans le livre", en: "From the book" };
+  // a book picture on the stage: the photo (its crop box) as a print on the board with a slow push-in (pure of t, at
+  // rest when t = 1), its description under it; without an address, the description in a card (never an empty frame)
+  function picSlide(m, ctx, t) {
+    var K = SLK.kit, url = ctx && typeof ctx.assetUrl === "function" ? ctx.assetUrl(m.image) : null;
+    var alt = typeof m.alt === "string" ? m.alt : "", p1 = ease(phase(t, 0, 0.18)), zoom = 1 + 0.035 * ease(phase(t, 0, 1));
+    var pic = url ? K.picture(m, url, { box: [alt ? 1100 : 1160, alt ? 540 : 610], cls: "sl-pic-img" }) : "";
+    if (!pic) {
+      return "<div class=\"sl sl-pic sl-pic-none\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
+        "<div class=\"sl-head\"" + enter(p1, 16) + ">" + K.show(pick(ctx, PIC_WORD), ctx) + "</div>" +
+        "<div class=\"sl-card sl-pic-alt\"" + enter(p1, 12) + ">" + K.show(alt || m.image, ctx) + "</div></div>";
+    }
+    return "<div class=\"sl sl-pic\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
+      "<div class=\"sl-pic-print\"" + (p1 < 1 ? " style=\"opacity:" + n3(p1) + ";transform:scale(" + n3(0.97 + 0.03 * p1) + ")\"" : "") + ">" +
+      "<div class=\"sl-pic-zoom\" style=\"transform:scale(" + n3(zoom) + ")\">" + pic + "</div></div>" +
+      (alt ? "<div class=\"sl-pic-alt\"" + enter(ease(phase(t, 0.1, 0.3)), 10) + ">" + K.show(alt, ctx) + "</div>" : "") + "</div>";
   }
 
   // the closing beat with no items: what the lesson asks the child to know, one line per skill (its name, then its
@@ -3518,7 +3719,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     var rows = (Array.isArray(L.skills) ? L.skills : []).filter(function (s) { return isObj(s) && typeof s.name === "string" && s.name; }).slice(0, 5).map(function (s) {
       var fact = items.filter(function (it) { return isObj(it) && it.skill === s.id && it.type === "fact" && typeof it.back === "string" && it.back; })[0];
       var line = typeof s.summary === "string" && s.summary ? s.summary : fact ? fact.front + " " + fact.back : "";
-      return { name: s.name, line: headCp(String(line).replace(WS_RUN, " "), 110) };
+      return { name: s.name, line: headWords(String(line).replace(WS_RUN, " "), 110) };
     });
     if (!rows.length) return null;
     var p = steps(t, rows.length + 1, 0.05, 0.85);
@@ -3535,15 +3736,18 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   function frame(beat, lesson, ctx, t, title) {
     t = clamp01(+t || 0);
     var sp = split(beat, lesson, t), list = sp.list, map = lessonItems(lesson);
-    if (!list.length) {
+    if (!sp.parts.length) {
       if (beat && beat.recap) { var rc = recapSlide(lesson, ctx, t, title); if (rc) return rc; }
       var main = title || (isObj(lesson) && lesson.title) || "";
       var sub = isObj(lesson) && lesson.title && lesson.title !== main ? lesson.title : "";
       return titleSlide(main, sub, ctx, t);
     }
     var n = sp.n, k = sp.k, local = sp.local;
-    var html;
-    try { html = slide(variantOf(map[list[k]], lesson), ctx, local); } catch (e) { html = paperSlide(variantOf(map[list[k]], lesson), ctx, local); }
+    var html, part = sp.parts[k];
+    if (part.kind === "pic") html = picSlide(part.media, ctx, local);
+    else {
+      try { html = slide(variantOf(map[list[k]], lesson), ctx, local); } catch (e) { html = paperSlide(variantOf(map[list[k]], lesson), ctx, local); }
+    }
     if (n > 1) {
       var dots = "";
       for (var i = 0; i < n; i++) dots += "<i class=\"" + (i === k ? "on" : i < k ? "done" : "") + "\"></i>";
@@ -3578,6 +3782,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     ".sl-paper-in{zoom:1.45;flex:1;min-height:0;overflow:hidden}",
     ".sl-paper-key{zoom:1.3;background:#e3f4e8;border:2px solid #17703c;border-radius:16px;padding:8px 16px}",
     ".sl-paper-key b{display:block;color:#17703c}",
+    ".sl-pic{align-items:center;justify-content:center;gap:14px;padding:30px 60px 40px}",
+    ".sl-pic-print{background:#fff;padding:12px;border-radius:6px;box-shadow:0 18px 40px rgba(60,40,10,.22),0 2px 6px rgba(60,40,10,.12);transform-origin:50% 50%}",
+    ".sl-pic-zoom{overflow:hidden;transform-origin:50% 45%}",
+    ".sl-pic-zoom .slk-pic{border-radius:2px}",
+    ".sl-pic-alt{font-size:30px;line-height:1.35;color:#4a4238;text-align:center;max-width:1100px;overflow-wrap:anywhere}",
+    ".sl-pic-none .sl-pic-alt{font-size:40px;padding:30px 40px}",
+    ".slk-light .sl-pic-print{box-shadow:none;border:2px solid #e4dccd}",
     ".sl-dots{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:10px}",
     ".sl-dots i{width:14px;height:14px;border-radius:50%;background:#ddd3c3}.sl-dots i.on{background:#0b6e60}.sl-dots i.done{background:#8fbfb5}",
     ".slk-light .slk-stage{background-image:none}.slk-light .sl-card{box-shadow:none}",
@@ -3587,10 +3798,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   SLK.film = {
     outline: outline, narration: narration, outlineId: outlineId, film: film,
     words: words, itemWords: itemWords, beatSeconds: beatSeconds, beatWords: beatWords, split: split, recapSlide: recapSlide, plan: plan, minutes: minutes, result: result,
-    readSeconds: readSeconds, captions: captions, captionAt: captionAt, timeline: timeline, at: at,
-    variant: variantOf, slide: slide, paperSlide: paperSlide, frame: frame, ctx: filmCtx,
+    readSeconds: readSeconds, captions: captions, captionAt: captionAt, sentences: sentences, sentenceCuts: sentenceCuts, headWords: headWords, timeline: timeline, at: at,
+    variant: variantOf, slide: slide, paperSlide: paperSlide, frame: frame, ctx: filmCtx, parts: parts, picSlide: picSlide, mediaList: mediaList,
     phase: phase, ease: ease, steps: steps, enter: enter, pick: pick, size: size, n3: n3,
-    css: CSS, LIMITS: { beats: MAX_BEATS, items: MAX_ITEMS, intent: INTENT_MAX, text: TEXT_MAX, title: TITLE_MAX }
+    css: CSS, LIMITS: { media: MAX_MEDIA, beats: MAX_BEATS, items: MAX_ITEMS, intent: INTENT_MAX, text: TEXT_MAX, title: TITLE_MAX }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
@@ -3867,7 +4078,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       } catch (e) { out.effect = null; }
       return out;
     }
-    var hasItems = ((beat && beat.items) || []).some(function (id) { return !!lessonItems(lesson)[id]; });
+    // a beat with a book picture (contract §8.13) draws it like a slide: never the title card
+    var hasItems = ((beat && beat.items) || []).some(function (id) { return !!lessonItems(lesson)[id]; }) ||
+      (F.mediaList ? F.mediaList(beat && beat.media).length > 0 : false);
     // the closing recap (no items, beat.recap): drawn like a slide with a heading, never as the title card
     var recap = !hasItems && !!(beat && beat.recap) && /class="sl sl-recap"/.test(F.frame(beat, lesson, ctx, 1, opts.title));
     if (!spec || typeof SLK.filmfx[name] !== "function") {
@@ -6489,6 +6702,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     ".fu-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
     /* render mode (MP4 export): the stage on top, the caption under it, no buttons */
     "body.fu-render{margin:0;overflow:hidden;background:#faf6ef}",
+    ".fu-sheet{display:grid;grid-template-columns:repeat(4,400px);gap:14px;padding:14px;background:#efe9df;width:max-content}",
+    ".fu-cell{margin:0;display:flex;flex-direction:column;gap:4px}.fu-cellbox{width:400px;height:225px;overflow:hidden;position:relative;border:1px solid #cfc6b8;background:#faf6ef}",
+    ".fu-cellbox .slk-stage{transform:scale(.3125);transform-origin:0 0}",
+    ".fu-cell figcaption{font:13px/1.35 system-ui,sans-serif;color:#2b2620;max-height:3.9em;overflow:hidden}",
     ".fu-render .fu-player{max-width:none;padding:0;gap:0;width:1920px;height:1080px}.fu-render .fu-stagewrap{gap:0}",
     ".fu-render .fu-player>:not(.fu-stagewrap){display:none}",
     ".fu-render .fu-player .fu-frame{width:1728px;min-width:0;margin:0 auto;border:0;border-radius:0}",
@@ -6861,7 +7078,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     var asking = !!(SLK.creative && opts.scenes === "ask" && SLK.creative.fingerprint(rawBeats));
     function prepBeats(run) { if (SLK.creative) beats = SLK.creative.prepare({ mode: data.mode }, rawBeats, { run: run }).beats; }
     prepBeats(!asking);
-    var lang = lang2(opts.lang || lesson.lang), ctx = F.ctx(lesson), title = data.title || lesson.title || "";
+    // book pictures (contract §8.13): data.pictures {path: address} (the film page), else opts.assetUrl (the app)
+    var pics = isObj(data.pictures) ? data.pictures : null;
+    var assetUrl = pics ? function (p) { return Object.prototype.hasOwnProperty.call(pics, p) ? pics[p] : null; }
+      : typeof opts.assetUrl === "function" ? opts.assetUrl : null;
+    var lang = lang2(opts.lang || lesson.lang), ctx = F.ctx(lesson, null, assetUrl), title = data.title || lesson.title || "";
     var lessonLang = String(lesson.lang || "ar").slice(0, 2);
     var clips = isObj(data.clips) ? data.clips : {};
     var look = SLK.film.look ? SLK.film.look(data.style) : "clean";
@@ -6957,8 +7178,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       if (!beats.length) return;
       var i = S.i, d = S.tl.durations[i], sec = S.sec;
       if (S.light && S.playing) sec = Math.floor(sec * 5) / 5;
-      // before the first Play the first beat stands as a poster (its still at t = 1), never an empty frame
-      var t = S.started ? Math.min(1, sec / d) : 1;
+      // before the first Play, and on a beat stepped to while paused (prev / next, its time 0), the beat stands as a
+      // poster: its first part at rest, never the empty frame of an entrance's first instant (cold runs showed
+      // captions over empty stages and a sorting scene with empty boxes, contract §8.13)
+      var t = !S.started || (!S.playing && sec <= 0) ? restT(i) : Math.min(1, sec / d);
       if (F.compose) {
         // the look and the beat's effect, in layers; the background follows the film's own clock
         paint(box._stage, F.compose(beats[i], lesson, ctx, t, { title: title, style: look, light: S.light, time: S.tl.starts[i] + Math.min(sec, d), index: i }));
@@ -6974,6 +7197,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       prevB.disabled = i === 0;
       nextB.disabled = i === beats.length - 1;
       voiceLine.textContent = T(lang, S.modes[i] === "clip" ? "v_clip" : S.modes[i] === "device" ? "v_device" : "v_read");
+    }
+    // the end of a beat's first part (t = 1 for a beat of one part): what a still of the beat shows
+    function restT(i) {
+      var sp = F.split ? F.split(beats[i], lesson, 0) : null;
+      return sp && sp.n > 1 ? Math.max(0, sp.cuts[1] - 0.0005) : 1;
     }
     function stopVoice() {
       try { audio.pause(); } catch (e) { /* ignore */ }
@@ -7111,6 +7339,17 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         return SLK.creativeUi ? SLK.creativeUi.settled() : undefined;
       };
       root.__ready = true;
+      // ?still=<beat id or number>[&at=0..1]: that frame, as the MP4 export draws it (slk.py film-check photographs it)
+      var sm = /[?&]still=([A-Za-z0-9_-]{1,24})/.exec(q), am = /[?&]at=([0-9.]+)/.exec(q);
+      if (sm) {
+        var si = -1;
+        beats.forEach(function (b, k) { if (b.id === sm[1]) si = k; });
+        if (si < 0 && /^[0-9]+$/.test(sm[1])) si = +sm[1] - 1;
+        if (si >= 0 && si < beats.length) {
+          var at = am ? Math.max(0, Math.min(1, +am[1])) : 1;
+          root.__seek(S.tl.starts[si] + Math.min(S.tl.durations[si] * at, S.tl.durations[si] - 0.001));
+        }
+      }
       if (opts.autoplay) play();
     }
     // clips the app keeps (opts.clip) are looked up first; then the device's voices may still be loading
@@ -7137,6 +7376,57 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
   // ------------------------------------------------------------------ the static pages
 
+  // ?sheet=1 on a film page: every part of every beat (its pictures, then its items) at rest, small, with the beat's id
+  // and its caption's first words, on one page (slk.py film-check photographs it for the assistant to look at)
+  function contactSheet(mount, beats, P) {
+    injectCss();
+    var F = SLK.film, K = SLK.kit, lesson = P.lesson || {}, pics = isObj(P.pictures) ? P.pictures : {};
+    var ctx = F.ctx(lesson, null, function (p) { return Object.prototype.hasOwnProperty.call(pics, p) ? pics[p] : null; });
+    var look = F.look ? F.look(P.outline && P.outline.style) : "clean", title = P.title || lesson.title || "";
+    var grid = el("div", "fu-sheet fs-" + look + "-page");
+    grid.setAttribute("dir", "ltr");
+    beats.forEach(function (b, i) {
+      var sp = F.split(b, lesson, 1), n = Math.max(1, sp.n);
+      for (var k = 0; k < n; k++) {
+        // the end of part k: just before the next part starts (the last part: t = 1)
+        var t = k + 1 < n ? Math.max(0, sp.cuts[k + 1] - 0.0005) : 1;
+        var cell = el("figure", "fu-cell"), box = el("div", "fu-cellbox"), stage = el("div", "slk-stage");
+        box.appendChild(stage);
+        cell.appendChild(box);
+        var c = F.compose ? F.compose(b, lesson, ctx, t, { title: title, style: look, light: false, time: 0, index: i }) : null;
+        if (c) paint(stage, c); else stage.innerHTML = F.frame(b, lesson, ctx, t, title);
+        var cap = el("figcaption", null, (i + 1) + ". " + b.id + (n > 1 ? " (" + (k + 1) + "/" + n + ")" : "") + " — " + K.digits(F.captions(b.text)[0] || "", ctx));
+        cap.setAttribute("dir", "auto");
+        cell.appendChild(cap);
+        cell.setAttribute("data-beat", b.id);
+        cell.setAttribute("data-part", String(k + 1));
+        cell.setAttribute("data-at", String(Math.round(t * 10000) / 10000));
+        cell.setAttribute("data-kind", sp.parts[k] ? sp.parts[k].kind : (b.recap ? "recap" : "title"));
+        grid.appendChild(cell);
+      }
+    });
+    mount.appendChild(grid);
+    // what each still shows, for slk.py film-check (read with the browser's --dump-dom): its letters, its pictures and
+    // the pictures that did not load
+    var report = el("pre", "fu-sheet-report");
+    report.id = "fu-sheet-report";
+    report.hidden = true;
+    mount.appendChild(report);
+    setTimeout(function () {
+      var rows = [];
+      Array.prototype.forEach.call(grid.querySelectorAll(".fu-cell"), function (c) {
+        var st = c.querySelector(".slk-stage"), imgs = st.querySelectorAll("img"), broken = 0;
+        Array.prototype.forEach.call(imgs, function (im) { if (!im.complete || !im.naturalWidth) broken++; });
+        rows.push({ beat: c.getAttribute("data-beat"), part: +c.getAttribute("data-part"), at: +c.getAttribute("data-at"), kind: c.getAttribute("data-kind"),
+          letters: String(st.textContent || "").replace(/\s+/g, "").length, pictures: imgs.length, broken: broken });
+      });
+      report.textContent = JSON.stringify(rows);
+      root.__sheetReady = true;
+    }, 1200);
+    root.__ready = true;
+    return grid;
+  }
+
   function pageBoot() {
     var P = root.SLK_FILM_PAGE;
     if (!isObj(P) || !doc) return;
@@ -7148,8 +7438,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.filmUi.board = storyboard(mount, { outline: P.outline, lesson: P.lesson, title: P.title }, { lang: lang });
     } else {
       var beats = SLK.film.film(P.outline, P.narration);
+      if (/[?&]sheet=1\b/.test(q)) { SLK.filmUi.sheet = contactSheet(mount, beats, P); return; }
       SLK.filmUi.film = player(mount, { beats: beats, lesson: P.lesson, title: P.title, clips: P.clips || {}, style: P.outline && P.outline.style,
-        mode: P.outline && P.outline.mode },
+        mode: P.outline && P.outline.mode, pictures: P.pictures || null },
         { lang: lang, autoplay: /[?&]play=1\b/.test(q) });
     }
   }
@@ -7235,7 +7526,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     var ov = overlay(T(lang, "film"), lang, o && o.back);
     var beats = SLK.film.film(entry.outline, entry.narration);
     ov.set(player(ov.body, { beats: beats, lesson: lesson, title: entry.outline.title, style: entry.outline.style, mode: entry.outline.mode },
-      { lang: lang, clip: appClip, scenes: scenesFor(entry.outline.beats, entry), onScenes: function (yes) { keepScenes(lessonId, yes); } }));
+      { lang: lang, clip: appClip, scenes: scenesFor(entry.outline.beats, entry), onScenes: function (yes) { keepScenes(lessonId, yes); },
+        assetUrl: SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(lesson) : null }));
   }
 
   // the parent's answer about a film's hand-made scenes, kept on this device for exactly that scene code: a film
@@ -7417,7 +7709,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     var beats = SLK.film.film(f.outline, f.narration);
     // never a creative film here (refused when kept): its scenes are not run
     ov.set(player(ov.body, { beats: beats, lesson: lesson, title: f.outline.title, style: f.outline.style },
-      { lang: lang, clip: appClip, scenes: "ask" }));
+      { lang: lang, clip: appClip, scenes: "ask", assetUrl: SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(lesson) : null }));
     return true;
   }
 

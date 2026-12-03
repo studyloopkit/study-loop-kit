@@ -57,6 +57,8 @@
     if (!v.media || typeof v.media !== "object" || typeof v.media.image !== "string") return "";
     var k = K(), alt = typeof v.media.alt === "string" ? v.media.alt : "";
     var url = typeof opts.assetUrl === "function" ? opts.assetUrl(v.media.image) : null;
+    // a crop box of the book's photo (contract §8.13) is drawn by SLK.kit.picture; else the whole picture as before
+    if (url && Array.isArray(v.media.crop) && k.picture) return "<figure class=\"p-media p-media-crop\">" + k.picture(v.media, url, { maxH: "50mm" }) + "</figure>";
     if (url) return "<figure class=\"p-media\"><img src=\"" + k.esc(url) + "\" alt=\"" + k.show(alt, ctx) + "\"></figure>";
     if (!alt) return "";
     return "<figure class=\"p-media p-media-alt\"><figcaption>" + k.esc(ctx.t("picture")) + ": <span dir=\"auto\">" +
@@ -135,10 +137,12 @@
     sheet.className = "paper-sheet";
     el.appendChild(sheet);
     var pages = [];
+    var probStart = built.problems ? built.problems.length : 0;
 
+    var tight = false;
     function newPage(kind) {
       var page = doc.createElement("div");
-      page.className = "page page-" + kind;
+      page.className = "page page-" + kind + (tight ? " p-tight" : "");
       var flow = doc.createElement("div");
       flow.className = "page-flow";
       var foot = doc.createElement("div");
@@ -216,8 +220,28 @@
       });
     }
 
+    // the child's pages again with tighter spacing (.p-tight): kept only when that saves a page (a last page with one
+    // question alone on it), so a sheet that already fits keeps its roomy look
+    function retight(probStart) {
+      var loose = pages.length;
+      if (loose < 2) return;
+      var oldPages = Array.prototype.slice.call(sheet.children), oldNums = pages.splice(0, pages.length);
+      var oldProbs = built.problems ? built.problems.splice(probStart, built.problems.length) : [];
+      oldPages.forEach(function (p) { sheet.removeChild(p); });
+      tight = true;
+      pour(built.sheet, "child");
+      tight = false;
+      if (pages.length < loose) return;
+      Array.prototype.slice.call(sheet.children).forEach(function (p) { sheet.removeChild(p); });
+      pages.splice(0, pages.length);
+      oldNums.forEach(function (n) { pages.push(n); });
+      oldPages.forEach(function (p) { sheet.appendChild(p); });
+      if (built.problems) { built.problems.splice(probStart, built.problems.length); oldProbs.forEach(function (x) { built.problems.push(x); }); }
+    }
+
     function run() {
       pour(built.sheet, "child");
+      retight(probStart);
       pour(built.adult, "adult");
       audit();
       pages.forEach(function (num, i) {

@@ -47,6 +47,7 @@ const out = {};
 for (const f of fs.readdirSync(FIX).filter((x) => x.endsWith(".json")).sort()) {
   const c = JSON.parse(fs.readFileSync(path.join(FIX, f), "utf8"));
   if (c.kind === "words") { out[f] = c.cases.map((s) => S.film.words(s)); continue; }
+  if (c.kind === "sentences") { out[f] = c.cases.map((s) => S.film.sentences(s)); continue; }
   const lesson = c.lesson ? lessonAt(c.lesson) : null;
   const r = c.kind === "outline" ? S.film.outline(c.input, { lesson, registry: S.specs }) : S.film.narration(c.input, { outline: c.outline });
   const res = { result: r };
@@ -84,6 +85,9 @@ def py_results():
         if c["kind"] == "words":
             out[f] = [F.words(s) for s in c["cases"]]
             continue
+        if c["kind"] == "sentences":
+            out[f] = [F.sentences(s) for s in c["cases"]]
+            continue
         lesson = lesson_at(c.get("lesson"))
         r = F.outline(c["input"], lesson=lesson, registry=reg) if c["kind"] == "outline" else F.narration(c["input"], outline=c.get("outline"))
         res = {"result": r}
@@ -108,6 +112,9 @@ class TestFilmFixtures(unittest.TestCase):
         got = py_results()
         for f, c in fixtures():
             if "expect" not in c:
+                continue
+            if c["kind"] == "sentences":
+                self.assertEqual(got[f], c["expect"], f)
                 continue
             r, e = got[f]["result"], c["expect"]
             with self.subTest(f):
@@ -177,8 +184,14 @@ class TestStoryboardCommand(unittest.TestCase):
             data = json.loads(m.group(1))
             self.assertEqual(data["page"], "storyboard")
             self.assertEqual(len(data["outline"]["beats"]), 9)
-            ids = sorted(set(i for b in data["outline"]["beats"] for i in b["items"]))
-            self.assertEqual(sorted(it["id"] for it in data["lesson"]["items"]), ids, "only the items the film shows")
+            ids = set(i for b in data["outline"]["beats"] for i in b["items"])
+            # plus each skill's first fact: the closing recap draws one line per skill (contract section 8.13)
+            lesson = lesson_at(os.path.relpath(F.find_lesson(data["outline"]["lesson"], os.path.join(EXAMPLE, "outline.json")), ROOT))
+            for sk in lesson["skills"]:
+                first = [it["id"] for it in lesson["items"] if it.get("skill") == sk["id"] and it["type"] == "fact" and it.get("back")][:1]
+                ids.update(first)
+            self.assertEqual(sorted(it["id"] for it in data["lesson"]["items"]), sorted(ids), "only the items the film shows")
+            self.assertEqual([s["id"] for s in data["lesson"]["skills"]], [s["id"] for s in lesson["skills"]])
             # only the components the film needs are inlined, and no script ends early
             for name in ("classify", "fact", "passage"):
                 self.assertIn("/* components/%s/slide.js */" % name, page)

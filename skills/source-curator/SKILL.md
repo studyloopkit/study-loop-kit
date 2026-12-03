@@ -1,6 +1,11 @@
 ---
 name: source-curator
-description: Step 1 of the Mastery Study Loop — ingests textbook PDFs, scanned activity books, and teacher/Facebook exam photos using tools/ingest_sources.py, crops clean figures into sources/crops/, extracts real exam question formats, and writes a structured Skill Map into subjects/<subject>/ROUND-NOTES.md. Use whenever a parent drops schoolbooks or exam photos for a subject.
+description: >-
+  Sorts a large pile of school sources for the Study Loop Kit with tools/ingest_sources.py: whole textbook
+  PDFs, scanned activity books and teacher exam photos become cropped figures in sources/crops/, the real exam
+  question formats and a skill map (ROUND-NOTES.md in the subject's folder). Used only when the study-loop skill routes
+  here (many pages or a whole book to sort before writing lessons). For a few book photos and a lesson, use
+  the study-loop skill directly.
 ---
 
 # Source Curator — Textbooks & Exams to Skill Map

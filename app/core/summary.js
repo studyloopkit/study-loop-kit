@@ -110,7 +110,10 @@
       seen[s.id] = true;
       var own = items.filter(function (it) { return it.skill === s.id; });
       var facts = own.filter(function (it) { return it.type === "fact" && str(it.front) && str(it.back); }).map(function (it) {
-        return { item: it.id, term: str(it.front), meaning: str(it.back), example: str(it.example) || null };
+        var f = { item: it.id, term: str(it.front), meaning: str(it.back), example: str(it.example) || null };
+        // the book's picture of the fact (item.media, contract §8.13), drawn when the page has its address
+        if (isObj(it.media) && str(it.media.image)) f.media = it.media;
+        return f;
       });
       // every gap-free sequence (an order to learn), then the first classify and match (1 with facts, else 2)
       var views = [], kinds = Object.create(null), max = facts.length ? 1 : 2, others = 0, seqs = 0;
@@ -203,10 +206,13 @@
     return parts.map(function (x) { return "<bdi dir=\"ltr\">" + show(x, d) + "</bdi>"; }).join(/^ar/.test(d.lang) ? "، " : ", ");
   }
 
-  function skillParts(s, k, d, g, screen) {
+  function skillParts(s, k, d, g, screen, assetUrl) {
     var parts = [];
     s.facts.forEach(function (f) {
-      parts.push("<div class=\"sm-fact\" data-item=\"" + esc(f.item) + "\"><p class=\"sm-term\" dir=\"auto\">" + show(f.term, d) + "</p>" +
+      var url = f.media && typeof assetUrl === "function" ? assetUrl(f.media.image) : null;
+      var pic = url && SLK.kit && SLK.kit.picture ? SLK.kit.picture(f.media, url, { maxH: screen ? "200px" : "42mm" }) : "";
+      parts.push("<div class=\"sm-fact\" data-item=\"" + esc(f.item) + "\">" + (pic ? "<figure class=\"sm-pic\">" + pic + "</figure>" : "") +
+        "<p class=\"sm-term\" dir=\"auto\">" + show(f.term, d) + "</p>" +
         "<p class=\"sm-meaning\" dir=\"auto\">" + show(f.meaning, d) + "</p>" +
         (f.example ? "<p class=\"sm-ex\"><b>" + esc(words(d.lang, "example")) + ":</b> <span dir=\"auto\">" + show(f.example, d) + "</span></p>" : "") +
         "</div>");
@@ -235,7 +241,8 @@
     var out = ["<header class=\"sm-head\"><p class=\"sm-kicker\">" + esc(words(d.lang, "kicker")) + "</p>" +
       "<h1 dir=\"auto\">" + show(d.title || d.id, d) + "</h1>" +
       (d.reviewed ? "" : "<p class=\"sm-unrev\">" + esc(words(d.lang, "unreviewed")) + "</p>") + "</header>"];
-    d.skills.forEach(function (s, k) { out = out.concat(skillParts(s, k, d, g, screen)); });
+    var au = opts && typeof opts.assetUrl === "function" ? opts.assetUrl : null;
+    d.skills.forEach(function (s, k) { out = out.concat(skillParts(s, k, d, g, screen, au)); });
     if (d.empty) out.push("<p class=\"sm-empty\">" + esc(words(d.lang, "empty")) + "</p>");
     return out;
   }
@@ -308,6 +315,7 @@
     ".sm-pages{margin:0 0 1mm;font-family:var(--ui,sans-serif);font-size:.66em;color:#6b6257}",
     ".sm-sum{margin:0 0 1.5mm;padding:1mm 3mm;background:var(--cs);border-radius:2mm;font-weight:700}",
     ".sm-fact{margin:0;padding:0 0 1mm;border-bottom:.2mm dotted #cfc6b8}",
+    ".sm-pic{margin:1mm 0 1.5mm;padding:0}.sm-pic .slk-pic{border-radius:1.5mm;box-shadow:0 0 0 .3mm #d8cfc0}",
     ".sm-more .sm-fact{padding-top:.8mm}",
     ".sm-term{margin:0;font-weight:700;color:var(--c)}",
     ".sm-meaning{margin:0}",

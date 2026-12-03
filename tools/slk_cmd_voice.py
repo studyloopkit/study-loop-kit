@@ -33,7 +33,8 @@ ROOT = os.path.dirname(HERE)
 FREE_PER_DAY = 10  # about 10 requests a day per model per key on the free tier (check the current limits)
 
 
-def read_env(path: Optional[str]) -> Dict[str, str]:
+def read_env(path: Optional[str], environ: bool = True) -> Dict[str, str]:
+    """KEY=value lines of a .env file (`export KEY=…` too); environ: the shell's GEMINI_API_KEY* also count."""
     out: Dict[str, str] = {}
     if path:
         try:
@@ -44,7 +45,8 @@ def read_env(path: Optional[str]) -> Dict[str, str]:
                         out[m.group(1)] = m.group(2).strip().strip("'\"")
         except OSError:
             pass
-    out.update({k: v for k, v in os.environ.items() if k.startswith("GEMINI_API_KEY")})
+    if environ:
+        out.update({k: v for k, v in os.environ.items() if k.startswith("GEMINI_API_KEY")})
     return out
 
 

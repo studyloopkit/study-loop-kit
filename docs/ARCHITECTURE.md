@@ -181,7 +181,7 @@ specs as `SLK.specs[name]`).
 (object, array, string, integer, number, boolean), `required`, `properties`, `additionalProperties` (bool or
 schema), `items`, `enum`, `minItems`, `maxItems`, `minProperties`, `minLength`, `maxLength`, `minimum`, `maximum`,
 `pattern`, `default`, `oneOf` (of schemas, first match). Every item implicitly has `id`, `skill`, `type`, optional
-`media` (`{ "image": "assets/…", "alt": "…" }`) and optional `hint`. Unknown item keys are a warning, not an error.
+`media` (`{ "image": "sources/p21.jpg", "alt": "…", "crop": [x, y, w, h] }`: a book picture, the crop in percent, §8.13; `assets/…` for a drawing of the assistant) and optional `hint`. Unknown item keys are a warning, not an error.
 Malformed `type`/`required` entries (not texts) are ignored.
 
 `pattern` uses one **portable regex subset** so JS and Python agree: literals; escapes `\d \D \w \W \s \S \b \B
@@ -1081,6 +1081,116 @@ Code: `app/core/exchange.js` · `tools/slk_exchange.py` (requests, the reply's `
 - **The assistant's side**: `skills/study-loop/SKILL.md` A.2, three lines (short: cheap models fill these): point at
   `card film_reply`, 3–5 beats, never the child's name, the digest's wrong answers, new items with NEW ids.
 
+### 8.13 As built (Stage 10: auto mode — the whole pack from the book photos, book pictures with a crop box)
+
+The parent sends photos and gets the complete pack with no questions about options. The assistant writes the content
+(the lesson and one film script); `slk.py make` does the mechanical rest. Code: `tools/slk_media.py`,
+`tools/slk_cmd_make.py`, `tools/slk_cmd_film.py`, `tools/slk_cmd_film_check.py`, `tools/slk_cmd_sheet.py`,
+`tools/slk_chromium.py`; `SLK.lesson.media` (`app/core/lesson.js`) / `media()` (`tools/slk_lesson.py`),
+`SLK.kit.picture` (`app/core/kit.js`), `SLK.film.parts` / `split` / `picSlide` (`app/core/film.js`) and `beat_media`
+(`tools/slk_film.py`). Tests: `tests/media.test.mjs` (golden `tests/fixtures/media/picture.golden.json`),
+`tests/test_auto_pack.py`, fixtures `tests/fixtures/lessons/32-media-crop.json` and `tests/fixtures/film/09-outline-media.json`
+(both twins, compared case by case).
+
+- **Book pictures**: an item's `media` (§4) and a film beat's `media` (one object or a list of up to 3) are
+  `{image, crop?, alt?, size?}`. `image`: a path from the lesson's folder (`sources/p21.jpg`; a beat's must be a safe
+  relative path: no `..`, no drive, no address). `crop`: `[x, y, w, h]` in **percent** of the photo (left, top, width,
+  height; the assistant reads them off the photo it sees); none = the whole photo. Rules (both loaders, the same
+  messages): four numbers 0-100, w and h ≥ 5, x + w and y + h ≤ 100; repairs: `src` read as `image`, `{x, y, w, h}`
+  as a list, `"12%"` as 12, a box up to 2 past an edge cut at it, a `size` that is not `[W, H]` dropped; a crop in
+  pixels (a value over 100) is refused with the conversion in its fix. A bad crop rejects its item or beat.
+  `size`: `[W, H]` px, written by `make` / `film` from the file's header (PNG, GIF, JPEG with its EXIF turn, WebP),
+  never by hand.
+- **Drawing** (`SLK.kit.picture(media, url, {box | maxH, cls})`, pure, inline styles only): a box with the cropped
+  part's own proportions (`size` × crop), the photo inside it at `100/w` × `100/h` of the box, moved by `−x/w`,
+  `−y/h`; in a pixel box (the film) or `width:min(100%, maxH × ratio)` (sheets 50 mm, summary 42 mm, the app 38vh).
+  No `size`: the whole photo (`object-fit: contain`). No address: "" (the callers show `alt` in words). The play screen,
+  the paper shell (`.p-media-crop`), the summary (a fact's picture above its term, `.sm-pic`) and the film use it.
+- **Film**: a beat's parts are its own pictures, then each item with its own picture just before it, each picture once
+  (`SLK.film.parts`); `split` shares the beat's time between them: when the narration has ONE SENTENCE PER PART
+  (`SLK.film.sentences`, twin `sentences()` in `tools/slk_film.py`, fixture `tests/fixtures/film/21-sentences.json`)
+  part k starts with sentence k, at its share of the letters (`sentenceCuts`, the pace of the captions and the voice);
+  else a picture weighs 12, an item 4 + its words. `frame`, the effects and the contact sheet follow the same cuts.
+  The card asks for one sentence per part, pictures first; `film-check` warns (`sync`) otherwise. A picture part (`picSlide`) is the photo as a print
+  with a slow push-in (pure of t) and its `alt` under it; without an address, `alt` in a card. A beat with a picture is
+  never the title card, and a last beat with a picture is not the recap. Film pages carry `pictures`
+  (`{path: address relative to the page}`), so `film.html` plays from file:// while the unit folder stays together;
+  the app passes `SLK.app.assetUrlFor(lesson)`. `lesson_for_page` now keeps the skills (names, summaries) and each
+  skill's first fact, so the closing recap draws on the film page (before, it fell back to the title card).
+- **Film script** (`card script`, `slk.py film <film-script.json> [--lesson F] [-o DIR] [--no-voice]`):
+  `{slk, kind: "script", lesson, title?, style?, beats: [{id, items, media?, text, intent?, effect?, params?}]}` = the
+  outline and the narration together, no storyboard. It is split into both (an intent made from the text's first 14
+  words when missing), read by the same readers, and written as `film.json` + `film.html` beside it (`--no-storyboard`
+  rules: every beat narrated). Voice, never asked: a key in `KIT/.env` (only there: a key exported in the shell for
+  another project is never spent; `doctor` reads it the same way) records the narration (the read-aloud clips,
+  `assets/audio/`), within about 60 s (the rest: the device voice, and the next `make` goes on from the clips made);
+  none, `--no-voice` or a failed request: the device voice. The voice's progress lines go through `make`'s own output
+  (`--json` stays one object). A beat the outline reader refuses (a bad crop or path) is reported once, never again
+  as "not a beat of the outline". Storyboard, looks,
+  MP4 and creative mode stay available on request (§8.7, §8.10, §8.11). A script named `focus-script.json` (after a
+  test: a film for the child on the skills to fix, 3-5 beats) gives `focus.json` + `focus.html`; `make` builds and
+  checks it too (`no_picture` does not apply to it), the unit page links it and the app keeps it as the child's film.
+- **The player never shows an empty entrance**: before the first Play, and on a beat stepped to while paused (its time
+  0), a beat stands at the end of its first part (`restT`: t = 1 for one part). Cold runs had shown captions over
+  empty stages and a sorting scene with empty boxes: the first instant of every entrance, drawn while paused.
+- **`slk.py film-check <film.json | folder> [--json] [--frames DIR] [--no-frames] [--auto]`**: FAIL (exit 1) on `empty` (a beat
+  that shows nothing: no item, no picture, not the opening title nor the closing recap, no effect text),
+  `item_missing`, `rejected`, `picture_missing`, `picture_big` (> 8 MB or 6000 px), `no_text`, `caption_long`
+  (> 40 s at the reading pace), `no_picture` (the folder's `sources/` holds photos but the film shows none),
+  `broken_picture` / `blank` (from the page itself, below), `not_drawn` (a browser ran but the page wrote no report,
+  or none for a beat; a browser that itself could not run, i.e. a non-zero exit code or a time-out, is the warning
+  `no_stills` with its exit code and last stderr line, never a FAIL of a film that is fine), `no_crop` with `--auto` (`make` runs it so: a `sources/` photo shown whole, with no crop box,
+  is a page of text and small pictures; a warning otherwise); warnings: `digits` (a number the voice cannot say as
+  words), `long_film` (> 4 min), `big_crop` (a crop over 80% of a portrait page), `sync` (a beat of several parts
+  whose narration has not one sentence per part). Each finding: `{beat, rule, level: fail|warn, note, fix}`. With a Chromium browser it
+  photographs the page: `frames/sheet.png` (every part of every beat at rest, with the caption's first words: the film
+  page's `?sheet=1`, which also writes a report of each still's letters, pictures and pictures that did not load into
+  `#fu-sheet-report` with each part's time `at`, read with `--dump-dom`) and one still per part at 1920 x 1080 as the
+  MP4 export draws it (`?still=<beat id|number>[&at=0..1]`): `frames/<beat>.png` for a beat of one part,
+  `frames/<beat>-<n>.png` for part n of a beat with several (the picture, then its item); stills of an earlier run
+  are removed first. The skill says: never call the film ready before film-check passes and `sheet.png` was looked
+  at (a still only to check a picture or a doubt).
+- **Printables**: `slk.py pdf|summary <lesson> --pdf` prints the summary page to `summary.pdf`; `slk.py sheet <lesson>
+  [--recipe check|review] [--seed S] [--pdf]` writes the sheet alone (`check.html`: the diagnostic test, one question
+  per skill, the scheduler's `check` recipe; `sheet.html`: review) with its key, and `--pdf` prints `check.pdf` (the
+  child's pages, `?part=sheet`) and `check-key.pdf` (the parent's guide and key, `?part=key`; the pages are numbered
+  again). The summary page's data has `mode` ("summary" | "sheet") and `recipe`. PDFs come from a browser already on
+  the computer (`tools/slk_chromium.py`: `$SLK_CHROME`, then Chrome, Edge, Chromium, Brave in the usual places, then
+  PATH; headless, a throw-away profile, `--use-mock-keychain` (a changed HOME made each start wait ~10 s on the macOS
+  keychain), no background traffic or name lookups, a time budget that stops the whole process group); none: the
+  `.html` pages, which print from any browser. Pictures up to 8 MB are embedded. A sheet whose child's pages would end
+  with a page holding little (one question alone) is poured again with tighter spacing (`.page.p-tight`), kept only
+  when that saves a page. A true/false item never draws a true sentence that is the correction of a drawn false one.
+- **The unit folder** `subjects/<subject>/<unit>/`: `sources/` (the photos), `lesson.json` and `film-script.json`
+  (the assistant's), then made: `film.json`, `film.html`, `assets/audio/`, `frames/`, `summary.html|pdf`,
+  `check.html|pdf`, `check-key.pdf`, `index.html` («the kit of this lesson»: open the app, watch the film, print the
+  summary, print the test, the key; no script, light and dark) and `state.json` `{slk, kind: "unit", subject, unit,
+  lesson, lesson_id, stage: sources|incomplete|pack, parts: {lesson, film, pdf, index}, files, app, voice,
+  check_seed, app_port, opened, updated}` so a new session knows where the unit stands. Under the app's link the page
+  says, in the lesson's language, what to do if it does not open (the server stopped): tell the assistant "open
+  Study Loop".
+- **`slk.py make <unit> [--photos FILE|DIR …] [--no-voice] [--no-pdf] [--no-frames] [--no-serve] [--no-open] [--open]
+  [--port N] [--json]`**: the unit is always `subjects/<subject>/<unit>` (`<subject>/<unit>` is read as that; any other
+  folder is refused with a `fix:` before a photo is copied: elsewhere it would be neither git-ignored nor listed). It copies the photos into `sources/` (names in lower case, `.heic` → `.jpg` with `sips` on macOS, the same
+  file never twice) and lists their sizes; without `lesson.json` it stops there (`stage: sources`, a `NEXT:` line).
+  Else: `check` → sizes → film → film-check (+ stills) → printables → the app (`serve subjects/<subject>` started
+  detached when nothing serving that folder, or `subjects/`, lists the lesson; the port of the earlier run first,
+  then 8765, a port any other program holds: a free one; its log in `subjects/<subject>/.serve.log`) → `index.html`
+  + `state.json` → opens `index.html` (once: a run again after a fix does not open a new tab; `--open` does). A unit
+  or lesson problem (unit, photos, check, sizes, pictures) stops at once; a film problem (film, film-check,
+  focus-film) never costs the rest: the printables, the app and `index.html` (without the film's row) are still made,
+  a `READY (the rest of the pack): …` line lists them, then `PACK NOT OK: <step>` (`parts.film: fail`); a browser that
+  cannot print gives the `.html` pages that print (`parts.pdf: html-only`, the browser's own words in the line).
+  Never `PACK OK` with exit 1; the last line on success is `PACK OK <unit>/index.html`. A server is reused only when
+  its `/api/lessons` `root_id` (a hash of the folder it serves, never the path) is this subject folder or `subjects/`,
+  so two kits with the same unit names never share an app. The lesson is read with the same
+  forgiving reader as `check` (a BOM, trailing commas). A relative `subjects/…` path is read from the kit folder
+  wherever make runs. With the voice and the PDFs it can take a few minutes: the skill tells the agent to allow 10.
+- **The app**: `/api/lessons` gives a `lesson.json`'s `film` and `focus` (the `film.json` / `focus.json` beside it)
+  and `/api/film?path=` serves film files only (`film.json`, `focus.json`, `*.film.json`); the folder list keeps them
+  (`SLK.filmUi.keepFilms`, `for: "lesson"` / `"child"`), so the lesson's row gets its *Film* and *A film made for your
+  child* buttons, and both players draw the book pictures through `/api/asset` (`SLK.app.assetUrlFor`).
+
 ## 9. Curriculum profiles
 
 `curricula/dz-primary.json`: `{ id, country, lang, digits, timeline_dir: "rtl", marking_scale: 20, instruction_verbs:
@@ -1096,9 +1206,13 @@ its coins and notes from there (its item names the code, `"DZD"`), so a country 
 
 ## 10. Commands (`python3 slk.py …`)
 
+Every command runs from any folder (`python3 /full/path/StudyLoop/slk.py …`): an argument that starts with
+`subjects/` or `inbox/` and does not exist from the current folder is read from the kit folder (`slk.py`
+`_kit_relative`), so an assistant never needs a `cd … &&` chain or a shell variable, which some assistants refuse.
+
 | Command | Does |
 |---|---|
-| `serve [dir]` | serves `app/`, `assets/`, `packs/` and `site/` on 127.0.0.1 with a tiny JSON API so the page can read lessons from `dir` and append events to `evidence.jsonl`. The page asks `app/api.json` (a static file saying `ok: false`, which `serve` answers with `ok: true` and the API address), so static hosting logs no error; without the API the page uses its own store. API: `GET /api/lessons`, `GET /api/lesson?path=` (lesson files only), `GET /api/asset?path=` (png/jpg/gif/webp inside `dir`), `POST /api/events` (keeps only the §5 fields plus `replaces` and `note`, texts capped, appended without duplicates; a silent request is dropped after 15 s). Host and Origin are checked. `--lan`: the phone on the same Wi-Fi (§8.4). |
+| `serve [dir]` | serves `app/`, `assets/`, `packs/` and `site/` on 127.0.0.1 with a tiny JSON API so the page can read lessons from `dir` and append events to `evidence.jsonl`. The page asks `app/api.json` (a static file saying `ok: false`, which `serve` answers with `ok: true` and the API address), so static hosting logs no error; without the API the page uses its own store. API: `GET /api/lessons` (with each `lesson.json`'s `film`), `GET /api/lesson?path=` (lesson files only), `GET /api/film?path=` (film files only, §8.13), `GET /api/asset?path=` (png/jpg/gif/webp inside `dir`), `POST /api/events` (keeps only the §5 fields plus `replaces` and `note`, texts capped, appended without duplicates; a silent request is dropped after 15 s). Host and Origin are checked. `--lan`: the phone on the same Wi-Fi (§8.4). |
 | `check <lesson>` | validate with the component schemas and declared checks, then the app's own item checks (each component's `sample()` problems, through Node: `tools/app_check.mjs`) and the `label_image` pictures next to the lesson file; model-friendly messages; exit 1 on errors or when any item is rejected; `--fix-request` prints the text for the assistant |
 | `card <component…>` | print model cards (≤ 15 lines each); `card --for <lesson>` prints the lesson's facts (id, skills, item ids in use), the lesson format and only the cards it needs; `card --index` one line per component; `card --lesson` the lesson format; `card --all` every card |
 | `bundle` | regenerate `app/components.js` and `app/filmkit.js` (§8.10); `--check` exits 1 when either is stale |
@@ -1107,12 +1221,17 @@ its coins and notes from there (its item names the code, `"DZD"`), so a country 
 | `voice <lesson> [--dry-run] [--env FILE] [--model M] [--voice V] [--batch N] [--max-requests N]` | make the lesson's read-aloud clips into `<folder>/assets/audio/<key>.wav` with `$GEMINI_API_KEY` (or `GEMINI_API_KEY_1…`, or the `--env` file); `--dry-run` prints the cost; the key is never printed (`tools/slk_cmd_voice.py`) |
 | `unpack <file> [-o DIR] [--force]` | read a `.slkpack` into `DIR` (default `./<unit>` when the id's last part is a plain name, else `./lesson`); nothing outside `DIR`, nothing overwritten without `--force` (`tools/slk_cmd_unpack.py`) |
 | `sync digest <file|text|folder>` · `sync import [reply…]` · `sync check <reply.json> --app <file>` (what applying would do, films included; exit 1 on a refused part, §8.12) · `sync make [--reply-to ID --lesson F --answer r-…[:note] --mark ITEM=SCORE … --note …]` | the laptop side of the exchange on `--dir D`: the page for the assistant; apply replies, phone files and backups (default: every file in `D/inbox/`; a `.slksync`'s photos go to `D/inbox/photos/<date>/`); write `D/outbox/sync-<time>.json` + the paste text, or a reply file for the phone (marks for photos with `--mark`, §8.6) |
-| `pdf <lesson> [--recipe diagnostic]` | optional (needs Chrome): print the paper version to PDF |
+| `make <subjects/<subject>/<unit>> [--photos …] [--no-voice] [--no-pdf] [--no-frames] [--no-serve] [--no-open] [--open] [--json]` | the whole pack of a unit after the assistant wrote `lesson.json` + `film-script.json`: photos, check, film, film-check + stills, PDFs, the app, `index.html`, `state.json` (§8.13) |
+| `film <film-script.json> [--lesson F] [-o DIR] [--no-voice]` · `film-check <film.json|folder> [--json] [--frames DIR] [--no-frames] [--auto]` | the default film from one script (no storyboard); is it ready (no empty beat, pictures there), stills to look at (§8.13); `card script` |
+| `pdf <lesson> [-o F] [--seed S] [--pdf]` · `sheet <lesson> [--recipe check|review] [--seed S] [-o F] [--pdf]` | `pdf` = `summary`; `--pdf` prints with a Chromium already on the computer (summary.pdf; check.pdf + check-key.pdf), else the page prints from any browser (§8.9, §8.13) |
 | `install [--dry-run] [--copy] [--project DIR] [--only claude,agents,antigravity,cursor] [--home DIR] [--uninstall]` · `install --check [--strict]` | link (or copy, with a marker file) `skills/` into `~/.claude/skills` (Claude Code), `~/.agents/skills` (Codex, Cursor) and `~/.gemini/config/skills` (Antigravity, always copied; `~/.cursor/skills` only with `--only cursor`), the folders each assistant's docs name; only what is ours is ever replaced or removed (a broken link counts as ours only when it pointed into a folder named like this kit); `--check` lists the optional tools |
 | `test` | run Node and Python tests |
+| `setup [--json] [--home DIR] [--here]` | the whole setup from the kit the assistant just downloaded, in one command with no shell variables or `cd` chains: the parent's own computer (a cloud or remote sandbox stops it), the kit put in `~/StudyLoop` (the download moved there, or copied; a kit already there is used as it is; a foreign `~/StudyLoop`: `~/StudyLoop-kit`), `install`, `doctor`; last line `SETUP OK KIT=<path>` or `SETUP NOT OK: <step>` with `fix:` lines (`tools/slk_cmd_setup.py`, `tests/test_setup.py`) |
+| `app [subjects/<subject>] [--port N] [--no-open]` | "open Study Loop": the app for that folder (default `subjects/`) started detached (the server of this folder reused when it answers), opened in the browser; returns at once, so the assistant never keeps a background task alive (`tools/slk_cmd_app.py`) |
+| `doctor [--json] [--home DIR]` | is Study Loop ready here: the parent's own computer (a note), Python 3.9+, the kit's files, `subjects/` writable, every skill installed where each assistant reads it and pointing to THIS kit (current copies, no Cursor duplicate, no second kit in `~/StudyLoop`), the app served for a moment on a free port; optional notes (never blocking): a Chromium for PDF files and frames (it must really print a tiny page), Node.js, a voice key (only whether it is set). Prints `ALL OK`, or each problem with one `fix:` line; exit 1 on a problem. SETUP.md is DONE WHEN it says ALL OK (`tools/slk_cmd_doctor.py`, `tests/test_flow.py`) |
 | `registry build` · `registry check` · `registry files` | the shared lessons: `packs/index.json`, `site/index.html`, `site/coverage.html`, `site/shared.js`; `files` lists what of `packs/` may be published (§8.2) |
 | `storyboard <outline> [--lesson F] [-o F] [--check]` · `video <outline> <narration> [--no-storyboard] [--mix F] [--make-voice [--dry-run]]` | the film's storyboard page; the film page and `film.json` (§8.7); `card outline` / `card narration` print their cards; `card film_reply` the reply's `films` (§8.12) |
-| `summary <lesson> [-o FILE] [--seed S]` | the lesson summary + a practice sheet + its key as one static page that prints to PDF from any browser (§8.9) |
+| `summary <lesson> [-o FILE] [--seed S] [--pdf]` | the lesson summary + a practice sheet + its key as one static page that prints to PDF from any browser (§8.9); `--pdf` also writes the PDF (§8.13) |
 | `ci [--list]` | everything CI runs (§8.2) |
 | `apk [--release] [--hosted] [--check] [--prepare] [--capacitor DIR] [--online] [--clean]` | maintainers: build the Android app into `dist/study-loop-<version>[-debug].apk`, or check that its web copy equals the sources (§8.5, `docs/ANDROID.md`) |
 

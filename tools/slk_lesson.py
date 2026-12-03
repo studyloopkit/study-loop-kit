@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import os
 import re
 import unicodedata
@@ -370,6 +371,75 @@ def item_schema(comp: Optional[dict]) -> Dict[str, Any]:
 
 def _mk_err(path: str, rule: str, expected: str, got: str, fix: str) -> Dict[str, Any]:
     return {"path": path, "rule": rule, "expected": expected, "got": got, "fix": fix}
+
+
+# ------------------------------------------------------------------ book pictures (contract §8.13; twin of media() in lesson.js)
+
+CROP_MIN = 5
+_CROP_NUM = re.compile(r"^[ ]*[0-9]+(\.[0-9]+)?[ ]*%?[ ]*$")
+
+
+def _num(x: Any) -> bool:
+    return S.is_number(x) and math.isfinite(x)
+
+
+def _pf(x: Any) -> Any:
+    v = float(x.replace("%", "").strip())
+    return int(v) if v == int(v) else v
+
+
+def _box_text(c: Any) -> str:
+    if isinstance(c, list):
+        return "[" + ", ".join(S.fmt_num(x) if _num(x) else S.describe(x) for x in c) + "]"
+    return S.describe(c)
+
+
+def media(m: Any, path: str, repairs: List[dict]) -> Dict[str, Any]:
+    """{value, errors} for a picture {image, crop?: [x, y, w, h] percent, alt?, size?: [W, H]}; same as SLK.lesson.media."""
+    errs: List[dict] = []
+    if not isinstance(m, dict):
+        errs.append(_mk_err(path, "type", 'a picture {"image": "sources/p21.jpg", "crop": [x, y, w, h]}', S.describe(m),
+                            'Write media as an object: "image" (the photo\'s path next to the lesson file) and an optional "crop".'))
+        return {"value": m, "errors": errs}
+    v = dict(m)
+    if "image" not in v and isinstance(v.get("src"), str):
+        v["image"] = v.pop("src")
+        repairs.append({"kind": "renamed", "path": S.join_key(path, "src"), "note": '"src" read as "image"'})
+    if "crop" in v and v["crop"] is not None:
+        cp = S.join_key(path, "crop")
+        c = v["crop"]
+        if isinstance(c, dict) and all(k in c for k in ("x", "y", "w", "h")):
+            c = [c["x"], c["y"], c["w"], c["h"]]
+            repairs.append({"kind": "crop_list", "path": cp, "note": "crop {x, y, w, h} written as [x, y, w, h]"})
+        if isinstance(c, list) and any(isinstance(x, str) and _CROP_NUM.fullmatch(x) for x in c):
+            c = [_pf(x) if isinstance(x, str) and _CROP_NUM.fullmatch(x) else x for x in c]
+            repairs.append({"kind": "crop_numbers", "path": cp, "note": "crop texts read as numbers"})
+        fix = ("Write the crop as [left, top, width, height] in percent of the photo (0-100), for example [10, 20, 60, 35]; "
+               "leave it out to show the whole photo.")
+        if not isinstance(c, list) or len(c) != 4 or not all(_num(x) for x in c):
+            errs.append(_mk_err(cp, "crop", "[x, y, w, h]: four numbers in percent of the picture", _box_text(v["crop"]), fix))
+        elif any(x > 100 for x in c):
+            errs.append(_mk_err(cp, "crop", "four numbers from 0 to 100 (percent of the picture)", _box_text(c),
+                                "The crop is in percent of the photo, not in pixels: x and w are pixels / the photo's "
+                                "width x 100, y and h pixels / its height x 100."))
+        elif any(x < 0 for x in c) or c[2] < CROP_MIN or c[3] < CROP_MIN:
+            errs.append(_mk_err(cp, "crop", "x, y from 0; a width and a height of at least %d (percent)" % CROP_MIN,
+                                _box_text(c), fix))
+        elif c[0] + c[2] > 102 or c[1] + c[3] > 102:
+            errs.append(_mk_err(cp, "crop", "a box inside the picture: x + w and y + h at most 100", _box_text(c),
+                                "Keep the box inside the photo: x + w <= 100 and y + h <= 100 (percent)."))
+        else:
+            if c[0] + c[2] > 100 or c[1] + c[3] > 100:
+                c = [c[0], c[1], min(c[2], 100 - c[0]), min(c[3], 100 - c[1])]
+                repairs.append({"kind": "crop_edge", "path": cp, "note": "crop cut at the picture's edge"})
+            v["crop"] = c
+    if "size" in v:
+        sz = v["size"]
+        if not (isinstance(sz, list) and len(sz) == 2 and all(_num(x) and x == int(x) and x > 0 for x in sz)):
+            del v["size"]
+            repairs.append({"kind": "dropped", "path": S.join_key(path, "size"),
+                            "note": "size dropped (slk.py make writes it: [width, height] in px)"})
+    return {"value": v, "errors": errs}
 
 
 # ------------------------------------------------------------------ declared checks (component.json "checks")
@@ -818,6 +888,10 @@ def load(inp: Any, registry: Any = None, defaults: bool = False) -> Dict[str, An
                 ("Use one of the known types: " + type_list + "; or ask for a new component.") if type_list
                 else "No components are installed; run the bundle step first."))
 
+        if "media" in it and it["media"] is not None:
+            md = media(it["media"], S.join_key(p, "media"), result["repairs"])
+            it["media"] = md["value"]
+            errs.extend(md["errors"])
         key = ("c:" + it["type"]) if comp is not None else ""
         if key not in schemas:
             schemas[key] = item_schema(comp)

@@ -42,6 +42,7 @@ export function filmResults(SLK = S) {
   for (const f of fs.readdirSync(FIX).filter((x) => x.endsWith(".json")).sort()) {
     const c = readJson(path.join(FIX, f));
     if (c.kind === "words") { out[f] = c.cases.map((s) => SLK.film.words(s)); continue; }
+    if (c.kind === "sentences") { out[f] = c.cases.map((s) => SLK.film.sentences(s)); continue; }
     const lesson = c.lesson ? lessonAt(c.lesson) : null;
     const r = c.kind === "outline" ? SLK.film.outline(c.input, { lesson, registry: reg }) : SLK.film.narration(c.input, { outline: c.outline });
     const res = { result: plain(r) };
@@ -56,6 +57,7 @@ test("film fixtures: outline and narration checks give what each fixture expects
   for (const f of Object.keys(got)) {
     const c = readJson(path.join(FIX, f));
     if (!c.expect) continue;
+    if (c.kind === "sentences") { assert.deepEqual(JSON.parse(JSON.stringify(got[f])), c.expect, f); continue; }
     const r = got[f].result, e = c.expect;
     assert.equal(r.ok, e.ok, f + " ok");
     assert.deepEqual(r.accepted, e.accepted, f + " accepted");
@@ -296,4 +298,27 @@ test("film words on screen: ui/film.js has ar, fr, en for every key, first perso
   assert.equal(W.fr.next, "J’avance d’une scène");
   const bad = /component|variant|support|evidence|barrier|JSON|outline|narration/i;
   for (const l of ["ar", "fr", "en"]) for (const k of keys) assert.ok(!bad.test(W[l][k]), `${l}.${k}: ${W[l][k]}`);
+});
+
+test("split: one sentence per part cuts the beat at the sentences (the picture shows while its sentence is said)", () => {
+  const F = S.film, lesson = lessonAt("packs/dz/3ap/history/t1-d1/lesson.json");
+  const beat = { id: "b2", items: ["a7"], media: [{ image: "sources/p21.jpg" }], text: "هذا مَوْقِعُ تيغَنِّيف. وَهذِهِ حَقيقَةٌ طَويلَةٌ جِدًّا عَنِ الدَّرْس." };
+  const sp = F.split(beat, lesson, 0);
+  assert.equal(sp.n, 2);
+  assert.equal(sp.synced, true);
+  const ss = F.sentences(beat.text), all = Array.from(ss.join(" ")).length;
+  assert.ok(Math.abs(sp.cuts[1] - Array.from(ss[0] + " ").length / all) < 1e-9);
+  assert.equal(F.split(beat, lesson, sp.cuts[1] - 0.001).k, 0);
+  assert.equal(F.split(beat, lesson, sp.cuts[1] + 0.001).k, 1);
+  const two = Object.assign({}, beat, { text: "جُمْلَةٌ واحِدَة." });
+  assert.equal(F.split(two, lesson, 0).synced, false);
+});
+
+test("recap lines are cut at a space, never inside a word", () => {
+  const F = S.film, s = "مُنْذُ حَوالَيْ مِلْيونَيْ سَنَةٍ عاشَ الإِنْسانُ في الكُهوف ".repeat(4);
+  const h = F.headWords(s, 110);
+  assert.ok(h.endsWith("…"));
+  assert.ok(s.startsWith(h.slice(0, -1)));
+  assert.equal(s[h.length - 1], " ", "the cut falls on a space");
+  assert.equal(F.headWords("قَصير", 110), "قَصير");
 });

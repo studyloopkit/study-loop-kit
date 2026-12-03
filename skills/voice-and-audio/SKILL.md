@@ -1,6 +1,11 @@
 ---
 name: voice-and-audio
-description: Produces clean narrated voiceovers, procedural background music, sound-design layers, voice-ducked mixes, and -14 LUFS mastered audio for educational explainer videos using tools/voice_pipeline.py, tools/gemini_tts.mjs, tools/edgeloud.py, tools/pauses.py, tools/music.py, tools/sfx_pro.py, tools/duckmix.py, and tools/master.py. Enforces the mandatory Arabic TTS number-as-words rule, cut-edge QC, calm educational SFX density, and platform loudness targets.
+description: >-
+  Produces narrated voiceovers, background music, sound design, ducked mixes and -14 LUFS mastered audio for
+  the Study Loop Kit's rendered explainer videos with tools/voice_pipeline.py, tools/gemini_tts.mjs,
+  tools/edgeloud.py, tools/pauses.py, tools/music.py, tools/sfx_pro.py, tools/duckmix.py and tools/master.py
+  (Arabic numbers spoken as words, cut-edge checks, calm sound effects). Use only when the parent asks for a
+  recorded voice, music or an MP4 film. The lesson film's voice is chosen by the study-loop skill by itself.
 ---
 
 # Voice & Audio Pipeline — TTS, QC, Music, SFX & Mastering

@@ -270,7 +270,9 @@
       } catch (e) { out.effect = null; }
       return out;
     }
-    var hasItems = ((beat && beat.items) || []).some(function (id) { return !!lessonItems(lesson)[id]; });
+    // a beat with a book picture (contract §8.13) draws it like a slide: never the title card
+    var hasItems = ((beat && beat.items) || []).some(function (id) { return !!lessonItems(lesson)[id]; }) ||
+      (F.mediaList ? F.mediaList(beat && beat.media).length > 0 : false);
     // the closing recap (no items, beat.recap): drawn like a slide with a heading, never as the title card
     var recap = !hasItems && !!(beat && beat.recap) && /class="sl sl-recap"/.test(F.frame(beat, lesson, ctx, 1, opts.title));
     if (!spec || typeof SLK.filmfx[name] !== "function") {

@@ -19,7 +19,7 @@ import random
 import re
 import sys
 import time
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -37,7 +37,9 @@ FONTS = [("Readex", "300 700", "readex-arabic-400.woff2", "woff2", ""),
          ("Baloo", "700", "baloo-arabic-700.woff2", "woff2", ""),
          ("Scheherazade", "400", "ScheherazadeNew-Regular.ttf", "truetype", "")]
 PICTURE = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
-MAX_PICTURE = 2 * 1024 * 1024
+MAX_PICTURE = 8 * 1024 * 1024  # a phone photo of a book page
+SHEET_WORDS = {"check": {"ar": "اِخْتِبارُ التَّشْخيص", "fr": "Test de départ", "en": "Check test"},
+               "review": {"ar": "وَرَقَةُ تَدْريب", "fr": "Fiche d'entraînement", "en": "Practice sheet"}}
 WORDS = {"ar": ("مُلَخَّصُ الدَّرْس", "طِباعَة"), "fr": ("Résumé de la leçon", "Imprimer"), "en": ("Lesson summary", "Print")}
 
 
@@ -92,7 +94,8 @@ def pictures(lesson: Dict[str, Any], folder: str) -> Dict[str, str]:
     return out
 
 
-def page(lesson: Dict[str, Any], seed: str, now: str, assets: Dict[str, str]) -> str:
+def page(lesson: Dict[str, Any], seed: str, now: str, assets: Dict[str, str], mode: str = "summary",
+         recipe: str = "review") -> str:
     lang = lesson.get("lang") if lesson.get("lang") in WORDS else "ar"
     direction = lesson.get("dir") if lesson.get("dir") in ("rtl", "ltr") else ("rtl" if lang == "ar" else "ltr")
     used = sorted(set(it.get("type") for it in (lesson.get("items") or [])
@@ -100,14 +103,16 @@ def page(lesson: Dict[str, Any], seed: str, now: str, assets: Dict[str, str]) ->
     texts = [(rel, F.components_js(used) if rel == "app/components.js" else F._read(rel)) for rel in PAGE_SCRIPTS]
     scripts = "\n".join("<script>/* %s */\n%s</script>" % (rel, F._safe_script(src)) for rel, src in texts)
     kicker, print_word = WORDS[lang]
+    if mode == "sheet":
+        kicker = SHEET_WORDS["check" if recipe == "check" else "review"].get(lang, SHEET_WORDS["review"]["en"])
     title = "%s — %s" % (lesson.get("title") or lesson.get("id") or "", kicker)
-    data = {"lesson": lesson, "seed": seed, "now": now, "assets": assets}
+    data = {"lesson": lesson, "seed": seed, "now": now, "assets": assets, "mode": mode, "recipe": recipe}
     return """<!doctype html>
 <html lang="%s" dir="%s">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="Study Loop Kit (python3 slk.py summary)">
+<meta name="generator" content="Study Loop Kit (python3 slk.py %s)">
 <meta name="color-scheme" content="light">
 <title>%s</title>
 <style>%s
@@ -127,7 +132,7 @@ def page(lesson: Dict[str, Any], seed: str, now: str, assets: Dict[str, str]) ->
 %s
 </body>
 </html>
-""" % (_esc(lang), _esc(direction), _esc(title), _font_css(), _app_css(), _esc(print_word),
+""" % (_esc(lang), _esc(direction), "sheet" if mode == "sheet" else "summary", _esc(title), _font_css(), _app_css(), _esc(print_word),
        F.script_json(data), scripts)
 
 
@@ -135,6 +140,52 @@ def _add_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("lesson", help="lesson file (lesson.json or *.lesson.json)")
     p.add_argument("-o", "--out", default=None, help="the page to write (default: <lesson folder>/summary.html)")
     p.add_argument("--seed", default=None, help="the practice sheet's seed (default: a fresh one; printed)")
+    p.add_argument("--pdf", action="store_true", help="also print it to a .pdf beside the page with a Chromium browser "
+                                                     "already on this computer (Chrome, Edge, Chromium, Brave)")
+
+
+def to_pdf(html_path: str, outs: List[Any]) -> Dict[str, Any]:
+    """Print a page to PDF files: outs = [(pdf path, query)]. -> {"ok", "files", "note"}; no browser: ok False."""
+    import slk_chromium as C
+    b = C.find()
+    if not b:
+        return {"ok": False, "files": [], "note": "no Chromium browser (Chrome, Edge, Chromium, Brave): the .html page prints "
+                                                  "from any browser (Print, then Save as PDF)"}
+    files, notes = [], []
+    for out, query in outs:
+        r = C.pdf(html_path, out, browser=b, query=query)
+        if r["ok"]:
+            files.append(out)
+        else:
+            notes.append("%s: %s" % (os.path.basename(out), r["note"]))
+    return {"ok": len(files) == len(outs), "files": files, "note": "; ".join(notes)}
+
+
+def write_page(lesson_path: str, out: Optional[str] = None, seed: Optional[str] = None, mode: str = "summary",
+               recipe: str = "review", say=print) -> Dict[str, Any]:
+    """The summary page (mode "summary") or a sheet alone (mode "sheet", recipe check | review).
+    -> {"ok", "html", "seed", "error"}"""
+    got = F.load_lesson(lesson_path)
+    lesson = got["lesson"]
+    if not lesson:
+        return {"ok": False, "html": None, "seed": None, "error": got["error"]}
+    if not lesson.get("items"):
+        return {"ok": False, "html": None, "seed": None,
+                "error": "the lesson has no item the app can show (python3 slk.py check %s)" % lesson_path}
+    seed = seed or "pdf-" + "".join(random.SystemRandom().choice("0123456789abcdefghijklmnopqrstuvwxyz") for _ in range(4))
+    if not re.match(r"^[A-Za-z0-9._-]{1,40}$", seed):
+        return {"ok": False, "html": None, "seed": None, "error": "--seed: letters, digits, . _ - only (at most 40)"}
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    folder = os.path.dirname(os.path.abspath(lesson_path))
+    default = "summary.html" if mode == "summary" else ("check.html" if recipe == "check" else "sheet.html")
+    out = out or os.path.join(folder, default)
+    html = page(lesson, seed, now, pictures(lesson, folder), mode, recipe)
+    try:
+        with open(out, "w", encoding="utf-8") as fh:
+            fh.write(html)
+    except OSError as exc:
+        return {"ok": False, "html": None, "seed": seed, "error": "cannot write %s: %s" % (out, exc)}
+    return {"ok": True, "html": out, "seed": seed, "error": None, "kb": len(html.encode("utf-8")) // 1024}
 
 
 def run(args: argparse.Namespace) -> int:
@@ -161,22 +212,22 @@ def run(args: argparse.Namespace) -> int:
             sys.stderr.write("  - %s: expected %s; got %s\n" % (e.get("path") or "(lesson)", e.get("expected"), e.get("got")))
         if rej:
             sys.stderr.write("  - %d item(s) left out: %s\n" % (len(rej), ", ".join(str(r.get("id")) for r in rej[:8])))
-    seed = args.seed if args.seed else "pdf-" + "".join(random.SystemRandom().choice("0123456789abcdefghijklmnopqrstuvwxyz")
-                                                      for _ in range(4))
-    if not re.match(r"^[A-Za-z0-9._-]{1,40}$", seed):
+    if args.seed and not re.match(r"^[A-Za-z0-9._-]{1,40}$", args.seed):
         sys.stderr.write("--seed: letters, digits, . _ - only (at most 40)\n")
         return 2
-    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    folder = os.path.dirname(os.path.abspath(args.lesson))
-    out = args.out or os.path.join(folder, "summary.html")
-    html = page(lesson, seed, now, pictures(lesson, folder))
-    try:
-        with open(out, "w", encoding="utf-8") as fh:
-            fh.write(html)
-    except OSError as exc:
-        sys.stderr.write("cannot write %s: %s\n" % (out, exc))
+    w = write_page(args.lesson, args.out, args.seed)
+    if not w["ok"]:
+        sys.stderr.write(w["error"] + "\n")
         return 1
-    print("wrote %s (%d KB; practice sheet seed %s)" % (out, len(html.encode("utf-8")) // 1024, seed))
+    print("wrote %s (%d KB; practice sheet seed %s)" % (w["html"], w["kb"], w["seed"]))
+    if getattr(args, "pdf", False):
+        pdf_path = os.path.splitext(w["html"])[0] + ".pdf"
+        r = to_pdf(w["html"], [(pdf_path, "")])
+        if r["ok"]:
+            print("wrote %s (the summary, a practice sheet, then its answer key)" % pdf_path)
+            return 0
+        print("No PDF: %s." % r["note"])
+        return 0 if r["note"].startswith("no Chromium") else 1
     print("Open it in a browser, press Print and choose \"Save as PDF\": the summary, a practice sheet, then its answer key.")
     return 0
 

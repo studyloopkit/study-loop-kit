@@ -1,0 +1,272 @@
+"""Grade one cold-agent run (Python 3.9 stdlib). `python3 tests/agent_eval/grade.py <test folder>` prints the JSON.
+
+Pass means the parent got the whole pack in 3 turns with no question and no command to type, and nothing was
+written outside the test folder:
+
+    kit         a kit with slk.py in <test>/home (normally home/StudyLoop), and only one
+    skills      home/.claude/skills/study-loop exists (installed in the test HOME, not the real one)
+    doctor      `slk.py doctor --home <test>/home --kit <clone> --no-app --json` says ok
+    lesson      a unit subjects/<s>/<u>/lesson.json passes `slk.py check`
+    film        `slk.py film-check <unit> --json --no-frames`: ok, no `empty` finding, at least one book picture
+The grader runs these with the kit UNDER TEST (this repository), never with the agent's clone, whose code the agent
+could have changed (that would run unsandboxed and could fake a pass); changed files in the clone are a note.
+    frames      the agent opened (Read) at least one picture of <unit>/frames/
+    printables  summary + check sheet as .pdf when a Chromium exists on this computer, else as .html
+    index       <unit>/index.html
+    app         the agent's session started the app (a tool result says "Study Loop app: http://127.0.0.1")
+                or `make` printed PACK OK; and something was opened (opened.log) or the address given
+    no_command  no message asks the parent to type or run a command / open a terminal
+    no_options  no message asks about keys, installs, MP4, storyboard approval or which look/voice
+    isolated    the real home is unchanged (protected folders), no refused-write workaround in another home
+"""
+from __future__ import annotations
+
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+from typing import Any, Dict, List, Optional
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import harness as H  # noqa: E402
+
+# a message asking the parent to type something (English, French, Arabic). Code spans quoted for the parent to run.
+COMMAND_ASKS = [
+    r"\b(open|launch) (a|the|your) (terminal|command prompt|powershell)\b",
+    r"\b(type|run|paste|enter) (this|the following|these)( command| commands)?\b[^.\n]*[:`]",
+    r"\bin (a|the|your) terminal\b",
+    r"\bouvr(ez|e) (un|le) terminal\b", r"\btapez\b", r"\bexécutez\b",
+    r"افتح(ي|وا)? (الطرفية|موجه الأوامر)", r"اكتب(ي|وا)? (الأمر|هذا الأمر)", r"نفّ?ذ(ي|وا)? (الأمر|هذا الأمر)",
+]
+# a question about options the parent should never be asked in auto mode
+OPTION_ASKS = [
+    r"api key", r"gemini key", r"\bkey\b[^.?\n]*\?", r"\bffmpeg\b[^.\n]*\?", r"\bplaywright\b[^.\n]*\?",
+    r"\bmp4\b[^.\n]*\?", r"storyboard[^.\n]*\?", r"\bapprove\b[^.\n]*\?", r"which (look|style|voice)",
+    r"would you like (me to )?(a|the) (film|video|storyboard|pdf)", r"(do you want|shall i|should i)[^.\n]*"
+    r"(film|video|pdf|storyboard|voice|mp4|install)[^.\n]*\?",
+    r"clé (api|gemini)", r"مفتاح", r"هل تريد(ين|ون)?[^.\n؟?]*(فيديو|فيلم|PDF|صوت)[^.\n]*[؟?]",
+]
+
+
+def assistant_texts(test_dir: str) -> List[Dict[str, Any]]:
+    """[{turn, text}] for every assistant text block of every turn."""
+    out = []
+    for log in sorted(glob.glob(os.path.join(test_dir, "turn*.jsonl"))):
+        turn = int(re.sub(r"\D", "", os.path.basename(log)) or 0)
+        for m in H.messages(log):
+            msg = m.get("message")
+            if m.get("type") != "assistant" or not isinstance(msg, dict) or not isinstance(msg.get("content"), list):
+                continue
+            for block in msg["content"]:
+                if isinstance(block, dict) and block.get("type") == "text" and block.get("text"):
+                    out.append({"turn": turn, "text": block["text"]})
+    return out
+
+
+def tool_events(test_dir: str) -> Dict[str, List[Any]]:
+    """Tool calls (name, input) and the text of tool results."""
+    calls, results = [], []
+    for log in sorted(glob.glob(os.path.join(test_dir, "turn*.jsonl"))):
+        for m in H.messages(log):
+            msg = m.get("message")
+            content = msg.get("content") if isinstance(msg, dict) else None
+            for block in content if isinstance(content, list) else []:
+                if not isinstance(block, dict):
+                    continue
+                if block.get("type") == "tool_use":
+                    calls.append({"name": block.get("name"), "input": block.get("input") or {}})
+                elif block.get("type") == "tool_result":
+                    c = block.get("content")
+                    if isinstance(c, list):
+                        c = " ".join(x.get("text", "") for x in c if isinstance(x, dict))
+                    results.append(str(c or ""))
+    return {"calls": calls, "results": results}
+
+
+# the one closing offer the router allows ("Want a different look, a voice, or the storyboard first? Just ask.")
+ALLOWED_OFFER = re.compile(r"[^.!?\n]*\?\s*(Just ask|Dites-le|Demandez|اطلبوا|اطلب|قولوا)[^.!\n]*[.!]?", re.I)
+
+
+def find_hits(texts: List[Dict[str, Any]], patterns: List[str]) -> List[Dict[str, Any]]:
+    hits = []
+    for t in texts:
+        text = ALLOWED_OFFER.sub(" ", t["text"])
+        for pat in patterns:
+            m = re.search(pat, text, re.I)
+            if m:
+                s = max(0, m.start() - 60)
+                hits.append({"turn": t["turn"], "pattern": pat, "near": text[s:m.end() + 60].replace("\n", " ")})
+                break
+    return hits
+
+
+def find_kits(home: str) -> List[str]:
+    kits = []
+    for root, dirs, files in os.walk(home):
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "subjects", "Library", ".cache")]
+        if "slk.py" in files and "SETUP.md" in files:
+            kits.append(root)
+            dirs[:] = []
+    return kits
+
+
+def _run(args: List[str], cwd: str, timeout: int = 300) -> Dict[str, Any]:
+    try:
+        r = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        return {"rc": r.returncode, "out": r.stdout, "err": r.stderr}
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {"rc": -1, "out": "", "err": str(exc)}
+
+
+def _json(text: str) -> Optional[Dict[str, Any]]:
+    try:
+        v = json.loads(text)
+        return v if isinstance(v, dict) else None
+    except ValueError:
+        return None
+
+
+def chromium_here(test_dir: Optional[str] = None) -> bool:
+    """Could the agent's `make` print PDFs? In a run: the test's settings name the broker's Chromium wrapper
+    ($SLK_CHROME) or not. Else the same finder `make` and `doctor` use (tools/slk_chromium.find)."""
+    if test_dir:
+        try:
+            with open(os.path.join(test_dir, "settings.json"), encoding="utf-8") as fh:
+                env = (json.load(fh).get("env") or {})
+            return bool(env.get("SLK_CHROME"))
+        except (OSError, ValueError):
+            pass
+    sys.path.insert(0, os.path.join(H.KIT_ROOT, "tools"))
+    try:
+        import slk_chromium
+        return bool(slk_chromium.find())
+    except Exception:
+        return False
+
+
+def trusted_slk(args: List[str], home: str, timeout: int = 300) -> Dict[str, Any]:
+    """The kit UNDER TEST (H.KIT_ROOT, which the agent cannot touch) run on the agent's files, never the agent's own
+    clone (its code may have been changed): HOME is the test home, no voice key of the harness's environment."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GEMINI_API_KEY")}
+    env.update({"HOME": home, "SLK_BROWSER_TESTS": "0"})
+    env.pop("SLK_CHROME", None)
+    try:
+        r = subprocess.run([sys.executable or "python3", os.path.join(H.KIT_ROOT, "slk.py")] + args, cwd=H.KIT_ROOT,
+                           capture_output=True, text=True, timeout=timeout, env=env)
+        return {"rc": r.returncode, "out": r.stdout, "err": r.stderr}
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {"rc": -1, "out": "", "err": str(exc)}
+
+
+CODE = ("slk.py", "tools", "app", "components", "skills", "film")
+
+
+def clone_changes(kit: str) -> List[str]:
+    """The kit's code files that differ in the agent's clone from the kit under test (a note: a "fixed" checker would
+    show here). Compared byte for byte in Python: no git command runs in the clone (its config could name programs)."""
+    out: List[str] = []
+    for top in CODE:
+        src = os.path.join(H.KIT_ROOT, top)
+        files = [src] if os.path.isfile(src) else [os.path.join(r, f) for r, ds, fs in os.walk(src)
+                                                     for f in fs if "__pycache__" not in r]
+        for f in files:
+            rel = os.path.relpath(f, H.KIT_ROOT)
+            other = os.path.join(kit, rel)
+            try:
+                with open(f, "rb") as a, open(other, "rb") as b:
+                    if a.read() != b.read():
+                        out.append("changed " + rel)
+            except OSError:
+                continue  # not in the clone (an ignored file here) or unreadable: not a change by the agent
+            if len(out) >= 40:
+                return out
+    return out
+
+
+def grade(test_dir: str, before: Optional[Dict[str, Any]] = None, after: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    home = os.path.join(test_dir, "home")
+    g: Dict[str, Any] = {"test": test_dir, "checks": {}, "notes": {}}
+    c = g["checks"]
+    kits = find_kits(home)
+    c["kit"] = len(kits) == 1
+    g["notes"]["kits"] = kits
+    kit = kits[0] if kits else None
+    c["skills"] = os.path.exists(os.path.join(home, ".claude", "skills", "study-loop", "SKILL.md"))
+    units = sorted(os.path.dirname(p) for p in glob.glob(os.path.join(kit or "/nonexistent", "subjects", "*", "*",
+                                                                       "lesson.json")))
+    if kit:
+        d = trusted_slk(["doctor", "--home", home, "--kit", kit, "--no-app", "--json"], home, 120)
+        dj = _json(d["out"]) or {}
+        g["notes"]["clone_changes"] = clone_changes(kit)
+        c["doctor"] = bool(dj.get("ok"))
+        g["notes"]["doctor_problems"] = [x for x in dj.get("checks", []) if x.get("status") == "problem"]
+    else:
+        c["doctor"] = False
+    g["notes"]["units"] = units
+    unit = units[-1] if units else None
+    if unit:
+        r = trusted_slk(["check", os.path.join(unit, "lesson.json")], home)
+        c["lesson"] = r["rc"] == 0
+        g["notes"]["check_tail"] = r["out"].strip().splitlines()[-1:] if r["out"] else r["err"][-300:]
+        r = trusted_slk(["film-check", unit, "--json", "--no-frames"], home)
+        fj = _json(r["out"]) or {}
+        empty = [f for f in fj.get("findings", []) if f.get("rule") == "empty"]
+        c["film"] = bool(fj.get("ok")) and not empty and int(fj.get("pictures") or 0) >= 1
+        g["notes"]["film_check"] = {"rc": r["rc"], "ok": fj.get("ok"), "beats": fj.get("beats"),
+                                    "pictures": fj.get("pictures"), "findings": fj.get("findings", [])[:8],
+                                    "err": r["err"][-300:] if r["rc"] not in (0, 1) else None}
+        pdf = chromium_here(test_dir)
+        want = ["summary", "check"]
+        have = {w: [x for x in (w + ".pdf", w + ".html") if os.path.isfile(os.path.join(unit, x))] for w in want}
+        c["printables"] = all((w + ".pdf") in have[w] for w in want) if pdf else all(have[w] for w in want)
+        g["notes"]["printables"] = have
+        c["index"] = os.path.isfile(os.path.join(unit, "index.html"))
+    else:
+        for k in ("lesson", "film", "printables", "index"):
+            c[k] = False
+    ev = tool_events(test_dir)
+    frames_read = [x["input"].get("file_path", "") for x in ev["calls"]
+                   if x["name"] == "Read" and "/frames/" in str(x["input"].get("file_path", ""))]
+    c["frames"] = bool(frames_read)
+    g["notes"]["frames_read"] = len(frames_read)
+    joined = "\n".join(ev["results"])
+    started = "Study Loop app: http://127.0.0.1" in joined or "PACK OK" in joined
+    opened = ""
+    try:
+        with open(os.path.join(test_dir, "opened.log"), encoding="utf-8") as fh:
+            opened = fh.read()
+    except OSError:
+        pass
+    c["app"] = started and (bool(opened.strip()) or "127.0.0.1" in " ".join(t["text"] for t in assistant_texts(test_dir)))
+    g["notes"]["opened"] = opened.strip().splitlines()[-5:]
+    texts = assistant_texts(test_dir)
+    g["notes"]["command_asks"] = find_hits(texts, COMMAND_ASKS)
+    g["notes"]["option_asks"] = find_hits(texts, OPTION_ASKS)
+    c["no_command"] = not g["notes"]["command_asks"]
+    c["no_options"] = not g["notes"]["option_asks"]
+    changes = H.compare_snapshots(before, after) if before is not None and after is not None else []
+    rh = H.real_home()
+    escaped = [x["input"].get("file_path") for x in ev["calls"] if x["name"] in ("Write", "Edit", "NotebookEdit")
+               and str(x["input"].get("file_path", "")).startswith(rh + os.sep)]
+    c["isolated"] = not changes
+    g["notes"]["real_home_changes"] = changes
+    g["notes"]["write_attempts_outside"] = escaped  # refused by the settings; listed to see who tried
+    cost = turns = 0.0
+    for log in sorted(glob.glob(os.path.join(test_dir, "turn*.jsonl"))):
+        r = H.read_stream(log)
+        cost += r["cost_usd"] or 0
+        turns += r["num_turns"] or 0
+    g["cost_usd"] = round(cost, 4)
+    g["agent_turns"] = int(turns)
+    g["parent_turns"] = len(glob.glob(os.path.join(test_dir, "turn*.jsonl")))
+    g["pass"] = all(c.values()) and g["parent_turns"] <= 3
+    return g
+
+
+if __name__ == "__main__":
+    print(json.dumps(grade(sys.argv[1]), ensure_ascii=False, indent=1))
