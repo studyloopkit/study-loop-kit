@@ -582,3 +582,27 @@ div.say{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 .as-cmd code{white-space:pre;overflow-x:auto;overflow-wrap:normal;padding:4px 0;flex:1 1 auto;scrollbar-width:thin;scrollbar-color:#3b4a44 transparent}
 /* a file name or a command in the text wraps only between words, and the chip sits close to the punctuation after it */
 .as-step code,.as-need code{overflow-wrap:break-word;padding:.08em .3em}
+/* the assistant path: one message to paste (the assistant does the setup), the terminal example, the manual steps folded */
+.as-msg{margin-top:12px;background:var(--paper)}
+.as-msg q{font-size:1rem;line-height:1.7}
+.say q bdi.url{font:500 .84em/1.5 "JBMono",ui-monospace,monospace;color:var(--brand);white-space:normal;overflow-wrap:anywhere}
+.as-msg{flex-direction:column;align-items:stretch}
+.as-msg q{flex:none}
+.as-msg .copy{align-self:flex-end}
+.term .m{display:block;margin:4px 0 8px;padding:6px 0;color:#f4efe6;font-family:"Readex",system-ui,sans-serif;font-size:13.5px;line-height:1.6}
+.term .m::before{content:"● ";color:#7fc8a9}
+.as-hand{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:0 18px}
+.as-hand summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700;font-size:.95rem;color:var(--muted)}
+.as-hand summary::-webkit-details-marker{display:none}
+.as-hand summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .15s}
+.as-hand[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.as-hand>div{padding-bottom:16px}
+.as-hand p{color:var(--muted);font-size:.93rem;line-height:1.65;margin-bottom:10px}
+.as-hand p a{color:var(--brand);font-weight:600}
+.as-hand pre{margin:0;padding:12px 14px;border-radius:12px;background:#141a17;color:#d9e4df;font:500 12.5px/1.75 "JBMono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-ligatures:none;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+.as-hand pre .c{color:#7f978e}
+@media (prefers-reduced-motion:reduce){.as-hand summary::after{transition:none}}
+/* step 1: where to get an assistant; step 2: the approval prompts the parent will see */
+.as-step p.as-get{margin-top:8px;font-size:.9rem}
+.as-step p.as-get a{color:var(--brand);font-weight:600;text-underline-offset:3px}
+.as-step p.as-ok{margin-top:10px;font-size:.9rem;padding-inline-start:10px;border-inline-start:3px solid var(--line)}

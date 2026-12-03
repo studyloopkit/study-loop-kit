@@ -331,26 +331,47 @@ class Pages(unittest.TestCase):
 
     def test_assistant_guide_has_three_languages(self):
         """docs/ASSISTANT.md -> guides/assistant.html: the quickest start with a coding assistant on a computer, in the
-        three languages (Arabic right to left), the app's buttons as keys, the real download and clone addresses."""
+        three languages (Arabic right to left): open the assistant, paste ONE message (SETUP.md does the rest), give it
+        the photos. The manual commands come last, for the curious; no ZIP for the parent."""
         text = read("assistant.html")
         t = tree(text)
         self.assertEqual(t.blocks, [("ar", "rtl", False), ("fr", "ltr", True), ("en", "ltr", True)])
         self.assertEqual(text.count('class="g-toc"'), 3)
         self.assertIn('<div class="wrap g-layout" lang="ar" dir="rtl">', text)
-        for hid in ("ar-1-احصلوا-على-المجلد", "fr-1-récupérez-le-dossier", "en-1-get-the-folder", "ar-الخصوصية",
-                    "fr-confidentialité", "en-privacy"):
+        for hid in ("ar-1-افتحوا-مساعدكم", "ar-2-الصقوا-رسالة-واحدة", "fr-1-ouvrez-votre-assistant",
+                    "fr-2-collez-un-seul-message", "en-1-open-your-assistant", "en-2-paste-one-message", "ar-الخصوصية",
+                    "fr-confidentialité", "en-privacy", "ar-للفضوليين-الخطوات-باليد",
+                    "fr-pour-les-curieux-le-faire-à-la-main", "en-for-the-curious-doing-it-by-hand"):
             self.assertIn('id="%s"' % hid, text)
         parts = {lang: text[text.index('<div data-l="%s"' % lang):] for lang in ("ar", "fr", "en")}
         parts = {"ar": parts["ar"][:parts["ar"].index('<div data-l="fr"')],
                  "fr": parts["fr"][:parts["fr"].index('<div data-l="en"')], "en": parts["en"]}
         zip_url = "https://github.com/studyloopkit/study-loop-kit/archive/refs/heads/main.zip"
+        repo = "https://github.com/studyloopkit/study-loop-kit"
         for lang, part in parts.items():
-            self.assertIn('<a href="%s">' % zip_url, part, lang)
-            self.assertIn("git clone https://github.com/studyloopkit/study-loop-kit", part, lang)
+            self.assertNotIn(zip_url, part, lang)
             for name in ("Claude Code", "Codex", "Antigravity", "Cursor", "AGENTS.md", "CLAUDE.md", "Python 3.9",
-                         "python3 slk.py check", "python3 slk.py serve", "http://127.0.0.1:8765/app/"):
+                         "python3 slk.py check", "python3 slk.py serve", "http://127.0.0.1:8765/app/", "SETUP.md",
+                         "python3 slk.py install", "~/.claude/skills", "~/.agents/skills", "~/.gemini/config/skills"):
                 self.assertIn(name, part, (lang, name))
             self.assertIn('class="g-tip"', part, lang)  # framed words are the app's buttons
+            # where to get an assistant, the approval prompts (answer Yes / Allow), "open Study Loop" next time
+            for needed in ('href="https://claude.ai/download"', "Allow", "Documents"):
+                self.assertIn(needed, part, (lang, needed))
+            # commands and private folder names only in the last part, for the curious
+            before = part[:part.index('id="%s-%s"' % (lang, {"ar": "للفضوليين-الخطوات-باليد",
+                                                             "fr": "pour-les-curieux-le-faire-à-la-main",
+                                                             "en": "for-the-curious-doing-it-by-hand"}[lang]))]
+            for bad in ("slk.py", "127.0.0.1", "subjects/", "inbox/"):
+                self.assertNotIn(bad, before, (lang, bad))
+            # git clone only in the last part, for the curious (the parent never needs it)
+            self.assertEqual(part.count("git clone"), 1, lang)
+            curious = part[part.index('id="%s-%s"' % (lang, {"ar": "للفضوليين-الخطوات-باليد",
+                                                             "fr": "pour-les-curieux-le-faire-à-la-main",
+                                                             "en": "for-the-curious-doing-it-by-hand"}[lang])):]
+            self.assertIn("git clone %s ~/StudyLoop" % repo, curious, lang)
+            self.assertNotIn("inbox/</code> and say", part)
+        self.assertIn('href="%s/blob/main/SETUP.md"' % repo, text)
         # the app's own button names, as keys, in each language (app/ui/i18n.js)
         self.assertIn('<span class="key">دُروسٌ في هذا المُجَلَّد</span>', parts["ar"])
         self.assertIn('<span class="key">حِفْظٌ في مِلَفّ</span>', parts["ar"])
@@ -358,23 +379,31 @@ class Pages(unittest.TestCase):
         self.assertIn('<span class="key">Enregistrer dans un fichier</span>', parts["fr"])
         self.assertIn('<span class="key">Lessons in this folder</span>', parts["en"])
         self.assertIn('<span class="key">Save as a file</span>', parts["en"])
-        # the first message, as the front page gives it, with the same Copy button (home.js button[data-copy])
-        says = {"ar": ("اِصنعْ درسًا لطفلي من الصور في", "نُسخ ✓", "نسخ"),
-                "fr": ("Fais une leçon pour mon enfant à partir des photos dans", "Copié ✓", "Copier"),
-                "en": ("Make a lesson for my child from the photos in", "Copied ✓", "Copy")}
-        for lang, (say, done, label) in says.items():
-            self.assertIn('<div class="say g-say"><q id="%s-say">%s <code class="nw">inbox/</code></q><button type="button" '
-                          'class="copy" data-copy="%s-say" data-done="%s">%s</button></div>' % (lang, say, lang, done, label),
-                          parts[lang], lang)
+        # the one message, as the front page gives it, with the same Copy button (home.js button[data-copy])
+        says = {"ar": ("ثبّتْ لي حلقة المراجعة من", "واتّبعْ ملفّ", "نُسخ ✓", "نسخ"),
+                "fr": ("Installe-moi Study Loop depuis", "et suis son fichier", "Copié ✓", "Copier"),
+                "en": ("Install Study Loop for me from", "and follow its", "Copied ✓", "Copy")}
+        for lang, (say, mid, done, label) in says.items():
+            self.assertIn('<div class="say g-say"><q id="%s-say">%s <code>%s</code> %s <code class="nw">SETUP.md</code>'
+                          % (lang, say, repo, mid), parts[lang], lang)
+            self.assertIn('</q><button type="button" class="copy" data-copy="%s-say" data-done="%s">%s</button></div>'
+                          % (lang, done, label), parts[lang], lang)
+            self.assertEqual(parts[lang].count('class="say g-say"'), 1, lang)
         self.assertIn('<script src="../assets/home/home.js"></script>', text)
-        # one language at a time: the download link in the page's language (m7)
-        self.assertIn('<a href="%s">تنزيل ZIP</a>' % zip_url, parts["ar"])
-        self.assertIn('<a href="%s">Télécharger le ZIP</a>' % zip_url, parts["fr"])
-        self.assertIn('<a href="%s">Download ZIP</a>' % zip_url, parts["en"])
-        self.assertNotIn("Download ZIP", parts["ar"] + parts["fr"])
+        # the message on the front page and in the guide is the same text (what the copy buttons copy)
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as fh:
+            home = fh.read()
+        for lang in ("ar", "fr", "en"):
+            q_home = re.sub(r"<[^>]+>", "", re.search(r'<q id="%s-say">(.*?)</q>' % lang, home, re.S).group(1))
+            q_guide = re.sub(r"<[^>]+>", "", re.search(r'<q id="%s-say">(.*?)</q>' % lang, parts[lang], re.S).group(1))
+            self.assertEqual(q_home, q_guide, lang)
         # sentences to say are dashed keys, not English quotes in Arabic and French (m6, F5)
         self.assertIn('<span class="key say">اصنع فيلم الدرس</span>', parts["ar"])
         self.assertIn('<span class="key say">fais le film de la leçon</span>', parts["fr"])
+        self.assertIn('<span class="key say">update Study Loop</span>', parts["en"])
+        self.assertIn("<li>Open Study Loop</li>", parts["en"])
+        self.assertIn("<li>افتح حلقة المراجعة</li>", parts["ar"])
+        self.assertIn("<li>Ouvre Study Loop</li>", parts["fr"])
         for lang in ("ar", "fr"):
             self.assertNotRegex(parts[lang], "[“”]", lang)
         # the serve command names its folder (answers in the private subjects/, never at the kit's root: F3)
@@ -384,9 +413,11 @@ class Pages(unittest.TestCase):
         # French spacing: a narrow no-break space before the colon, inside « »
         self.assertIn("Ce qu’il faut", parts["fr"])
         self.assertNotRegex(re.sub(r"<(code|pre)\b.*?</\1>", "", parts["fr"], flags=re.S), r"[^\S\u202f][:;?!»]|«[^\S\u202f]")
-        # it starts the app; it does not open the browser by itself (F2)
-        for lang in ("ar", "fr", "en"):
-            self.assertNotRegex(G.GUIDES[1]["purpose"][lang], "ouvre|opens it|يفتحه")
+        # "it opens the app in your browser" is a promise SETUP.md keeps (F2 was: the kit alone never opened it)
+        with open(os.path.join(ROOT, "SETUP.md"), encoding="utf-8") as fh:
+            setup = fh.read()
+        for opener in ("macOS `open <url>`", "Start-Process <url>", "xdg-open <url>"):
+            self.assertIn(opener, setup)
 
     def test_assistant_guide_matches_the_kit(self):
         """What the guide tells a parent to run exists: the commands, the install options, the folders."""
@@ -394,13 +425,17 @@ class Pages(unittest.TestCase):
             md_text = f.read()
         import slk_cmd_install as I
         import slk_cmd_serve as SV
-        self.assertEqual([t[0] for t in I.TARGETS], ["claude", "agents", "cursor"])
-        self.assertIn(os.path.join(".agents", "skills"), [t[1] for t in I.TARGETS])  # where Antigravity looks too
-        self.assertEqual(md_text.count("python3 slk.py install --project . --only agents --copy"), 3)
-        r = subprocess.run([sys.executable, os.path.join(ROOT, "slk.py"), "install", "--project", ".", "--only", "agents",
-                            "--copy", "--dry-run"], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual([t[0] for t in I.TARGETS], ["claude", "agents", "antigravity", "cursor"])
+        # the folders the guide names are the ones `install` writes by default (home folder)
+        for _, home_sub, _, _, default, _ in I.TARGETS:
+            if default:
+                self.assertEqual(md_text.count("`~/%s`" % home_sub.replace(os.sep, "/")), 3, home_sub)
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run([sys.executable, os.path.join(ROOT, "slk.py"), "install", "--home", tmp, "--dry-run"],
+                               cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn(os.path.join(".agents", "skills"), r.stdout)
+        for sub in ((".claude", "skills"), (".agents", "skills"), (".gemini", "config", "skills")):
+            self.assertIn(os.path.join(*sub), r.stdout)
         self.assertIn("study-loop", r.stdout)
         for f in ("AGENTS.md", "CLAUDE.md", "skills/study-loop/SKILL.md", "inbox/README.md"):
             self.assertTrue(os.path.isfile(os.path.join(ROOT, f)), f)

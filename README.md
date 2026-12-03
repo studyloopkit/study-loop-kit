@@ -11,15 +11,17 @@
 
 Everything your child does stays on your device. Nothing to install.
 
-> **Quickest start: a coding assistant on a computer** (Claude Code, Codex, Antigravity, Cursor…). No copy and paste,
-> nothing else to install for the kit and no Study Loop account: only your assistant and Python 3.9 or newer.
-> 1. Get the folder: [Download ZIP](https://github.com/studyloopkit/study-loop-kit/archive/refs/heads/main.zip), or
->    `git clone https://github.com/studyloopkit/study-loop-kit`.
-> 2. Open it in your assistant. It reads `AGENTS.md` (Claude Code: `CLAUDE.md`) and starts with the `study-loop` skill.
-> 3. Put photos of the book pages in `inbox/` and say: *"Make a lesson for my child from the photos in inbox/"*.
-> 4. It writes the lesson, checks it (`python3 slk.py check`) and starts the app on the computer
->    (`python3 slk.py serve subjects/<subject>`): open the address it gives you.
+> **Quickest start: a coding assistant on a computer** (Claude Code, Codex, Antigravity, Cursor…). You type no
+> command: the assistant downloads the kit, sets it up, writes the lesson and opens the app.
+> 1. Open your assistant on the computer, in a new conversation.
+> 2. Paste this one message: *Install Study Loop for me from https://github.com/studyloopkit/study-loop-kit and
+>    follow its SETUP.md file, then help me make a lesson for my child.*
+> 3. Give it photos of the book pages when it asks (drag them into the chat, or say which folder they are in).
 >
+> Asked to set up or update Study Loop, an assistant follows [`SETUP.md`](SETUP.md): it puts the kit in `~/StudyLoop`,
+> asks before installing Python if needed, runs `python3 slk.py install`, writes and checks the lesson, then starts
+> `python3 slk.py serve subjects/<subject>` and opens the address. By hand: `git clone` this repository, then the same
+> two commands.
 > The whole path, in Arabic, French and English: [`docs/ASSISTANT.md`](docs/ASSISTANT.md).
 
 **The loop.** Each lesson goes round the same way: the lesson's sources (photos of the book) → the lesson film →
@@ -33,14 +35,15 @@ Home shows where the lesson is on a small strip; a film for your child can be tu
 > يفرّق التطبيق بين ما يُجيب عنه التلميذ(ة) **وحده** وما يحتاج فيه إلى **مساعدة**، ويختار أسئلة كل يوم.
 > لا ذكاء اصطناعي داخل التطبيق ولا حساب: مساعدك (أيّ محادثة ذكاء اصطناعي) يكتب الدروس ويُجيب حين يطلب التطبيق ذلك.
 > كل شيء يبقى على جهازك. لا شيء يُثبَّت. دليل قصير بالعربية والفرنسية والإنجليزية: [`docs/PARENTS.md`](docs/PARENTS.md).
-> وعلى الحاسوب مع مساعد برمجي (Claude Code أو Codex أو Antigravity أو Cursor): افتحوا المجلّد فيه، ضعوا صور الكتاب في
-> `inbox/` وقولوا «اِصنعْ درسًا لطفلي من الصور في inbox/». الدليل: [`docs/ASSISTANT.md`](docs/ASSISTANT.md).
+> وعلى الحاسوب مع مساعد برمجي (Claude Code أو Codex أو Antigravity أو Cursor): الصقوا فيه رسالة واحدة، «ثبّتْ لي حلقة
+> المراجعة من https://github.com/studyloopkit/study-loop-kit واتّبعْ ملفّ SETUP.md فيه، ثمّ ساعدْني في
+> درسٍ لطفلي»، فيقوم بالباقي. الدليل: [`docs/ASSISTANT.md`](docs/ASSISTANT.md).
 
 </div>
 
 > *Dix minutes par jour pour aider votre enfant à maîtriser le livre de classe. Rien à installer, aucun compte.
 > Guide court en français, arabe et anglais : [`docs/PARENTS.md`](docs/PARENTS.md). Sur ordinateur avec un assistant
-> de code : [`docs/ASSISTANT.md`](docs/ASSISTANT.md).*
+> de code, un seul message suffit, il installe tout : [`docs/ASSISTANT.md`](docs/ASSISTANT.md).*
 
 ---
 
@@ -134,10 +137,10 @@ as a `.slkpack` file, sent with a line that says how to open it (**I received a 
 photos of the book pages. Copy the answer, then **I received a lesson** and paste it. If a few questions have a
 mistake, the app still loads the rest and offers *Copy the fix request*.
 
-**On a laptop with a coding assistant** (Claude Code, Codex, Antigravity, Cursor…): open this folder in it. It reads
-`AGENTS.md` (Claude Code: `CLAUDE.md`) and starts with the `study-loop` skill. Put book photos and app files in
-**[`inbox/`](inbox/README.md)** and say "look in inbox/". To have the skills in every folder for Claude Code, Codex
-and Cursor: `python3 slk.py install` (below). Step by step: [`docs/ASSISTANT.md`](docs/ASSISTANT.md).
+**On a laptop with a coding assistant** (Claude Code, Codex, Antigravity, Cursor…): paste the one message of the
+quick start above; the assistant follows [`SETUP.md`](SETUP.md) and does the rest. Opened in this folder, an assistant
+reads `AGENTS.md` (Claude Code: `CLAUDE.md`) and starts with the `study-loop` skill; book photos and app files can go in
+the chat or in **[`inbox/`](inbox/README.md)**. Step by step: [`docs/ASSISTANT.md`](docs/ASSISTANT.md).
 
 ## Level 2 — with Python on a laptop
 
@@ -157,7 +160,8 @@ python3 slk.py check packs/dz/3ap/history/t1-d1/lesson.json
 python3 slk.py card --for packs/dz/3ap/history/t1-d1/lesson.json
 python3 slk.py card --index
 
-# make the skills available to Claude Code, Codex/agents and Cursor (links; --copy, --project DIR, --uninstall)
+# make the skills available to Claude Code (~/.claude/skills), Codex and Cursor (~/.agents/skills) and Antigravity
+# (~/.gemini/config/skills, copied); --copy, --project DIR, --only, --uninstall
 python3 slk.py install --dry-run
 python3 slk.py install
 

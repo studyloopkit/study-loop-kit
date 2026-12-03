@@ -23,7 +23,9 @@ sys.path.insert(0, ROOT)
 import slk_cmd_install as I  # noqa: E402
 import slk  # noqa: E402
 
-ROOTS = [os.path.join(".claude", "skills"), os.path.join(".agents", "skills"), os.path.join(".cursor", "skills")]
+# the default folders, as each assistant's docs name them (SETUP.md): Claude Code, Codex + Cursor, Antigravity
+ROOTS = [os.path.join(".claude", "skills"), os.path.join(".agents", "skills"), os.path.join(".gemini", "config", "skills")]
+CURSOR = os.path.join(".cursor", "skills")  # only with --only cursor: Cursor already reads the first two
 
 
 def run(*argv: str) -> "tuple[int, str]":
@@ -61,15 +63,94 @@ class InstallTest(unittest.TestCase):
         for root in ROOTS:
             for name in self.names:
                 d = self.dst(root, name)
-                self.assertTrue(os.path.islink(d), d)
                 self.assertTrue(os.path.isfile(os.path.join(d, "SKILL.md")))
+                if root == ROOTS[2]:  # Antigravity: a marked copy (its docs do not say it follows links)
+                    self.assertFalse(os.path.islink(d), d)
+                    self.assertTrue(os.path.isfile(os.path.join(d, I.MARKER)), d)
+                else:
+                    self.assertTrue(os.path.islink(d), d)
+        self.assertFalse(os.path.exists(os.path.join(self.home, CURSOR)))  # not by default: no third list in Cursor
         code, out = run("--home", self.home)
         self.assertEqual(code, 0)
         self.assertIn("[kept]", out)
+        self.assertIn("[copied]", out)  # the copies are refreshed on every run (after an update of the kit)
         code, out = run("--home", self.home, "--uninstall")
         self.assertEqual(code, 0, out)
         for root in ROOTS:
             self.assertEqual(os.listdir(os.path.join(self.home, root)), [])
+
+    def test_install_writes_exactly_the_documented_folders(self) -> None:
+        """Where each assistant reads user skills (code.claude.com/docs/en/skills, learn.chatgpt.com/docs/build-skills,
+        antigravity.google/docs/skills, cursor.com/docs/skills), checked December 2026: see SETUP.md step 5.
+        Checked by what a run writes, not by reading TARGETS back."""
+        code, out = run("--home", self.home)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(sorted(os.listdir(self.home)), [".agents", ".claude", ".gemini"])
+        self.assertEqual(os.listdir(os.path.join(self.home, ".gemini")), ["config"])
+        self.assertEqual(os.listdir(os.path.join(self.home, ".gemini", "config")), ["skills"])
+        for root in ROOTS:
+            self.assertEqual(sorted(os.listdir(os.path.join(self.home, root))), self.names, root)
+        proj = tempfile.mkdtemp(prefix="slk-proj-")
+        self.addCleanup(shutil.rmtree, proj, True)
+        home2 = tempfile.mkdtemp(prefix="slk-home-")
+        self.addCleanup(shutil.rmtree, home2, True)
+        code, out = run("--home", home2, "--project", proj)  # Codex, Cursor and Antigravity share .agents/skills
+        self.assertEqual(code, 0, out)
+        self.assertEqual(sorted(os.listdir(proj)), [".agents", ".claude"])
+        self.assertEqual(os.listdir(home2), [])
+
+    def test_router_finds_the_kit_from_any_installed_copy(self) -> None:
+        """A new conversation opened anywhere: the router (skills/study-loop/SKILL.md) finds KIT from its own real
+        path (a link) or from the copy's marker `source` (Antigravity, Windows without links)."""
+        code, out = run("--home", self.home)
+        self.assertEqual(code, 0, out)
+        kit = os.path.realpath(os.path.dirname(I.SKILLS_SRC))
+        for root in ROOTS:
+            d = self.dst(root, "study-loop")
+            if os.path.islink(d):
+                found = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(os.path.join(d, "SKILL.md")))))
+            else:
+                with open(os.path.join(d, I.MARKER), encoding="utf-8") as fh:
+                    found = os.path.dirname(os.path.dirname(json.load(fh)["source"]))
+            self.assertEqual(os.path.realpath(found), kit, root)
+            self.assertTrue(os.path.isfile(os.path.join(found, "slk.py")))
+            self.assertTrue(os.path.isfile(os.path.join(found, "SETUP.md")))
+
+    def test_an_unfinished_copy_of_ours_is_cleaned_up(self) -> None:
+        """A killed run leaves <skill>.slk-new-XXXX (marker first, so it is ours): the next run removes it, so the
+        assistant never lists a second study-loop. Someone else's folder with a similar name stays."""
+        root = os.path.join(self.home, ROOTS[2])
+        os.makedirs(root)
+        left = os.path.join(root, "study-loop" + I.TMP_TAG + "abc123")
+        shutil.copytree(os.path.join(I.SKILLS_SRC, "study-loop"), left)
+        I._write_marker(left, os.path.join(I.SKILLS_SRC, "study-loop"), "study-loop")
+        theirs = os.path.join(root, "study-loop" + I.TMP_TAG + "mine")
+        os.makedirs(theirs)
+        code, out = run("--home", self.home)
+        self.assertEqual(code, 0, out)
+        self.assertFalse(os.path.exists(left), out)
+        self.assertTrue(os.path.isdir(theirs))
+        self.assertIn("an unfinished copy", out)
+
+    def test_a_v1_cursor_install_is_reported_not_removed(self) -> None:
+        code, out = run("--home", self.home, "--only", "cursor")
+        self.assertEqual(code, 0, out)
+        code, out = run("--home", self.home)
+        self.assertEqual(code, 0, out)
+        self.assertIn("--uninstall --only cursor", out)
+        self.assertTrue(os.path.islink(self.dst(CURSOR, "study-loop")))
+        code, out = run("--home", self.home, "--uninstall", "--only", "cursor")
+        self.assertEqual(code, 0, out)
+        code, out = run("--home", self.home)
+        self.assertNotIn("--only cursor", out)
+
+    def test_cursor_only_when_asked_and_uninstall_finds_it(self) -> None:
+        code, out = run("--home", self.home, "--only", "cursor")
+        self.assertEqual(code, 0, out)
+        self.assertTrue(os.path.islink(self.dst(CURSOR, "study-loop")))
+        code, out = run("--home", self.home, "--uninstall")  # with no --only: every folder above, cursor too
+        self.assertEqual(code, 0, out)
+        self.assertEqual(os.listdir(os.path.join(self.home, CURSOR)), [])
 
     def test_never_touches_a_folder_that_is_not_ours(self) -> None:
         foreign = self.dst(ROOTS[0], "study-loop")
@@ -96,7 +177,7 @@ class InstallTest(unittest.TestCase):
     def test_copy_has_marker_updates_and_uninstalls(self) -> None:
         code, out = run("--home", self.home, "--copy", "--only", "cursor")
         self.assertEqual(code, 0, out)
-        d = self.dst(ROOTS[2], "study-loop")
+        d = self.dst(CURSOR, "study-loop")
         self.assertTrue(os.path.isdir(d) and not os.path.islink(d))
         with open(os.path.join(d, I.MARKER)) as fh:
             self.assertEqual(json.load(fh)["kit"], I.KIT)
@@ -168,6 +249,10 @@ class InstallTest(unittest.TestCase):
         code, out = run("--home", self.home, "--project", proj)
         self.assertEqual(code, 0, out)
         self.assertTrue(os.path.islink(self.dst(ROOTS[0], "study-loop", proj)))
+        # Codex, Cursor and Antigravity share the project's .agents/skills: one folder, copied (Antigravity)
+        self.assertTrue(os.path.isfile(os.path.join(self.dst(ROOTS[1], "study-loop", proj), I.MARKER)))
+        self.assertEqual(out.count(os.path.join(proj, ".agents", "skills")), 1)
+        self.assertFalse(os.path.exists(os.path.join(proj, ".gemini")))
         self.assertFalse(os.path.exists(os.path.join(self.home, ".claude")))
 
     def test_unknown_assistant_is_refused(self) -> None:
@@ -216,12 +301,24 @@ class DocsTest(unittest.TestCase):
         # 2450 until Stage 8 added the creative-mode line of Part C (73 bytes);
         # 2525 until Stage 9 added the film / focus_film lines of A.2 (359 bytes);
         # 2875 until B.4 (the computer: `serve subjects/<subject>` in the background, `summary` to print; 220 bytes)
-        self.assertLessEqual(len(text.encode("utf-8")), 3100, "the router is read every time: keep it ~2 KB")
+        # 3100 until it named KIT (a new conversation opened in any folder finds the kit), SETUP.md, "open Study
+        # Loop" and the no-command fallback of B.4 (about 700 bytes)
+        self.assertLessEqual(len(text.encode("utf-8")), 3850, "the router is read every time: keep it short")
         self.assertTrue(text.startswith("---\nname: study-loop\ndescription: "))
         # the front page and docs/ASSISTANT.md promise that the assistant starts the app and makes the printed page
         for needed in ("card --index", "card --for", "slk.py check", "ONE fenced", "by:\"assistant\"",
                        "slk.py serve subjects/<subject>", "BACKGROUND", "slk.py summary"):
             self.assertIn(needed, text)
+        # installed skills are used from any folder: the router says where the kit is, and how to set up / update
+        head = text[:text.index("## A.")]
+        for needed in ("**KIT**", "real path", "KIT/skills/study-loop", ".study-loop-kit.json", "source", "~/StudyLoop",
+                       "SETUP.md", "step 8"):
+            self.assertIn(needed, head, needed)
+        desc = text.split("\n")[2]
+        for words in ("open, set up or update Study Loop", "ready lessons"):
+            self.assertIn(words, desc)
+        self.assertNotIn("or ask the parent to", text)  # never a command for the parent (SETUP.md rule 2)
+        self.assertIn("Never ask the parent to run a command", text)
         built = self.commands()
         for cmd in re.findall(r"slk\.py (\w+)", text):
             self.assertIn(cmd, built, "the router names `slk.py %s`, which does not exist" % cmd)
@@ -265,8 +362,46 @@ class DocsTest(unittest.TestCase):
         self.assertIn("*", ignore)
         self.assertIn("!README.md", ignore)
 
+    def test_setup_md_is_the_assistants_setup_and_names_real_commands(self) -> None:
+        """SETUP.md: what a coding assistant follows when a parent pastes the one message (index.html, ASSISTANT.md).
+        It names only commands and options that exist, the folders `install` really writes, and the entry docs and
+        the README point to it."""
+        text = self.read("SETUP.md")
+        known = self.commands()
+        for cmd in re.findall(r"slk\.py (\w+(?:-\w+)*)", text):
+            self.assertIn(cmd, known, "SETUP.md names `slk.py %s`" % cmd)
+        for needed in ("slk.py install", "slk.py install --check", "slk.py serve subjects/<subject>", "slk.py check",
+                       "BACKGROUND", "skills/study-loop/SKILL.md", "AGENTS.md",
+                       "git clone --depth 1 https://github.com/studyloopkit/study-loop-kit",
+                       "https://github.com/studyloopkit/study-loop-kit/archive/refs/heads/main.zip",
+                       "winget install", "xcode-select", "~/StudyLoop", "Update Study Loop", "Never ask the parent to type",
+                       "cloud or remote sandbox", "never download it again", ".study-loop-kit.json", "--port 0",
+                       "open Study Loop", "cmd //c start", "curl.exe", "--uninstall --only cursor"):
+            self.assertIn(needed, text, needed)
+        # KIT in a command is "$KIT", an absolute path: "KIT" or "~/..." in quotes would make a folder named ~
+        self.assertNotIn('"KIT', text)
+        self.assertNotRegex(text, r'"~/')
+        for opt in re.findall(r"slk\.py install (--[a-z-]+)", text):
+            self.assertIn(opt, ("--check", "--dry-run", "--copy", "--project", "--uninstall", "--only", "--home"), opt)
+        for opt in re.findall(r"slk\.py serve [^`]*?(--[a-z-]+)", text) + re.findall(r"add `(--[a-z-]+)", text):
+            self.assertIn(opt, ("--port", "--lan"), opt)
+        for _, home_sub, _, _, default, _ in I.TARGETS:  # the folders step 5 names are the ones install writes
+            if default:
+                self.assertIn("~/" + home_sub.replace(os.sep, "/"), text, home_sub)
+        # the update keeps the family's data; privacy rules are there
+        for kept in ("subjects/", "inbox/", ".env"):
+            self.assertIn(kept, text[text.index("Update Study Loop"):], kept)
+        self.assertIn("Never commit, push", text)
+        # the entry points: AGENTS.md and CLAUDE.md (first lines), README's quick start
+        for doc in ("AGENTS.md", "CLAUDE.md"):
+            head = "\n".join(self.read(doc).split("\n")[:4])
+            self.assertIn("Asked to set up or update Study Loop? Follow [`SETUP.md`](SETUP.md).", head, doc)
+        readme = self.read("README.md")
+        self.assertLess(readme.index("](SETUP.md)"), readme.index("## Level 0"))
+        self.assertTrue(os.path.isfile(os.path.join(ROOT, "SETUP.md")))
+
     def test_no_real_child_name_in_docs(self) -> None:
-        for doc in (("README.md",), ("docs", "PARENTS.md"), ("CONTRIBUTING.md",)):
+        for doc in (("README.md",), ("docs", "PARENTS.md"), ("CONTRIBUTING.md",), ("SETUP.md",)):
             text = self.read(*doc)
             self.assertNotRegex(text, r"(?i)\b(ابنتي|ابني)\s+[ء-ي]{3,}")  # "my daughter <name>"
 

@@ -1,14 +1,7 @@
 {
   "name": "study-loop-kit",
   "version": "1.0.0",
-  "description": "Portable AI Mastery Loop kit for parents and educators: curate textbook sources, generate printable A4 diagnostic exams & visual summaries, offline interactive study mini-games, and AAA Prezi-canvas explainer videos with Arabic & multilingual voiceover.",
+  "description": "Study Loop Kit: a parent's coding assistant turns photos of the school book into lessons for the study app, then marks answers and makes films. Skills come from skills/ (start with study-loop). To set up the whole kit, see SETUP.md.",
   "license": "MIT",
-  "skills": [
-    "skills/mastery-tutor",
-    "skills/source-curator",
-    "skills/diagnostic-pdf",
-    "skills/interactive-study-app",
-    "skills/explainer-video",
-    "skills/voice-and-audio"
-  ]
+  "repository": "https://github.com/studyloopkit/study-loop-kit"
 }

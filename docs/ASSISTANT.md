@@ -1,8 +1,9 @@
 # Start with your AI assistant on a computer
 
-With a coding assistant (Claude Code, Codex, Antigravity, Cursor…) you start at once, with no copy and paste: nothing
-else to install for the kit and no Study Loop account, only your assistant and Python 3.9 or newer. The assistant
-works in the kit's folder on your computer.
+With a coding assistant (Claude Code, Codex, Antigravity, Cursor…) you send one message and the assistant does
+everything: it downloads Study Loop, sets it up, writes and checks the lesson and opens the app in your browser. You
+type no command and open no folder. The steps it follows are in
+[SETUP.md](https://github.com/studyloopkit/study-loop-kit/blob/main/SETUP.md).
 
 <div dir="rtl">
 
@@ -10,94 +11,97 @@ works in the kit's folder on your computer.
 
 ## ما تحتاجون إليه
 
-- حاسوب عليه مساعد برمجي يعمل داخل مجلّد: Claude Code أو Codex أو Antigravity أو Cursor، أو غيرها.
-- **Python 3.9 أو أحدث**، ليتحقّق المساعد من الدرس ويشغّل التطبيق على الحاسوب. هو موجود في أغلب حواسيب Mac وLinux؛
-  على Windows ثبّتوه من python.org. يستطيع المساعد أن يتحقّق بنفسه: `python3 --version`.
-  دون Python يكتب المساعد الدرس أيضًا، وتفتحونه في التطبيق («وَصَلَني دَرْس»).
-- لا شيء آخر يُثبَّت للمشروع، ولا حساب فيه: يكفي مساعدكم وPython. أفلام MP4 وحدها تحتاج إلى أدوات أخرى (Chrome وNode
-  وffmpeg)، وهي اختيارية.
+- حاسوب عليه مساعد برمجي: Claude Code أو Codex أو Antigravity أو Cursor، أو غيرها. لا حساب في حلقة المراجعة.
+- ليس لديكم مساعد بعد؟ ثبّتوه كأيّ تطبيق: [Claude](https://claude.ai/download) (تبويب Code)، أو
+  [Codex](https://chatgpt.com/codex)، أو [Antigravity](https://antigravity.google)، أو [Cursor](https://cursor.com).
+  لكلّ منها حسابه الخاصّ، وبعضها باشتراك مدفوع.
+- لا شيء آخر تحضّرونه. إن احتاج الحاسوب إلى أداة مجّانية (مثل Python)، يسألكم المساعد أوّلًا بكلمات بسيطة، ثمّ
+  يثبّتها بنفسه.
 
-## 1. احصلوا على المجلّد
+## 1. افتحوا مساعدكم
 
-- نزّلوا المشروع: [تنزيل ZIP](https://github.com/studyloopkit/study-loop-kit/archive/refs/heads/main.zip)، ثمّ
-  فكّوا ضغطه. يصير مجلّدًا اسمه `study-loop-kit-main`.
-- أو بـ git:
+افتحوا مساعدكم على الحاسوب، في محادثة جديدة. لا مجلّد تحضّرونه ولا أمر تكتبونه. إن سألكم في أيّ مجلّد يعمل،
+اختاروا مجلّد المستندات (Documents)، فأيّ مجلّد يصلح.
 
-```bash
-git clone https://github.com/studyloopkit/study-loop-kit
-```
+## 2. الصقوا رسالة واحدة
 
-## 2. افتحوا المجلّد في مساعدكم
+انسخوا هذه الرسالة بالزرّ، والصقوها في المحادثة، وأرسلوها:
 
-- **Claude Code:** في الطرفيّة ادخلوا المجلّد ثمّ شغّلوا `claude`. يقرأ ملفّ `CLAUDE.md`.
-- **Codex:** في الطرفيّة ادخلوا المجلّد ثمّ شغّلوا `codex`. يقرأ ملفّ `AGENTS.md`.
-- **Antigravity أو Cursor:** افتحوا المجلّد (Open Folder). يقرأ كلاهما ملفّ `AGENTS.md` في المجلّد المفتوح.
+> ثبّتْ لي حلقة المراجعة من `https://github.com/studyloopkit/study-loop-kit` واتّبعْ ملفّ `SETUP.md` فيه، ثمّ ساعدْني في درسٍ لطفلي.
 
-الملفّان يقولان الشيء نفسه: ابدأ بمهارة `skills/study-loop/SKILL.md`. لا شيء آخر يُضبط.
+قد يطلب مساعدكم إذنكم مرّات قبل أن ينزّل شيئًا أو يثبّته: أجيبوا بنعم (Yes أو Allow). يشرح لكم كلّ خطوة أوّلًا.
 
-اختياريّ: `python3 slk.py install` يجعل مهارات المشروع متاحة في كلّ مجلّد لـ Claude Code وCodex وCursor.
-لا حاجة إليه في Antigravity: يكفيه `AGENTS.md`. ولتظهر المهارات في قائمة Antigravity أيضًا، انسخوها إلى
-`.agents/skills/` في هذا المجلّد، حيث يبحث عنها، وأعيدوا الأمر بعد كلّ تحديث للمشروع:
+## 3. أعطوه صور الكتاب حين يطلبها
 
-```bash
-python3 slk.py install --project . --only agents --copy
-```
+اسحبوا صور صفحات الكتاب إلى المحادثة (وصورة قائمة المعلّم إن وُجدت، مع ملاحظاته بخطّ اليد)، أو قولوا له أين هي،
+مثلًا: *الصور في التنزيلات*. لا ترتّبوا شيئًا.
 
-## 3. ضعوا الصور في `inbox/` وقولوا جملة واحدة
+## ما يفعله المساعد
 
-ضعوا في المجلّد [`inbox/`](../inbox/README.md) صور صفحات الكتاب، وصورة قائمة المعلّم إن وُجدت (مع ملاحظاته بخطّ اليد).
-لا ترتّبوا شيئًا: المساعد يفعل. ثمّ اكتبوا له:
-
-> اِصنعْ درسًا لطفلي من الصور في `inbox/`
-
-## 4. المساعد يكتب الدرس ويشغّل التطبيق
-
-1. يقرأ الصور، ويحتفظ بما يلزم في `subjects/<المادّة>/` (مجلّد خاصّ يبقى على حاسوبكم).
-2. يكتب ملفّ درس واحدًا، ويتحقّق منه بـ `python3 slk.py check` حتّى يقول `OK`.
-3. يشغّل التطبيق على الحاسوب (أو يطلب منكم تشغيله في طرفيّة):
-
-```bash
-python3 slk.py serve subjects/<المادّة>
-```
-
-   افتحوا العنوان الذي يعطيكم (`http://127.0.0.1:8765/app/`)، تجدوا الدرس في «دُروسٌ في هذا المُجَلَّد». كلّ جواب
-   يُكتب أيضًا في `evidence.jsonl` داخل ذلك المجلّد، على حاسوبكم فقط.
+1. ينزّل حلقة المراجعة في مجلّد على حاسوبكم اسمه `StudyLoop`، ويجعل مهاراتها متاحة لمساعدكم في كلّ مرّة.
+2. يقرأ الصور، ويكتب ملفّ درس واحدًا، ويتحقّق منه حتّى يصير سليمًا.
+3. يشغّل التطبيق على الحاسوب ويفتحه في متصفّحكم. تجدون الدرس في «دُروسٌ في هذا المُجَلَّد»، ثمّ «لِنَبْدَأ».
+4. يقول لكم في جملة أو جملتين ما تفعلونه بعد ذلك.
 
 ## درس جاهز من المعرض
 
-لدرس من [الدروس الجاهزة](../site/index.html) لا حاجة إلى الصور:
-
-- شغّلوا `python3 slk.py serve subjects/<المادّة>` (أو اطلبوا ذلك من المساعد): الدروس الجاهزة التي في المشروع تظهر
-  في التطبيق نفسه. أو نزّلوا ملفّ الدرس من المعرض وضعوه في `inbox/`.
-- ثمّ قولوا لمساعدكم مثلًا *اصنع فيلم هذا الدرس* أو *اصنع صفحة الملخّص والورقة لهذا الدرس*.
+لدرس من [الدروس الجاهزة](../site/index.html) لا حاجة إلى الصور: قولوا لمساعدكم *افتح الدروس الجاهزة*، فيفتح
+التطبيق وتجدونها فيه في «دُروسٌ لِقِسْمِ طِفْلي». ثمّ قولوا مثلًا *اصنع فيلم هذا الدرس* أو *اصنع صفحة الملخّص والورقة لهذا الدرس*. ملفّ درس
+نزّلتموه من المعرض؟ اسحبوه إلى المحادثة.
 
 ## ثمّ تدور الحلقة، والمساعد معكم
 
-- **ورقة مطبوعة:** ورقة التطبيق نفسه («وَرَقَةُ تَدْريب»). أو قولوا *اصنع صفحة الملخّص والورقة*: يكتب المساعد بـ
-  `python3 slk.py summary` صفحة فيها الملخّص وورقة تدرّب وتصحيحها، تُطبع PDF من المتصفّح.
-- **فيلم الدرس:** قولوا *اصنع فيلم الدرس*. يكتب المساعد مخطّطًا تعتمدونه (`slk.py storyboard`)، ثمّ صفحة الفيلم
-  (`slk.py video`) بمظهر تختارونه: سبورة، دفتر، متحف…
+- **ورقة مطبوعة:** ورقة التطبيق نفسه («وَرَقَةُ تَدْريب»). أو قولوا *اصنع صفحة الملخّص والورقة*: يكتب المساعد
+  صفحة فيها الملخّص وورقة تدرّب وتصحيحها، تُطبع PDF من المتصفّح.
+- **فيلم الدرس:** قولوا *اصنع فيلم الدرس*. يكتب المساعد مخطّطًا تعتمدونه، ثمّ صفحة الفيلم بمظهر تختارونه: سبورة،
+  دفتر، متحف…
 - **تصحيح الأجوبة بالصور:** في التطبيق «تَصْحيحُها» ثمّ صوّروا الورقة المحلولة، ثمّ «أَرْسِلْ إِلى مُساعِدي» ثمّ
-  «حِفْظٌ في مِلَفّ». ضعوا الملفّ في `inbox/` وقولوا *انظر في `inbox/`*. يصحّح المساعد سؤالًا سؤالًا، ويكتب جوابه
-  في ملفّ تفتحونه في التطبيق بـ «فَتْحُ مِلَفّ».
+  «حِفْظٌ في مِلَفّ». اسحبوا الملفّ إلى المحادثة. يصحّح المساعد سؤالًا سؤالًا، ويكتب جوابه في ملفّ تفتحونه في التطبيق
+  بـ «فَتْحُ مِلَفّ».
 - **فيلم لطفلكم وتمارين جديدة:** حين تصل الأخطاء، يطلب التطبيق فيلمًا قصيرًا على أخطاء طفلكم بالضبط وتمارين جديدة.
-  بالطريقة نفسها: ملفّ من التطبيق في `inbox/`، وجملة *انظر في `inbox/`*. والحلقة تستمرّ.
+  بالطريقة نفسها: ملفّ من التطبيق تسحبونه إلى المحادثة. والحلقة تستمرّ.
 - **التدرّب على الهاتف:** قولوا *صِلِ الهاتِف* (connect the phone) والهاتف على شبكة Wi-Fi نفسها: يظهر رمز يمسحه
   التطبيق، ثمّ تصل الملفّات إلى الحاسوب وتعود الأجوبة دون نسخ ولصق.
 
 ## جمل مفيدة
 
-- اِصنعْ درسًا لطفلي من الصور في `inbox/`
-- انظر في `inbox/`
+- افتح حلقة المراجعة
+- اصنع درسًا لطفلي من هذه الصور
+- صحّح هذه الورقة
 - اصنع فيلم الدرس
 - أضف أسئلة على الجزء الذي يخطئ فيه
+- حدِّثْ حلقة المراجعة
 - صِلِ الهاتِف، ثمّ أَجِبِ الهاتِف
+
+## في المرّة القادمة
+
+يبقى التطبيق مفتوحًا ما دامت المحادثة مفتوحة. في المرّة القادمة افتحوا مساعدكم (في أيّ مجلّد) وقولوا
+*افتح حلقة المراجعة*، أو اطلبوا مباشرة: المهارات مثبّتة، وهي تدلّ المساعد على مجلّد `StudyLoop`. ولنسخة أحدث قولوا
+*حدِّثْ حلقة المراجعة*: يحدّثها دون أن يمسّ دروسكم وصوركم.
 
 ## الخصوصية
 
 - يقرأ مساعدكم الصور عبر خدمته للذكاء الاصطناعي، كما في أيّ محادثة.
-- في المجلّد تبقى الصور والنتائج في `inbox/` و`subjects/`، على حاسوبكم: لا شيء في المشروع يُرسلها أو ينشرها.
+- تبقى الصور والنتائج في مجلّد `StudyLoop` على حاسوبكم: لا شيء في المشروع يُرسلها أو ينشرها.
 - لا حاجة إلى اسم طفلكم. الدروس تخاطب التلميذ(ة) ولا تحمل أيّ معلومة عنه.
+
+## للفضوليّين: الخطوات باليد
+
+هذا ما يفعله المساعد، لمن يريد أن يفعله بنفسه في طرفيّة (يحتاج إلى git وPython 3.9 أو أحدث):
+
+```bash
+git clone https://github.com/studyloopkit/study-loop-kit ~/StudyLoop
+cd ~/StudyLoop
+python3 slk.py install                    # المهارات لـ Claude Code وCodex وCursor وAntigravity
+python3 slk.py check subjects/<المادّة>/lesson.json
+python3 slk.py serve subjects/<المادّة>    # التطبيق: http://127.0.0.1:8765/app/
+```
+
+يكتب المساعد الدروس في `subjects/<المادّة>/`، ويضع ما ترسلونه من ملفّات في `inbox/`؛ يتجاهلهما git، فلا يخرجان من حاسوبكم.
+
+يضع `python3 slk.py install` المهارات حيث يقرؤها كلّ مساعد: `~/.claude/skills` (Claude Code)، و`~/.agents/skills`
+(Codex وCursor)، و`~/.gemini/config/skills` (Antigravity). ودونها يكفي فتح المجلّد في المساعد: يقرأ `AGENTS.md`
+(وClaude Code يقرأ `CLAUDE.md`).
 
 </div>
 
@@ -105,199 +109,210 @@ python3 slk.py serve subjects/<المادّة>
 
 ## Ce qu’il faut
 
-- Un ordinateur avec un assistant de code qui travaille dans un dossier : Claude Code, Codex, Antigravity, Cursor ou
-  un autre.
-- **Python 3.9 ou plus récent**, pour que l’assistant vérifie la leçon et lance l’application sur l’ordinateur. Il est
-  déjà là sur la plupart des Mac et Linux ; sous Windows, installez-le depuis python.org. L’assistant peut vérifier
-  lui-même : `python3 --version`. Sans Python, il écrit quand même la leçon, que vous ouvrez dans l’application
-  (« J’ai reçu une leçon »).
-- Rien d’autre à installer pour le kit, aucun compte Study Loop : seulement votre assistant et Python. Seuls les films
-  MP4 demandent d’autres outils (Chrome, Node, ffmpeg), et ils sont facultatifs.
+- Un ordinateur avec un assistant de code : Claude Code, Codex, Antigravity, Cursor ou un autre. Aucun compte Study
+  Loop.
+- Pas encore d’assistant ? Installez-le comme une autre application : [Claude](https://claude.ai/download) (onglet
+  Code), [Codex](https://chatgpt.com/codex), [Antigravity](https://antigravity.google) ou [Cursor](https://cursor.com).
+  Chacun a son propre compte, certains avec un abonnement payant.
+- Rien d’autre à préparer. Si l’ordinateur a besoin d’un outil gratuit (comme Python), l’assistant vous le demande
+  d’abord, avec des mots simples, puis l’installe lui-même.
 
-## 1. Récupérez le dossier
+## 1. Ouvrez votre assistant
 
-- Téléchargez le projet : [Télécharger le ZIP](https://github.com/studyloopkit/study-loop-kit/archive/refs/heads/main.zip),
-  puis décompressez-le. Cela donne un dossier `study-loop-kit-main`.
-- Ou avec git :
+Ouvrez votre assistant sur l’ordinateur, dans une nouvelle conversation. Aucun dossier à préparer, aucune commande à
+taper. S’il demande dans quel dossier travailler, choisissez Documents (n’importe lequel convient).
 
-```bash
-git clone https://github.com/studyloopkit/study-loop-kit
-```
+## 2. Collez un seul message
 
-## 2. Ouvrez le dossier dans votre assistant
+Copiez ce message avec le bouton, collez-le dans la conversation et envoyez-le :
 
-- **Claude Code :** dans le terminal, entrez dans le dossier et lancez `claude`. Il lit `CLAUDE.md`.
-- **Codex :** dans le terminal, entrez dans le dossier et lancez `codex`. Il lit `AGENTS.md`.
-- **Antigravity ou Cursor :** ouvrez le dossier (Open Folder). Les deux lisent `AGENTS.md` dans le dossier ouvert.
+> Installe-moi Study Loop depuis `https://github.com/studyloopkit/study-loop-kit` et suis son fichier `SETUP.md`, puis aide-moi à faire une leçon pour mon enfant.
 
-Les deux fichiers disent la même chose : commence par la compétence `skills/study-loop/SKILL.md`. Rien d’autre à
-régler.
+Votre assistant peut demander plusieurs fois votre accord avant de télécharger ou d’installer quelque chose : répondez
+Oui (Yes ou Allow). Il explique chaque étape d’abord.
 
-Facultatif : `python3 slk.py install` rend les compétences du projet disponibles dans tous les dossiers pour Claude
-Code, Codex et Cursor. Inutile pour Antigravity : `AGENTS.md` lui suffit. Pour voir aussi les compétences dans la liste
-d’Antigravity, copiez-les dans `.agents/skills/` de ce dossier, où il les cherche, et refaites-le après chaque mise à
-jour du kit :
+## 3. Donnez-lui les photos du livre quand il les demande
 
-```bash
-python3 slk.py install --project . --only agents --copy
-```
+Glissez les photos des pages du livre dans la conversation (et la liste de la maîtresse s’il y en a une, avec ses
+notes à la main), ou dites-lui où elles sont, par exemple *les photos sont dans Téléchargements*. Ne triez rien.
 
-## 3. Déposez les photos dans `inbox/` et dites une phrase
+## Ce que fait l’assistant
 
-Mettez dans le dossier [`inbox/`](../inbox/README.md) les photos des pages du livre, et la liste de la maîtresse s’il y
-en a une (avec ses notes à la main). Ne triez rien : l’assistant s’en charge. Puis écrivez-lui :
-
-> Fais une leçon pour mon enfant à partir des photos dans `inbox/`
-
-## 4. L’assistant écrit la leçon et lance l’application
-
-1. Il lit les photos et garde ce qu’il faut dans `subjects/<matière>/` (un dossier privé, qui reste sur votre ordinateur).
-2. Il écrit un seul fichier de leçon et le vérifie avec `python3 slk.py check` jusqu’à `OK`.
-3. Il lance l’application sur l’ordinateur (ou vous demande de la lancer dans un terminal) :
-
-```bash
-python3 slk.py serve subjects/<matière>
-```
-
-   Ouvrez l’adresse qu’il donne (`http://127.0.0.1:8765/app/`) : la leçon est dans « Leçons de ce dossier ». Chaque
-   réponse est aussi écrite dans `evidence.jsonl` de ce dossier, sur votre ordinateur seulement.
+1. Il télécharge Study Loop dans un dossier `StudyLoop` de votre ordinateur, et rend ses compétences disponibles
+   pour votre assistant, à chaque fois.
+2. Il lit les photos, écrit un seul fichier de leçon et le vérifie jusqu’à ce qu’il soit juste.
+3. Il lance l’application sur l’ordinateur et l’ouvre dans votre navigateur. La leçon est dans
+   « Leçons de ce dossier », puis « Commencer ».
+4. Il vous dit en une ou deux phrases quoi faire ensuite.
 
 ## Une leçon prête de la galerie
 
-Pour une leçon des [leçons prêtes](../site/index.html), pas besoin de photos :
-
-- Lancez `python3 slk.py serve subjects/<matière>` (ou demandez-le à l’assistant) : les leçons prêtes du kit
-  apparaissent dans l’application elle-même. Ou téléchargez le fichier de la leçon depuis la galerie et déposez-le
-  dans `inbox/`.
-- Puis dites à votre assistant, par exemple *fais le film de cette leçon* ou *fais la page du résumé et la fiche de
-  cette leçon*.
+Pour une leçon des [leçons prêtes](../site/index.html), pas besoin de photos : dites à votre assistant *ouvre les
+leçons prêtes*, il ouvre l’application : elles sont dans « Leçons pour la classe de mon enfant ». Puis dites par exemple *fais le film de cette leçon* ou *fais
+la page du résumé et la fiche de cette leçon*. Un fichier de leçon téléchargé depuis la galerie ? Glissez-le dans la
+conversation.
 
 ## Puis la boucle tourne, avec votre assistant
 
 - **Une fiche imprimée :** la fiche de l’application (« Fiche d’exercices »). Ou dites *fais la page du résumé et la
-  fiche* : avec `python3 slk.py summary`, l’assistant fait une page avec le résumé, une fiche et son corrigé, à
-  imprimer en PDF depuis le navigateur.
-- **Le film de la leçon :** dites *fais le film de la leçon*. L’assistant écrit un plan que vous validez
-  (`slk.py storyboard`), puis la page du film (`slk.py video`) dans le style choisi : tableau, cahier, musée…
+  fiche* : l’assistant fait une page avec le résumé, une fiche et son corrigé, à imprimer en PDF depuis le
+  navigateur.
+- **Le film de la leçon :** dites *fais le film de la leçon*. L’assistant écrit un plan que vous validez, puis la
+  page du film dans le style choisi : tableau, cahier, musée…
 - **Corriger avec des photos :** dans l’application, « Corriger », photographiez la fiche remplie, puis
-  « Envoyer à mon assistant » et « Enregistrer dans un fichier ». Déposez le fichier dans `inbox/` et dites *regarde dans
-  `inbox/`*. L’assistant corrige question par question et écrit sa réponse dans un fichier, à ouvrir dans
-  l’application avec « Ouvrir un fichier ».
+  « Envoyer à mon assistant » et « Enregistrer dans un fichier ». Glissez le fichier dans la conversation.
+  L’assistant corrige question par question et écrit sa réponse dans un fichier, à ouvrir dans l’application avec
+  « Ouvrir un fichier ».
 - **Un film pour votre enfant et de nouveaux exercices :** quand les erreurs sont là, l’application demande un court
-  film sur ses erreurs exactes et des exercices nouveaux. De la même façon : un fichier de l’application dans
-  `inbox/`, et *regarde dans `inbox/`*. Et la boucle continue.
+  film sur ses erreurs exactes et des exercices nouveaux. De la même façon : un fichier de l’application glissé dans
+  la conversation. Et la boucle continue.
 - **S’entraîner sur le téléphone :** dites *connecte le téléphone* (connect the phone), le téléphone sur le même
   Wi-Fi : un code s’affiche, l’application le scanne, puis les fichiers vont sur l’ordinateur et les réponses
   reviennent sans copier-coller.
 
 ## Phrases utiles
 
-- Fais une leçon pour mon enfant à partir des photos dans `inbox/`
-- Regarde dans `inbox/`
+- Ouvre Study Loop
+- Fais une leçon pour mon enfant à partir de ces photos
+- Corrige cette fiche
 - Fais le film de la leçon
 - Ajoute des questions sur la partie où il se trompe
+- Mets à jour Study Loop
 - Connecte le téléphone, puis réponds au téléphone
+
+## La prochaine fois
+
+L’application reste ouverte tant que la conversation est ouverte. La prochaine fois, ouvrez votre assistant (dans
+n’importe quel dossier) et dites *ouvre Study Loop*, ou demandez directement : les compétences sont installées et
+indiquent à l’assistant le dossier `StudyLoop`. Pour une version plus récente, dites *mets à jour Study Loop* : il la met à jour sans toucher à vos
+leçons ni à vos photos.
 
 ## Confidentialité
 
 - Votre assistant lit les photos par son service d’IA, comme dans n’importe quel chat.
-- Dans le dossier, photos et résultats restent dans `inbox/` et `subjects/`, sur votre ordinateur : rien dans le
-  projet ne les envoie ni ne les publie.
+- Photos et résultats restent dans le dossier `StudyLoop` de votre ordinateur : rien dans le projet ne les envoie ni
+  ne les publie.
 - Le prénom de l’enfant n’est jamais nécessaire. Les leçons s’adressent à l’élève et ne disent rien de lui.
+
+## Pour les curieux : le faire à la main
+
+C’est ce que fait l’assistant, pour qui veut le faire soi-même dans un terminal (il faut git et Python 3.9 ou plus
+récent) :
+
+```bash
+git clone https://github.com/studyloopkit/study-loop-kit ~/StudyLoop
+cd ~/StudyLoop
+python3 slk.py install                    # les compétences, pour Claude Code, Codex, Cursor, Antigravity
+python3 slk.py check subjects/<matière>/lesson.json
+python3 slk.py serve subjects/<matière>   # l’application : http://127.0.0.1:8765/app/
+```
+
+L’assistant écrit les leçons dans `subjects/<matière>/` et met les fichiers que vous lui donnez dans `inbox/` : git
+les ignore, ils ne quittent pas votre ordinateur.
+
+`python3 slk.py install` met les compétences là où chaque assistant les lit : `~/.claude/skills` (Claude Code),
+`~/.agents/skills` (Codex, Cursor) et `~/.gemini/config/skills` (Antigravity). Sans elles, il suffit d’ouvrir le
+dossier dans l’assistant : il lit `AGENTS.md` (Claude Code lit `CLAUDE.md`).
 
 ## In English
 
 ## What you need
 
-- A computer with a coding assistant that works inside a folder: Claude Code, Codex, Antigravity, Cursor or another.
-- **Python 3.9 or newer**, so the assistant can check the lesson and start the app on the computer. It is already on
-  most Mac and Linux computers; on Windows, install it from python.org. The assistant can check for you:
-  `python3 --version`. Without Python it still writes the lesson, and you open it in the app («I received a lesson»).
-- Nothing else to install for the kit and no Study Loop account: only your assistant and Python. Only MP4 films need
-  more tools (Chrome, Node, ffmpeg), and they are optional.
+- A computer with a coding assistant: Claude Code, Codex, Antigravity, Cursor or another. No Study Loop account.
+- Don’t have one yet? Install it like any app: [Claude](https://claude.ai/download) (its Code tab),
+  [Codex](https://chatgpt.com/codex), [Antigravity](https://antigravity.google) or [Cursor](https://cursor.com).
+  Each needs its own account; some need a paid plan.
+- Nothing else to prepare. If the computer needs a free tool (like Python), the assistant asks you first, in plain
+  words, then installs it itself.
 
-## 1. Get the folder
+## 1. Open your assistant
 
-- Download the project: [Download ZIP](https://github.com/studyloopkit/study-loop-kit/archive/refs/heads/main.zip),
-  then unzip it. You get a folder named `study-loop-kit-main`.
-- Or with git:
+Open your assistant on the computer, in a new conversation. No folder to prepare, no command to type. If it asks
+which folder to work in, pick Documents (any folder is fine).
 
-```bash
-git clone https://github.com/studyloopkit/study-loop-kit
-```
+## 2. Paste one message
 
-## 2. Open the folder in your assistant
+Copy this message with the button, paste it into the conversation and send it:
 
-- **Claude Code:** in a terminal, go into the folder and run `claude`. It reads `CLAUDE.md`.
-- **Codex:** in a terminal, go into the folder and run `codex`. It reads `AGENTS.md`.
-- **Antigravity or Cursor:** open the folder (Open Folder). Both read `AGENTS.md` in the folder you open.
+> Install Study Loop for me from `https://github.com/studyloopkit/study-loop-kit` and follow its `SETUP.md` file, then help me make a lesson for my child.
 
-The two files say the same thing: start with the `skills/study-loop/SKILL.md` skill. Nothing else to set up.
+Your assistant may ask your OK a few times before it downloads or installs something: answer Yes (or Allow). It
+explains each step first.
 
-Optional: `python3 slk.py install` makes the kit's skills available in every folder for Claude Code, Codex and
-Cursor. Antigravity does not need it: `AGENTS.md` is enough. To see the skills in Antigravity's own list as well, copy
-them to this folder's `.agents/skills/`, where it looks, and do it again after each update of the kit:
+## 3. Give it the book's photos when it asks
 
-```bash
-python3 slk.py install --project . --only agents --copy
-```
+Drag the photos of the book pages into the conversation (and the teacher's list if there is one, with the handwritten
+notes), or tell it where they are, for example *the photos are in Downloads*. Sort nothing.
 
-## 3. Put the photos in `inbox/` and say one sentence
+## What the assistant does
 
-Put photos of the book pages in the [`inbox/`](../inbox/README.md) folder, and the teacher's list if there is one
-(with the handwritten notes). Sort nothing: the assistant does. Then tell it:
-
-> Make a lesson for my child from the photos in `inbox/`
-
-## 4. The assistant writes the lesson and starts the app
-
-1. It reads the photos and keeps what it needs in `subjects/<subject>/` (a private folder that stays on your computer).
-2. It writes one lesson file and checks it with `python3 slk.py check` until it says `OK`.
-3. It starts the app on the computer (or asks you to start it in a terminal):
-
-```bash
-python3 slk.py serve subjects/<subject>
-```
-
-   Open the address it gives you (`http://127.0.0.1:8765/app/`): the lesson is under «Lessons in this folder». Each
-   answer is also written to `evidence.jsonl` in that folder, on your computer only.
+1. It downloads Study Loop into a `StudyLoop` folder on your computer and makes its skills available to your
+   assistant, every time.
+2. It reads the photos, writes one lesson file and checks it until it is right.
+3. It starts the app on the computer and opens it in your browser. The lesson is under «Lessons in this folder»,
+   then «Start».
+4. It tells you in a sentence or two what to do next.
 
 ## A ready lesson from the gallery
 
-For a lesson from the [ready lessons](../site/index.html), no photos are needed:
-
-- Run `python3 slk.py serve subjects/<subject>` (or ask the assistant to): the kit's ready lessons show in the app
-  itself. Or download the lesson's file from the gallery and put it in `inbox/`.
-- Then tell your assistant, for example, *make the film of this lesson* or *make the summary page and the sheet for
-  this lesson*.
+For a lesson from the [ready lessons](../site/index.html), no photos are needed: tell your assistant *open the ready
+lessons*, and it opens the app: they are under «Lessons for my child’s class». Then say, for example, *make the film of this lesson* or *make the
+summary page and the sheet for this lesson*. A lesson file you downloaded from the gallery? Drag it into the
+conversation.
 
 ## Then the loop goes round, with your assistant
 
-- **A printed sheet:** the app's own sheet («Practice sheet»). Or say *make the summary page and the sheet*: with
-  `python3 slk.py summary` the assistant makes one page with the summary, a practice sheet and its key, printed to PDF
-  from the browser.
-- **The lesson film:** say *make the lesson film*. The assistant writes an outline for you to approve
-  (`slk.py storyboard`), then the film page (`slk.py video`) in the look you pick: chalkboard, notebook, museum…
+- **A printed sheet:** the app's own sheet («Practice sheet»). Or say *make the summary page and the sheet*: the
+  assistant makes one page with the summary, a practice sheet and its key, printed to PDF from the browser.
+- **The lesson film:** say *make the lesson film*. The assistant writes an outline for you to approve, then the film
+  page in the look you pick: chalkboard, notebook, museum…
 - **Marks from photos:** in the app, «Mark it», photograph the answered sheet, then «Send to my assistant» and
-  «Save as a file». Put the file in `inbox/` and say *look in `inbox/`*. The assistant marks it number by number and
-  writes its answer in a file you open in the app with «Open a file».
+  «Save as a file». Drag the file into the conversation. The assistant marks it number by number and writes its
+  answer in a file you open in the app with «Open a file».
 - **A film for your child and new practice:** once the mistakes are in, the app asks for a short film on your child's
-  exact mistakes and fresh questions. The same way: a file from the app in `inbox/`, and *look in `inbox/`*.
-  And the loop goes on.
+  exact mistakes and fresh questions. The same way: a file from the app, dragged into the conversation. And the loop
+  goes on.
 - **Practise on the phone:** say *connect the phone* with the phone on the same Wi-Fi: a code shows, the app scans it,
   then files go to the computer and answers come back with no copy and paste.
 
 ## Useful sentences
 
-- Make a lesson for my child from the photos in `inbox/`
-- Look in `inbox/`
+- Open Study Loop
+- Make a lesson for my child from these photos
+- Mark this sheet
 - Make the lesson film
 - Add questions on the part my child gets wrong
+- Update Study Loop
 - Connect the phone, then answer the phone
+
+## Next time
+
+The app stays open while the conversation is open. Next time, open your assistant (in any folder) and say *open
+Study Loop*, or just ask: the skills are installed and tell the assistant where the `StudyLoop` folder is. For a
+newer version, say *update Study Loop*: it updates it without touching your lessons or photos.
 
 ## Privacy
 
 - Your assistant reads the photos through its AI service, as any chat does.
-- In the folder, photos and results stay in `inbox/` and `subjects/`, on your computer: nothing in the kit sends or
-  publishes them.
+- Photos and results stay in the `StudyLoop` folder on your computer: nothing in the kit sends or publishes them.
 - Your child's name is never needed. Lessons speak to the pupil and hold nothing about the child.
+
+## For the curious: doing it by hand
+
+This is what the assistant does, for anyone who wants to do it themselves in a terminal (it needs git and Python 3.9
+or newer):
+
+```bash
+git clone https://github.com/studyloopkit/study-loop-kit ~/StudyLoop
+cd ~/StudyLoop
+python3 slk.py install                    # the skills, for Claude Code, Codex, Cursor, Antigravity
+python3 slk.py check subjects/<subject>/lesson.json
+python3 slk.py serve subjects/<subject>   # the app: http://127.0.0.1:8765/app/
+```
+
+The assistant writes lessons in `subjects/<subject>/` and puts the files you give it in `inbox/`: git ignores both,
+so they never leave your computer.
+
+`python3 slk.py install` puts the skills where each assistant reads them: `~/.claude/skills` (Claude Code),
+`~/.agents/skills` (Codex, Cursor) and `~/.gemini/config/skills` (Antigravity). Without them, opening the folder in
+the assistant is enough: it reads `AGENTS.md` (Claude Code reads `CLAUDE.md`).

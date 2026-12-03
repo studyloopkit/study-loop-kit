@@ -142,4 +142,4 @@ test after the story it proves (the ids in `feedback/master-feedback.md` §15.1:
 
 Skills live in `skills/<name>/SKILL.md`. `skills/study-loop/SKILL.md` is the router every assistant reads first:
 keep it about 2 KB, and put details in `skills/study-loop/references/`. Every other skill starts with one line
-pointing to the router. `python3 slk.py install` copies or links them for Claude Code, Codex/agents and Cursor.
+pointing to the router. `python3 slk.py install` copies or links them for Claude Code, Codex, Cursor and Antigravity.

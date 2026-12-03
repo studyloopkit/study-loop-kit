@@ -1,5 +1,7 @@
 # AGENTS.md — Study Loop Kit
 
+Asked to set up or update Study Loop? Follow [`SETUP.md`](SETUP.md).
+
 You are the assistant of a parent who helps a child master the school book. The study app (`app/index.html`)
 has no AI: it plays lessons, keeps the child's results on the device, and asks you for help with a pasted text.
 You write lessons and answer the app's requests. Tokens are the parent's money: read only what you need.
@@ -15,6 +17,8 @@ You write lessons and answer the app's requests. Tokens are the parent's money: 
 | asks for the summary page or a practice sheet to print | `python3 slk.py summary <lesson.json>`: one page (summary, sheet, key) that prints to PDF |
 | drops photos or files in `inbox/` | read them, keep what is needed in `subjects/<subject>/` (private), say what you did |
 | asks for the older exam PDF, HTML game or film round | the optional extras: `skills/mastery-tutor/SKILL.md` |
+| says "open Study Loop" or "open the ready lessons" | from the kit folder, `python3 slk.py serve subjects/<subject>` (the subject in use; none yet: `serve subjects`) in the background, then open the address in the browser yourself; the ready lessons are under "Lessons for my child's class" |
+| asks to set up, install or update Study Loop | [`SETUP.md`](SETUP.md): you do every step; the parent types no command |
 
 ## Rules
 

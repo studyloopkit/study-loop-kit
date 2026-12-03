@@ -1,5 +1,7 @@
 # CLAUDE.md — Study Loop Kit
 
+Asked to set up or update Study Loop? Follow [`SETUP.md`](SETUP.md).
+
 A kit for parents helping a child master the school book. The study app (`app/index.html`, no build step, no AI)
 plays lessons and keeps results on the device; the parent's assistant (you) writes lessons and answers the
 app's requests. Same instructions as [`AGENTS.md`](AGENTS.md).
@@ -15,7 +17,8 @@ optional: [`skills/mastery-tutor/SKILL.md`](skills/mastery-tutor/SKILL.md), only
 - `python3 slk.py serve [dir]`: the app on 127.0.0.1, saving answers into `dir` (runs until stopped: start it in the
   background, e.g. `serve subjects/<subject>`, and give the parent the address it prints)
 - `python3 slk.py summary <lesson.json>`: the summary + a practice sheet + its key, one page that prints to PDF
-- `python3 slk.py install [--dry-run|--copy|--project DIR|--uninstall]`: the skills for Claude Code, Codex, Cursor
+- `python3 slk.py install [--dry-run|--copy|--project DIR|--uninstall|--check]`: the skills for Claude Code, Codex,
+  Cursor and Antigravity (`~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills`)
 - Older tools: `python3 tools/validate_plan.py <spec.json>` first, then `tools/build_pdf.py`, `mark_exam.py`,
   `build_app.py`, `build_video.py`, `build_hub.py`
 

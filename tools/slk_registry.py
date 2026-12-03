@@ -772,8 +772,8 @@ WORDS: Dict[str, Dict[str, str]] = {
         "make_t": "لا درس لوحدة طفلكم بعد؟",
         "make_p": "اصنعوه في دقائق من صور صفحات الكتاب، بإحدى الطريقتين، ثمّ شاركوه مع العائلات الأخرى إن شئتم.",
         "pc_who": "الأسرع", "pc_t": "على الحاسوب، مع مساعدكم البرمجي",
-        "pc_p": "Claude Code أو Codex أو Antigravity: افتحوا مجلّد المشروع فيه، وضعوا صور صفحات الكتاب في {inbox}، "
-                "واطلبوا درسًا. يكتبه ويتحقّق منه ويشغّل التطبيق، فتفتحون العنوان الذي يعطيكم. بلا نسخ ولصق.",
+        "pc_p": "Claude Code أو Codex أو Antigravity أو Cursor: الصقوا فيه الرسالة الواحدة من الدليل، ثمّ أعطوه صور "
+                "صفحات الكتاب. يجهّز كلّ شيء، ويكتب الدرس ويتحقّق منه، ويفتح التطبيق في متصفّحكم. لا أمر تكتبونه.",
         "pc_btn": "ابدؤوا مع مساعدكم",
         "ph_who": "بلا حاسوب", "ph_t": "على الهاتف، بالتطبيق وأيّ محادثة ذكاء اصطناعي",
         "ph_p": "زرّ «صنع درس مع مساعدي» في التطبيق ينسخ رسالة جاهزة: الصقوها مع صور الكتاب في أيّ محادثة، ثمّ الصقوا الجواب في التطبيق.",
@@ -819,9 +819,9 @@ WORDS: Dict[str, Dict[str, str]] = {
         "make_p": "Faites-la en quelques minutes à partir de photos des pages du livre, de l’une de ces deux façons, "
                   "puis partagez-la si vous le souhaitez.",
         "pc_who": "Le plus rapide", "pc_t": "Sur l’ordinateur, avec votre assistant de code",
-        "pc_p": "Claude Code, Codex ou Antigravity : ouvrez-y le dossier du projet, mettez les photos des pages dans "
-                "{inbox} et demandez une leçon. Il l’écrit, la vérifie et lance l’application : vous ouvrez l’adresse "
-                "qu’il donne. Aucun copier-coller.",
+        "pc_p": "Claude Code, Codex, Antigravity ou Cursor : collez-y le message du guide, puis donnez-lui les photos "
+                "des pages. Il installe tout, écrit et vérifie la leçon, et ouvre l’application dans votre navigateur. "
+                "Aucune commande à taper.",
         "pc_btn": "Commencer avec votre assistant",
         "ph_who": "Sans ordinateur", "ph_t": "Sur le téléphone, avec l’app et n’importe quel chat IA",
         "ph_p": "Le bouton « En faire une avec mon assistant » de l’application copie un message prêt : collez-le avec "
@@ -874,9 +874,9 @@ WORDS: Dict[str, Dict[str, str]] = {
         "make_p": "Make it in a few minutes from photos of the book pages, one of these two ways, then share it if you "
                   "like.",
         "pc_who": "The quickest", "pc_t": "On a computer, with your coding assistant",
-        "pc_p": "Claude Code, Codex or Antigravity: open the project folder in it, put photos of the pages in {inbox} "
-                "and ask for a lesson. It writes it, checks it and starts the app: you open the address it gives "
-                "you. No copy and paste.",
+        "pc_p": "Claude Code, Codex, Antigravity or Cursor: paste the one message from the guide into it, then give "
+                "it photos of the pages. It sets everything up, writes and checks the lesson, and opens the app in "
+                "your browser. No commands to type.",
         "pc_btn": "Start with your assistant",
         "ph_who": "No computer", "ph_t": "On a phone, with the app and any AI chat",
         "ph_p": "The app’s “Make one with my assistant” button copies a ready message: paste it with the book photos "
@@ -1159,7 +1159,6 @@ def _page(doc_key: str, desc_key: str, here: str, mains: Dict[str, str], cfg: Di
 def _ways(lang: str, cfg: Dict[str, str], title_key: str = "make_t", lead_key: str = "make_p") -> str:
     """The two ways to make a lesson (computer + coding assistant, phone + app), and offering one."""
     w = WORDS[lang]
-    inbox = '<code dir="ltr">inbox/</code>'
     return (
         '<section class="p-make">\n  <div class="wrap">\n'
         '    <h2>%s</h2>\n    <p class="intro">%s</p>\n    <div class="p-ways">\n'
@@ -1169,7 +1168,7 @@ def _ways(lang: str, cfg: Dict[str, str], title_key: str = "make_t", lead_key: s
         '<div class="btns"><a class="btn" href="%s">%s</a></div></div>\n'
         '    </div>\n    <div class="p-offer"><p>%s</p><a href="%s" rel="noopener">%s</a></div>\n  </div>\n</section>\n' % (
             esc(w[title_key]), esc(w[lead_key]),
-            _svg("terminal"), esc(w["pc_who"]), esc(w["pc_t"]), esc(w["pc_p"]).replace("{inbox}", inbox),
+            _svg("terminal"), esc(w["pc_who"]), esc(w["pc_t"]), esc(w["pc_p"]),
             esc(ASSISTANT), _svg("terminal", 20), esc(w["pc_btn"]),
             _svg("phone"), esc(w["ph_who"]), esc(w["ph_t"]), esc(w["ph_p"]), esc(MAKE), esc(w["ph_btn"]),
             esc(w["offer_p"]), esc(_offer(cfg)), esc(w["offer"])))

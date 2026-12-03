@@ -1,22 +1,32 @@
 """slk.py install - make this kit's skills available to coding assistants (contract section 10).
 
 Python 3.9, standard library only. Works on Windows, macOS and Linux; `install.sh` and `scripts/setup.sh` are thin
-wrappers around it.
+wrappers around it. The folders are the ones each assistant's own documentation names (checked December 2026):
 
-    python3 slk.py install                     link every skills/<name>/ into ~/.claude/skills, ~/.agents/skills
-                                               and ~/.cursor/skills (Claude Code, Codex and other agents, Cursor)
-    python3 slk.py install --project DIR       the same, into DIR/.claude/skills, DIR/.agents/skills, DIR/.cursor/skills
+    claude       ~/.claude/skills          Claude Code (Cursor reads it too)
+    agents       ~/.agents/skills          Codex, Cursor and other agents (Antigravity reads .agents/skills in a project)
+    antigravity  ~/.gemini/config/skills   Google Antigravity (copied: its docs do not say that it follows links)
+    cursor       ~/.cursor/skills          only with --only cursor: Cursor already reads ~/.agents/skills and
+                                           ~/.claude/skills, so a third copy would list every skill again
+
+    python3 slk.py install                     the default folders above (claude, agents, antigravity)
+    python3 slk.py install --project DIR       the same, into DIR/.claude/skills and DIR/.agents/skills
     python3 slk.py install --copy              copy the folders instead of linking them
-    python3 slk.py install --only claude,cursor  only these assistants (claude, agents, cursor)
+    python3 slk.py install --only claude,agents  only these assistants (claude, agents, antigravity, cursor)
     python3 slk.py install --dry-run           say what would happen; change nothing
-    python3 slk.py install --uninstall         remove what this command installed, and nothing else
+    python3 slk.py install --uninstall         remove what this command installed (in every folder above), nothing else
     python3 slk.py install --check [--strict]  check the optional tools (Python, Chrome, Node, ffmpeg, ...)
+
+An assistant with no skills folder still works: opened in the kit's folder it reads AGENTS.md (SETUP.md says so).
 
 Safety rules:
 - A folder is "ours" when it is a link to this kit's skills/<name> (or a broken link to <folder named like this
   kit>/skills/<name>, left behind when the kit moved), or a copy holding the marker file MARKER. Only "ours" is ever replaced or
   removed. Anything else with the same name is left alone and reported.
-- A copy is first written next to its final place, then swapped in, so an interrupted copy never leaves half a skill.
+- A copy is first written next to its final place (marker first), then swapped in, so an interrupted copy never
+  leaves half a skill; an unfinished `<name>.slk-new-XXXX` copy of ours is removed by the next run.
+- A default install that finds this kit's skills in ~/.cursor/skills (v1.0 wrote them there) says so; it does not
+  remove them (`--uninstall --only cursor` does).
 - Windows without the right to make links (Developer Mode off): the skill is copied instead, with the marker.
 - `--home DIR` uses DIR in place of your home folder (for tests and for people who keep tools elsewhere).
 """
@@ -37,11 +47,17 @@ SKILLS_SRC = os.path.join(ROOT, "skills")
 MARKER = ".study-loop-kit.json"
 KIT = "study-loop-kit"
 
-# assistant key -> (folder under the home or project folder, who reads it)
-TARGETS: List[Tuple[str, str, str]] = [
-    ("claude", os.path.join(".claude", "skills"), "Claude Code"),
-    ("agents", os.path.join(".agents", "skills"), "Codex and other agents"),
-    ("cursor", os.path.join(".cursor", "skills"), "Cursor"),
+# assistant key -> (folder under the home folder, folder under a project, who reads it, installed by default,
+# links allowed). Sources: code.claude.com/docs/en/skills, learn.chatgpt.com/docs/build-skills (Codex),
+# antigravity.google/docs/skills, cursor.com/docs/skills.
+TARGETS: List[Tuple[str, str, str, str, bool, bool]] = [
+    ("claude", os.path.join(".claude", "skills"), os.path.join(".claude", "skills"), "Claude Code", True, True),
+    ("agents", os.path.join(".agents", "skills"), os.path.join(".agents", "skills"),
+     "Codex, Cursor and other agents", True, True),
+    ("antigravity", os.path.join(".gemini", "config", "skills"), os.path.join(".agents", "skills"), "Antigravity",
+     True, False),
+    ("cursor", os.path.join(".cursor", "skills"), os.path.join(".cursor", "skills"), "Cursor (also reads the two above)",
+     False, True),
 ]
 
 
@@ -59,10 +75,28 @@ def skills(src: str = SKILLS_SRC) -> List[str]:
                   if not n.startswith(".") and os.path.isfile(os.path.join(src, n, "SKILL.md")))
 
 
-def target_roots(home: str, project: Optional[str], only: Optional[List[str]]) -> List[Tuple[str, str, str]]:
+def target_roots(home: str, project: Optional[str], only: Optional[List[str]],
+                 every: bool = False) -> List[Tuple[str, str, str, bool]]:
+    """[(key, folder, who, links allowed)]: the default assistants, those named with --only, or every one (--uninstall).
+    Two assistants that read the same folder (Codex and Antigravity in a project) share one entry; a copy wins."""
     base = os.path.abspath(os.path.expanduser(project)) if project else home
     keep = set(only) if only else None
-    return [(key, os.path.join(base, sub), who) for key, sub, who in TARGETS if keep is None or key in keep]
+    out: List[Tuple[str, str, str, bool]] = []
+    for key, home_sub, proj_sub, who, default, links in TARGETS:
+        if not (every or (key in keep if keep is not None else default)):
+            continue
+        root = os.path.join(base, proj_sub if project else home_sub)
+        same = [k for k, r in enumerate(out) if _same_path(r[1], root)]
+        if same:
+            k0, r0, w0, l0 = out[same[0]]
+            out[same[0]] = (k0, r0, w0 + ", " + who.split(" (")[0], l0 and links)
+        else:
+            out.append((key, root, who, links))
+    return out
+
+
+def _same_path(a: str, b: str) -> bool:
+    return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
 
 
 # ------------------------------------------------------------------ is it ours?
@@ -125,24 +159,49 @@ def _remove(path: str) -> None:
         shutil.rmtree(path)
 
 
-def _copy(src: str, dst: str, name: str) -> None:
-    # a fresh folder of our own next to the final place (never a name someone else may be using), then swapped in
-    tmp = tempfile.mkdtemp(prefix=os.path.basename(dst) + ".slk-new-", dir=os.path.dirname(dst))
-    try:
-        shutil.copytree(src, tmp, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store", MARKER), dirs_exist_ok=True)
-    except BaseException:
-        shutil.rmtree(tmp, ignore_errors=True)
-        raise
-    with open(os.path.join(tmp, MARKER), "w", encoding="utf-8") as fh:
+TMP_TAG = ".slk-new-"  # <skill>.slk-new-XXXX: a copy being written (mkdtemp), swapped in when complete
+
+
+def _write_marker(folder: str, src: str, name: str) -> None:
+    with open(os.path.join(folder, MARKER), "w", encoding="utf-8") as fh:
         json.dump({"kit": KIT, "skill": name, "source": src,
                    "installed": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                    "note": "Made by `python3 slk.py install --copy`. Run it again to update, or with --uninstall "
                            "to remove. Edits here are lost on update: edit the kit's skills/ folder instead."},
                   fh, indent=1)
         fh.write("\n")
+
+
+def _copy(src: str, dst: str, name: str) -> None:
+    # a fresh folder of our own next to the final place (never a name someone else may be using), then swapped in.
+    # The marker goes in FIRST: if the run is killed half-way, the leftover is recognisably ours and the next run
+    # removes it (leftovers(): an assistant would otherwise list it as a second skill).
+    tmp = tempfile.mkdtemp(prefix=os.path.basename(dst) + TMP_TAG, dir=os.path.dirname(dst))
+    try:
+        _write_marker(tmp, src, name)
+        shutil.copytree(src, tmp, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store", MARKER), dirs_exist_ok=True)
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
     if os.path.lexists(dst):
         _remove(dst)
     os.replace(tmp, dst)
+
+
+def leftovers(root: str, names: List[str]) -> List[str]:
+    """Unfinished copies of ours in root: <skill>.slk-new-XXXX folders (not links) that hold our marker."""
+    try:
+        entries = os.listdir(root)
+    except OSError:
+        return []
+    out = []
+    for e in sorted(entries):
+        base, sep, rest = e.partition(TMP_TAG)
+        path = os.path.join(root, e)
+        if sep and rest and base in names and not os.path.islink(path) and os.path.isdir(path) \
+                and _marker(path) is not None:
+            out.append(path)
+    return out
 
 
 def _link(src: str, dst: str) -> None:
@@ -201,7 +260,7 @@ def run_install(args: argparse.Namespace) -> int:
     only = None
     if args.only:
         only = [k.strip().lower() for k in args.only.split(",") if k.strip()]
-        known = {k for k, _, _ in TARGETS}
+        known = {t[0] for t in TARGETS}
         bad = [k for k in only if k not in known]
         if bad:
             sys.stderr.write("unknown assistant(s) in --only: %s (use %s)\n" % (", ".join(bad), ", ".join(sorted(known))))
@@ -210,14 +269,16 @@ def run_install(args: argparse.Namespace) -> int:
     if not names:
         sys.stderr.write("no skills found under %s (expected skills/<name>/SKILL.md)\n" % SKILLS_SRC)
         return 2
-    roots = target_roots(home, args.project, only)
+    roots = target_roots(home, args.project, only, every=bool(args.uninstall and not only))
     mode = "remove" if args.uninstall else ("copy" if args.copy else "link")
     _out("Study Loop Kit skills - %s%s" % (mode, " (dry run: nothing changes)" if args.dry_run else ""))
     _out("Skills (%d) from %s: %s" % (len(names), SKILLS_SRC, ", ".join(names)))
     counts: Dict[str, int] = {}
-    for key, root, who in roots:
+    for key, root, who, links in roots:
+        if args.uninstall and not os.path.isdir(root):
+            continue  # nothing of ours can be there
         _out("")
-        _out("%s  [%s]" % (root, who))
+        _out("%s  [%s]%s" % (root, who, "" if links or args.copy or args.uninstall else "  (copied: no links here)"))
         if not args.uninstall and not args.dry_run:
             try:
                 os.makedirs(root, exist_ok=True)
@@ -225,6 +286,10 @@ def run_install(args: argparse.Namespace) -> int:
                 _out("  [failed]  cannot create %s: %s" % (root, _why(exc)))
                 counts["failed"] = counts.get("failed", 0) + len(names)
                 continue
+        if not args.dry_run:
+            for left in leftovers(root, names):  # an interrupted copy of ours (killed run): never a second skill
+                shutil.rmtree(left, ignore_errors=True)
+                _out("  [removed] %s (an unfinished copy)" % os.path.basename(left))
         for name in names:
             src = os.path.join(SKILLS_SRC, name)
             dst = os.path.join(root, name)
@@ -233,18 +298,35 @@ def run_install(args: argparse.Namespace) -> int:
                 if tag == "absent":
                     continue
             else:
-                tag, msg = install_one(src, dst, name, args.copy, args.dry_run)
+                tag, msg = install_one(src, dst, name, args.copy or not links, args.dry_run)
             counts[tag] = counts.get(tag, 0) + 1
             # short lines: the folder is printed above, the source once at the top
             _out("  [%s] %s" % (tag, msg.replace(src, "skills/" + name).replace(dst, name)))
+    old = _older_cursor(home, args, roots, names)
     _out("")
     summary = ", ".join("%d %s" % (n, t) for t, n in sorted(counts.items())) or "nothing to do"
     _out("Done: " + summary + ".")
     if args.dry_run:
         _out("Run again without --dry-run to apply.")
     elif not args.uninstall:
-        _out("Restart your assistant so it sees the skills. Start with the study-loop skill.")
+        _out("Restart your assistant so it sees the skills (no need in this session: read skills/study-loop/SKILL.md). "
+             "After an update of the kit, run this again: copies are refreshed, links follow by themselves.")
+    if old:
+        _out("Note: %s still holds this kit's skills from an older install (%d); Cursor also reads ~/.agents/skills, "
+             "so it lists them twice. Remove them: python3 slk.py install --uninstall --only cursor"
+             % (os.path.dirname(old[0]), len(old)))
     return 1 if counts.get("skipped") or counts.get("failed") else 0
+
+
+def _older_cursor(home: str, args: argparse.Namespace, roots: List[Tuple[str, str, str, bool]],
+                  names: List[str]) -> List[str]:
+    """A default home install (v1.0 also wrote ~/.cursor/skills): our entries left there. Never removed silently:
+    someone may have asked for --only cursor on purpose; the run only says so."""
+    if args.uninstall or args.project or args.only or any(k == "cursor" for k, _, _, _ in roots):
+        return []
+    root = os.path.join(home, dict((t[0], t[1]) for t in TARGETS)["cursor"])
+    return [os.path.join(root, n) for n in names
+            if ownership(os.path.join(root, n), os.path.join(SKILLS_SRC, n), n) in ("link", "stale-link", "copy")]
 
 
 # ------------------------------------------------------------------ --check (was scripts/setup.sh)
@@ -359,13 +441,14 @@ def run_check(args: argparse.Namespace) -> int:
 # ------------------------------------------------------------------ command
 
 def _add_args(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--project", metavar="DIR", help="install into DIR/.claude/skills, DIR/.agents/skills and "
-                                                    "DIR/.cursor/skills instead of your home folder")
+    p.add_argument("--project", metavar="DIR", help="install into DIR/.claude/skills and DIR/.agents/skills "
+                                                    "instead of your home folder")
     p.add_argument("--copy", action="store_true", help="copy the skill folders instead of linking them "
                                                        "(automatic where links are not allowed)")
     p.add_argument("--uninstall", action="store_true", help="remove what this command installed; nothing else")
     p.add_argument("--dry-run", action="store_true", help="say what would happen; change nothing")
-    p.add_argument("--only", metavar="LIST", help="comma-separated: claude, agents, cursor (default: all three)")
+    p.add_argument("--only", metavar="LIST", help="comma-separated: claude, agents, antigravity, cursor (default: "
+                                                  "claude, agents, antigravity)")
     p.add_argument("--home", metavar="DIR", help="use DIR in place of your home folder")
     p.add_argument("--check", action="store_true", help="check the optional tools instead of installing "
                                                         "(what scripts/setup.sh did)")
@@ -382,5 +465,6 @@ def run(args: argparse.Namespace) -> int:
 
 
 COMMAND = {"name": "install",
-           "help": "link or copy the skills for Claude Code, Codex/agents and Cursor; --check lists optional tools",
+           "help": "link or copy the skills for Claude Code, Codex, Cursor and Antigravity; --check lists optional "
+                   "tools",
            "args": _add_args, "run": run}

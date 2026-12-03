@@ -57,19 +57,18 @@ GUIDES: List[Dict[str, Any]] = [
                  "fr": "Tout ce qu’il faut pour une semaine avec l’application : la boucle, les fiches imprimées, "
                        "l’assistant, la copie de sauvegarde.",
                  "en": "Everything for a week with the app: the loop, printed sheets, your assistant and backups."}},
-    # the quickest start: a coding assistant on a computer opens the kit's folder (three languages, like the parents')
+    # the quickest start: one message to a coding assistant on a computer, which sets everything up (SETUP.md)
     {"key": "assistant", "src": "docs/ASSISTANT.md", "out": "assistant.html", "split": True, "chips": True, "say": True,
      "title": {"ar": "ابدؤوا الآن مع مساعدكم على الحاسوب",
                "fr": "Commencer avec votre assistant sur ordinateur",
                "en": "Start with your AI assistant on a computer"},
      "menu": {"ar": "ابدؤوا مع مساعدكم", "fr": "Avec votre assistant", "en": "With your assistant"},
-     # (Arabic: the folder name between U+2066 and U+2069, so "inbox/" keeps its slash at the end in RTL text)
-     "purpose": {"ar": "مع Claude Code أو Codex أو Antigravity أو Cursor، بلا نسخ ولصق: صور الكتاب في "
-                       "\u2066inbox/\u2069 وجملة واحدة، فيكتب المساعد الدرس ويتحقّق منه ويشغّل التطبيق.",
-                 "fr": "Avec Claude Code, Codex, Antigravity ou Cursor, sans copier-coller : les photos du livre dans "
-                       "inbox/, une phrase, et l’assistant écrit la leçon, la vérifie et lance l’application.",
-                 "en": "With Claude Code, Codex, Antigravity or Cursor, no copy and paste: book photos in inbox/, one "
-                       "sentence, and the assistant writes the lesson, checks it and starts the app."}},
+     "purpose": {"ar": "مع Claude Code أو Codex أو Antigravity أو Cursor: رسالة واحدة تلصقونها وصور الكتاب، فينزّل "
+                       "المساعد كلّ شيء ويجهّزه، ويكتب الدرس ويفتح التطبيق. لا أمر تكتبونه.",
+                 "fr": "Avec Claude Code, Codex, Antigravity ou Cursor : un seul message à coller et les photos du "
+                       "livre ; l’assistant installe tout, écrit la leçon et ouvre l’application. Aucune commande.",
+                 "en": "With Claude Code, Codex, Antigravity or Cursor: one message to paste and the book’s photos; "
+                       "the assistant sets everything up, writes the lesson and opens the app. No commands."}},
     {"key": "contribute", "src": "CONTRIBUTING.md", "out": "contribute.html",
      "title": {"ar": "كيف تساهمون في المشروع", "fr": "Contribuer au projet", "en": "Contributing"},
      "menu": {"ar": "المساهمة", "fr": "Contribuer", "en": "Contributing"},

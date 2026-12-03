@@ -323,12 +323,17 @@ class HomePage(unittest.TestCase):
 
     def test_start_with_an_assistant_on_a_computer(self):
         """Each language: two start cards under the hero (the phone: the app + any chat; the computer: a coding
-        assistant), a menu link, and #<lang>-assistant with the four steps, the real ZIP and clone addresses, a
-        first message to copy, a terminal-style example, what it needs (Python 3.9) and the guide."""
+        assistant), a menu link, and #<lang>-assistant with three steps: open the assistant, paste ONE message (a copy
+        button; the assistant follows SETUP.md and does the download and setup), give it the book's photos. No ZIP,
+        no clone, no inbox/ and no Python requirement for the parent: the manual commands are folded in <details>.
+        The terminal example shows the assistant doing the setup, then the lesson, then opening the app."""
         text, s = scan()
         zip_url = "https://github.com/studyloopkit/study-loop-kit/archive/refs/heads/main.zip"
-        says = {"ar": "اِصنعْ درسًا لطفلي من الصور في", "fr": "Fais une leçon pour mon enfant à partir des photos dans",
-                "en": "Make a lesson for my child from the photos in"}
+        repo = "https://github.com/studyloopkit/study-loop-kit"
+        says = {"ar": "ثبّتْ لي حلقة المراجعة من", "fr": "Installe-moi Study Loop depuis",
+                "en": "Install Study Loop for me from"}
+        tails = {"ar": "ثمّ ساعدْني في درسٍ لطفلي.", "fr": "puis aide-moi à faire une leçon pour mon enfant.",
+                 "en": "then help me make a lesson for my child."}
         for lang in ("ar", "fr", "en"):
             part = text[text.index('<div data-l="%s"' % lang):]
             part = part[:part.index("</footer>")]
@@ -339,7 +344,6 @@ class HomePage(unittest.TestCase):
             self.assertEqual(len(re.findall(r'<div class="start( pc)?">', starts)), 2, lang)
             self.assertIn('href="app/index.html"', starts, lang)
             self.assertIn('href="#%s-assistant"' % lang, starts, lang)
-            self.assertIn('href="%s"' % zip_url, starts, lang)
             for name in ("Claude Code", "Codex", "Antigravity", "Cursor"):
                 self.assertIn(name, starts, (lang, name))
             self.assertLess(hero.index('class="btn primary"'), hero.index("data-demo"))  # the app's button stays first
@@ -353,36 +357,64 @@ class HomePage(unittest.TestCase):
             for h in ('href="#%s-demo" data-demo' % lang, 'data-gh="releases"', 'href="site/index.html"'):
                 self.assertIn(h, more, (lang, h))
             self.assertNotIn('class="btn', more)
-            # what the computer card promises is what the kit does: it starts the app, you open the address (F2, F4)
-            self.assertNotRegex(starts, "No app to install|Rien à installer|لا تطبيق يُثبَّت|opens it in your browser|"
-                                        "l’ouvre dans votre navigateur|ويفتحه لكم في المتصفّح")
+            # no friction for the parent: no ZIP, no folder to open, no inbox/, no command on the computer card
+            for bad in (zip_url, "start-zip", "inbox/", "git clone", "slk.py", "Python"):
+                self.assertNotIn(bad, starts, (lang, bad))
             sec = part[part.index('id="%s-assistant"' % lang):]
             sec = sec[:sec.index("</section>")]
-            self.assertEqual(sec.count('class="as-step"'), 4, lang)
-            self.assertIn('href="%s"' % zip_url, sec, lang)
-            self.assertIn("git clone https://github.com/studyloopkit/study-loop-kit<", sec, lang)
-            self.assertIn(says[lang], sec, lang)
+            self.assertEqual(sec.count('class="as-step"'), 3, lang)
+            # the parent is ready for what really happens: an assistant to install (with its own account), a folder
+            # it may ask for, and approval prompts before downloads (answer Yes); never a bare "no account"
+            steps = sec[:sec.index('<figure class="term"')]
+            for needed in ('class="as-get"', 'href="https://claude.ai/download"', "Documents", 'class="as-ok"', "Allow"):
+                self.assertIn(needed, steps, (lang, needed))
+            intro = re.search(r'<p class="intro">(.*?)</p>', sec, re.S).group(1)
+            self.assertNotRegex(intro, {"ar": "ولا حساب\\.", "fr": "aucun compte\\.", "en": "no account\\."}[lang])
+            self.assertNotIn("<code>subjects/</code>", sec, lang)  # privacy in words, no folder names (RTL breaks)
             self.assertIn('href="guides/assistant.html"', sec, lang)
-            for cmd in ("AGENTS.md", "CLAUDE.md", "python3 slk.py check", "python3 slk.py serve", "Python 3.9",
-                        "http://127.0.0.1:8765/app/"):
-                self.assertIn(cmd, sec, (lang, cmd))
-            # copy buttons: each names an element of the page and says "copied" in the page's language
+            # the ONE message, with its copy button: the repository's address and SETUP.md, cold for any assistant
+            say = re.search(r'<q id="%s-say">(.*?)</q>' % lang, sec, re.S)
+            self.assertTrue(say, lang)
+            msg = re.sub(r"<[^>]+>", "", say.group(1))
+            self.assertTrue(msg.startswith(says[lang]), (lang, msg))
+            self.assertIn(repo, msg)
+            self.assertIn("SETUP.md", msg)
+            self.assertTrue(msg.endswith(tails[lang]), (lang, msg))
+            self.assertNotRegex(msg, "inbox|git |python|«|»|“|”", lang)  # nothing technical, no quotes that could break
             copies = re.findall(r'<button type="button" class="copy" data-copy="([^"]+)" data-done="([^"]+)">([^<]+)</button>', sec)
-            self.assertEqual(len(copies), 2, lang)
+            self.assertEqual(copies[0][0], "%s-say" % lang, lang)
+            self.assertEqual(len(copies), 1, lang)
             for target, done, label in copies:
                 self.assertIn('id="%s"' % target, sec, (lang, target))
-                self.assertTrue(target.startswith(lang + "-"), target)
                 self.assertNotEqual(done, label)
-            self.assertIn('<q id="%s-say">%s' % (lang, says[lang]), sec, lang)
+            # the manual way stays, folded, for developers: git clone, install, serve only inside <details>
+            hand = re.findall(r'<details class="as-hand">.*?</details>', sec, re.S)
+            self.assertEqual(len(hand), 1, lang)
+            for cmd in ("git clone https://github.com/studyloopkit/study-loop-kit", "python3 slk.py install",
+                        "python3 slk.py serve subjects/&lt;", 'href="%s/blob/main/SETUP.md"' % repo):
+                self.assertIn(cmd, hand[0], (lang, cmd))
             term = sec[sec.index('<figure class="term"'):sec.index("</figure>")]
-            self.assertIn("Study Loop app: http://127.0.0.1:8765/app/", term)  # what `slk serve` prints
-            self.assertIn("Read CLAUDE.md", term)  # the session is `claude`: Claude Code reads CLAUDE.md (F12)
-            self.assertNotIn("Read AGENTS.md", term)
-            # serve names the private folder: answers go to subjects/<subject>/evidence.jsonl, never the kit's root (F3)
-            self.assertRegex(sec, r"<code class=\"cmd\">python3 slk\.py serve subjects/&lt;[^&]+&gt;</code>")
-            self.assertIn("OK", term)
+            outside = sec.replace(hand[0], "").replace(term, "")
+            for bad in ("git clone", zip_url, "inbox/", "Python 3.9", "slk.py", "AGENTS.md", "CLAUDE.md"):
+                self.assertNotIn(bad, outside, (lang, bad))
+            # the terminal: the parent's one message, then the assistant does the setup, the lesson and opens the app
+            order = ["SETUP.md", "git clone --depth 1 https://github.com/studyloopkit/study-loop-kit ~/StudyLoop",
+                     "python3 slk.py install", "skills/study-loop/SKILL.md", "python3 slk.py check", "OK",
+                     "python3 slk.py serve subjects/history", "Study Loop app: http://127.0.0.1:8765/app/",
+                     "open http://127.0.0.1:8765/app/"]
+            pos = [term.index(o) for o in order]
+            self.assertEqual(pos, sorted(pos), lang)
+            self.assertLess(term.index('class="u"'), pos[0])  # the parent speaks first
             self.assertIn('aria-labelledby="%s-term-cap"' % lang, term)
             self.assertIn('href="guides/assistant.html"', part[part.index("<footer>"):], lang)
+        # nowhere on the front page is a clone or a ZIP shown outside the folded details and the terminal example
+        for lang in ("ar", "fr", "en"):
+            part = text[text.index('<div data-l="%s"' % lang):]
+            part = part[:part.index("</footer>")]
+            part = re.sub(r'<details class="as-hand">.*?</details>', "", part, flags=re.S)
+            part = re.sub(r'<figure class="term".*?</figure>', "", part, flags=re.S)
+            self.assertNotIn("git clone", part, lang)
+            self.assertNotIn(zip_url, part, lang)
         # the copy buttons need JavaScript: hidden until home.js marks the page (.js), the text stays selectable
         with open(os.path.join(ROOT, "assets", "home", "site.css"), encoding="utf-8") as f:
             css = f.read()
