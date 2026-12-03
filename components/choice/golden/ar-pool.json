@@ -1,0 +1,23 @@
+{
+ "about": "Arabic, one right answer, a pool of 6 options with show 4: the right one and 3 drawn wrong ones, shuffled",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "b1",
+  "skill": "S2",
+  "type": "choice",
+  "question": "مَتى اِنْدَلَعَتِ الثَّوْرَةُ التَّحْريرِيَّة؟",
+  "options": [
+   "1 نوفَمْبَر 1954",
+   "5 جويلِيَة 1962",
+   "8 ماي 1945",
+   "14 جوان 1830",
+   "19 مارس 1962",
+   "20 أوت 1955"
+  ],
+  "answer": "1 نوفَمْبَر 1954",
+  "show": 4
+ }
+}

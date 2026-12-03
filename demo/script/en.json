@@ -1,0 +1,110 @@
+{
+ "model": "gemini-3.8-flash-tts",
+ "language": "English",
+ "voices": {
+  "N": {
+   "voice": "Sulafat",
+   "style": "Warm, calm, clear narrator speaking kindly to parents; unhurried but flowing, a gentle smile in the voice, short natural pauses at commas. Read only the transcript, word for word"
+  },
+  "N2": {
+   "voice": "Sulafat",
+   "style": "Warm and calm"
+  }
+ },
+ "lead": 0.7,
+ "gap": 0.3,
+ "sceneGap": 0.35,
+ "tail": 2.2,
+ "requests": [
+  {
+   "id": "l1",
+   "lines": [
+    {
+     "id": "l1",
+     "who": "N",
+     "text": "Ten minutes a day… and a loop that brings back every lesson until it sticks."
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "lines": [
+    {
+     "id": "l2",
+     "who": "N",
+     "text": "It starts from the book’s pages: you photograph them, and your AI assistant writes the lesson in minutes."
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "lines": [
+    {
+     "id": "l3",
+     "who": "N2",
+     "text": "Then a short film explains the lesson."
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "lines": [
+    {
+     "id": "l4",
+     "who": "N",
+     "text": "Next, a diagnostic test: one question for each part of the lesson. Clock, money, column subtraction, sorting, reading aloud… twenty-three kinds of exercises."
+    }
+   ]
+  },
+  {
+   "id": "l5",
+   "lines": [
+    {
+     "id": "l5",
+     "who": "N",
+     "text": "The child answers on paper; you photograph the answers and send them to your assistant."
+    }
+   ]
+  },
+  {
+   "id": "l6",
+   "lines": [
+    {
+     "id": "l6",
+     "who": "N",
+     "text": "It comes back with a film made for your child: it starts from what they got wrong, shows the right way, and brings new exercises."
+    }
+   ]
+  },
+  {
+   "id": "l7",
+   "lines": [
+    {
+     "id": "l7",
+     "who": "N",
+     "text": "And the loop goes on: what was mastered comes back for review days later; what wasn’t comes back in a new round."
+    }
+   ]
+  },
+  {
+   "id": "l8",
+   "lines": [
+    {
+     "id": "l8",
+     "who": "N",
+     "text": "No account, no ads, and no AI inside the app. Results stay on your device."
+    }
+   ]
+  },
+  {
+   "id": "l9",
+   "lines": [
+    {
+     "id": "l9",
+     "who": "N",
+     "text": "Study Loop: free and open source. Try it, and share your lessons with us."
+    }
+   ]
+  }
+ ]
+}

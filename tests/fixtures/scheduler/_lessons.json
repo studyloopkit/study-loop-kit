@@ -1,0 +1,74 @@
+{
+  "about": "Lessons shared by the scheduler fixtures, by alias. Default exam-format weights: cloze 3; passage, sequence, classify, match 2; choice, truefalse 1; fact 0; anything else 1. Ease: truefalse 1, choice 2, match 3, classify 4, sequence 5, passage 6, cloze 7. A skill's weight is the best weight of its non-fact items (at least 1): S1 3, S2 3, S3 2, S4 1, T1 3, T2 2, R1 1, R2 1, K* 3.",
+  "lessons": {
+    "u1": {
+      "id": "x/1/h/u1", "version": "1.0.0", "lang": "ar",
+      "skills": [{"id": "S1"}, {"id": "S2"}, {"id": "S3"}, {"id": "S4"}],
+      "items": [
+        {"id": "a1", "skill": "S1", "type": "choice"},
+        {"id": "a2", "skill": "S1", "type": "classify"},
+        {"id": "a3", "skill": "S1", "type": "cloze"},
+        {"id": "a4", "skill": "S1", "type": "fact"},
+        {"id": "a5", "skill": "S1", "type": "truefalse"},
+        {"id": "b1", "skill": "S2", "type": "choice"},
+        {"id": "b2", "skill": "S2", "type": "match"},
+        {"id": "b3", "skill": "S2", "type": "cloze"},
+        {"id": "b4", "skill": "S2", "type": "fact"},
+        {"id": "c1", "skill": "S3", "type": "sequence"},
+        {"id": "c2", "skill": "S3", "type": "truefalse"},
+        {"id": "c3", "skill": "S3", "type": "fact"},
+        {"id": "d1", "skill": "S4", "type": "choice"},
+        {"id": "d2", "skill": "S4", "type": "choice"}
+      ]
+    },
+    "u2": {
+      "id": "x/1/h/u2", "version": "1.0.0", "lang": "ar",
+      "skills": [{"id": "T1"}, {"id": "T2"}],
+      "items": [
+        {"id": "t1", "skill": "T1", "type": "choice"},
+        {"id": "t2", "skill": "T1", "type": "cloze"},
+        {"id": "t3", "skill": "T1", "type": "fact"},
+        {"id": "v1", "skill": "T2", "type": "truefalse"},
+        {"id": "v2", "skill": "T2", "type": "match"}
+      ]
+    },
+    "u3": {
+      "id": "x/1/h/u3", "version": "1.0.0", "lang": "fr",
+      "skills": [{"id": "R1"}, {"id": "R2"}],
+      "items": [
+        {"id": "r1", "skill": "R1", "type": "fact"},
+        {"id": "r2", "skill": "R1", "type": "fact"},
+        {"id": "q1", "skill": "R2", "type": "choice"},
+        {"id": "q2", "skill": "R2", "type": "do_the_verb"},
+        {"id": "q3", "skill": "R2", "type": "copy_text"}
+      ]
+    },
+    "u4": {
+      "id": "x/1/h/u4", "version": "1.0.0", "lang": "ar",
+      "skills": [{"id": "K1"}, {"id": "K2"}, {"id": "K3"}, {"id": "K4"}, {"id": "K5"}, {"id": "K6"}, {"id": "K7"}, {"id": "K8"}, {"id": "K9"}, {"id": "K10"}],
+      "items": [
+        {"id": "k1c", "skill": "K1", "type": "cloze"}, {"id": "k1s", "skill": "K1", "type": "choice"},
+        {"id": "k2c", "skill": "K2", "type": "cloze"}, {"id": "k2s", "skill": "K2", "type": "choice"},
+        {"id": "k3c", "skill": "K3", "type": "cloze"}, {"id": "k3s", "skill": "K3", "type": "choice"},
+        {"id": "k4c", "skill": "K4", "type": "cloze"}, {"id": "k4s", "skill": "K4", "type": "choice"},
+        {"id": "k5c", "skill": "K5", "type": "cloze"}, {"id": "k5s", "skill": "K5", "type": "choice"},
+        {"id": "k6c", "skill": "K6", "type": "cloze"}, {"id": "k6s", "skill": "K6", "type": "choice"},
+        {"id": "k7c", "skill": "K7", "type": "cloze"}, {"id": "k7s", "skill": "K7", "type": "choice"},
+        {"id": "k8c", "skill": "K8", "type": "cloze"}, {"id": "k8s", "skill": "K8", "type": "choice"},
+        {"id": "k9c", "skill": "K9", "type": "cloze"}, {"id": "k9s", "skill": "K9", "type": "choice"},
+        {"id": "k10c", "skill": "K10", "type": "cloze"}, {"id": "k10s", "skill": "K10", "type": "choice"}
+      ]
+    },
+    "u5": {
+      "id": "x/1/h/u5", "version": "1.0.0", "lang": "en",
+      "skills": [{"id": "Z1"}, {"id": "Z2"}, "not a skill"],
+      "items": [
+        {"id": "z1", "skill": "S9", "type": "choice"},
+        {"id": "z2", "skill": "Z1"},
+        {"id": "z3", "skill": "Z1", "type": "choice"},
+        {"id": "z3", "skill": "Z1", "type": "cloze"},
+        "not an item"
+      ]
+    }
+  }
+}

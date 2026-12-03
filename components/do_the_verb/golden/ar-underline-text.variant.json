@@ -1,0 +1,63 @@
+{
+ "id": "v2#m3p1",
+ "skill": "S1",
+ "type": "do_the_verb",
+ "verb": "أَضَعُ خَطًّا تَحْتَ",
+ "prompt": "أَضَعُ خَطًّا تَحْتَ الأَفْعال.",
+ "text": "{ذَهَبَ} أَحْمَدُ إِلى المَدْرَسَةِ، ثُمَّ {قَرَأَ} الدَّرْسَ.",
+ "action": "underline",
+ "drawn": true,
+ "mode": "pick",
+ "kind": "inline",
+ "list": false,
+ "tokens": [
+  {
+   "t": "ذَهَبَ",
+   "target": true
+  },
+  {
+   "gap": " "
+  },
+  {
+   "t": "أَحْمَدُ",
+   "target": false
+  },
+  {
+   "gap": " "
+  },
+  {
+   "t": "إِلى",
+   "target": false
+  },
+  {
+   "gap": " "
+  },
+  {
+   "t": "المَدْرَسَةِ،",
+   "target": false
+  },
+  {
+   "gap": " "
+  },
+  {
+   "t": "ثُمَّ",
+   "target": false
+  },
+  {
+   "gap": " "
+  },
+  {
+   "t": "قَرَأَ",
+   "target": true
+  },
+  {
+   "gap": " "
+  },
+  {
+   "t": "الدَّرْسَ.",
+   "target": false
+  }
+ ],
+ "response": "action",
+ "item": "v2"
+}

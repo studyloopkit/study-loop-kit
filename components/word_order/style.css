@@ -1,0 +1,44 @@
+/* word_order — bundled into app/components.js as a string; the shells add it to the page once.
+   Paper: .wor-tiles (words in boxes) + .wor-wl (dotted lines to write on). Play: .wor-play (phone first, 360 px). */
+
+.c-word_order .wor-q { margin: 0 0 .3em; font-weight: 700; }
+.c-word_order .wor-how { margin: 0 0 .4em; font-size: .86em; color: var(--muted, #5b5348); }
+
+/* ---- paper */
+.c-word_order:not(.wor-play) .wor-sent { margin: 0 0 2.5mm; }
+.c-word_order:not(.wor-play) .wor-tiles { display: flex; flex-wrap: wrap; gap: 1.5mm 2.5mm; margin: 0 0 1mm; }
+.c-word_order:not(.wor-play) .wor-tile { padding: .4mm 2.5mm; border: .3mm solid #3d362c; border-radius: 1.5mm; line-height: 1.5; }
+.wor-write { break-before: avoid; }
+.wor-wl { display: block; height: 9mm; border-bottom: .4mm dotted #3d362c; }
+.wor-key p { margin: 0 0 .25em; }
+.wor-key .wor-warn { color: #9a3412; }
+
+/* ---- play */
+.wor-play { display: flex; flex-direction: column; gap: 12px; }
+.wor-play .wor-q { font-size: 1.15em; margin: 0; }
+.wor-play .wor-how { margin: 0; }
+.wor-play .wor-sent { display: flex; flex-direction: column; gap: 10px; }
+.wor-ans { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 60px; padding: 8px; border-radius: 14px;
+  border: 2px dashed var(--line, #d8cfbf); background: var(--card, #fff); }
+.wor-gap { display: inline-block; width: 44px; height: 44px; border-radius: 10px; border: 2px dotted var(--line, #d8cfbf); }
+.wor-end { font-size: 1.3em; font-weight: 700; padding: 0 2px; color: var(--muted, #5b5348); }
+.wor-tray { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; border-radius: 14px; background: var(--soft, #f4efe6); }
+.wor-tile { -webkit-tap-highlight-color: transparent; font: inherit; font-size: 1.15em; line-height: 1.3; min-height: 44px; min-width: 44px;
+  padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line, #d8cfbf); background: var(--card, #fff);
+  color: var(--ink, #2b2620); cursor: pointer; touch-action: manipulation; max-width: 100%; overflow-wrap: anywhere; }
+.wor-tile.wor-in { background: var(--soft, #f4efe6); font-weight: 600; }
+.wor-tile.wor-used { visibility: hidden; }
+.wor-tray.wor-empty { display: none; }
+.wor-tile:focus-visible { outline: 3px solid var(--accent, #0d7a6b); outline-offset: 2px; }
+.wor-tile:disabled { cursor: default; color: var(--ink, #2b2620); opacity: 1; }
+.wor-done .wor-tray { display: none; }
+.wor-ans.wor-ok { border-style: solid; border-color: var(--ok, #1f8a4c); background: var(--ok-soft, #e3f4e8); }
+.wor-ans.wor-ok::after { content: "✓"; color: var(--ok, #1f8a4c); font-weight: 700; font-size: 1.2em; }
+.wor-ans.wor-bad { border-style: solid; border-color: var(--bad, #c2410c); background: var(--bad-soft, #fdeadf); }
+.wor-ans.wor-bad::after { content: "✗"; color: var(--bad, #c2410c); font-weight: 700; font-size: 1.2em; }
+.wor-fix { margin: 0; font-size: 1.05em; }
+.wor-fix-h { color: var(--muted, #5b5348); font-size: .9em; }
+.wor-fix b { color: var(--ok, #1f8a4c); }
+.wor-check { font: inherit; font-weight: 700; min-height: 48px; border-radius: 14px; border: 0; padding: 10px 18px;
+  background: var(--accent, #0d7a6b); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.wor-check:disabled { background: var(--line, #d8cfbf); color: var(--muted, #5b5348); cursor: default; }

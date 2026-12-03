@@ -1,0 +1,148 @@
+{
+ "name": "27-digit-key-collision",
+ "about": "a field name that would equal another one after the digit repair is kept as written and warned about, so no entry is lost",
+ "registry": {
+  "groups": {
+   "name": "groups",
+   "schema": {
+    "type": "object",
+    "required": [
+     "groups"
+    ],
+    "properties": {
+     "groups": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "array"
+      }
+     }
+    }
+   }
+  }
+ },
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "dz/3ap/history/t1-d1",
+  "version": "1.0.0",
+  "title": "درس",
+  "lang": "ar",
+  "skills": [
+   {
+    "id": "S1",
+    "name": "أنواع الأحداث"
+   }
+  ],
+  "items": [
+   {
+    "id": "k1",
+    "skill": "S1",
+    "type": "groups",
+    "groups": {
+     "1": [
+      "y"
+     ],
+     "١": [
+      "x"
+     ],
+     "b": [
+      "z"
+     ]
+    }
+   },
+   {
+    "id": "k2",
+    "skill": "S1",
+    "type": "groups",
+    "groups": {
+     "كم ٣ + ٤؟": [
+      "7"
+     ],
+     "كم 3 + 4؟": [
+      "7"
+     ],
+     "ما ٥؟": [
+      "5"
+     ]
+    }
+   },
+   {
+    "id": "k3",
+    "skill": "S1",
+    "type": "groups",
+    "groups": {
+     "١": [
+      "a"
+     ],
+     "۱": [
+      "b"
+     ]
+    }
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "k1",
+   "k2",
+   "k3"
+  ],
+  "rejected": [],
+  "rejected_errors": [],
+  "repairs": [
+   [
+    "digits",
+    "items[1].groups.ما 5؟"
+   ],
+   [
+    "digits",
+    "items[2].groups.1"
+   ]
+  ],
+  "errors": [],
+  "warnings": [
+   "items[0].groups.١",
+   "items[1].groups.كم ٣ + ٤؟",
+   "items[2].groups.۱"
+  ],
+  "items": {
+   "k1": {
+    "groups": {
+     "1": [
+      "y"
+     ],
+     "١": [
+      "x"
+     ],
+     "b": [
+      "z"
+     ]
+    }
+   },
+   "k2": {
+    "groups": {
+     "كم ٣ + ٤؟": [
+      "7"
+     ],
+     "كم 3 + 4؟": [
+      "7"
+     ],
+     "ما 5؟": [
+      "5"
+     ]
+    }
+   },
+   "k3": {
+    "groups": {
+     "1": [
+      "a"
+     ],
+     "۱": [
+      "b"
+     ]
+    }
+   }
+  }
+ }
+}

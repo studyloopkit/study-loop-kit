@@ -1,0 +1,391 @@
+{
+ "about": "WAV handling and splitting. toWav wraps raw PCM (audio/L16;rate=N) in a 44-byte header and never wraps a RIFF twice; audioOf joins several audio parts; split cuts one take at the n-1 clearest pauses (frames of 20 ms, silent under 4 % of the loudest frame). Signals come from a generator both test files implement: tone = floor((i % b) * 2a / b) - a; sil = LCG x = (x*75+74) % 65537 from x = 1 carried across the signal, value (x % (2a+1)) - a (0 when a = 0).",
+ "signals": {
+  "three": {
+   "rate": 8000,
+   "segments": [
+    [
+     "sil",
+     300,
+     60
+    ],
+    [
+     "tone",
+     700,
+     9000,
+     37
+    ],
+    [
+     "sil",
+     300,
+     60
+    ],
+    [
+     "tone",
+     400,
+     9000,
+     37
+    ],
+    [
+     "sil",
+     1000,
+     60
+    ],
+    [
+     "tone",
+     900,
+     9000,
+     37
+    ],
+    [
+     "sil",
+     1000,
+     60
+    ],
+    [
+     "tone",
+     500,
+     9000,
+     37
+    ],
+    [
+     "sil",
+     250,
+     60
+    ],
+    [
+     "tone",
+     300,
+     9000,
+     37
+    ],
+    [
+     "sil",
+     400,
+     60
+    ]
+   ]
+  },
+  "two_equal": {
+   "rate": 8000,
+   "segments": [
+    [
+     "tone",
+     500,
+     9000,
+     37
+    ],
+    [
+     "sil",
+     800,
+     60
+    ],
+    [
+     "tone",
+     500,
+     9000,
+     37
+    ],
+    [
+     "sil",
+     800,
+     60
+    ],
+    [
+     "tone",
+     500,
+     9000,
+     37
+    ]
+   ]
+  },
+  "one": {
+   "rate": 8000,
+   "segments": [
+    [
+     "sil",
+     500,
+     60
+    ],
+    [
+     "tone",
+     600,
+     9000,
+     37
+    ],
+    [
+     "sil",
+     260,
+     60
+    ],
+    [
+     "tone",
+     600,
+     9000,
+     37
+    ],
+    [
+     "sil",
+     700,
+     60
+    ]
+   ]
+  },
+  "edge": {
+   "rate": 8000,
+   "segments": [
+    [
+     "tone",
+     600,
+     9000,
+     37
+    ],
+    [
+     "sil",
+     900,
+     0
+    ],
+    [
+     "tone",
+     600,
+     9000,
+     37
+    ]
+   ]
+  },
+  "silent": {
+   "rate": 8000,
+   "segments": [
+    [
+     "sil",
+     500,
+     0
+    ]
+   ]
+  },
+  "noise": {
+   "rate": 8000,
+   "segments": [
+    [
+     "sil",
+     500,
+     60
+    ]
+   ]
+  }
+ },
+ "split": [
+  {
+   "signal": "three",
+   "n": 3,
+   "ok": true,
+   "reason": null,
+   "found": 5,
+   "cuts": [
+    [
+     1600,
+     14400
+    ],
+    [
+     20800,
+     29600
+    ],
+    [
+     36000,
+     46080
+    ]
+   ],
+   "durations": [
+    12800,
+    8800,
+    10080
+   ]
+  },
+  {
+   "signal": "three",
+   "n": 4,
+   "ok": false,
+   "reason": "count",
+   "found": 5,
+   "cuts": [],
+   "durations": []
+  },
+  {
+   "signal": "three",
+   "n": 2,
+   "ok": false,
+   "reason": "unclear",
+   "found": 5,
+   "cuts": [],
+   "durations": []
+  },
+  {
+   "signal": "two_equal",
+   "n": 2,
+   "ok": false,
+   "reason": "unclear",
+   "found": 3,
+   "cuts": [],
+   "durations": []
+  },
+  {
+   "signal": "two_equal",
+   "n": 3,
+   "ok": true,
+   "reason": null,
+   "found": 3,
+   "cuts": [
+    [
+     0,
+     4800
+    ],
+    [
+     9600,
+     15200
+    ],
+    [
+     20000,
+     24800
+    ]
+   ],
+   "durations": [
+    4800,
+    5600,
+    4800
+   ]
+  },
+  {
+   "signal": "one",
+   "n": 1,
+   "ok": true,
+   "reason": null,
+   "found": 2,
+   "cuts": [
+    [
+     3200,
+     16480
+    ]
+   ],
+   "durations": [
+    13280
+   ]
+  },
+  {
+   "signal": "one",
+   "n": 2,
+   "ok": false,
+   "reason": "count",
+   "found": 2,
+   "cuts": [],
+   "durations": []
+  },
+  {
+   "signal": "edge",
+   "n": 2,
+   "ok": true,
+   "reason": null,
+   "found": 2,
+   "cuts": [
+    [
+     0,
+     5600
+    ],
+    [
+     11200,
+     16800
+    ]
+   ],
+   "durations": [
+    5600,
+    5600
+   ]
+  },
+  {
+   "signal": "silent",
+   "n": 1,
+   "ok": false,
+   "reason": "silent",
+   "found": 0,
+   "cuts": [],
+   "durations": []
+  },
+  {
+   "signal": "noise",
+   "n": 1,
+   "ok": true,
+   "reason": null,
+   "found": 1,
+   "cuts": [
+    [
+     0,
+     4000
+    ]
+   ],
+   "durations": [
+    4000
+   ]
+  },
+  {
+   "signal": "three",
+   "n": 0,
+   "ok": true,
+   "reason": null,
+   "found": 5,
+   "cuts": [
+    [
+     1600,
+     46080
+    ]
+   ],
+   "durations": [
+    44480
+   ]
+  }
+ ],
+ "wrap": {
+  "pcm_b64": "AQD//wCABw==",
+  "wav_b64": "UklGRioAAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YQYAAAABAP//AIA=",
+  "rate16_b64": "UklGRioAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQYAAAABAP//AIA=",
+  "riff_kept": true,
+  "info": {
+   "rate": 24000,
+   "channels": 1,
+   "bits": 16,
+   "samples": [
+    1,
+    -1,
+    -32768
+   ]
+  }
+ },
+ "response": {
+  "candidates": [
+   {
+    "content": {
+     "parts": [
+      {
+       "text": "ignored"
+      },
+      {
+       "inlineData": {
+        "mimeType": "audio/L16;rate=24000",
+        "data": "AgADAA=="
+       }
+      },
+      {
+       "inlineData": {
+        "mimeType": "audio/wav",
+        "data": "UklGRigAAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YQQAAAAEAPv/"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "response_wav_b64": "UklGRiwAAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YQgAAAACAAMABAD7/w==",
+ "no_audio": {
+  "ok": false,
+  "code": "no_audio"
+ }
+}

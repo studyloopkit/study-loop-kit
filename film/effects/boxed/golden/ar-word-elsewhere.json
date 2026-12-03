@@ -1,0 +1,13 @@
+{
+ "about": "the named word is not in this heading (the beat's other item): nothing is drawn, no stray stroke",
+ "lang": "ar",
+ "text": "ما هُوَ الزَّمَن؟",
+ "params": {
+  "word": "الزَّمان"
+ },
+ "p": [
+  0,
+  0.5,
+  1
+ ]
+}

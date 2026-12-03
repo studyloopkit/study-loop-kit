@@ -1,0 +1,14 @@
+{
+ "about": "stamp in French (LTR)",
+ "lang": "fr",
+ "text": "Les repères du temps",
+ "parts": [
+  "Révolution française 1789",
+  "Premier vol en avion 1903",
+  "Premiers pas sur la Lune 1969"
+ ],
+ "params": {
+  "color": "green",
+  "at": "center"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "id": "b1#k7f2",
+ "skill": "S2",
+ "type": "choice",
+ "question": "مَتى اِنْدَلَعَتِ الثَّوْرَةُ التَّحْريرِيَّة؟",
+ "show": 4,
+ "shuffle": true,
+ "options": [
+  {
+   "text": "1 نوفَمْبَر 1954",
+   "right": true
+  },
+  {
+   "text": "20 أوت 1955",
+   "right": false
+  },
+  {
+   "text": "8 ماي 1945",
+   "right": false
+  },
+  {
+   "text": "14 جوان 1830",
+   "right": false
+  }
+ ],
+ "answer": [
+  "1 نوفَمْبَر 1954"
+ ],
+ "multi": false,
+ "drawn": true,
+ "item": "b1"
+}

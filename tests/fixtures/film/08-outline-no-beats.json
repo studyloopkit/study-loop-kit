@@ -1,0 +1,20 @@
+{
+ "about": "beats missing or empty",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": {
+  "slk": 1,
+  "kind": "outline",
+  "lesson": "dz/3ap/history/t1-d1",
+  "beats": []
+ },
+ "expect": {
+  "ok": false,
+  "accepted": [],
+  "rejected": [],
+  "errors": [
+   "required"
+  ],
+  "warnings": 0
+ }
+}

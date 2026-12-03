@@ -1,0 +1,10 @@
+{
+ "id": "r3#sh0r",
+ "skill": "S1",
+ "type": "read_aloud",
+ "text": "The cat sleeps.",
+ "drawn": true,
+ "words": 3,
+ "problem": "the text has 3 words: write 30-150 words, enough for a timed reading",
+ "item": "r3"
+}

@@ -1,0 +1,35 @@
+{
+ "about": "a style that is not a text, an empty effect and null params are ignored quietly or with a warning",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": {
+  "lesson": "dz/3ap/history/t1-d1",
+  "style": [
+   "museum"
+  ],
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "x",
+    "items": [],
+    "effect": "",
+    "params": null
+   },
+   {
+    "id": "b2",
+    "intent": "x",
+    "items": [],
+    "effect": null,
+    "custom": null
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1",
+   "b2"
+  ],
+  "warnings": 1
+ }
+}

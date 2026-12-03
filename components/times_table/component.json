@@ -1,0 +1,23 @@
+{
+  "name": "times_table",
+  "version": 1,
+  "aliases": ["times_tables", "multiplication_table", "multiplication_tables", "tables", "table_de_multiplication", "multiplication_facts"],
+  "answer": "produced",
+  "marking": "auto",
+  "verb": { "ar": "أَحْفَظُ جَدْوَلَ الضَّرْب", "fr": "je récite mes tables", "en": "I know my times tables" },
+  "schema": {
+    "type": "object",
+    "required": ["tables"],
+    "properties": {
+      "tables": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "integer", "minimum": 1, "maximum": 10 } },
+      "task": { "type": "string", "enum": ["sprint", "grid", "mix"], "default": "sprint" },
+      "upto": { "type": "integer", "minimum": 2, "maximum": 10, "default": 10 },
+      "missing": { "type": "string", "enum": ["product", "factor", "any"], "default": "product" },
+      "n": { "type": "integer", "minimum": 1, "maximum": 20, "default": 8 },
+      "timer": { "type": "boolean", "default": false },
+      "prompt": { "type": "string", "minLength": 1, "maxLength": 160 }
+    }
+  },
+  "card": "Times tables made by the app: write only which tables.\nThe app draws new numbers each time and computes every answer: never write numbers, questions or answers.\ntables: the tables to practise, a list of whole numbers 1-10, e.g. [2,3,4,5]. upto: the largest multiplier (default 10).\ntask: sprint = n facts \"3 × 4 = …\" · grid = a table (≤ 6 tables) with n empty boxes · mix = either.\nmissing: product (3 × 4 = …), factor (3 × … = 12) or any. n: facts or boxes (1-20).\ntimer: true shows a stopwatch with no time limit; leave it out (no time pressure) unless the parent asks.",
+  "example": {"id": "t1", "skill": "S2", "type": "times_table", "tables": [2, 3, 4, 5], "task": "sprint", "n": 8, "prompt": "أَحْسُبُ جُداءاتِ الجَدْوَل."}
+}

@@ -1,0 +1,476 @@
+{
+ "fr": {
+  "main": {
+   "slk": 1,
+   "kind": "lesson",
+   "version": "1.0.0",
+   "digits": "western",
+   "license": "CC-BY-SA-4.0",
+   "authors": [
+    "Study Loop Kit"
+   ],
+   "reviewed_by_teacher": false,
+   "id": "xx/demo/history/fr",
+   "title": "Histoire — Les repères du temps",
+   "lang": "fr",
+   "dir": "ltr",
+   "subject": "history",
+   "skills": [
+    {
+     "id": "S1",
+     "name": "La frise du temps"
+    },
+    {
+     "id": "S2",
+     "name": "Les types d’événements"
+    },
+    {
+     "id": "S3",
+     "name": "Lire un document"
+    }
+   ],
+   "items": [
+    {
+     "id": "f1",
+     "skill": "S1",
+     "type": "fact",
+     "front": "Qu’est-ce qu’une frise du temps ?",
+     "back": "Une ligne où l’on range les événements du plus ancien au plus récent."
+    },
+    {
+     "id": "s1",
+     "skill": "S1",
+     "type": "sequence",
+     "prompt": "Je range les événements du plus ancien au plus récent",
+     "steps": [
+      "Invention de l’imprimerie 1450",
+      "Révolution française 1789",
+      "Premier vol en avion 1903",
+      "Premiers pas sur la Lune 1969"
+     ],
+     "timeline": true
+    },
+    {
+     "id": "c1",
+     "skill": "S1",
+     "type": "choice",
+     "question": "Où je place l’événement le plus ancien sur la frise ?",
+     "options": [
+      "À gauche",
+      "À droite"
+     ],
+     "answer": "À gauche",
+     "show": 2,
+     "shuffle": false
+    },
+    {
+     "id": "k1",
+     "skill": "S2",
+     "type": "classify",
+     "prompt": "Je classe les événements",
+     "groups": {
+      "personnel": [
+       "mon anniversaire",
+       "ma première dent perdue",
+       "mon premier jour d’école"
+      ],
+      "national": [
+       "la fête nationale",
+       "la fin d’une guerre",
+       "l’élection d’un président"
+      ]
+     },
+     "show": 4
+    },
+    {
+     "id": "c2",
+     "skill": "S2",
+     "type": "choice",
+     "question": "« Mon premier jour d’école » est un événement…",
+     "options": [
+      "personnel",
+      "national"
+     ],
+     "answer": "personnel",
+     "show": 2,
+     "shuffle": false
+    },
+    {
+     "id": "r1",
+     "skill": "S3",
+     "type": "read_aloud",
+     "title": "La fête du village",
+     "text": "Chaque été, notre village prépare une grande fête. On accroche des lampions dans les rues et on installe de longues tables sur la place.\nLe soir, les familles mangent ensemble et les enfants dansent jusqu’à la nuit.",
+     "wpm": 60
+    },
+    {
+     "id": "c3",
+     "skill": "S3",
+     "type": "choice",
+     "question": "Quand la fête a-t-elle lieu ?",
+     "options": [
+      "en été",
+      "en hiver"
+     ],
+     "answer": "en été",
+     "show": 2,
+     "shuffle": false
+    }
+   ]
+  },
+  "math": {
+   "slk": 1,
+   "kind": "lesson",
+   "version": "1.0.0",
+   "digits": "western",
+   "license": "CC-BY-SA-4.0",
+   "authors": [
+    "Study Loop Kit"
+   ],
+   "reviewed_by_teacher": false,
+   "id": "xx/demo/math/fr",
+   "title": "Maths — L’heure, la monnaie, la soustraction",
+   "lang": "fr",
+   "dir": "ltr",
+   "subject": "mathematics",
+   "skills": [
+    {
+     "id": "S1",
+     "name": "Lire l’heure"
+    },
+    {
+     "id": "S2",
+     "name": "Compter la monnaie"
+    },
+    {
+     "id": "S3",
+     "name": "La soustraction posée"
+    }
+   ],
+   "items": [
+    {
+     "id": "h1",
+     "skill": "S1",
+     "type": "clock",
+     "level": "half",
+     "task": "read",
+     "n": 3,
+     "prompt": "Je lis l’heure."
+    },
+    {
+     "id": "d1",
+     "skill": "S2",
+     "type": "money",
+     "currency": "DZD",
+     "task": "count",
+     "max": 300,
+     "notes": false,
+     "n": 3,
+     "prompt": "Je compte la somme."
+    },
+    {
+     "id": "g1",
+     "skill": "S3",
+     "type": "column_arithmetic",
+     "op": "sub",
+     "digits": 3,
+     "borrow": true,
+     "n": 4,
+     "prompt": "Je pose et je calcule la différence."
+    }
+   ]
+  }
+ },
+ "en": {
+  "main": {
+   "slk": 1,
+   "kind": "lesson",
+   "version": "1.0.0",
+   "digits": "western",
+   "license": "CC-BY-SA-4.0",
+   "authors": [
+    "Study Loop Kit"
+   ],
+   "reviewed_by_teacher": false,
+   "id": "xx/demo/history/en",
+   "title": "History — Markers of time",
+   "lang": "en",
+   "dir": "ltr",
+   "subject": "history",
+   "skills": [
+    {
+     "id": "S1",
+     "name": "The timeline"
+    },
+    {
+     "id": "S2",
+     "name": "Kinds of events"
+    },
+    {
+     "id": "S3",
+     "name": "Reading a document"
+    }
+   ],
+   "items": [
+    {
+     "id": "f1",
+     "skill": "S1",
+     "type": "fact",
+     "front": "What is a timeline?",
+     "back": "A line where we put events in order, from the oldest to the newest."
+    },
+    {
+     "id": "s1",
+     "skill": "S1",
+     "type": "sequence",
+     "prompt": "I put the events in order, from the oldest to the newest",
+     "steps": [
+      "Printing press 1450",
+      "First steam train 1804",
+      "First aeroplane flight 1903",
+      "First steps on the Moon 1969"
+     ],
+     "timeline": true
+    },
+    {
+     "id": "c1",
+     "skill": "S1",
+     "type": "choice",
+     "question": "Where do I put the oldest event on the timeline?",
+     "options": [
+      "On the left",
+      "On the right"
+     ],
+     "answer": "On the left",
+     "show": 2,
+     "shuffle": false
+    },
+    {
+     "id": "k1",
+     "skill": "S2",
+     "type": "classify",
+     "prompt": "I sort the events",
+     "groups": {
+      "personal": [
+       "my birthday",
+       "my first lost tooth",
+       "my first day at school"
+      ],
+      "national": [
+       "national day",
+       "the end of a war",
+       "electing a president"
+      ]
+     },
+     "show": 4
+    },
+    {
+     "id": "c2",
+     "skill": "S2",
+     "type": "choice",
+     "question": "“My first day at school” is…",
+     "options": [
+      "a personal event",
+      "a national event"
+     ],
+     "answer": "a personal event",
+     "show": 2,
+     "shuffle": false
+    },
+    {
+     "id": "r1",
+     "skill": "S3",
+     "type": "read_aloud",
+     "title": "The village fair",
+     "text": "Every summer, our village gets ready for a big fair. We hang lanterns across the streets and set long tables in the square.\nIn the evening, families eat together and the children dance until dark.",
+     "wpm": 60
+    },
+    {
+     "id": "c3",
+     "skill": "S3",
+     "type": "choice",
+     "question": "When is the fair?",
+     "options": [
+      "in summer",
+      "in winter"
+     ],
+     "answer": "in summer",
+     "show": 2,
+     "shuffle": false
+    }
+   ]
+  },
+  "math": {
+   "slk": 1,
+   "kind": "lesson",
+   "version": "1.0.0",
+   "digits": "western",
+   "license": "CC-BY-SA-4.0",
+   "authors": [
+    "Study Loop Kit"
+   ],
+   "reviewed_by_teacher": false,
+   "id": "xx/demo/math/en",
+   "title": "Maths — Time, money and subtraction",
+   "lang": "en",
+   "dir": "ltr",
+   "subject": "mathematics",
+   "skills": [
+    {
+     "id": "S1",
+     "name": "Telling the time"
+    },
+    {
+     "id": "S2",
+     "name": "Counting money"
+    },
+    {
+     "id": "S3",
+     "name": "Column subtraction"
+    }
+   ],
+   "items": [
+    {
+     "id": "h1",
+     "skill": "S1",
+     "type": "clock",
+     "level": "half",
+     "task": "read",
+     "n": 3,
+     "prompt": "I tell the time."
+    },
+    {
+     "id": "d1",
+     "skill": "S2",
+     "type": "money",
+     "currency": "DZD",
+     "task": "count",
+     "max": 300,
+     "notes": false,
+     "n": 3,
+     "prompt": "I count the money."
+    },
+    {
+     "id": "g1",
+     "skill": "S3",
+     "type": "column_arithmetic",
+     "op": "sub",
+     "digits": 3,
+     "borrow": true,
+     "n": 4,
+     "prompt": "I work out the difference in columns."
+    }
+   ]
+  }
+ },
+ "ar": {
+  "main": null,
+  "math": {
+   "slk": 1,
+   "kind": "lesson",
+   "version": "1.0.0",
+   "digits": "western",
+   "license": "CC-BY-SA-4.0",
+   "authors": [
+    "Study Loop Kit"
+   ],
+   "reviewed_by_teacher": false,
+   "id": "xx/demo/math/ar",
+   "title": "الرِّياضِيّات — السّاعَةُ وَالنُّقودُ وَالطَّرْح",
+   "lang": "ar",
+   "dir": "rtl",
+   "subject": "mathematics",
+   "skills": [
+    {
+     "id": "S1",
+     "name": "قِراءَةُ السّاعَة"
+    },
+    {
+     "id": "S2",
+     "name": "حِسابُ المَبالِغ"
+    },
+    {
+     "id": "S3",
+     "name": "الطَّرْحُ العَمودِيّ"
+    }
+   ],
+   "items": [
+    {
+     "id": "h1",
+     "skill": "S1",
+     "type": "clock",
+     "level": "half",
+     "task": "read",
+     "n": 3,
+     "prompt": "أَقْرَأُ السّاعَة."
+    },
+    {
+     "id": "d1",
+     "skill": "S2",
+     "type": "money",
+     "currency": "DZD",
+     "task": "count",
+     "max": 300,
+     "notes": false,
+     "n": 3,
+     "prompt": "أَحْسُبُ المَبْلَغ."
+    },
+    {
+     "id": "g1",
+     "skill": "S3",
+     "type": "column_arithmetic",
+     "op": "sub",
+     "digits": 3,
+     "borrow": true,
+     "n": 4,
+     "prompt": "أَحْسُبُ الفَرْقَ عَمودِيًّا."
+    }
+   ]
+  },
+  "read": {
+   "slk": 1,
+   "kind": "lesson",
+   "version": "1.0.0",
+   "digits": "western",
+   "license": "CC-BY-SA-4.0",
+   "authors": [
+    "Study Loop Kit"
+   ],
+   "reviewed_by_teacher": false,
+   "id": "xx/demo/reading/ar",
+   "title": "القِراءَة — عيدُ الاِسْتِقْلال",
+   "lang": "ar",
+   "dir": "rtl",
+   "subject": "arabic",
+   "skills": [
+    {
+     "id": "S1",
+     "name": "القِراءَةُ بِصَوْتٍ عالٍ"
+    }
+   ],
+   "items": [
+    {
+     "id": "r1",
+     "skill": "S1",
+     "type": "read_aloud",
+     "title": "عيدُ الاِسْتِقْلال",
+     "text": "في الخامِسِ مِنْ جويلِيَةَ نَحْتَفِلُ بِعيدِ الاِسْتِقْلال. نَرْفَعُ العَلَمَ في المَدْرَسَةِ وَنُنْشِدُ النَّشيدَ الوَطَنِيَّ مَعَ مُعَلِّمَتِنا.\nنَتَذَكَّرُ الشُّهَداءَ الَّذينَ ضَحَّوْا مِنْ أَجْلِ الوَطَن، وَنَزورُ مَعَ عائِلَتِنا مَعالِمَ مَدينَتِنا. في المَساءِ نَرى الأَلْعابَ النّارِيَّةَ في السَّماء.",
+     "wpm": 50
+    },
+    {
+     "id": "c1",
+     "skill": "S1",
+     "type": "choice",
+     "question": "مَتى نَحْتَفِلُ بِعيدِ الاِسْتِقْلال؟",
+     "options": [
+      "5 جويلِيَة",
+      "1 نوفَمْبَر"
+     ],
+     "answer": "5 جويلِيَة",
+     "show": 2,
+     "shuffle": false
+    }
+   ]
+  }
+ }
+}

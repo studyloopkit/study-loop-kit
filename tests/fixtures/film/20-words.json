@@ -1,0 +1,13 @@
+{
+ "about": "word counts (the storyboard estimate) on odd spaces",
+ "kind": "words",
+ "cases": [
+  "",
+  "  one  two ",
+  "أَنا وَحْدي هُنا",
+  "a​b c",
+  "tab\there\nnew line",
+  "…",
+  "1954 - 1962"
+ ]
+}

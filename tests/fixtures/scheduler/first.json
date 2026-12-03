@@ -1,0 +1,73 @@
+{
+  "about": "First checks and new skills. Events: [time, skill, item, component, score, support, extra?] (max 1, lesson = the case's first lesson, response produced for cloze/fact/copy_text, else selected). Expected items: '<lesson alias> <item> <purpose> <why>' (+ ' read' when read-aloud is offered).",
+  "cases": [
+    {
+      "id": "A2", "name": "first session on a lesson is a first check: one item per skill, best exam format",
+      "why": "u1 has no answers. Check mode picks the highest weight non-fact item per skill: S1 a3 cloze(3), S2 b3 cloze(3), S3 c1 sequence(2) over c2 truefalse(1), S4 d1 (choice, first in order). 4 items -> ceil(5) = 5 minutes.",
+      "lessons": ["u1"], "events": [], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "expect": {"items": ["u1 a3 first first", "u1 b3 first first", "u1 c1 first first", "u1 d1 first first"],
+        "reasons": ["first_check"], "minutes": 5, "ask": [], "next_check": null, "day": "2026-12-10"}
+    },
+    {
+      "name": "a first check stops at the session size",
+      "why": "size 3: the first three skills in order. 3 x 1.25 = 3.75 -> 4 minutes.",
+      "lessons": ["u1"], "events": [], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60, "size": 3},
+      "expect": {"items": ["u1 a3 first first", "u1 b3 first first", "u1 c1 first first"], "minutes": 4}
+    },
+    {
+      "name": "two lessons never played: first checks in lesson order",
+      "why": "u1 as above, then u2: T1 t2 cloze(3), T2 v2 match(2) over v1 truefalse(1). 6 items -> 7.5 -> 8 minutes.",
+      "lessons": ["u1", "u2"], "events": [], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "expect": {"items": ["u1 a3 first first", "u1 b3 first first", "u1 c1 first first", "u1 d1 first first",
+        "u2 t2 first first", "u2 v2 first first"], "reasons": ["first_check"], "minutes": 8}
+    },
+    {
+      "id": "A2", "name": "opts.lesson keeps only that lesson (Start on a lesson just added)",
+      "why": "Only u2: t2 and v2. 2.5 -> 3 minutes.",
+      "lessons": ["u1", "u2"], "events": [], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60, "lesson": "x/1/h/u2"},
+      "expect": {"items": ["u2 t2 first first", "u2 v2 first first"], "reasons": ["first_check"], "minutes": 3}
+    },
+    {
+      "name": "a new lesson next to a played one: gaps first, then its first check, and no extra new skill",
+      "why": "u2 T1: one wrong alone cloze -> gap, barrier concept (nothing right). Concept: fact t3, then a format other than the failed cloze, easiest first: t1 choice. Then u1's first check (4 items). A first check was added, so T2 (new) waits. Round 2 adds T1's last item t2 (count 3). ask: T1 needs a re-teach. 7 items -> 8.75 -> 9 minutes.",
+      "lessons": ["u1", "u2"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-09T17:00:00Z", "T1", "t2", "cloze", 0, "none", {"lesson": "u2"}]],
+      "expect": {"items": ["u2 t3 train concept", "u2 t1 train concept", "u1 a3 first first", "u1 b3 first first",
+        "u1 c1 first first", "u1 d1 first first", "u2 t2 train concept"],
+        "reasons": ["first_check", "gap"], "minutes": 9, "ask": [{"kind": "reteach", "lesson": "x/1/h/u2", "skill": "T1"}]}
+    },
+    {
+      "name": "at most one new skill per session",
+      "why": "S1 secure (right alone cloze at 12-09 20:00 local, next check 12-10 00:00Z, not yet). S2, S3, S4 are new: only S2 (first in order) gets an item, b3. next_check is S1's.",
+      "lessons": ["u1"], "now": "2026-12-09T20:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-09T17:00:00Z", "S1", "a3", "cloze", 1, "none"]],
+      "expect": {"items": ["u1 b3 new new"], "reasons": ["new_skill"], "minutes": 2, "next_check": "2026-12-10T00:00:00Z"}
+    },
+    {
+      "name": "an answer dated after now does not count: the lesson is still never played",
+      "why": "The only event is a day after now, so u1 gets its first check.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-11T17:00:00Z", "S1", "a3", "cloze", 1, "none"]],
+      "expect": {"items": ["u1 a3 first first", "u1 b3 first first", "u1 c1 first first", "u1 d1 first first"], "reasons": ["first_check"]}
+    },
+    {
+      "name": "broken lesson parts are skipped: unknown skill, no type, repeated id, a skill with no items",
+      "why": "z1 names skill S9 (not in the lesson), z2 has no type, the second z3 repeats an id, Z2 has no items, the text entries are ignored. Only Z1 with z3 (choice) remains.",
+      "lessons": ["u5"], "events": [], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "expect": {"items": ["u5 z3 first first"], "reasons": ["first_check"], "minutes": 2}
+    },
+    {
+      "name": "a lesson without an id is not schedulable: nothing to do",
+      "why": "The only lesson has no id, so no lesson remains.",
+      "lessons": [{"skills": [{"id": "S1"}], "items": [{"id": "a1", "skill": "S1", "type": "choice"}]}],
+      "events": [], "now": "2026-12-10T17:00:00Z", "opts": {},
+      "expect": {"items": [], "reasons": ["no_lessons"], "minutes": 0}
+    },
+    {
+      "name": "no lessons at all",
+      "why": "Empty state.",
+      "lessons": [], "events": [], "now": "2026-12-10T17:00:00Z", "opts": {},
+      "expect": {"items": [], "reasons": ["no_lessons"], "minutes": 0, "ask": [], "next_check": null, "day": "2026-12-10"}
+    }
+  ]
+}

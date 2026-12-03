@@ -1,0 +1,57 @@
+{
+  "name": "read_aloud",
+  "version": 1,
+  "aliases": [
+    "fluency",
+    "reading_fluency",
+    "oral_reading",
+    "read_out_loud",
+    "lecture_a_voix_haute",
+    "lecture_fluence"
+  ],
+  "answer": "produced",
+  "marking": "by_hand",
+  "verb": {
+    "ar": "أَقْرَأُ بِصَوْتٍ مُرْتَفِع",
+    "fr": "je lis à voix haute",
+    "en": "I read aloud"
+  },
+  "schema": {
+    "type": "object",
+    "required": [
+      "text"
+    ],
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 1200
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "wpm": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 250
+      }
+    }
+  },
+  "card": "Read aloud: the child reads a short text aloud; an adult times it and taps the words read wrong.\nThe app shows the time and the words read right per minute; no sound is recorded, and the app never reads the text out.\ntext: 30-150 words (the app refuses fewer or more) from the book or in its style, at the child's level, fully vowelled in Arabic; \\n = new paragraph.\ntitle: optional. wpm: optional goal in words per minute for this grade (often 40-80 in grade 3).",
+  "example": {
+    "id": "r1",
+    "skill": "S2",
+    "type": "read_aloud",
+    "title": "عيدُ الاِسْتِقْلال",
+    "text": "في الخامِسِ مِنْ جويلِيَةَ نَحْتَفِلُ بِعيدِ الاِسْتِقْلال. نَرْفَعُ العَلَمَ في المَدْرَسَةِ وَنُنْشِدُ النَّشيدَ الوَطَنِيَّ مَعَ مُعَلِّمَتِنا.\nنَتَذَكَّرُ الشُّهَداءَ الَّذينَ ضَحَّوْا مِنْ أَجْلِ الوَطَن، وَنَزورُ مَعَ عائِلَتِنا مَعالِمَ مَدينَتِنا. في المَساءِ نَرى الأَلْعابَ النّارِيَّةَ في السَّماء.",
+    "wpm": 50
+  },
+  "listen": false
+}

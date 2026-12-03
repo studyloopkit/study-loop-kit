@@ -1,0 +1,9 @@
+{
+  "about": "Arabic, right to left, front + short back (one line on paper) + example",
+  "seed": "k7f2",
+  "lang": "ar", "dir": "rtl", "digits": "western",
+  "item": { "id": "f1", "skill": "S1", "type": "fact",
+    "front": "ما هُوَ الماضي؟",
+    "back": "الماضي هُوَ الزَّمَنُ الَّذي مَضى وَاِنْتَهى.",
+    "example": "أَمْسِ زُرْتُ جَدّي: هذا حَدَثٌ مِنَ الماضي." }
+}

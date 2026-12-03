@@ -1,0 +1,41 @@
+{
+ "id": "m3#fr01",
+ "skill": "S1",
+ "type": "match",
+ "prompt": "Je relie chaque animal à son petit.",
+ "columns": [
+  "L’animal",
+  "Son petit"
+ ],
+ "show": 5,
+ "pairs": [
+  [
+   "la poule",
+   "le poussin"
+  ],
+  [
+   "la brebis",
+   "l’agneau"
+  ],
+  [
+   "la jument",
+   "le poulain"
+  ],
+  [
+   "la vache",
+   "le veau"
+  ],
+  [
+   "la chèvre",
+   "le chevreau"
+  ]
+ ],
+ "second": [
+  "le chevreau",
+  "le poulain",
+  "le poussin",
+  "l’agneau",
+  "le veau"
+ ],
+ "item": "m3"
+}

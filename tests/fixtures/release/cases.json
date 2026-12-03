@@ -1,0 +1,527 @@
+{
+ "about": "app/core/release.js and tools/slk_release.py: the app version and the notice of a new release. Each case has the expected result in out.",
+ "parse": [
+  {
+   "in": "0.1.0",
+   "out": {
+    "major": 0,
+    "minor": 1,
+    "patch": 0,
+    "pre": ""
+   }
+  },
+  {
+   "in": "v1.2.3",
+   "out": {
+    "major": 1,
+    "minor": 2,
+    "patch": 3,
+    "pre": ""
+   }
+  },
+  {
+   "in": " V2.0 ",
+   "out": {
+    "major": 2,
+    "minor": 0,
+    "patch": 0,
+    "pre": ""
+   }
+  },
+  {
+   "in": "1.2.3-beta.1+build.7",
+   "out": {
+    "major": 1,
+    "minor": 2,
+    "patch": 3,
+    "pre": "beta.1"
+   }
+  },
+  {
+   "in": "1",
+   "out": null
+  },
+  {
+   "in": "1.2.3.4",
+   "out": null
+  },
+  {
+   "in": "١.٢.٣",
+   "out": null
+  },
+  {
+   "in": "release-1.0",
+   "out": null
+  },
+  {
+   "in": "1.2.3-",
+   "out": null
+  },
+  {
+   "in": "12345.0.0",
+   "out": null
+  },
+  {
+   "in": 3,
+   "out": null
+  },
+  {
+   "in": null,
+   "out": null
+  }
+ ],
+ "compare": [
+  {
+   "a": "0.2.0",
+   "b": "0.1.0",
+   "out": 1
+  },
+  {
+   "a": "v0.1.0",
+   "b": "0.1",
+   "out": 0
+  },
+  {
+   "a": "0.1.9",
+   "b": "0.1.10",
+   "out": -1
+  },
+  {
+   "a": "1.0.0-beta",
+   "b": "1.0.0",
+   "out": -1
+  },
+  {
+   "a": "1.0.0-beta.2",
+   "b": "1.0.0-beta.10",
+   "out": -1
+  },
+  {
+   "a": "1.0.0-beta",
+   "b": "1.0.0-alpha.1",
+   "out": 1
+  },
+  {
+   "a": "1.0.0-1",
+   "b": "1.0.0-alpha",
+   "out": -1
+  },
+  {
+   "a": "1.0.0-alpha",
+   "b": "1.0.0-alpha.1",
+   "out": -1
+  },
+  {
+   "a": "1.0.0+a",
+   "b": "1.0.0+b",
+   "out": 0
+  },
+  {
+   "a": "latest",
+   "b": "0.1.0",
+   "out": null
+  }
+ ],
+ "versionCode": [
+  {
+   "in": "0.1.0",
+   "out": 1000
+  },
+  {
+   "in": "1.2.3",
+   "out": 1002003
+  },
+  {
+   "in": "2099.999.999",
+   "out": 2099999999
+  },
+  {
+   "in": "2100.0.0",
+   "out": null
+  },
+  {
+   "in": "1.1000.0",
+   "out": null
+  },
+  {
+   "in": "x",
+   "out": null
+  }
+ ],
+ "normalizeRepo": [
+  {
+   "in": "owner-name/study-loop-kit",
+   "out": "owner-name/study-loop-kit"
+  },
+  {
+   "in": "https://github.com/owner-name/study-loop-kit.git",
+   "out": "owner-name/study-loop-kit"
+  },
+  {
+   "in": "",
+   "out": ""
+  },
+  {
+   "in": "owner/name/extra",
+   "out": ""
+  },
+  {
+   "in": "-owner/name",
+   "out": ""
+  }
+ ],
+ "apiUrl": [
+  {
+   "in": "owner-name/study-loop-kit",
+   "out": "https://api.github.com/repos/owner-name/study-loop-kit/releases/latest"
+  },
+  {
+   "in": "",
+   "out": null
+  },
+  {
+   "in": "a b/c",
+   "out": null
+  }
+ ],
+ "parseLatest": [
+  {
+   "repo": "owner-name/study-loop-kit",
+   "text": "{\"tag_name\": \"v0.2.0\", \"html_url\": \"https://github.com/owner-name/study-loop-kit/releases/tag/v0.2.0\", \"draft\": false, \"prerelease\": false}",
+   "out": {
+    "ok": true,
+    "version": "0.2.0",
+    "tag": "v0.2.0",
+    "url": "https://github.com/owner-name/study-loop-kit/releases/tag/v0.2.0"
+   }
+  },
+  {
+   "repo": "Owner-Name/Study-Loop-Kit",
+   "text": "{\"tag_name\": \"1.0\", \"html_url\": \"https://github.com/owner-name/study-loop-kit/releases/tag/1.0\"}",
+   "out": {
+    "ok": true,
+    "version": "1.0.0",
+    "tag": "1.0",
+    "url": "https://github.com/owner-name/study-loop-kit/releases/tag/1.0"
+   }
+  },
+  {
+   "repo": "owner-name/study-loop-kit",
+   "text": "{\"tag_name\": \"v0.3.0\", \"html_url\": \"https://evil.example/releases\"}",
+   "out": {
+    "ok": true,
+    "version": "0.3.0",
+    "tag": "v0.3.0",
+    "url": "https://github.com/owner-name/study-loop-kit/releases/latest"
+   }
+  },
+  {
+   "repo": "owner-name/study-loop-kit",
+   "text": "{\"tag_name\": \"v0.3.0\", \"html_url\": \"https://github.com/other/repo/releases/tag/v0.3.0\"}",
+   "out": {
+    "ok": true,
+    "version": "0.3.0",
+    "tag": "v0.3.0",
+    "url": "https://github.com/owner-name/study-loop-kit/releases/latest"
+   }
+  },
+  {
+   "repo": "owner-name/study-loop-kit",
+   "text": "{\"tag_name\": \"v0.3.0\", \"html_url\": \"https://github.com/owner-name/study-loop-kit/releases/tag/v0.3.0 javascript:x\"}",
+   "out": {
+    "ok": true,
+    "version": "0.3.0",
+    "tag": "v0.3.0",
+    "url": "https://github.com/owner-name/study-loop-kit/releases/latest"
+   }
+  },
+  {
+   "repo": "owner-name/study-loop-kit",
+   "text": "{\"tag_name\": \"v0.4.0-rc.1\", \"prerelease\": true}",
+   "out": {
+    "ok": false,
+    "reason": "draft"
+   }
+  },
+  {
+   "repo": "owner-name/study-loop-kit",
+   "text": "{\"tag_name\": \"v0.4.0\", \"draft\": true}",
+   "out": {
+    "ok": false,
+    "reason": "draft"
+   }
+  },
+  {
+   "repo": "owner-name/study-loop-kit",
+   "text": "{\"tag_name\": \"nightly\"}",
+   "out": {
+    "ok": false,
+    "reason": "tag"
+   }
+  },
+  {
+   "repo": "owner-name/study-loop-kit",
+   "text": "{\"message\": \"Not Found\"}",
+   "out": {
+    "ok": false,
+    "reason": "shape"
+   }
+  },
+  {
+   "repo": "owner-name/study-loop-kit",
+   "text": "[1, 2]",
+   "out": {
+    "ok": false,
+    "reason": "shape"
+   }
+  },
+  {
+   "repo": "owner-name/study-loop-kit",
+   "text": "<html>rate limited</html>",
+   "out": {
+    "ok": false,
+    "reason": "json"
+   }
+  },
+  {
+   "repo": "",
+   "text": "{\"tag_name\": \"v1.0.0\"}",
+   "out": {
+    "ok": false,
+    "reason": "repo"
+   }
+  },
+  {
+   "repo": "owner-name/study-loop-kit",
+   "text": "{\"tag_name\": \"v0.4.0\", \"html_url\": \"https://github.com/owner-name/study-loop-kit/releases/tag/v0.4.0\", \"assets\": [{\"name\": \"study-loop-0.4.0-debug.apk\", \"browser_download_url\": \"https://github.com/owner-name/study-loop-kit/releases/download/v0.4.0/study-loop-0.4.0-debug.apk\"}, {\"name\": \"study-loop-0.4.0.apk\", \"browser_download_url\": \"https://github.com/owner-name/study-loop-kit/releases/download/v0.4.0/study-loop-0.4.0.apk\"}]}",
+   "out": {
+    "ok": true,
+    "version": "0.4.0",
+    "tag": "v0.4.0",
+    "url": "https://github.com/owner-name/study-loop-kit/releases/tag/v0.4.0",
+    "apk": "https://github.com/owner-name/study-loop-kit/releases/download/v0.4.0/study-loop-0.4.0.apk"
+   }
+  },
+  {
+   "repo": "owner-name/study-loop-kit",
+   "text": "{\"tag_name\": \"v0.4.0\", \"html_url\": \"https://github.com/owner-name/study-loop-kit/releases/tag/v0.4.0\", \"assets\": [{\"name\": \"study-loop-0.4.0.apk\", \"browser_download_url\": \"https://evil.example/study-loop-0.4.0.apk\"}]}",
+   "out": {
+    "ok": true,
+    "version": "0.4.0",
+    "tag": "v0.4.0",
+    "url": "https://github.com/owner-name/study-loop-kit/releases/tag/v0.4.0"
+   }
+  },
+  {
+   "repo": "owner-name/study-loop-kit",
+   "text": "{\"tag_name\": \"v0.4.0\", \"html_url\": \"https://github.com/owner-name/study-loop-kit/releases/tag/v0.4.0\", \"assets\": [{\"name\": \"source.zip\", \"browser_download_url\": \"https://github.com/owner-name/study-loop-kit/releases/download/v0.4.0/source.zip\"}, {\"name\": \"x.apk\", \"browser_download_url\": \"https://github.com/owner-name/study-loop-kit/releases/download/v0.4.0/x.apk?a=b\"}]}",
+   "out": {
+    "ok": true,
+    "version": "0.4.0",
+    "tag": "v0.4.0",
+    "url": "https://github.com/owner-name/study-loop-kit/releases/tag/v0.4.0"
+   }
+  },
+  {
+   "repo": "owner-name/study-loop-kit",
+   "text": "{\"tag_name\": \"v0.4.0\", \"html_url\": \"https://github.com/owner-name/study-loop-kit/releases/tag/v0.4.0\", \"assets\": \"not a list\"}",
+   "out": {
+    "ok": true,
+    "version": "0.4.0",
+    "tag": "v0.4.0",
+    "url": "https://github.com/owner-name/study-loop-kit/releases/tag/v0.4.0"
+   }
+  }
+ ],
+ "due": [
+  {
+   "saved": null,
+   "now": 1764000000000,
+   "out": true
+  },
+  {
+   "saved": {},
+   "now": 1764000000000,
+   "out": true
+  },
+  {
+   "saved": {
+    "checked": 1764000000000
+   },
+   "now": 1764000000000,
+   "out": false
+  },
+  {
+   "saved": {
+    "checked": 1764000000000
+   },
+   "now": 1764604799999,
+   "out": false
+  },
+  {
+   "saved": {
+    "checked": 1764000000000
+   },
+   "now": 1764604800000,
+   "out": true
+  },
+  {
+   "saved": {
+    "checked": 1764000000000
+   },
+   "now": 1763913600000,
+   "out": false
+  },
+  {
+   "saved": {
+    "checked": 1764000000000
+   },
+   "now": 1763913599999,
+   "out": true
+  },
+  {
+   "saved": {
+    "checked": "yesterday"
+   },
+   "now": 1764000000000,
+   "out": true
+  },
+  {
+   "saved": {
+    "checked": 1764000000000
+   },
+   "now": null,
+   "out": false
+  }
+ ],
+ "notice": [
+  {
+   "current": "0.1.0",
+   "saved": {
+    "checked": 1,
+    "latest": {
+     "version": "0.2.0",
+     "url": "https://github.com/o/r/releases/tag/v0.2.0"
+    }
+   },
+   "out": {
+    "version": "0.2.0",
+    "url": "https://github.com/o/r/releases/tag/v0.2.0"
+   }
+  },
+  {
+   "current": "0.2.0",
+   "saved": {
+    "checked": 1,
+    "latest": {
+     "version": "0.2.0",
+     "url": "https://github.com/o/r/releases/tag/v0.2.0"
+    }
+   },
+   "out": null
+  },
+  {
+   "current": "0.3.0",
+   "saved": {
+    "checked": 1,
+    "latest": {
+     "version": "0.2.0",
+     "url": "https://github.com/o/r/releases/tag/v0.2.0"
+    }
+   },
+   "out": null
+  },
+  {
+   "current": "0.1.0",
+   "saved": {
+    "checked": 1,
+    "latest": {
+     "version": "0.2.0",
+     "url": "javascript:alert(1)"
+    }
+   },
+   "out": null
+  },
+  {
+   "current": "0.1.0",
+   "saved": {
+    "checked": 1
+   },
+   "out": null
+  },
+  {
+   "current": "0.1.0",
+   "saved": null,
+   "out": null
+  },
+  {
+   "current": "0.1.0",
+   "saved": {
+    "checked": 1,
+    "latest": {
+     "version": "0.4.0",
+     "url": "https://github.com/o/r/releases/tag/v0.4.0",
+     "apk": "https://github.com/o/r/releases/download/v0.4.0/study-loop-0.4.0.apk"
+    }
+   },
+   "out": {
+    "version": "0.4.0",
+    "url": "https://github.com/o/r/releases/tag/v0.4.0",
+    "apk": "https://github.com/o/r/releases/download/v0.4.0/study-loop-0.4.0.apk"
+   }
+  },
+  {
+   "current": "0.1.0",
+   "saved": {
+    "checked": 1,
+    "latest": {
+     "version": "0.4.0",
+     "url": "https://github.com/o/r/releases/tag/v0.4.0",
+     "apk": "https://evil.example/a.apk"
+    }
+   },
+   "out": {
+    "version": "0.4.0",
+    "url": "https://github.com/o/r/releases/tag/v0.4.0"
+   }
+  }
+ ],
+ "active": [
+  {
+   "ctx": {
+    "native": true,
+    "bundled": true,
+    "repo": "o/r"
+   },
+   "out": true
+  },
+  {
+   "ctx": {
+    "native": true,
+    "bundled": false,
+    "repo": "o/r"
+   },
+   "out": false
+  },
+  {
+   "ctx": {
+    "native": false,
+    "bundled": true,
+    "repo": "o/r"
+   },
+   "out": false
+  },
+  {
+   "ctx": {
+    "native": true,
+    "bundled": true,
+    "repo": ""
+   },
+   "out": false
+  },
+  {
+   "ctx": null,
+   "out": false
+  }
+ ]
+}

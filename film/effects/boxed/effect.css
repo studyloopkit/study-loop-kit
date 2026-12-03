@@ -1,0 +1,10 @@
+.fx-boxed-w{position:relative;display:inline-block;padding:.06em .3em .1em;margin:0 .06em;white-space:nowrap}
+.fx-boxed-t{position:relative;z-index:1}
+/* the box stands clear of the word's ink: its vowel marks above and below, and the letters at both ends */
+.fx-boxed-svg{position:absolute;left:-.08em;right:-.08em;top:-.12em;bottom:-.16em;width:calc(100% + .16em);height:calc(100% + .28em);overflow:visible;z-index:2}
+.fx-boxed-svg path{fill:none;stroke:currentColor;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1 1;opacity:.92}
+.fx-boxed-red .fx-boxed-svg{color:#d1343f}
+.fx-boxed-blue .fx-boxed-svg{color:#2a62c9}
+.fx-boxed-accent .fx-boxed-svg{color:var(--fs-accent,#0b6e60)}
+.fx-boxed-yellow .fx-boxed-svg{color:#e0a400}
+.fx-boxed-fill{position:absolute;left:-.18em;right:-.18em;top:.12em;bottom:.02em;border-radius:.2em .35em .25em .3em;background:rgba(255,214,64,.55);mix-blend-mode:multiply}

@@ -1,0 +1,16 @@
+{
+ "about": "soustraction avec retenue, French, left to right",
+ "seed": "0000",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "g2",
+  "skill": "S1",
+  "type": "column_arithmetic",
+  "op": "sub",
+  "digits": 3,
+  "borrow": true,
+  "n": 2
+ }
+}

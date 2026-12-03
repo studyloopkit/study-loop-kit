@@ -1,0 +1,27 @@
+{
+ "p": [
+  0,
+  0.5,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-spotlight-dim\" style=\"background:radial-gradient(circle at 640px 380px,rgba(8,6,4,0) 270px,rgba(8,6,4,.42) 340px,rgba(8,6,4,.7) 530px);opacity:1\"></div><div class=\"fx-spotlight-rim\" style=\"left:640px;top:380px;width:570px;height:570px;opacity:0.55\"></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

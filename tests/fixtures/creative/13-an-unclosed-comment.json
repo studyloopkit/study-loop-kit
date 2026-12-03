@@ -1,0 +1,12 @@
+{
+ "about": "an unclosed comment",
+ "custom": {
+  "js": "function scene(t, el) { /* never closed\n return ''; }"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "unclosed"
+  ]
+ }
+}

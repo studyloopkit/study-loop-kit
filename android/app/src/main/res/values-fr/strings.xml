@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Study Loop</string>
+    <string name="open_label">Ouvrir dans Study Loop</string>
+    <string name="save_as">Enregistrer dans…</string>
+    <string name="share_with">Envoyer avec…</string>
+</resources>

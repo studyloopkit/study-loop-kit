@@ -1,0 +1,23 @@
+{ "about": "type keyword: the six types, lists of types, and a type error stopping the other checks",
+  "cases": [
+  { "name": "string accepted", "schema": {"type": "string"}, "value": "abc", "valid": true, "errors": [] },
+  { "name": "number where a string is expected", "schema": {"type": "string"}, "value": 5, "valid": false,
+    "errors": [["type", ""]],
+    "first_error": {"path": "", "rule": "type", "expected": "a text (string)", "got": "the number 5", "fix": "Change the value to a text (string)."} },
+  { "name": "integer accepts 3.0", "schema": {"type": "integer"}, "value": 3.0, "valid": true, "errors": [] },
+  { "name": "integer rejects 3.5", "schema": {"type": "integer"}, "value": 3.5, "valid": false, "errors": [["type", ""]],
+    "first_error": {"path": "", "rule": "type", "expected": "a whole number", "got": "the number 3.5", "fix": "Change the value to a whole number."} },
+  { "name": "true is not a number", "schema": {"type": "number"}, "value": true, "valid": false, "errors": [["type", ""]] },
+  { "name": "0 is not a boolean", "schema": {"type": "boolean"}, "value": 0, "valid": false, "errors": [["type", ""]] },
+  { "name": "a list is not an object", "schema": {"type": "object"}, "value": [], "valid": false, "errors": [["type", ""]] },
+  { "name": "an object is not a list", "schema": {"type": "array"}, "value": {}, "valid": false, "errors": [["type", ""]],
+    "first_error": {"path": "", "rule": "type", "expected": "a list", "got": "an empty object", "fix": "Change the value to a list."} },
+  { "name": "null is not a string", "schema": {"type": "string"}, "value": null, "valid": false, "errors": [["type", ""]] },
+  { "name": "type list accepts either", "schema": {"type": ["string", "integer"]}, "value": 7, "valid": true, "errors": [] },
+  { "name": "type list rejects others", "schema": {"type": ["string", "integer"]}, "value": true, "valid": false, "errors": [["type", ""]],
+    "first_error": {"path": "", "rule": "type", "expected": "a text (string) or a whole number", "got": "the value true", "fix": "Change the value to a text (string) or a whole number."} },
+  { "name": "a type error stops the other keywords", "schema": {"type": "string", "minLength": 5, "enum": ["hello"]}, "value": 3,
+    "valid": false, "errors": [["type", ""]] },
+  { "name": "no type keyword: keywords apply by the value's own type", "schema": {"minLength": 2, "minimum": 10}, "value": 4,
+    "valid": false, "errors": [["minimum", ""]] }
+]}

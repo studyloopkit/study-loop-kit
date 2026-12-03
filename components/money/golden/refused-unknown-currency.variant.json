@@ -1,0 +1,15 @@
+{
+ "id": "d3#0000",
+ "skill": "S2",
+ "type": "money",
+ "currency": "EUR",
+ "task": "count",
+ "max": 500,
+ "notes": true,
+ "n": 3,
+ "qs": [],
+ "bank": [],
+ "response": "produced",
+ "problem": "the currency \"EUR\" is not in a curriculum profile; use its code (DZD)",
+ "item": "d3"
+}

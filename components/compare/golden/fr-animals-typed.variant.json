@@ -1,0 +1,71 @@
+{
+ "id": "k2#p4q5",
+ "skill": "S1",
+ "type": "compare",
+ "typed": true,
+ "show": 3,
+ "prompt": "Je compare les mammifères et les oiseaux.",
+ "things": [
+  "les mammifères",
+  "les oiseaux"
+ ],
+ "rows": [
+  [
+   "le corps est couvert de",
+   "{poils|poil}",
+   "{plumes|plume}"
+  ],
+  [
+   "les petits naissent",
+   "{vivants|du ventre}",
+   "{dans un œuf|d'un œuf}"
+  ],
+  [
+   "ils se déplacent surtout en",
+   "marchant",
+   "volant"
+  ]
+ ],
+ "table": [
+  {
+   "attr": "le corps est couvert de",
+   "cells": [
+    [
+     "poils",
+     "poil"
+    ],
+    [
+     "plumes",
+     "plume"
+    ]
+   ]
+  },
+  {
+   "attr": "les petits naissent",
+   "cells": [
+    [
+     "vivants",
+     "du ventre"
+    ],
+    [
+     "dans un œuf",
+     "d'un œuf"
+    ]
+   ]
+  },
+  {
+   "attr": "ils se déplacent surtout en",
+   "cells": [
+    [
+     "marchant"
+    ],
+    [
+     "volant"
+    ]
+   ]
+  }
+ ],
+ "drawn": true,
+ "response": "produced",
+ "item": "k2"
+}

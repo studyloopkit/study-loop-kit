@@ -1,0 +1,35 @@
+{
+ "about": "no lesson id and no lesson file: an error, the beats are still read (items unchecked)",
+ "kind": "outline",
+ "lesson": null,
+ "input": {
+  "slk": 1,
+  "kind": "outline",
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "one",
+    "items": [
+     "q1"
+    ],
+    "component": "classify"
+   },
+   {
+    "id": "b2",
+    "intent": "two"
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1",
+   "b2"
+  ],
+  "rejected": [],
+  "errors": [
+   "required"
+  ],
+  "warnings": 0
+ }
+}

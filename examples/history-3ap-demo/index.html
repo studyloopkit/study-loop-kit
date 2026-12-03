@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="storybook">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مُغامَرَةُ التّاريخ — السَّنَةُ 3 ابْتِدائِيّ</title>
+<style>
+  @font-face { font-family: 'Baloo'; src: url('../../assets/fonts/baloo-arabic-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: block; }
+  @font-face { font-family: 'Baloo'; src: url('../../assets/fonts/baloo-arabic-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
+  @font-face { font-family: 'Baloo'; src: url('../../assets/fonts/baloo-arabic-800.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: block; }
+  @font-face { font-family: 'Baloo'; src: url('../../assets/fonts/readex-latin-700.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: block; unicode-range: U+0030-0039, U+0025, U+002D-002F; }
+  @font-face { font-family: 'Baloo'; src: url('../../assets/fonts/readex-latin-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: block; unicode-range: U+0030-0039, U+0025, U+002D-002F; }
+  @font-face { font-family: 'Baloo'; src: url('../../assets/fonts/readex-latin-700.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: block; unicode-range: U+0030-0039, U+0025, U+002D-002F; }
+  @font-face { font-family: 'Readex'; src: url('../../assets/fonts/readex-arabic-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
+  @font-face { font-family: 'Readex'; src: url('../../assets/fonts/readex-arabic-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: block; }
+  @font-face { font-family: 'Readex'; src: url('../../assets/fonts/readex-arabic-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
+  @font-face { font-family: 'Readex'; src: url('../../assets/fonts/readex-latin-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: 'Readex'; src: url('../../assets/fonts/readex-latin-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: block; unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: 'Readex'; src: url('../../assets/fonts/readex-latin-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: block; unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: 'Scheherazade'; src: url('../../assets/fonts/ScheherazadeNew-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: block; }
+  @font-face { font-family: 'Scheherazade'; src: url('../../assets/fonts/ScheherazadeNew-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: block; }
+  @font-face { font-family: 'Sch'; src: url('../../assets/fonts/ScheherazadeNew-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: block; }
+  @font-face { font-family: 'SchB'; src: url('../../assets/fonts/ScheherazadeNew-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: block; }
+  @font-face { font-family: 'JBMono'; src: url('../../assets/fonts/jbmono-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: block; }
+  @font-face { font-family: 'JBMono'; src: url('../../assets/fonts/jbmono-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
+
+  :root {
+    --bg: #F5EFE2;
+    --bg-dot: rgba(139, 108, 66, 0.16);
+    --surface: #FFFDF8;
+    --surface-2: #F9F3E6;
+    --border: rgba(139, 108, 66, 0.24);
+    --border-strong: rgba(139, 108, 66, 0.40);
+    --ink: #1F1A14;
+    --muted: #5F5344;
+    --shadow: 0 10px 28px rgba(64, 44, 18, 0.08);
+    --shadow-lg: 0 18px 44px rgba(64, 44, 18, 0.13);
+
+    --teal: #0D7A6B;
+    --teal-soft: #CCFBF1;
+    --teal-ink: #115E59;
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --amber-ink: #92400E;
+    --crimson: #B8323B;
+    --crimson-soft: #FFE4E6;
+    --crimson-ink: #9F1239;
+    --blue: #2563EB;
+    --blue-soft: #DBEAFE;
+    --blue-ink: #1E40AF;
+    --plum: #7C3AED;
+    --plum-soft: #EDE9FE;
+    --plum-ink: #5B21B6;
+    --green: #15803D;
+    --green-soft: #DCFCE7;
+    --green-ink: #166534;
+
+    --hero-grad: linear-gradient(135deg, #FFFDF8 0%, #FBF3E2 58%, #F4E7CF 100%);
+    --app-grad: linear-gradient(135deg, #F0FDFA 0%, #FFFDF8 56%, #FEF3C7 100%);
+    --btn-primary-bg: #A83B1F;
+    --btn-primary-hover: #8C2E16;
+    --radius-xl: 28px;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+  }
+
+  html[data-theme="dark_tech"] {
+    --bg: #070D19;
+    --bg-dot: rgba(56, 189, 248, 0.14);
+    --surface: #0F172A;
+    --surface-2: #162137;
+    --border: rgba(148, 163, 184, 0.22);
+    --border-strong: rgba(56, 189, 248, 0.42);
+    --ink: #F8FAFC;
+    --muted: #94A3B8;
+    --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+    --shadow-lg: 0 22px 54px rgba(2, 6, 23, 0.65);
+
+    --teal: #2DD4BF;
+    --teal-soft: rgba(45, 212, 191, 0.16);
+    --teal-ink: #99F6E4;
+    --amber: #FBBF24;
+    --amber-soft: rgba(251, 191, 36, 0.16);
+    --amber-ink: #FDE68A;
+    --crimson: #FB7185;
+    --crimson-soft: rgba(251, 113, 133, 0.16);
+    --crimson-ink: #FECDD3;
+    --blue: #60A5FA;
+    --blue-soft: rgba(96, 165, 250, 0.16);
+    --blue-ink: #BFDBFE;
+    --plum: #A78BFA;
+    --plum-soft: rgba(167, 139, 250, 0.16);
+    --plum-ink: #DDD6FE;
+    --green: #4ADE80;
+    --green-soft: rgba(74, 222, 128, 0.16);
+    --green-ink: #BBF7D0;
+
+    --hero-grad: linear-gradient(135deg, #0F172A 0%, #111F38 58%, #172542 100%);
+    --app-grad: linear-gradient(135deg, rgba(13, 148, 136, 0.20) 0%, #0F172A 58%, rgba(37, 99, 235, 0.18) 100%);
+    --btn-primary-bg: #0284C7;
+    --btn-primary-hover: #0369A1;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0; padding: 0;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--bg-dot) 1.3px, transparent 1.3px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    font-family: 'Readex', system-ui, -apple-system, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+  .mono { font-family: 'JBMono', ui-monospace, monospace; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: embed; }
+
+  .page-wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 20px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* Top Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+    font-family: 'Baloo', 'Readex', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 0 4px var(--teal-soft);
+  }
+  .theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.88rem;
+    box-shadow: var(--shadow);
+    transition: transform 0.16s ease, border-color 0.16s ease;
+  }
+  .theme-btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+
+  /* Hero */
+  .hero-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--hero-grad);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 30px 32px 26px;
+    box-shadow: var(--shadow-lg);
+  }
+  .hero-watermark {
+    position: absolute;
+    inset-inline-end: -34px;
+    top: -34px;
+    color: var(--amber);
+    opacity: 0.08;
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .hero-main { flex: 1 1 520px; min-width: 0; }
+  .pills-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border: 1.5px solid transparent;
+  }
+  .pill-teal { background: var(--teal-soft); color: var(--teal-ink); border-color: rgba(13,122,107,0.22); }
+  .pill-amber { background: var(--amber-soft); color: var(--amber-ink); border-color: rgba(217,119,6,0.24); }
+  .pill-crimson { background: var(--crimson-soft); color: var(--crimson-ink); border-color: rgba(184,50,59,0.24); }
+  .pill-subtle { background: var(--surface); color: var(--muted); border-color: var(--border); }
+
+  .hero-title {
+    margin: 0 0 8px;
+    font-family: 'Baloo', 'Readex', sans-serif;
+    font-size: clamp(1.75rem, 3.4vw, 2.55rem);
+    font-weight: 800;
+    line-height: 1.24;
+    color: var(--ink);
+  }
+  .hero-sub {
+    margin: 0;
+    font-size: 1.03rem;
+    color: var(--muted);
+    max-width: 68ch;
+  }
+
+  /* Mastery Score Ring */
+  .score-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+  }
+  .score-ring-wrap { position: relative; width: 92px; height: 92px; flex-shrink: 0; }
+  .score-ring { width: 92px; height: 92px; transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: var(--border); stroke-width: 9; }
+  .ring-fill { fill: none; stroke: var(--teal); stroke-width: 9; stroke-linecap: round; }
+  .score-ring-center {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .score-pct { font-size: 1.22rem; font-weight: 700; color: var(--teal); }
+  .score-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+  .score-fraction { font-size: 1.38rem; font-weight: 700; color: var(--ink); line-height: 1.2; margin: 2px 0; }
+  .score-sub { font-size: 0.82rem; color: var(--teal-ink); background: var(--teal-soft); padding: 2px 9px; border-radius: 999px; display: inline-block; font-weight: 600; }
+
+  /* 4-Step Mastery Loop Strip */
+  .loop-strip {
+    position: relative;
+    z-index: 1;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1.5px dashed var(--border-strong);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .loop-step {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 13px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    transition: transform 0.16s ease;
+  }
+  .loop-step.is-done { border-color: rgba(21, 128, 61, 0.35); background: var(--surface); }
+  .loop-step.is-active {
+    border-color: var(--amber);
+    background: var(--amber-soft);
+    box-shadow: 0 6px 16px rgba(217, 119, 6, 0.14);
+  }
+  .loop-step.is-upcoming { opacity: 0.72; }
+  .loop-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-weight: 700; font-size: 0.9rem;
+    background: var(--surface-2); color: var(--muted); border: 1.5px solid var(--border);
+  }
+  .loop-step.is-done .loop-num { background: var(--green); color: #fff; border-color: var(--green); }
+  .loop-step.is-active .loop-num { background: var(--amber); color: #fff; border-color: var(--amber); }
+  .loop-title { font-family: 'Baloo', 'Readex', sans-serif; font-weight: 700; font-size: 0.95rem; line-height: 1.2; color: var(--ink); }
+  .loop-desc { font-size: 0.76rem; color: var(--muted); line-height: 1.3; }
+
+  /* Shared Sections */
+  .section-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 26px 28px;
+    box-shadow: var(--shadow);
+  }
+  .section-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .shelf-section { display: flex; flex-direction: column; gap: 16px; }
+  .shelf-head { padding-inline: 4px; }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: 0.01em;
+  }
+  .eyebrow-amber { color: var(--amber); }
+  .eyebrow-teal { color: var(--teal); }
+  .eyebrow-crimson { color: var(--crimson); }
+  .eyebrow-plum { color: var(--plum); }
+
+  .section-title {
+    margin: 0;
+    font-family: 'Baloo', 'Readex', sans-serif;
+    font-size: clamp(1.3rem, 2.3vw, 1.7rem);
+    font-weight: 800;
+    line-height: 1.28;
+    color: var(--ink);
+  }
+  .section-sub {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 66ch;
+  }
+
+  .meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .meta-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  /* Buttons */
+  .action-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 13px;
+    border: 1.5px solid transparent;
+    font-weight: 700;
+    font-size: 0.92rem;
+    line-height: 1.2;
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:hover { transform: translateY(-1.5px); }
+  .btn:active { transform: translateY(0); }
+  .btn-lg { padding: 12px 22px; font-size: 0.98rem; border-radius: 15px; }
+  .btn-sm { padding: 8px 13px; font-size: 0.84rem; border-radius: 11px; }
+
+  .btn-primary {
+    background: var(--btn-primary-bg);
+    color: #FFFDF8;
+    box-shadow: 0 6px 16px rgba(168, 59, 31, 0.24);
+  }
+  .btn-primary:hover { background: var(--btn-primary-hover); }
+
+  .btn-teal {
+    background: var(--teal);
+    color: #06211D;
+    box-shadow: 0 6px 16px rgba(13, 122, 107, 0.24);
+  }
+  html[data-theme="storybook"] .btn-teal { color: #FFFDF8; }
+  .btn-teal:hover { filter: brightness(1.06); }
+
+  .btn-soft {
+    background: var(--surface-2);
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  .btn-soft:hover { border-color: var(--border-strong); background: var(--surface); }
+
+  /* Hero Video & Prezi Stage */
+  .video-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: #0B111E;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .video-frame video {
+    width: 100%; height: 100%; display: block; object-fit: contain; background: #0B111E;
+  }
+
+  .prezi-stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .prezi-poster {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    background: radial-gradient(circle at 25% 20%, var(--amber-soft), transparent 55%),
+                radial-gradient(circle at 80% 80%, var(--teal-soft), transparent 55%),
+                var(--surface-2);
+  }
+  .prezi-poster-grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.45;
+  }
+  .prezi-poster-inner {
+    position: relative; z-index: 1; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    max-width: 580px;
+  }
+  .prezi-compass {
+    width: 76px; height: 76px; border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface); color: var(--amber);
+    border: 2px solid var(--border-strong);
+    box-shadow: var(--shadow);
+  }
+  .prezi-poster-title {
+    font-family: 'Baloo', 'Readex', sans-serif;
+    font-size: clamp(1.25rem, 2.5vw, 1.85rem);
+    font-weight: 800; color: var(--ink); line-height: 1.25;
+  }
+  .prezi-poster-hint { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .prezi-poster-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+  .prezi-iframe-host {
+    position: absolute; inset: 0; overflow: hidden; background: #0B111E;
+  }
+  .prezi-iframe-host iframe {
+    position: absolute; left: 0; top: 0;
+    width: 1920px; height: 1080px; border: 0;
+    transform-origin: 0 0;
+  }
+
+  /* Study App Spotlight */
+  .app-spotlight {
+    position: relative;
+    overflow: hidden;
+    background: var(--app-grad);
+    border-color: rgba(13, 122, 107, 0.34);
+  }
+  .app-deco {
+    position: absolute;
+    inset-inline-end: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--teal);
+    pointer-events: none;
+  }
+  .app-content { position: relative; z-index: 1; max-width: 720px; }
+  .app-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .app-chip {
+    padding: 5px 12px; border-radius: 999px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    font-size: 0.83rem; font-weight: 700; color: var(--ink);
+  }
+
+  /* Printable PDFs Shelf */
+  .pdf-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+  .pdf-card {
+    --c-main: var(--teal);
+    --c-soft: var(--teal-soft);
+    --c-ink: var(--teal-ink);
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-top: 5px solid var(--c-main);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .pdf-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .pdf-card.accent-teal { --c-main: var(--teal); --c-soft: var(--teal-soft); --c-ink: var(--teal-ink); }
+  .pdf-card.accent-blue { --c-main: var(--blue); --c-soft: var(--blue-soft); --c-ink: var(--blue-ink); }
+  .pdf-card.accent-crimson { --c-main: var(--crimson); --c-soft: var(--crimson-soft); --c-ink: var(--crimson-ink); }
+  .pdf-card.accent-amber { --c-main: var(--amber); --c-soft: var(--amber-soft); --c-ink: var(--amber-ink); }
+  .pdf-card.accent-plum { --c-main: var(--plum); --c-soft: var(--plum-soft); --c-ink: var(--plum-ink); }
+  .pdf-card.accent-green { --c-main: var(--green); --c-soft: var(--green-soft); --c-ink: var(--green-ink); }
+
+  .pdf-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .pdf-icon-box {
+    width: 44px; height: 44px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--c-soft); color: var(--c-main);
+  }
+  .pdf-tag {
+    padding: 4px 11px; border-radius: 999px;
+    background: var(--c-soft); color: var(--c-ink);
+    font-size: 0.78rem; font-weight: 700;
+  }
+  .pdf-title {
+    margin: 0 0 6px;
+    font-family: 'Baloo', 'Readex', sans-serif;
+    font-size: 1.15rem; font-weight: 800; line-height: 1.3; color: var(--ink);
+  }
+  .pdf-desc {
+    margin: 0 0 14px;
+    font-size: 0.88rem; color: var(--muted); flex: 1;
+  }
+  .pdf-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pdf-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pdf-actions .btn { flex: 1 1 auto; }
+  .btn-accent { background: var(--c-main); color: #FFFDF8; }
+  html[data-theme="dark_tech"] .btn-accent { color: #07101E; }
+  .btn-accent:hover { filter: brightness(1.07); }
+
+  /* Tonight panel */
+  .tonight-card { border: 2px solid var(--teal); display: flex; flex-direction: column; gap: 10px; }
+  .tonight-card .section-title { display: flex; align-items: center; gap: 10px; color: var(--teal-ink); margin: 0; }
+  html[data-theme="dark_tech"] .tonight-card .section-title { color: var(--teal); }
+  .tn-lead { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .tn-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .tn-item {
+    display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+    border-radius: var(--radius-md); background: var(--surface-2); border: 1.5px solid var(--border);
+  }
+  .tn-num {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center;
+    justify-content: center; background: var(--teal); color: var(--surface); font-weight: 700;
+  }
+  .tn-skill { font-family: 'Baloo', 'Readex', sans-serif; font-weight: 800; font-size: 1.02rem; color: var(--ink); line-height: 1.35; }
+  .tn-line { font-size: 0.94rem; color: var(--ink); line-height: 1.55; margin-top: 2px; }
+  .tn-secure { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .tn-secure-lbl { font-weight: 700; color: var(--muted); font-size: 0.9rem; }
+  .tn-chip {
+    display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
+    background: var(--green-soft); color: var(--green-ink); border: 1px solid var(--border);
+  }
+  html[data-theme="dark_tech"] .tn-chip { color: var(--green); }
+
+  /* Next Round Callout */
+  .callout-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 22px;
+    border-radius: var(--radius-lg);
+    background: var(--amber-soft);
+    border: 1.5px solid rgba(217, 119, 6, 0.34);
+  }
+  .callout-icon {
+    width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--amber); color: #FFFDF8;
+  }
+  .callout-label { font-family: 'Baloo', 'Readex', sans-serif; font-weight: 800; font-size: 1rem; color: var(--amber-ink); }
+  .callout-text { margin: 4px 0 0; font-size: 0.92rem; color: var(--ink); }
+
+  /* Related Links */
+  .related-list { display: flex; flex-direction: column; gap: 14px; }
+  .related-card {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 18px; flex-wrap: wrap;
+    padding: 22px 24px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: transform 0.16s ease, border-color 0.16s ease;
+  }
+  .related-card:hover { transform: translateY(-2px); border-color: var(--teal); }
+  .related-body { flex: 1 1 420px; }
+  .related-title {
+    margin: 10px 0 4px;
+    font-family: 'Baloo', 'Readex', sans-serif;
+    font-size: 1.25rem; font-weight: 800; color: var(--ink);
+  }
+  .related-desc { margin: 0; font-size: 0.92rem; color: var(--muted); }
+
+  /* Parent Prompts */
+  .prompt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .prompt-card {
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 18px 20px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .prompt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .prompt-tag { font-size: 0.76rem; font-weight: 700; color: var(--plum); margin-bottom: 2px; }
+  .prompt-title { margin: 0; font-family: 'Baloo', 'Readex', sans-serif; font-size: 1.04rem; font-weight: 800; color: var(--ink); }
+  .prompt-body {
+    margin: 0; padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px dashed var(--border-strong);
+    font-size: 0.87rem; color: var(--ink); line-height: 1.62;
+  }
+  .copy-btn.is-copied { background: var(--green-soft); color: var(--green-ink); border-color: var(--green); }
+
+  /* Footer */
+  .hub-footer {
+    text-align: center;
+    padding-top: 12px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(15, 23, 42, 0.76);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .modal-backdrop[hidden] { display: none; }
+  .modal-shell {
+    width: min(1160px, 100%);
+    height: min(88vh, 860px);
+    background: var(--surface);
+    border: 2px solid var(--border-strong);
+    border-radius: 22px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px;
+    background: var(--surface-2);
+    border-bottom: 1.5px solid var(--border);
+  }
+  .modal-title { font-family: 'Baloo', 'Readex', sans-serif; font-weight: 800; font-size: 1.05rem; color: var(--ink); }
+  .modal-actions { display: flex; align-items: center; gap: 8px; }
+  .modal-body {
+    flex: 1; position: relative; background: #111827;
+    display: flex; align-items: center; justify-content: center; overflow: auto;
+  }
+  .modal-body iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+  .modal-body img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; inset-inline-end: 24px; z-index: 1200;
+    padding: 11px 18px; border-radius: 13px;
+    background: var(--ink); color: var(--surface);
+    font-weight: 700; font-size: 0.88rem;
+    box-shadow: var(--shadow-lg);
+    opacity: 0; transform: translateY(12px); pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    .loop-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .app-deco { display: none; }
+    .hero-card, .section-card { padding: 22px 20px; }
+  }
+  @media (max-width: 640px) {
+    .prezi-poster { padding: 14px; }
+    .prezi-poster-inner { gap: 8px; max-width: 100%; }
+    .prezi-compass { width: 48px; height: 48px; border-radius: 15px; }
+    .prezi-compass svg { width: 26px; height: 26px; }
+    .prezi-poster-title { font-size: 1.05rem; line-height: 1.25; }
+    .prezi-poster-hint, .prezi-poster-actions { display: none; }
+  }
+  @media (max-width: 560px) {
+    .page-wrap { padding: 14px 12px 44px; gap: 20px; }
+    .loop-strip { grid-template-columns: 1fr; }
+    .score-card { width: 100%; }
+    .modal-backdrop { padding: 8px; }
+    .modal-shell { height: 92vh; border-radius: 16px; }
+  }
+</style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="topbar">
+      <div class="brand-badge">
+        <span class="brand-dot"></span>
+        <span>Study Loop Kit · حلقة الإتقان</span>
+      </div>
+      <button type="button" class="theme-btn" id="theme-toggle">
+        <span id="theme-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></span>
+        <span id="theme-lbl">الوضع الليلي</span>
+      </button>
+    </header>
+
+    <section class="hero-card">
+      <div class="hero-watermark" aria-hidden="true"><svg width="210" height="210" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div>
+      <div class="hero-grid">
+        <div class="hero-main">
+          <div class="pills-row"><span class="pill pill-teal">history</span><span class="pill pill-amber">3AP</span><span class="pill pill-crimson">الجولة 1</span><span class="pill pill-subtle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4L12 2z"/></svg> يعمل بدون إنترنت</span></div>
+          <h1 class="hero-title">مُغامَرَةُ التّاريخ — السَّنَةُ 3 ابْتِدائِيّ</h1>
+          <p class="hero-sub">تَطْبيقُ المُراجَعَةِ التَّفاعُلِيِّ لِلْفَصْلِ الأَوَّل (الجَوْلَة 1)</p>
+        </div>
+        
+        <div class="score-card" aria-label="الجولة 1 · دون مساعدة">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 112 112" width="112" height="112">
+              <circle class="ring-track" cx="56" cy="56" r="46"/>
+              <circle class="ring-fill" cx="56" cy="56" r="46" stroke-dasharray="289.03" stroke-dashoffset="63.59"/>
+            </svg>
+            <div class="score-ring-center">
+              <span class="score-pct mono">78%</span>
+            </div>
+          </div>
+          <div class="score-meta">
+            <div class="score-label">الجولة 1 · دون مساعدة</div>
+            <div class="score-fraction mono">15.5 / 20</div>
+            <div class="score-sub">بمساعدة: +2.5</div>
+          </div>
+        </div>
+      </div>
+      <div class="loop-strip" role="list">
+            <div class="loop-step is-done">
+              <div class="loop-num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="loop-text">
+                <div class="loop-title">المصادر</div>
+                <div class="loop-desc">الكتاب والامتحانات</div>
+              </div>
+            </div>
+            <div class="loop-step is-done">
+              <div class="loop-num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="loop-text">
+                <div class="loop-title">الشرح والتشخيص</div>
+                <div class="loop-desc">فيديو + لعبة + اختبار</div>
+              </div>
+            </div>
+            <div class="loop-step is-active">
+              <div class="loop-num"><span class="mono">3</span></div>
+              <div class="loop-text">
+                <div class="loop-title">التصحيح</div>
+                <div class="loop-desc">دون مساعدة / بمساعدة</div>
+              </div>
+            </div>
+            <div class="loop-step is-upcoming">
+              <div class="loop-num"><span class="mono">4</span></div>
+              <div class="loop-text">
+                <div class="loop-title">ثابتة ثم راسخة</div>
+                <div class="loop-desc">دون مساعدة، وبعد أسبوع</div>
+              </div>
+            </div></div>
+    </section>
+
+    
+    
+    <section class="section-card media-card" id="media-showcase">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow eyebrow-amber"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 4v16M17 4v16M2 12h20M2 8h5M2 16h5M17 8h5M17 16h5"/></svg> معاينة Prezi التفاعلية</div>
+          <h2 class="section-title">آلةُ الزَّمَن — مُراجَعةُ التّاريخ · السّنة 3 ابتدائي</h2>
+          <p class="section-sub">معاينة حيّة متزامنة لكاميرا Prezi — اضغط للتشغيل المباشر أو افتحه بملء الشاشة.</p>
+        </div>
+        <div class="meta-row"><span class="meta-chip mono">2:00</span><span class="meta-chip mono">82.5 KB</span><span class="meta-chip">1920x1080</span></div>
+      </div>
+      <div class="prezi-stage-wrap" id="prezi-wrap" data-src="out/film-prezi.html?play=1">
+        <div class="prezi-poster" id="prezi-poster">
+          <div class="prezi-poster-grid"></div>
+          <div class="prezi-poster-inner">
+            <div class="prezi-compass"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div>
+            <div class="prezi-poster-title">آلةُ الزَّمَن — مُراجَعةُ التّاريخ · السّنة 3 ابتدائي</div>
+            <p class="prezi-poster-hint">كاميرا Prezi تفاعلية بدقة 1920x1080 تعمل مباشرة في المتصفح بدون خادم</p>
+            <div class="prezi-poster-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-prezi-play"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg><span>تشغيل المعاينة المباشرة</span></button>
+              <a class="btn btn-soft btn-lg" href="out/film-prezi.html?play=1" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span>فتح بملء الشاشة</span></a>
+            </div>
+          </div>
+        </div>
+        <div class="prezi-iframe-host" id="prezi-host" hidden></div>
+      </div>
+      <div class="action-bar">
+        <button type="button" class="btn btn-primary" id="btn-prezi-toggle"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg><span id="prezi-toggle-lbl">تشغيل المعاينة المباشرة</span></button>
+        <button type="button" class="btn btn-soft" id="btn-prezi-restart" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg><span>إعادة من البداية</span></button>
+        <a class="btn btn-soft" href="out/film-prezi.html?play=1" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span>فتح بملء الشاشة</span></a>
+      </div>
+    </section>
+    
+    <section class="section-card app-spotlight" id="study-app">
+      <div class="app-deco" aria-hidden="true">
+        <svg viewBox="0 0 220 180" width="220" height="180">
+          <rect x="20" y="34" width="180" height="112" rx="34" fill="currentColor" opacity="0.12"/>
+          <rect x="34" y="48" width="152" height="84" rx="24" fill="none" stroke="currentColor" stroke-width="3" opacity="0.28"/>
+          <path d="M68 90h28M82 76v28" stroke="currentColor" stroke-width="6" stroke-linecap="round" opacity="0.45"/>
+          <circle cx="144" cy="82" r="7" fill="currentColor" opacity="0.45"/>
+          <circle cx="158" cy="98" r="7" fill="currentColor" opacity="0.45"/>
+        </svg>
+      </div>
+      <div class="app-content">
+        <div class="eyebrow eyebrow-teal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="17.5" cy="13" r="1" fill="currentColor"/></svg> التطبيق التفاعلي (HTML5 بدون إنترنت) · <span class="mono">532 KB</span></div>
+        <h2 class="section-title">مُغامَرَةُ التّاريخ — السَّنَةُ 3 ابْتِدائِيّ</h2>
+        <p class="section-sub">ملف HTML واحد يعمل بدون إنترنت على الهاتف أو اللوحة أو الحاسوب: تصنيف بطاقات، خط زمني، بطاقات قلب 3D، ومسابقة أبطال.</p>
+        <div class="app-chips"><span class="app-chip">تصنيف البطاقات</span><span class="app-chip">الخط الزمني</span><span class="app-chip">بطاقات القلب 3D</span><span class="app-chip">مسابقة الأبطال</span></div>
+        <div class="action-bar">
+          <button type="button" class="btn btn-teal btn-lg" data-modal-iframe="out/study-app.html" data-modal-title="مُغامَرَةُ التّاريخ — السَّنَةُ 3 ابْتِدائِيّ" data-modal-open="out/study-app.html" data-modal-kind="app"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="17.5" cy="13" r="1" fill="currentColor"/></svg><span>ابدأ اللعب الآن</span></button>
+          <a class="btn btn-soft btn-lg" href="out/study-app.html" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg><span>فتح في نافذة جديدة</span></a>
+        </div>
+      </div>
+    </section>
+    
+    <section class="shelf-section" id="pdfs-shelf">
+      <div class="shelf-head">
+        <div class="eyebrow eyebrow-crimson"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg> مكتبة الأوراق الجاهزة للطباعة (A4)</div>
+        <h2 class="section-title">الملخّص، الاختبار، والتقارير المطبوعة</h2>
+      </div>
+      <div class="pdf-grid">
+        
+        <article class="pdf-card accent-teal">
+          <div class="pdf-top">
+            <div class="pdf-icon-box"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h5M8 9h2"/></svg></div>
+            <span class="pdf-tag">ملخّص بصري</span>
+          </div>
+          <h3 class="pdf-title">ملخّص الصفحة الواحدة</h3>
+          <p class="pdf-desc">خلاصة الدرس كاملة في صفحة A4 ملونة للمراجعة السريعة قبل الاختبار.</p>
+          <div class="pdf-meta"><span class="meta-chip">1 صفحة</span><span class="meta-chip mono">202 KB</span><span class="meta-chip mono">A4 PDF</span></div>
+          <div class="pdf-actions">
+            <button type="button" class="btn btn-soft btn-sm" data-modal-iframe="out/summary.pdf#view=FitH" data-modal-title="ملخّص الصفحة الواحدة" data-modal-open="out/summary.pdf" data-modal-kind="pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة سريعة</span></button>
+            <a class="btn btn-accent btn-sm" href="out/summary.pdf" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg><span>فتح / طباعة PDF</span></a>
+          </div>
+        </article>
+        <article class="pdf-card accent-blue">
+          <div class="pdf-top">
+            <div class="pdf-icon-box"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></div>
+            <span class="pdf-tag">اختبار للطباعة</span>
+          </div>
+          <h3 class="pdf-title">الاختبار التشخيصي (مع مربّعَي المساعدة)</h3>
+          <p class="pdf-desc">أوراق اختبار مطبوعة، بجانب كل سؤال مربّعان لتسجيل المساعدة، مع دليل وليّ الأمر ومفتاح التصحيح.</p>
+          <div class="pdf-meta"><span class="meta-chip">6 صفحات</span><span class="meta-chip mono">561 KB</span><span class="meta-chip mono">A4 PDF</span></div>
+          <div class="pdf-actions">
+            <button type="button" class="btn btn-soft btn-sm" data-modal-iframe="out/diag-1.pdf#view=FitH" data-modal-title="الاختبار التشخيصي (مع مربّعَي المساعدة)" data-modal-open="out/diag-1.pdf" data-modal-kind="pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة سريعة</span></button>
+            <a class="btn btn-accent btn-sm" href="out/diag-1.pdf" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg><span>فتح / طباعة PDF</span></a>
+          </div>
+        </article>
+        <article class="pdf-card accent-crimson">
+          <div class="pdf-top">
+            <div class="pdf-icon-box"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+            <span class="pdf-tag">تقرير التصحيح</span>
+          </div>
+          <h3 class="pdf-title">تقرير التصحيح: دون مساعدة وبمساعدة</h3>
+          <p class="pdf-desc">لكل مهارة: النقاط دون مساعدة والنقاط بمساعدة كلٌّ على حدة، وخطة الجولة القادمة.</p>
+          <div class="pdf-meta"><span class="meta-chip">1 صفحة</span><span class="meta-chip mono">446 KB</span><span class="meta-chip mono">A4 PDF</span></div>
+          <div class="pdf-actions">
+            <button type="button" class="btn btn-soft btn-sm" data-modal-iframe="out/correction-sample.pdf#view=FitH" data-modal-title="تقرير التصحيح: دون مساعدة وبمساعدة" data-modal-open="out/correction-sample.pdf" data-modal-kind="pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>معاينة سريعة</span></button>
+            <a class="btn btn-accent btn-sm" href="out/correction-sample.pdf" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg><span>فتح / طباعة PDF</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+    
+    <section class="callout-card">
+      <div class="callout-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4L12 2z"/></svg></div>
+      <div>
+        <div class="callout-label">خطة الجولة القادمة</div>
+        <p class="callout-text">فيديو قَصير (5-6 دَقائِق) وَوَرَقَةُ تَدْريبٍ عَلى هذِهِ النِّقاطِ الثَّلاثِ فَقَط: بِطاقاتُ اسْتِرْجاع، أَفْعالُ التَّعْليمات (أُكْمِلُ، أُحيطُ، أَرْبِطُ، أُرَتِّبُ، أُصَنِّفُ، أَسْتَخْرِجُ)، ثُمَّ أَسْئِلَةٌ جَديدَةٌ تُجابُ دونَ مُساعَدَة، حَتّى تَصيرَ كُلُّ مَهارَةٍ ثابِتَة.</p>
+      </div>
+    </section>
+    
+    
+    <section class="shelf-section" id="parent-prompts">
+      <div class="shelf-head">
+        <div class="eyebrow eyebrow-plum"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> أوامر ذكية جاهزة للنسخ بضغطة واحدة</div>
+        <h2 class="section-title">الخطوة التالية مع المساعد الذكي</h2>
+      </div>
+      <div class="prompt-grid">
+        <article class="prompt-card">
+          <div class="prompt-head">
+            <div>
+              <div class="prompt-tag">الخطوة 3 · التصحيح</div>
+              <h3 class="prompt-title">صحّح إجابات طفلي وابنِ الجولة 2</h3>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm copy-btn" data-copy="رفعت صور إجابات طفلي على الاختبار التشخيصي لـ(history) في مجلد answers/round-1/ (مربّعا المساعدة: «قُرِئَ لَهُ السُّؤال» و«أَجابَ شَفَهِيًّا»؛ مربّعان فارغان = دون مساعدة). صحّح كل سؤال وسجّل المساعدة منفصلةً عن النقاط، وأصدر تقرير التصحيح PDF عبر tools/mark_exam.py مع --events-out، ثم حدّد أهم 3 فجوات فقط للجولة 2."><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>نسخ الأمر</span></button>
+          </div>
+          <p class="prompt-body">رفعت صور إجابات طفلي على الاختبار التشخيصي لـ(history) في مجلد answers/round-1/ (مربّعا المساعدة: «قُرِئَ لَهُ السُّؤال» و«أَجابَ شَفَهِيًّا»؛ مربّعان فارغان = دون مساعدة). صحّح كل سؤال وسجّل المساعدة منفصلةً عن النقاط، وأصدر تقرير التصحيح PDF عبر tools/mark_exam.py مع --events-out، ثم حدّد أهم 3 فجوات فقط للجولة 2.</p>
+        </article>
+        <article class="prompt-card">
+          <div class="prompt-head">
+            <div>
+              <div class="prompt-tag">الخطوة 4 · الجولة 2 المركّزة</div>
+              <h3 class="prompt-title">أعدّ حزمة المعالجة المخصّصة (الجولة 2)</h3>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm copy-btn" data-copy="بناءً على الفجوات المحدّدة في تقرير الجولة 1 فقط، لا تُعد شرح ما يجيب عنه طفلي دون مساعدة! أعدّ حزمة الجولة 2 المركّزة: فيديو شرح قصير (3 دقائق)، تطبيق ألعاب مخصّص للفجوات، واختبار تشخيصي قصير جديد، ثم حدّث صفحة المركز عبر tools/build_hub.py."><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>نسخ الأمر</span></button>
+          </div>
+          <p class="prompt-body">بناءً على الفجوات المحدّدة في تقرير الجولة 1 فقط، لا تُعد شرح ما يجيب عنه طفلي دون مساعدة! أعدّ حزمة الجولة 2 المركّزة: فيديو شرح قصير (3 دقائق)، تطبيق ألعاب مخصّص للفجوات، واختبار تشخيصي قصير جديد، ثم حدّث صفحة المركز عبر tools/build_hub.py.</p>
+        </article>
+        <article class="prompt-card">
+          <div class="prompt-head">
+            <div>
+              <div class="prompt-tag">مادة جديدة · الجولة 1</div>
+              <h3 class="prompt-title">ابدأ حزمة جديدة لمادة أخرى</h3>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm copy-btn" data-copy="وضعت صور صفحات الكتاب المدرسي والامتحانات السابقة في subjects/&lt;subject&gt;/sources/. استعمل مهارة mastery-tutor لبناء خريطة المهارات وحزمة الجولة 1 كاملة (ملخّص A4 + فيديو Prezi + تطبيق تفاعلي + اختبار تشخيصي + صفحة المركز index.html)."><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>نسخ الأمر</span></button>
+          </div>
+          <p class="prompt-body">وضعت صور صفحات الكتاب المدرسي والامتحانات السابقة في subjects/&lt;subject&gt;/sources/. استعمل مهارة mastery-tutor لبناء خريطة المهارات وحزمة الجولة 1 كاملة (ملخّص A4 + فيديو Prezi + تطبيق تفاعلي + اختبار تشخيصي + صفحة المركز index.html).</p>
+        </article></div>
+    </section>
+
+    <footer class="hub-footer">Study Loop Kit · مركز مراجعة منزلي يعمل محلياً بدون إنترنت</footer>
+  </div>
+
+  <div class="modal-backdrop" id="hub-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-shell">
+      <div class="modal-bar">
+        <div class="modal-title" id="modal-title"></div>
+        <div class="modal-actions">
+          <a class="btn btn-soft btn-sm" id="modal-open-link" href="#" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg><span>فتح في نافذة جديدة</span></a>
+          <button type="button" class="btn btn-soft btn-sm" id="modal-close-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span>إغلاق</span></button>
+        </div>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="hub-toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const L = {"play": "تشغيل المعاينة المباشرة", "stop": "إيقاف المعاينة", "copy": "نسخ الأمر", "copied": "تم النسخ ✓", "toastCopied": "تم نسخ الأمر إلى الحافظة ✓", "toDark": "الوضع الليلي", "toLight": "وضع الحكاية"};
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('theme-toggle');
+  const themeLbl = document.getElementById('theme-lbl');
+  const themeIcon = document.getElementById('theme-icon');
+  const SUN_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>';
+  const MOON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
+
+  function applyTheme(t) {
+    root.setAttribute('data-theme', t);
+    const isDark = t === 'dark_tech';
+    themeLbl.textContent = isDark ? L.toLight : L.toDark;
+    themeIcon.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+    try { localStorage.setItem('slk_hub_theme', t); } catch (_) {}
+  }
+  themeBtn.addEventListener('click', () => {
+    const cur = root.getAttribute('data-theme') === 'dark_tech' ? 'storybook' : 'dark_tech';
+    applyTheme(cur);
+  });
+
+  // Toast helper
+  const toastEl = document.getElementById('hub-toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  // 1-Click Copy Prompts (works both offline locally and via HTTP)
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const txt = btn.getAttribute('data-copy') || '';
+      let ok = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try { await navigator.clipboard.writeText(txt); ok = true; } catch (_) {}
+      }
+      if (!ok) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+      if (ok) {
+        const span = btn.querySelector('span');
+        const old = span.textContent;
+        btn.classList.add('is-copied');
+        span.textContent = L.copied;
+        showToast(L.toastCopied);
+        setTimeout(() => {
+          btn.classList.remove('is-copied');
+          span.textContent = old;
+        }, 1800);
+      }
+    });
+  });
+
+  // Prezi Live Preview (1920x1080 auto-scaled into 16:9 box)
+  const preziWrap = document.getElementById('prezi-wrap');
+  if (preziWrap) {
+    const preziPoster = document.getElementById('prezi-poster');
+    const preziHost = document.getElementById('prezi-host');
+    const btnPlay = document.getElementById('btn-prezi-play');
+    const btnToggle = document.getElementById('btn-prezi-toggle');
+    const btnRestart = document.getElementById('btn-prezi-restart');
+    const toggleLbl = document.getElementById('prezi-toggle-lbl');
+    let preziActive = false;
+
+    function scalePrezi() {
+      const ifr = preziHost.querySelector('iframe');
+      if (!ifr) return;
+      const w = preziWrap.clientWidth || 960;
+      const s = w / 1920;
+      ifr.style.transform = `scale(${s.toFixed(5)})`;
+    }
+
+    function startPrezi() {
+      const src = preziWrap.getAttribute('data-src');
+      preziHost.innerHTML = '';
+      const ifr = document.createElement('iframe');
+      ifr.src = src;
+      ifr.title = 'Prezi Live Preview';
+      ifr.setAttribute('allowfullscreen', '');
+      preziHost.appendChild(ifr);
+      preziPoster.hidden = true;
+      preziHost.hidden = false;
+      btnRestart.hidden = false;
+      toggleLbl.textContent = L.stop;
+      preziActive = true;
+      scalePrezi();
+    }
+
+    function stopPrezi() {
+      preziHost.innerHTML = '';
+      preziHost.hidden = true;
+      preziPoster.hidden = false;
+      btnRestart.hidden = true;
+      toggleLbl.textContent = L.play;
+      preziActive = false;
+    }
+
+    btnPlay.addEventListener('click', startPrezi);
+    preziPoster.addEventListener('click', e => { if (!e.target.closest('a,button')) startPrezi(); });
+    btnToggle.addEventListener('click', () => (preziActive ? stopPrezi() : startPrezi()));
+    btnRestart.addEventListener('click', startPrezi);
+    window.addEventListener('resize', scalePrezi);
+  }
+
+  // Shared Modal (PDF Preview / Interactive Study App / Contact Sheet Image)
+  const modal = document.getElementById('hub-modal');
+  const modalTitle = document.getElementById('modal-title');
+  const modalBody = document.getElementById('modal-body');
+  const modalOpenLink = document.getElementById('modal-open-link');
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+
+  function closeModal() {
+    modal.hidden = true;
+    modalBody.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+
+  function openIframeModal(src, title, openHref) {
+    modalTitle.textContent = title || '';
+    modalOpenLink.href = openHref || src;
+    modalBody.innerHTML = '';
+    const ifr = document.createElement('iframe');
+    ifr.src = src;
+    ifr.title = title || 'Preview';
+    modalBody.appendChild(ifr);
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function openImgModal(src, title) {
+    modalTitle.textContent = title || '';
+    modalOpenLink.href = src;
+    modalBody.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = title || 'Preview';
+    modalBody.appendChild(img);
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  document.querySelectorAll('[data-modal-iframe]').forEach(el => {
+    el.addEventListener('click', () => {
+      openIframeModal(
+        el.getAttribute('data-modal-iframe'),
+        el.getAttribute('data-modal-title'),
+        el.getAttribute('data-modal-open')
+      );
+    });
+  });
+
+  document.querySelectorAll('[data-modal-img]').forEach(el => {
+    el.addEventListener('click', () => {
+      openImgModal(
+        el.getAttribute('data-modal-img'),
+        el.getAttribute('data-modal-title')
+      );
+    });
+  });
+
+  modalCloseBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+})();
+</script>
+</body>
+</html>

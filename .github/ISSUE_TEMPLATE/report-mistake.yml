@@ -1,0 +1,49 @@
+name: الإبلاغ عن خطأ · Signaler une erreur · Report a mistake in a lesson
+description: جواب خاطئ أو خطأ في الكتابة أو سؤال غامض · A wrong answer, a typo or a confusing question in a shared lesson.
+title: "Mistake: "
+labels: ["mistake"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **ملأ التطبيق الدرس والسؤال.** اكتبوا فقط ما الخطأ. لا تكتبوا اسم الطفل ولا إجاباته.
+        L’app a rempli la leçon et la question : écrivez seulement ce qui ne va pas.
+        The app filled in the lesson and the question. Please say what is wrong. Never write the child's name or
+        paste the child's answers: the question's code is enough.
+  - type: input
+    id: lesson_id
+    attributes:
+      label: رمز الدرس (يملؤه التطبيق) · Lesson id
+      description: e.g. dz/3ap/history/t1-d1
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: الإصدار (يملؤه التطبيق) · Version
+    validations:
+      required: true
+  - type: input
+    id: item
+    attributes:
+      label: رمز السؤال (يملؤه التطبيق) · Question id
+      description: e.g. a3 (empty when the mistake is in the whole lesson)
+  - type: input
+    id: seed
+    attributes:
+      label: رمز صيغة السؤال (يملؤه التطبيق) · Code of the version of the question shown
+      description: "The part after the # sign (the app fills it in): it lets anyone see the same question."
+  - type: textarea
+    id: wrong
+    attributes:
+      label: ما الخطأ · Ce qui ne va pas · What is wrong
+      description: ماذا يقول السؤال، وماذا يقول الكتاب أو المعلم (مع صفحة الكتاب) · What the question says, and what the book or the teacher says instead (with the book page).
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: الخصوصية · Privacy
+      options:
+        - label: لا يحمل هذا البلاغ أي معلومة عن طفل · This report holds no child data (no name, no answers, no photos).
+          required: true

@@ -1,0 +1,17 @@
+{
+ "about": "a step that does not divide the range is refused",
+ "seed": "0000",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "refused": true,
+ "item": {
+  "id": "l4",
+  "skill": "S2",
+  "type": "number_line",
+  "min": 0,
+  "max": 100,
+  "step": 30,
+  "task": "read"
+ }
+}

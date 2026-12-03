@@ -1,0 +1,16 @@
+{
+ "about": "× a two-digit number: the two partial products are work rows (the second with its 0), then the product; the key fills all three",
+ "seed": "mul2",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "k7",
+  "skill": "S1",
+  "type": "column_arithmetic",
+  "op": "mul",
+  "digits": 2,
+  "by": 2,
+  "n": 2
+ }
+}

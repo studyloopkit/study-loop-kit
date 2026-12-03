@@ -1,0 +1,12 @@
+{
+  "name": "notebook",
+  "version": 1,
+  "label": { "ar": "دَفْتَر", "fr": "Cahier", "en": "Notebook" },
+  "about": "A school exercise book on a desk: squared paper with a red margin, blue ink headings, cards like slips of paper.",
+  "about_ar": "دَفْتَرُ القِسْمِ عَلى الطّاوِلَة: وَرَقٌ مُرَبَّعٌ بِهامِشٍ أَحْمَر، عَناوينُ بِالحِبْرِ الأَزْرَق، وَبِطاقاتٌ كَقُصاصاتِ وَرَق.",
+  "about_fr": "Un cahier d’écolier sur le bureau : papier quadrillé à marge rouge, titres à l’encre bleue, fiches comme des bouts de papier.",
+  "palette": { "bg": "#fdfcf6", "ink": "#1f3a8a", "accent": "#c0392b", "muted": "#5b6b8c", "card": "#ffffff" },
+  "fonts": ["Baloo", "Readex"],
+  "caption": { "position": "below", "size": "m" },
+  "frame": "The page lies on a wooden desk with a soft shadow: large squares with fine lines, a red margin on the start side, binding holes, a slight curl at the corner."
+}

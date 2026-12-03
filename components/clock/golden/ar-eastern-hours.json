@@ -1,0 +1,15 @@
+{
+ "about": "o'clock only; the dial numbers follow the lesson's digits",
+ "seed": "e5c4",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "eastern",
+ "item": {
+  "id": "h3",
+  "skill": "S2",
+  "type": "clock",
+  "level": "hours",
+  "task": "read",
+  "n": 2
+ }
+}

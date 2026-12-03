@@ -1,0 +1,348 @@
+{
+ "index": {
+  "slk": 1,
+  "kind": "index",
+  "curricula": [
+   {
+    "id": "dz-primary",
+    "country": "dz",
+    "title": {
+     "ar": "الجزائر",
+     "en": "Algeria"
+    },
+    "grades": [
+     {
+      "id": "3ap",
+      "title": {
+       "ar": "السنة الثالثة"
+      },
+      "subjects": [
+       {
+        "id": "arabic",
+        "title": {
+         "ar": "العربية",
+         "fr": "Arabe",
+         "en": "Arabic"
+        },
+        "units": [
+         {
+          "id": "t1-u1",
+          "title": "الأخوان",
+          "term": 1
+         },
+         {
+          "id": "t1-u2",
+          "title": "الوعد",
+          "term": 1
+         }
+        ]
+       },
+       {
+        "id": "science",
+        "title": {
+         "ar": "العلوم",
+         "fr": "Sciences"
+        },
+        "units": [
+         {
+          "id": "t1-food",
+          "title": "أغذيتي",
+          "term": 1
+         },
+         {
+          "id": "t1-pulse",
+          "title": "النبض",
+          "term": 1
+         }
+        ]
+       },
+       {
+        "id": "history",
+        "title": {
+         "ar": "التاريخ",
+         "fr": "Histoire",
+         "en": "History"
+        },
+        "units": [
+         {
+          "id": "t1-d1",
+          "title": "الميدان الأول",
+          "term": 1
+         },
+         {
+          "id": "d2",
+          "title": "التاريخ العام",
+          "term": null
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "packs": [
+   {
+    "id": "dz/3ap/history/t1-d1",
+    "version": "1.0.0",
+    "title": "التّاريخ — الحَدَث",
+    "lang": "ar",
+    "curriculum": "dz-primary",
+    "grade": "3ap",
+    "subject": "history",
+    "unit": "t1-d1",
+    "unit_title": "الميدان الأول",
+    "skills": 4,
+    "items": 36,
+    "types": {
+     "classify": 3,
+     "fact": 8
+    },
+    "license": "CC-BY-SA-4.0",
+    "reviewed_by_teacher": false,
+    "bytes": 22003,
+    "link": false,
+    "assets": 0,
+    "path": "dz/3ap/history/t1-d1/lesson.json"
+   },
+   {
+    "id": "dz/3ap/history/zz-extra",
+    "version": "1.0.0",
+    "title": "التّاريخ — الحَدَث",
+    "lang": "ar",
+    "curriculum": "dz-primary",
+    "grade": "3ap",
+    "subject": "history",
+    "unit": "zz-extra",
+    "unit_title": "الميدان الأول",
+    "skills": 4,
+    "items": 36,
+    "types": {
+     "classify": 3,
+     "fact": 8
+    },
+    "license": "CC-BY-SA-4.0",
+    "reviewed_by_teacher": false,
+    "bytes": 22003,
+    "link": false,
+    "assets": 0,
+    "path": "dz/3ap/history/zz-extra/lesson.json"
+   },
+   {
+    "id": "dz/3ap/science/t1-pulse",
+    "version": "1.0.0",
+    "title": "التّاريخ — الحَدَث",
+    "lang": "ar",
+    "curriculum": "dz-primary",
+    "grade": "3ap",
+    "subject": "science",
+    "unit": "t1-pulse",
+    "unit_title": "الميدان الأول",
+    "skills": 4,
+    "items": 36,
+    "types": {
+     "classify": 3,
+     "fact": 8
+    },
+    "license": "CC-BY-SA-4.0",
+    "reviewed_by_teacher": false,
+    "bytes": 22003,
+    "link": false,
+    "assets": 0,
+    "path": "dz/3ap/science/t1-pulse/lesson.json"
+   },
+   {
+    "id": "dz/3ap/science/t1-food",
+    "version": "1.0.0",
+    "title": "التّاريخ — الحَدَث",
+    "lang": "ar",
+    "curriculum": "dz-primary",
+    "grade": "3ap",
+    "subject": "science",
+    "unit": "t1-food",
+    "unit_title": "الميدان الأول",
+    "skills": 4,
+    "items": 36,
+    "types": {
+     "classify": 3,
+     "fact": 8
+    },
+    "license": "CC-BY-SA-4.0",
+    "reviewed_by_teacher": false,
+    "bytes": 22003,
+    "link": false,
+    "assets": 0,
+    "path": "dz/3ap/science/t1-food/lesson.json"
+   },
+   {
+    "id": "dz/3ap/arabic/t1-u2",
+    "version": "1.0.0",
+    "title": "التّاريخ — الحَدَث",
+    "lang": "ar",
+    "curriculum": "dz-primary",
+    "grade": "3ap",
+    "subject": "arabic",
+    "unit": "t1-u2",
+    "unit_title": "الميدان الأول",
+    "skills": 4,
+    "items": 36,
+    "types": {
+     "classify": 3,
+     "fact": 8
+    },
+    "license": "CC-BY-SA-4.0",
+    "reviewed_by_teacher": false,
+    "bytes": 22003,
+    "link": false,
+    "assets": 0,
+    "path": "dz/3ap/arabic/t1-u2/lesson.json"
+   },
+   {
+    "id": "dz/3ap/music/t1-a",
+    "version": "1.0.0",
+    "title": "التّاريخ — الحَدَث",
+    "lang": "ar",
+    "curriculum": "dz-primary",
+    "grade": "3ap",
+    "subject": "music",
+    "unit": "t1-a",
+    "unit_title": "الميدان الأول",
+    "skills": 4,
+    "items": 36,
+    "types": {
+     "classify": 3,
+     "fact": 8
+    },
+    "license": "CC-BY-SA-4.0",
+    "reviewed_by_teacher": false,
+    "bytes": 22003,
+    "link": false,
+    "assets": 0,
+    "path": "dz/3ap/music/t1-a/lesson.json"
+   },
+   {
+    "id": "fr/ce2/francais/u1",
+    "version": "1.0.0",
+    "title": "التّاريخ — الحَدَث",
+    "lang": "ar",
+    "curriculum": "fr-primaire",
+    "grade": "ce2",
+    "subject": "francais",
+    "unit": "u1",
+    "unit_title": "الميدان الأول",
+    "skills": 4,
+    "items": 36,
+    "types": {
+     "classify": 3,
+     "fact": 8
+    },
+    "license": "CC-BY-SA-4.0",
+    "reviewed_by_teacher": false,
+    "bytes": 22003,
+    "link": false,
+    "assets": 0,
+    "path": "fr/ce2/francais/u1/lesson.json"
+   },
+   {
+    "id": "dz/3ap/arabic/t1-u1",
+    "version": "1.0.0",
+    "title": "التّاريخ — الحَدَث",
+    "lang": "ar",
+    "curriculum": "dz-primary",
+    "grade": "3ap",
+    "subject": "arabic",
+    "unit": "t1-u1",
+    "unit_title": "الميدان الأول",
+    "skills": 4,
+    "items": 36,
+    "types": {
+     "classify": 3,
+     "fact": 8
+    },
+    "license": "CC-BY-SA-4.0",
+    "reviewed_by_teacher": false,
+    "bytes": 22003,
+    "link": false,
+    "assets": 0,
+    "path": "dz/3ap/arabic/t1-u1/lesson.json"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "everything, in book order",
+   "opts": {},
+   "ids": [
+    "dz/3ap/arabic/t1-u1",
+    "dz/3ap/arabic/t1-u2",
+    "dz/3ap/science/t1-food",
+    "dz/3ap/science/t1-pulse",
+    "dz/3ap/history/t1-d1",
+    "dz/3ap/history/zz-extra",
+    "dz/3ap/music/t1-a",
+    "fr/ce2/francais/u1"
+   ]
+  },
+  {
+   "name": "one grade",
+   "opts": {
+    "curriculum": "dz-primary",
+    "grade": "3ap"
+   },
+   "ids": [
+    "dz/3ap/arabic/t1-u1",
+    "dz/3ap/arabic/t1-u2",
+    "dz/3ap/science/t1-food",
+    "dz/3ap/science/t1-pulse",
+    "dz/3ap/history/t1-d1",
+    "dz/3ap/history/zz-extra",
+    "dz/3ap/music/t1-a"
+   ]
+  },
+  {
+   "name": "one subject",
+   "opts": {
+    "grade": "3ap",
+    "subject": "science"
+   },
+   "ids": [
+    "dz/3ap/science/t1-food",
+    "dz/3ap/science/t1-pulse"
+   ]
+  },
+  {
+   "name": "an unknown subject",
+   "opts": {
+    "subject": "geography"
+   },
+   "ids": []
+  },
+  {
+   "name": "empty filters are ignored",
+   "opts": {
+    "grade": "",
+    "subject": null
+   },
+   "ids": [
+    "dz/3ap/arabic/t1-u1",
+    "dz/3ap/arabic/t1-u2",
+    "dz/3ap/science/t1-food",
+    "dz/3ap/science/t1-pulse",
+    "dz/3ap/history/t1-d1",
+    "dz/3ap/history/zz-extra",
+    "dz/3ap/music/t1-a",
+    "fr/ce2/francais/u1"
+   ]
+  }
+ ],
+ "find": [
+  {
+   "id": "dz/3ap/science/t1-food",
+   "found": true
+  },
+  {
+   "id": "dz/3ap/science/nope",
+   "found": false
+  }
+ ]
+}

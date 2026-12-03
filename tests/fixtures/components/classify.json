@@ -1,0 +1,14 @@
+{
+  "name": "classify", "version": 1,
+  "aliases": ["classify_table", "sort_game", "sorting"],
+  "answer": "selected",
+  "marking": "auto",
+  "verb": { "ar": "أُصَنِّفُ", "fr": "je classe", "en": "I sort" },
+  "schema": { "type": "object", "required": ["groups"], "properties": {
+      "prompt": { "type": "string" },
+      "groups": { "type": "object", "minProperties": 2,
+                  "additionalProperties": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 } },
+      "show":   { "type": "integer", "minimum": 2, "default": 6 } } },
+  "card": "classify: the child puts cards into groups. groups = {group name: [members]} (2+ groups, 1+ member each). show = cards drawn each time (default 6). Example: {\"id\":\"a1\",\"skill\":\"S1\",\"type\":\"classify\",\"groups\":{\"شخصيّ\":[\"عيد ميلادي\"],\"وطنيّ\":[\"أوّل نوفمبر\"]}}. Mistakes: groups as a list; one group only.",
+  "example": { "id": "x1", "skill": "S1", "type": "classify", "groups": { "شخصيّ": ["عيد ميلادي", "يوم دخولي المدرسة"], "وطنيّ": ["أوّل نوفمبر", "5 جويلية"] } }
+}

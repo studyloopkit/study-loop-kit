@@ -1,0 +1,21 @@
+{
+ "about": "the card example, Arabic, right to left, 4 of 5 steps, number boxes",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "q1",
+  "skill": "S2",
+  "type": "sequence",
+  "prompt": "أُرَتِّبُ مَراحِلَ يَوْمي مِنَ الصَّباحِ إِلى المَساء",
+  "steps": [
+   "أَسْتَيْقِظُ",
+   "أَتَناوَلُ الفَطور",
+   "أَذْهَبُ إِلى المَدْرَسَة",
+   "أَتَناوَلُ العَشاء",
+   "أَنامُ"
+  ],
+  "show": 4
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "id": "k3#k7f2",
+ "skill": "S1",
+ "type": "compare",
+ "things": [
+  "الثَّدْيِيّات",
+  "الطُّيور"
+ ],
+ "rows": [
+  [
+   "الغِطاء",
+   "شَعْر",
+   "ريش"
+  ],
+  [
+   "التَّنَفُّس",
+   "بِالرِّئَتَيْن",
+   "بِالرِّئَتَيْنِ"
+  ]
+ ],
+ "show": 4,
+ "typed": false,
+ "table": [
+  {
+   "attr": "الغِطاء",
+   "cells": [
+    [
+     "شَعْر"
+    ],
+    [
+     "ريش"
+    ]
+   ]
+  }
+ ],
+ "tiles": [
+  "شَعْر",
+  "ريش"
+ ],
+ "drawn": true,
+ "response": "selected",
+ "problem": "row 2 («التَّنَفُّس») has the same answer in both columns: compare what differs",
+ "item": "k3"
+}

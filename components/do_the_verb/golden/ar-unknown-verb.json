@@ -1,0 +1,20 @@
+{
+ "about": "a verb the app does not know (أَرْسُمُ): the app refuses the item; the views still print it, the key says it needs fixing",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "refused": true,
+ "item": {
+  "id": "v7",
+  "skill": "S1",
+  "type": "do_the_verb",
+  "verb": "أَرْسُمُ",
+  "prompt": "أَرْسُمُ الأَحْداثَ الوَطَنِيَّة.",
+  "words": [
+   "عيدُ الاِسْتِقْلال",
+   "عيدُ ميلادي"
+  ],
+  "answer": "عيدُ الاِسْتِقْلال"
+ }
+}

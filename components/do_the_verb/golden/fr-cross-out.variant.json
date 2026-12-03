@@ -1,0 +1,39 @@
+{
+ "id": "v5#x1y2",
+ "skill": "S1",
+ "type": "do_the_verb",
+ "verb": "je barre",
+ "prompt": "Je barre l’intrus.",
+ "words": [
+  "le chat",
+  "le chien",
+  "la table",
+  "le lapin"
+ ],
+ "answer": "la table",
+ "action": "cross_out",
+ "drawn": true,
+ "mode": "pick",
+ "kind": "inline",
+ "list": true,
+ "tokens": [
+  {
+   "t": "le chat",
+   "target": false
+  },
+  {
+   "t": "le lapin",
+   "target": false
+  },
+  {
+   "t": "le chien",
+   "target": false
+  },
+  {
+   "t": "la table",
+   "target": true
+  }
+ ],
+ "response": "selected",
+ "item": "v5"
+}

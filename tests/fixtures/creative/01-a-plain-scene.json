@@ -1,0 +1,10 @@
+{
+ "about": "a plain scene passes",
+ "custom": {
+  "js": "function scene(t, el, api) {\n  var p = api.ease(api.phase(t, 0, 0.8));\n  return '<div style=\"font-size:40px;opacity:' + (p >= 1 ? 1 : p) + '\">' + api.esc('الزَّمان') + '</div>';\n}\n"
+ },
+ "expect": {
+  "ok": true,
+  "codes": []
+ }
+}

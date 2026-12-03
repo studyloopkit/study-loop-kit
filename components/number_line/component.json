@@ -1,0 +1,21 @@
+{
+  "name": "number_line",
+  "version": 1,
+  "aliases": ["numberline", "number_strip", "droite_graduee", "graduated_line", "compare_numbers", "comparison"],
+  "answer": "action",
+  "marking": "auto",
+  "verb": { "ar": "أَسْتَعْمِلُ الشَّريطَ العَدَدِيّ", "fr": "j’utilise la droite graduée", "en": "I use the number line" },
+  "schema": {
+    "type": "object",
+    "properties": {
+      "min": { "type": "integer", "minimum": 0, "maximum": 100000, "default": 0 },
+      "max": { "type": "integer", "minimum": 1, "maximum": 100000, "default": 100 },
+      "step": { "type": "integer", "minimum": 1, "maximum": 10000, "default": 10 },
+      "task": { "type": "string", "enum": ["read", "place", "compare", "add", "sub", "mix"], "default": "mix" },
+      "n": { "type": "integer", "minimum": 1, "maximum": 6, "default": 3 },
+      "prompt": { "type": "string", "minLength": 1, "maxLength": 160 }
+    }
+  },
+  "card": "A number line made by the app: write only its range and step.\nThe app draws new numbers each time and computes every answer: never write numbers, questions or answers.\nmin, max, step: ticks from min to max every step; (max − min) ÷ step must be a whole number from 4 to 20.\n  Good: 0-100 step 10, 300-400 step 10, 0-1000 step 100, 0-20 step 1. The app labels the ends and a few ticks.\ntask: read = write the numbers the arrows show · place = put numbers on the line · compare = <, = or > between\n  two numbers of the range · add / sub = where a jump lands (340 + 30, 380 − 50): adding on the line, as the book does ·\n  mix = read, place or compare. n: how many numbers, pairs or jumps (1-6).",
+  "example": {"id": "l1", "skill": "S2", "type": "number_line", "min": 300, "max": 400, "step": 10, "task": "read", "n": 3, "prompt": "أَكْتُبُ الأَعْدادَ النّاقِصَة."}
+}

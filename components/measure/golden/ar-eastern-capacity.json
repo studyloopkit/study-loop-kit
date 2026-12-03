@@ -1,0 +1,16 @@
+{
+ "about": "the jug and L/cL, Eastern digits",
+ "seed": "e5c4",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "eastern",
+ "item": {
+  "id": "u3",
+  "skill": "S2",
+  "type": "measure",
+  "quantity": "capacity",
+  "task": "mix",
+  "level": 2,
+  "n": 2
+ }
+}

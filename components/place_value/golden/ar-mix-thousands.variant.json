@@ -1,0 +1,43 @@
+{
+ "id": "v2#0000",
+ "skill": "S1",
+ "type": "place_value",
+ "min": 1000,
+ "max": 9999,
+ "task": "mix",
+ "n": 3,
+ "places": 4,
+ "qs": [
+  {
+   "x": 7525,
+   "task": "number",
+   "digits": [
+    5,
+    2,
+    5,
+    7
+   ]
+  },
+  {
+   "x": 8220,
+   "task": "table",
+   "digits": [
+    0,
+    2,
+    2,
+    8
+   ]
+  },
+  {
+   "x": 4237,
+   "task": "table",
+   "digits": [
+    7,
+    3,
+    2,
+    4
+   ]
+  }
+ ],
+ "item": "v2"
+}

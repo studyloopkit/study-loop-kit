@@ -1,0 +1,12 @@
+{
+ "about": "function scene inside a block is not top level",
+ "custom": {
+  "js": "if (true) { function scene(t, el) { return ''; } }"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "no_scene"
+  ]
+ }
+}

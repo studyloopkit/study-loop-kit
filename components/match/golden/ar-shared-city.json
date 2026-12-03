@@ -1,0 +1,21 @@
+{
+ "about": "two pairs share a text (two monuments in Algiers): the later pair can be drawn too, never with the other one (bug fixed in review: it was never drawn)",
+ "seed": "k2x9",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "m4",
+  "skill": "S2",
+  "type": "match",
+  "prompt": "أَرْبِطُ كُلَّ مَعْلَمٍ بِمَدينَتِه",
+  "pairs": [
+   ["مَقامُ الشَّهيد", "الجَزائِرُ العاصِمَة"],
+   ["الجُسورُ المُعَلَّقَة", "قَسَنْطينَة"],
+   ["قَلْعَةُ سانتا كْروز", "وَهْران"],
+   ["حَديقَةُ التَّجارِب", "الجَزائِرُ العاصِمَة"]
+  ],
+  "columns": ["المَعْلَم", "المَدينَة"],
+  "show": 3
+ }
+}

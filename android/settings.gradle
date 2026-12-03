@@ -1,0 +1,6 @@
+// Study Loop Kit — the Android app (maintainers only). Build it with `python3 slk.py apk` (docs/ANDROID.md).
+include ':app'
+// Capacitor's Android library: android/node_modules/@capacitor/android (git-ignored), put there by `npm install` in
+// android/ or copied by `python3 slk.py apk --capacitor <a node_modules folder>`
+include ':capacitor-android'
+project(':capacitor-android').projectDir = new File('./node_modules/@capacitor/android/capacitor')

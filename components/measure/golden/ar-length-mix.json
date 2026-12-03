@@ -1,0 +1,16 @@
+{
+ "about": "ruler and m/cm/mm conversions, Arabic units (م، سم، مم)",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "u1",
+  "skill": "S2",
+  "type": "measure",
+  "quantity": "length",
+  "task": "mix",
+  "level": 1,
+  "n": 3
+ }
+}

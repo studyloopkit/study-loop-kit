@@ -1,0 +1,24 @@
+{
+ "about": "colour, given as the sheet's imperative (لَوِّنْ): the views print «لَوِّنْ» = أُلَوِّنُ, and the key colours the right words",
+ "seed": "c0l1",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "v9",
+  "skill": "S1",
+  "type": "do_the_verb",
+  "verb": "لَوِّنْ",
+  "prompt": "لَوِّنِ الأَسْماء.",
+  "words": [
+   "مَدْرَسَة",
+   "كَتَبَ",
+   "قَلَم",
+   "ذَهَبَ"
+  ],
+  "answer": [
+   "مَدْرَسَة",
+   "قَلَم"
+  ]
+ }
+}

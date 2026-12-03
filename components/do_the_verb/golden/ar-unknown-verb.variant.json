@@ -1,0 +1,16 @@
+{
+ "id": "v7#k7f2",
+ "skill": "S1",
+ "type": "do_the_verb",
+ "verb": "أَرْسُمُ",
+ "prompt": "أَرْسُمُ الأَحْداثَ الوَطَنِيَّة.",
+ "words": [
+  "عيدُ الاِسْتِقْلال",
+  "عيدُ ميلادي"
+ ],
+ "answer": "عيدُ الاِسْتِقْلال",
+ "action": null,
+ "drawn": true,
+ "problem": "the verb \"أَرْسُمُ\" is not one the app knows: write one of the teacher's verbs on the card (أُحيطُ, ضَعْ خَطًّا تَحْتَ, أَشْطُبُ, لَوِّنْ, اِسْتَخْرِجْ, صِلْ, رَقِّمْ…) or circle, underline, cross_out, colour, extract, connect, number",
+ "item": "v7"
+}

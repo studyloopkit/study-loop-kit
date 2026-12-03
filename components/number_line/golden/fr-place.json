@@ -1,0 +1,17 @@
+{
+ "about": "placer des nombres sur 0-1000 de 100 en 100",
+ "seed": "0000",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "l2",
+  "skill": "S2",
+  "type": "number_line",
+  "min": 0,
+  "max": 1000,
+  "step": 100,
+  "task": "place",
+  "n": 3
+ }
+}

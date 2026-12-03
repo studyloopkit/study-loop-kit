@@ -1,0 +1,12 @@
+{
+ "about": "regular expressions are refused (native code no guard stops); templates with objects and divisions still tokenize",
+ "custom": {
+  "js": "function scene(t, el) {\n  var q = /\"[}]/g, a = 6 / 2 / 3, s = `x ${ {a: 1}.a } y ${ `in ${t}` }`;\n  // fetch in a comment is fine\n  return s.replace(q, '') + a;\n}"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "forbidden"
+  ]
+ }
+}

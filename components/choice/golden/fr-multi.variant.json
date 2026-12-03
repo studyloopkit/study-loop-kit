@@ -1,0 +1,34 @@
+{
+ "id": "n2#x9q1",
+ "skill": "S1",
+ "type": "choice",
+ "question": "Quels mots sont des verbes ?",
+ "show": 4,
+ "shuffle": true,
+ "options": [
+  {
+   "text": "maison",
+   "right": false
+  },
+  {
+   "text": "courir",
+   "right": true
+  },
+  {
+   "text": "manger",
+   "right": true
+  },
+  {
+   "text": "lire",
+   "right": true
+  }
+ ],
+ "answer": [
+  "manger",
+  "courir",
+  "lire"
+ ],
+ "multi": true,
+ "drawn": true,
+ "item": "n2"
+}

@@ -1,0 +1,32 @@
+{
+ "about": "the card example, Arabic, right to left, 3 pairs with column titles",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "m1",
+  "skill": "S2",
+  "type": "match",
+  "prompt": "أَرْبِطُ كُلَّ حَدَثٍ بِتاريخِه",
+  "pairs": [
+   [
+    "اِنْدِلاعُ الثَّوْرَة",
+    "1 نوفَمْبَر 1954"
+   ],
+   [
+    "عيدُ الاِسْتِقْلال",
+    "5 جويلية 1962"
+   ],
+   [
+    "عيدُ العُمّال",
+    "1 ماي"
+   ]
+  ],
+  "columns": [
+   "الحَدَث",
+   "التّاريخ"
+  ],
+  "show": 3
+ }
+}

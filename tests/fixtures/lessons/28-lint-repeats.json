@@ -1,0 +1,357 @@
+{
+ "name": "28-lint-repeats",
+ "about": "lint (a): an item whose text repeats another's, once vowel marks and punctuation are gone (equal, or near: one edit in ten letters and the same numbers); stems against every text, two members never (r13 repeats a statement of r12: not warned); whole-item copies; prompts and rejected items are not compared",
+ "registry": {
+  "gap": {
+   "name": "gap",
+   "schema": {
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "prompt": {
+      "type": "string"
+     }
+    }
+   },
+   "checks": [
+    {
+     "rule": "has_blank",
+     "field": "text"
+    }
+   ]
+  },
+  "pick": {
+   "name": "pick",
+   "schema": {
+    "type": "object",
+    "required": [
+     "question",
+     "options",
+     "answer"
+    ],
+    "properties": {
+     "question": {
+      "type": "string"
+     },
+     "options": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+       "type": "string"
+      }
+     },
+     "answer": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "tf": {
+   "name": "tf",
+   "schema": {
+    "type": "object",
+    "required": [
+     "true",
+     "false"
+    ],
+    "properties": {
+     "true": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "false": {
+      "type": "array",
+      "items": {
+       "type": [
+        "string",
+        "array"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "sort": {
+   "name": "sort",
+   "schema": {
+    "type": "object",
+    "required": [
+     "groups"
+    ],
+    "properties": {
+     "prompt": {
+      "type": "string"
+     },
+     "groups": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "xx/1/test/lint",
+  "version": "1.0.0",
+  "title": "lint",
+  "lang": "ar",
+  "skills": [
+   {
+    "id": "S1",
+    "name": "مَهارَة"
+   }
+  ],
+  "items": [
+   {
+    "id": "r1",
+    "skill": "S1",
+    "type": "pick",
+    "question": "متى اندلعت الثورة التحريرية الكبرى؟",
+    "options": [
+     "1954",
+     "1962"
+    ],
+    "answer": "1954"
+   },
+   {
+    "id": "r2",
+    "skill": "S1",
+    "type": "gap",
+    "text": "اِنْدَلَعَتِ الثَّوْرَةُ التَّحْريرِيَّةُ الكُبْرى في {1954}."
+   },
+   {
+    "id": "r3",
+    "skill": "S1",
+    "type": "pick",
+    "question": "مَتى اِنْدَلَعَتِ الثَّوْرَةُ التَّحْريرِيَّةُ الكُبْرى؟",
+    "options": [
+     "1954",
+     "1945"
+    ],
+    "answer": "1954"
+   },
+   {
+    "id": "r4",
+    "skill": "S1",
+    "type": "tf",
+    "true": [
+     "الزَّمانُ يَمْتَدُّ مِنَ الماضي إِلى الحاضِر."
+    ],
+    "false": [
+     [
+      "الزَّمانُ وَقْتٌ قَصيرٌ جِدًّا كَالسّاعَة.",
+      "الزَّمَنُ وَقْتٌ قَصيرٌ كَالسّاعَة."
+     ]
+    ]
+   },
+   {
+    "id": "r5",
+    "skill": "S1",
+    "type": "gap",
+    "text": "الزَّمانُ يَمْتَدُّ مِنَ {الماضي|ماضٍ} إِلى {الحاضِر}."
+   },
+   {
+    "id": "r6",
+    "skill": "S1",
+    "type": "pick",
+    "question": "الزَّمانُ يَمْتَدُّ مِنَ الماضي حَتّى الحاضِر.",
+    "options": [
+     "صَحيح",
+     "خَطَأ"
+    ],
+    "answer": "صَحيح"
+   },
+   {
+    "id": "r7",
+    "skill": "S1",
+    "type": "pick",
+    "question": "هَلْ سَنَةُ 1945 أَقْدَمُ مِنْ سَنَةِ 1962؟",
+    "options": [
+     "نَعَم",
+     "لا"
+    ],
+    "answer": "نَعَم"
+   },
+   {
+    "id": "r8",
+    "skill": "S1",
+    "type": "pick",
+    "question": "هَلْ سَنَةُ 1954 أَقْدَمُ مِنْ سَنَةِ 1962؟",
+    "options": [
+     "نَعَم",
+     "لا"
+    ],
+    "answer": "نَعَم"
+   },
+   {
+    "id": "r9",
+    "skill": "S1",
+    "type": "sort",
+    "prompt": "أُصَنِّفُ الأَحْداثَ حَسَبَ نَوْعِها في الجَدْوَل",
+    "groups": {
+     "وَطَنِيّ": [
+      "عيدُ الاِسْتِقْلال",
+      "يَوْمُ الشَّهيد"
+     ],
+     "دينِيّ": [
+      "عيدُ الفِطْر",
+      "عيدُ الأَضْحى"
+     ]
+    }
+   },
+   {
+    "id": "r10",
+    "skill": "S1",
+    "type": "sort",
+    "prompt": "أُصَنِّفُ الأَحْداثَ حَسَبَ نَوْعِها في الجَدْوَل",
+    "groups": {
+     "وَطَنِيّ": [
+      "عيدُ الاِسْتِقْلال",
+      "يَوْمُ الطّالِب"
+     ],
+     "شَخْصِيّ": [
+      "يَوْمُ مَوْلِدي",
+      "نَجاحي في القِسْم"
+     ]
+    }
+   },
+   {
+    "id": "r11",
+    "skill": "S1",
+    "type": "sort",
+    "groups": {
+     "الماضي": [
+      "دَخَلْتُ المَدْرَسَةَ لِأَوَّلِ مَرَّةٍ أَمْسِ",
+      "كانَ بَيْتُنا قَديمًا"
+     ],
+     "الحاضِر": [
+      "أَكْتُبُ دُروسي الآن",
+      "أَلْعَبُ الآنَ"
+     ]
+    }
+   },
+   {
+    "id": "r12",
+    "skill": "S1",
+    "type": "tf",
+    "true": [
+     "دَخَلْتُ المَدْرَسَةَ لِأَوَّلِ مَرَّةٍ أَمْسِ"
+    ],
+    "false": [
+     "أَمْسِ كَلِمَةٌ تَدُلُّ عَلى الحاضِر"
+    ]
+   },
+   {
+    "id": "r13",
+    "skill": "S1",
+    "type": "tf",
+    "true": [
+     "دَخَلْتُ المَدْرَسَةَ لِأَوَّلِ مَرَّةٍ أَمْسِ",
+     "اليَوْمَ أَدْرُسُ في السَّنَةِ الثّالِثَة"
+    ],
+    "false": [
+     "كانَ تَدُلُّ عَلى الحاضِرِ دائِمًا"
+    ]
+   },
+   {
+    "id": "r14",
+    "skill": "S1",
+    "type": "gap",
+    "prompt": "أُكْمِلُ بِالكَلِمَةِ المُناسِبَةِ مِنَ القائِمَة",
+    "text": "أَسْأَلُ عَنِ المَكانِ بِـ {أَيْنَ}."
+   },
+   {
+    "id": "r15",
+    "skill": "S1",
+    "type": "sort",
+    "prompt": "أُرَتِّبُ",
+    "groups": {
+     "وَطَنِيّ": [
+      "عيدُ الاِسْتِقْلال",
+      "يَوْمُ الشَّهيد"
+     ],
+     "دينِيّ": [
+      "عيدُ الفِطْر",
+      "عيدُ الأَضْحى"
+     ]
+    }
+   },
+   {
+    "id": "r16",
+    "skill": "S1",
+    "type": "pick",
+    "question": "متى اندلعت الثورة التحريرية الكبرى؟",
+    "options": [
+     "1954"
+    ],
+    "answer": 1954
+   },
+   {
+    "id": "r17",
+    "skill": "S1",
+    "type": "gap",
+    "prompt": "أُكْمِلُ بِالكَلِمَةِ المُناسِبَةِ مِنَ القائِمَة",
+    "text": "أَسْأَلُ عَنِ الزَّمانِ بِـ {مَتى}."
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "r1",
+   "r2",
+   "r3",
+   "r4",
+   "r5",
+   "r6",
+   "r7",
+   "r8",
+   "r9",
+   "r10",
+   "r11",
+   "r12",
+   "r13",
+   "r14",
+   "r15",
+   "r17"
+  ],
+  "rejected": [
+   "r16"
+  ],
+  "rejected_errors": [
+   [
+    [
+     "minItems",
+     "items[15].options"
+    ],
+    [
+     "type",
+     "items[15].answer"
+    ]
+   ]
+  ],
+  "repairs": [],
+  "errors": [],
+  "warnings": [
+   "items[2].question",
+   "items[4].text",
+   "items[5].question",
+   "items[14]"
+  ],
+  "items": {}
+ }
+}

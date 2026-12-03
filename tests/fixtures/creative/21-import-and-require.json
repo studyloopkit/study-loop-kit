@@ -1,0 +1,12 @@
+{
+ "about": "import and require",
+ "custom": {
+  "js": "import x from 'y';\nfunction scene(t, el) { return require('z'); }"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "forbidden"
+  ]
+ }
+}

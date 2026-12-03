@@ -1,0 +1,14 @@
+{
+  "name": "choice", "version": 1,
+  "aliases": ["mcq", "multiple_choice", "qcm", "quiz"],
+  "answer": "selected",
+  "marking": "auto",
+  "verb": { "ar": "أَخْتارُ", "fr": "je choisis", "en": "I choose" },
+  "schema": { "type": "object", "required": ["question", "options", "answer"], "properties": {
+      "question": { "type": "string", "minLength": 1 },
+      "options":  { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 2, "maxItems": 6 },
+      "answer":   { "oneOf": [ { "type": "integer", "minimum": 0 }, { "type": "string", "minLength": 1 } ] },
+      "shuffle":  { "type": "boolean", "default": true } } },
+  "card": "choice: one question, 2-6 options, one right answer (its index from 0, or its exact text). Example: {\"id\":\"b1\",\"skill\":\"S2\",\"type\":\"choice\",\"question\":\"متى اندلعت الثورة؟\",\"options\":[\"1954\",\"1962\"],\"answer\":0}. Mistakes: answer as a letter; more than 6 options.",
+  "example": { "id": "x2", "skill": "S2", "type": "choice", "question": "متى اندلعت الثورة؟", "options": ["1954", "1962"], "answer": 0 }
+}

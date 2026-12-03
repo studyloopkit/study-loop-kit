@@ -1,0 +1,26 @@
+{
+ "about": "circle (the teacher's verb أُحيطُ) on an inline word list: two words to ring among five; the key rings them",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "v1",
+  "skill": "S1",
+  "type": "do_the_verb",
+  "verb": "أُحيطُ",
+  "prompt": "أُحيطُ الأَحْداثَ الوَطَنِيَّة.",
+  "words": [
+   "عيدُ الاِسْتِقْلال",
+   "عيدُ ميلادي",
+   "1 نوفَمْبَر",
+   "دُخولي المَدْرَسَة",
+   "يَوْمُ الشَّهيد"
+  ],
+  "answer": [
+   "عيدُ الاِسْتِقْلال",
+   "1 نوفَمْبَر",
+   "يَوْمُ الشَّهيد"
+  ]
+ }
+}

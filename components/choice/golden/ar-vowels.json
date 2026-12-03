@@ -1,0 +1,16 @@
+{
+ "about": "Arabic grammar: options that differ only by vowel marks (كَتَبَ / كُتِبَ) and ى / ي stay different options, and the answer is the one written exactly (bug: they were merged and the wrong one became the answer)",
+ "seed": "v0w1",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "g1",
+  "skill": "S1",
+  "type": "choice",
+  "question": "أَيُّ فِعْلٍ مَبْنِيٌّ لِلْمَجْهول؟",
+  "options": ["كَتَبَ", "كُتِبَ", "يَكْتُبُ", "عَلى", "عَلي"],
+  "answer": "كُتِبَ",
+  "show": 5
+ }
+}

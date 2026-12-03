@@ -1,0 +1,27 @@
+{
+ "id": "g2#v0w1",
+ "skill": "S1",
+ "type": "choice",
+ "question": "أَيُّ فِعْلٍ مَبْنِيٌّ لِلْمَجْهول؟",
+ "show": 4,
+ "shuffle": true,
+ "options": [
+  {
+   "text": "كَتَبَ",
+   "right": false
+  },
+  {
+   "text": "يَكْتُبُ",
+   "right": false
+  },
+  {
+   "text": "كُتِبَ",
+   "right": false
+  }
+ ],
+ "answer": [],
+ "multi": false,
+ "drawn": true,
+ "problem": "the answer \"كتب\" fits several options: copy it exactly, with its vowel marks",
+ "item": "g2"
+}

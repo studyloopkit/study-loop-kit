@@ -1,0 +1,1 @@
+{"app": "slk", "ok": false, "api": null, "about": "Static answer. `python3 slk.py serve` answers this path with ok: true and the address of its lesson and results API."}

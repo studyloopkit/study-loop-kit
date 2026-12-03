@@ -1,0 +1,17 @@
+{
+ "about": "the book's subtraction by compensation (الطَّرْحُ بِالإِضافَة): boxes above the top digits for the 10 added, boxes under the bottom number for the 1 added; the key fills both",
+ "seed": "cmp1",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "k6",
+  "skill": "S1",
+  "type": "column_arithmetic",
+  "op": "sub",
+  "digits": 3,
+  "borrow": true,
+  "method": "compensation",
+  "n": 2
+ }
+}

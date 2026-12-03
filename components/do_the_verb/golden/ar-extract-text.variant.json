@@ -1,0 +1,56 @@
+{
+ "id": "v10#x7r2",
+ "skill": "S1",
+ "type": "do_the_verb",
+ "verb": "اِسْتَخْرِجْ",
+ "prompt": "اِسْتَخْرِجْ مِنَ الجُمْلَةِ الأَفْعال.",
+ "text": "{قَرَأَ} التِّلْميذُ الدَّرْسَ ثُمَّ {كَتَبَ} الواجِبَ.",
+ "action": "extract",
+ "drawn": true,
+ "mode": "pick",
+ "kind": "inline",
+ "list": false,
+ "tokens": [
+  {
+   "t": "قَرَأَ",
+   "target": true
+  },
+  {
+   "gap": " "
+  },
+  {
+   "t": "التِّلْميذُ",
+   "target": false
+  },
+  {
+   "gap": " "
+  },
+  {
+   "t": "الدَّرْسَ",
+   "target": false
+  },
+  {
+   "gap": " "
+  },
+  {
+   "t": "ثُمَّ",
+   "target": false
+  },
+  {
+   "gap": " "
+  },
+  {
+   "t": "كَتَبَ",
+   "target": true
+  },
+  {
+   "gap": " "
+  },
+  {
+   "t": "الواجِبَ.",
+   "target": false
+  }
+ ],
+ "response": "action",
+ "item": "v10"
+}

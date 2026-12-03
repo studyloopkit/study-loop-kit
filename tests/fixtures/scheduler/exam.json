@@ -1,0 +1,52 @@
+{
+  "about": "Exam date compression (rule 4) through SLK.evidence.status, and local days. Notation: see first.json. In all cases S1 became secure on 12-05 (cloze), was checked on 12-06 (classify) and 12-09 (choice): without an exam its next check is 12-16 00:00Z.",
+  "cases": [
+    {
+      "name": "no exam date: S1 waits until 12-16, a new skill is introduced",
+      "why": "Nothing due; one new skill (S2: b3).",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-05T10:00:00Z", "S1", "a3", "cloze", 1, "none"], ["2026-12-06T10:00:00Z", "S1", "a2", "classify", 1, "none"],
+        ["2026-12-09T12:00:00Z", "S1", "a1", "choice", 1, "none"]],
+      "expect": {"items": ["u1 b3 new new"], "reasons": ["new_skill"], "next_check": "2026-12-16T00:00:00Z"}
+    },
+    {
+      "name": "the last two days before the exam re-check everything, also the skills never checked",
+      "why": "Exam 12-12: the check of 12-09 would set 12-16, capped to max(12-10 00:00Z, day after the check) = 12-10 00:00Z, so S1 is due now. Check avoids choice (last format): a3 cloze (weight 3, played 12-05) over a2 classify (2). Today (12-10) is in the last two days: S2, S3, S4 were never checked and are on the exam, so each gets one check item (not only one new skill): b3 cloze (3), c1 sequence (2), d1 choice (first in lesson order). 4 items -> 5 minutes.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60}, "profile": {"exam_date": "2026-12-12"},
+      "events": [["2026-12-05T10:00:00Z", "S1", "a3", "cloze", 1, "none"], ["2026-12-06T10:00:00Z", "S1", "a2", "classify", 1, "none"],
+        ["2026-12-09T12:00:00Z", "S1", "a1", "choice", 1, "none"]],
+      "expect": {"items": ["u1 a3 check due", "u1 b3 new new", "u1 c1 new new", "u1 d1 new new"], "reasons": ["exam_last_days", "due", "new_skill"], "minutes": 5, "next_check": null}
+    },
+    {
+      "name": "a first check cut short at midnight: in the last two days the skills it never reached come back, also with More",
+      "why": "Review finding. Exam 12-20, today 12-18 (last two days). On 12-17 only S1 was answered (a3 cloze right alone: secure 12-17, next check 12-18 00:00Z, so due). S2, S3, S4 were never reached. Before the fix only S1 came back until the exam day. Now: the due check rotates away from cloze (last format): a2 classify (2); then b3, c1, d1, one check each.",
+      "lessons": ["u1"], "now": "2026-12-18T17:00:00Z", "opts": {"tzOffsetMinutes": 60, "extra": true}, "profile": {"exam_date": "2026-12-20"},
+      "events": [["2026-12-17T17:00:00Z", "S1", "a3", "cloze", 1, "none"]],
+      "expect": {"items": ["u1 a2 check due", "u1 b3 new new", "u1 c1 new new", "u1 d1 new new"], "reasons": ["exam_last_days", "due", "new_skill"]}
+    },
+    {
+      "name": "an exam in 10 days: exam_soon, the normal interval still fits",
+      "why": "Exam 12-20: cap 12-18, 12-16 is before it, so not due. One new skill.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60}, "profile": {"exam_date": "2026-12-20"},
+      "events": [["2026-12-05T10:00:00Z", "S1", "a3", "cloze", 1, "none"], ["2026-12-06T10:00:00Z", "S1", "a2", "classify", 1, "none"],
+        ["2026-12-09T12:00:00Z", "S1", "a1", "choice", 1, "none"]],
+      "expect": {"items": ["u1 b3 new new"], "reasons": ["exam_soon", "new_skill"], "next_check": "2026-12-16T00:00:00Z"}
+    },
+    {
+      "name": "an exam in the past changes nothing",
+      "why": "Exam 12-01: every base is after the exam day, normal intervals.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60}, "profile": {"exam_date": "2026-12-01"},
+      "events": [["2026-12-05T10:00:00Z", "S1", "a3", "cloze", 1, "none"], ["2026-12-06T10:00:00Z", "S1", "a2", "classify", 1, "none"],
+        ["2026-12-09T12:00:00Z", "S1", "a1", "choice", 1, "none"]],
+      "expect": {"items": ["u1 b3 new new"], "reasons": ["new_skill"], "next_check": "2026-12-16T00:00:00Z"}
+    },
+    {
+      "name": "on the exam day itself: neither last days nor soon",
+      "why": "Exam 12-10 = today: not before the exam day any more. The 12-09 check was capped to 12-10 00:00Z (base before the exam day), so S1 is due; a new skill is allowed again.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60}, "profile": {"exam_date": "2026-12-10"},
+      "events": [["2026-12-05T10:00:00Z", "S1", "a3", "cloze", 1, "none"], ["2026-12-06T10:00:00Z", "S1", "a2", "classify", 1, "none"],
+        ["2026-12-09T12:00:00Z", "S1", "a1", "choice", 1, "none"]],
+      "expect": {"items": ["u1 a3 check due", "u1 b3 new new"], "reasons": ["due", "new_skill"]}
+    }
+  ]
+}

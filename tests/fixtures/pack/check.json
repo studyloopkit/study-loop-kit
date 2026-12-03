@@ -1,0 +1,859 @@
+{
+ "about": "slk pack check (plan section 8, H2): the lesson loads, no child data, assets named and present, sizes, audio, the second person. Registry: tests/fixtures/components. expect lists [code, path].",
+ "cases": [
+  {
+   "id": "H2",
+   "name": "a clean lesson",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday."
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "Which word is past?",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ]
+   },
+   "assets": [],
+   "expect": {
+    "ok": true,
+    "errors": [],
+    "warnings": []
+   }
+  },
+  {
+   "id": "H2",
+   "name": "child data keys are refused",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past",
+      "child_name": "x"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday."
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "Which word is past?",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ],
+    "events": []
+   },
+   "assets": [],
+   "expect": {
+    "ok": false,
+    "errors": [
+     [
+      "child_data",
+      "skills[0].child_name"
+     ],
+     [
+      "child_data",
+      "events"
+     ]
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "name": "a picture named but missing",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday.",
+      "media": {
+       "image": "assets/clock.png",
+       "alt": "a clock"
+      }
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "Which word is past?",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ]
+   },
+   "assets": [],
+   "expect": {
+    "ok": false,
+    "errors": [
+     [
+      "asset_missing",
+      "assets/clock.png"
+     ]
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "name": "a picture present",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday.",
+      "media": {
+       "image": "assets/clock.png",
+       "alt": "a clock"
+      }
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "Which word is past?",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ]
+   },
+   "assets": [
+    {
+     "path": "assets/clock.png",
+     "size": 2048
+    }
+   ],
+   "expect": {
+    "ok": true,
+    "errors": [],
+    "warnings": []
+   }
+  },
+  {
+   "name": "an extra file is only a warning",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday."
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "Which word is past?",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ]
+   },
+   "assets": [
+    {
+     "path": "assets/old.png",
+     "size": 10
+    }
+   ],
+   "expect": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+     [
+      "asset_unused",
+      "assets/old.png"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "a script among the assets is refused",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday."
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "Which word is past?",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ]
+   },
+   "assets": [
+    {
+     "path": "assets/x.js",
+     "size": 10
+    }
+   ],
+   "expect": {
+    "ok": false,
+    "errors": [
+     [
+      "asset_kind",
+      "assets/x.js"
+     ]
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "name": "audio over 5 MB: warning",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday."
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "Which word is past?",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ],
+    "assets": {
+     "assets/voice/a1.mp3": {
+      "license": "CC0"
+     }
+    }
+   },
+   "assets": [
+    {
+     "path": "assets/voice/a1.mp3",
+     "size": 6000000
+    }
+   ],
+   "expect": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+     [
+      "audio_big",
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "name": "audio left out without --with-audio",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday."
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "Which word is past?",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ],
+    "assets": {
+     "assets/voice/a1.mp3": {
+      "license": "CC0"
+     }
+    }
+   },
+   "assets": [
+    {
+     "path": "assets/voice/a1.mp3",
+     "size": 1000
+    }
+   ],
+   "opts": {
+    "withAudio": false
+   },
+   "expect": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+     [
+      "audio_left_out",
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "name": "a file over 16 MB",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday.",
+      "media": {
+       "image": "assets/clock.png",
+       "alt": "a clock"
+      }
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "Which word is past?",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ]
+   },
+   "assets": [
+    {
+     "path": "assets/clock.png",
+     "size": 17000000
+    }
+   ],
+   "expect": {
+    "ok": false,
+    "errors": [
+     [
+      "too_big",
+      "assets/clock.png"
+     ]
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "name": "an item the component refuses",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday."
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "Which word is past?",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     },
+     {
+      "id": "a3",
+      "skill": "S1",
+      "type": "choice",
+      "question": "?",
+      "options": [
+       "x"
+      ],
+      "answer": "y"
+     }
+    ]
+   },
+   "assets": [],
+   "expect": {
+    "ok": false,
+    "errors": [
+     [
+      "item",
+      "items.a3"
+     ]
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "name": "second person in English: warning",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday."
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "Which word do you know?",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ]
+   },
+   "assets": [],
+   "expect": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+     [
+      "second_person",
+      "items[1].question"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "second person in French: warning",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "fr",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday."
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "Quel mot connais-tu ?",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ]
+   },
+   "assets": [],
+   "expect": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+     [
+      "second_person",
+      "items[1].question"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "second person in Arabic (vowelled): warning",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "ar",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday."
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "أَيُّ كَلِمَةٍ تَعْرِفُها أَنْتَ؟",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ]
+   },
+   "assets": [],
+   "expect": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+     [
+      "second_person",
+      "items[1].question"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "first person in Arabic: no warning",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "ar",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday."
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "أَخْتارُ الكَلِمَةَ الصَّحيحَة",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ]
+   },
+   "assets": [],
+   "expect": {
+    "ok": true,
+    "errors": [],
+    "warnings": []
+   }
+  },
+  {
+   "name": "not a lesson",
+   "lesson": [
+    1,
+    2
+   ],
+   "assets": [],
+   "expect": {
+    "ok": false,
+    "errors": [
+     [
+      "not_a_lesson",
+      ""
+     ]
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "S8-D",
+   "name": "a creative film's scene code in an item is refused (lessons stay data only)",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday.",
+      "custom": {
+       "scene": "b6",
+       "js": "function scene(t, el, api) { return ''; }"
+      }
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "Which word is past?",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ]
+   },
+   "assets": [],
+   "expect": {
+    "ok": false,
+    "errors": [
+     [
+      "scene_code",
+      "items[0].custom"
+     ],
+     [
+      "scene_code",
+      "items[0].custom.js"
+     ]
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "S8-D",
+   "name": "a scene's code pasted into a text is refused (lessons stay data only)",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Test",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday."
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "choice",
+      "question": "Which word is past? function scene(t, el, api) { return ''; }",
+      "options": [
+       "was",
+       "is",
+       "will"
+      ],
+      "answer": "was"
+     }
+    ]
+   },
+   "assets": [],
+   "expect": {
+    "ok": false,
+    "errors": [
+     [
+      "scene_code",
+      "items[1].question"
+     ]
+    ],
+    "warnings": []
+   }
+  }
+ ]
+}

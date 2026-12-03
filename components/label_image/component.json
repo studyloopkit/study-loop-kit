@@ -1,0 +1,98 @@
+{
+  "name": "label_image",
+  "version": 1,
+  "aliases": [
+    "label",
+    "labels",
+    "labelling",
+    "labeling",
+    "label_diagram",
+    "diagram",
+    "name_parts",
+    "legende",
+    "légender",
+    "annoter"
+  ],
+  "answer": "selected",
+  "marking": "auto",
+  "verb": {
+    "ar": "أُسَمّي",
+    "fr": "je légende",
+    "en": "I label"
+  },
+  "schema": {
+    "type": "object",
+    "required": [
+      "image",
+      "labels"
+    ],
+    "properties": {
+      "image": {
+        "type": "string",
+        "minLength": 5,
+        "maxLength": 200
+      },
+      "alt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "labels": {
+        "type": "object",
+        "minProperties": 2,
+        "additionalProperties": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "show": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 8,
+        "default": 6
+      },
+      "bank": {
+        "type": "boolean",
+        "default": true
+      }
+    }
+  },
+  "card": "Label a picture: numbered spots on a picture; the child puts each name on its spot.\nimage: \"assets/<name>.png\" (or .jpg, .webp) next to the lesson file, 600-1200 px wide, landscape or square; never SVG (refused). Not \"media\".\nOnly a drawing you made, or a real photo with a licence and credit in the lesson's \"assets\" list. A missing file is refused by check; on a device without it the item is left out.\nalt: what the picture shows. labels: {\"name\":[x,y]}, 3-8 names (≤ 4 words) each once;\nx, y = % of the picture from its LEFT and TOP edge (0-100), also in Arabic; spots ≥ 8 apart (closer ones are refused).\nshow: names asked each time (the others print filled in). bank: false = no word box on paper (written from memory).",
+  "example": {
+    "id": "g1",
+    "skill": "S1",
+    "type": "label_image",
+    "image": "assets/plant.png",
+    "alt": "نَبْتَةٌ في التُّرْبَة",
+    "labels": {
+      "الزَّهْرَة": [
+        50,
+        14
+      ],
+      "الوَرَقَة": [
+        69,
+        46
+      ],
+      "السّاق": [
+        50,
+        64
+      ],
+      "الجُذور": [
+        50,
+        91
+      ]
+    },
+    "show": 3
+  }
+}

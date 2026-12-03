@@ -1,0 +1,10 @@
+{
+ "about": "member names that are only properties are fine (style.top, a.random)",
+ "custom": {
+  "js": "function scene(t, el) { el.style.top = '1px'; var r = api2.random; var o = {top: 1, parent: 2}; return o.top + r; }"
+ },
+ "expect": {
+  "ok": true,
+  "codes": []
+ }
+}

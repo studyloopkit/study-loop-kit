@@ -1,0 +1,39 @@
+{
+ "about": "an outline written for another lesson: an error, and its items are refused",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": {
+  "slk": "1",
+  "kind": " OUTLINE ",
+  "lesson": "dz/3ap/science/u1",
+  "id": "",
+  "title": 7,
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "title",
+    "items": []
+   },
+   {
+    "id": "b2",
+    "intent": "x",
+    "items": [
+     "s1"
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1"
+  ],
+  "rejected": [
+   "b2"
+  ],
+  "errors": [
+   "lesson"
+  ],
+  "warnings": 0
+ }
+}

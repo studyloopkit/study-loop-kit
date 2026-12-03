@@ -1,0 +1,17 @@
+{
+ "about": "compare pairs with < = >, Eastern digits, signs never mirrored",
+ "seed": "e5c4",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "eastern",
+ "item": {
+  "id": "l3",
+  "skill": "S2",
+  "type": "number_line",
+  "min": 0,
+  "max": 100,
+  "step": 10,
+  "task": "compare",
+  "n": 4
+ }
+}

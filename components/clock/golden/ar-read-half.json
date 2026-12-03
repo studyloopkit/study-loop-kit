@@ -1,0 +1,15 @@
+{
+ "about": "read clocks at the half-hour level, Arabic (3 سا 30 د)",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "h1",
+  "skill": "S2",
+  "type": "clock",
+  "level": "half",
+  "task": "read",
+  "n": 3
+ }
+}

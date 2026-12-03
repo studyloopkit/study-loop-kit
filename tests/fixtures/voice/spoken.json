@@ -1,0 +1,225 @@
+{
+ "about": "SLK.voice.spoken / slk_voice.spoken: the text sent to the speech service. Digits become words (Arabic: genitive after a preposition or a noun in idafa, construct and gender before a counted noun, a day before a month as an ordinal, م as the era or metres); nothing else changes.",
+ "cases": [
+  {
+   "lang": "ar",
+   "text": "اِنْدَلَعَتِ الثَّوْرَةُ لَيْلَةَ 1 نوفَمْبَر 1954.",
+   "spoken": "اِنْدَلَعَتِ الثَّوْرَةُ لَيْلَةَ أَوَّلِ نوفَمْبَر أَلْفٍ وَتِسْعِمِائَةٍ وَأَرْبَعَةٍ وَخَمْسِينَ."
+  },
+  {
+   "lang": "ar",
+   "text": "اِسْتَقَلَّتِ الجَزائِرُ يَوْمَ 5 جويلية 1962.",
+   "spoken": "اِسْتَقَلَّتِ الجَزائِرُ يَوْمَ الخَامِسِ مِنْ جويلية أَلْفٍ وَتِسْعِمِائَةٍ وَاثْنَيْنِ وَسِتِّينَ."
+  },
+  {
+   "lang": "ar",
+   "text": "الذِّكْرى الـ70 لِلاِسْتِقْلالِ",
+   "spoken": "الذِّكْرى السَّبْعُونَ لِلاِسْتِقْلالِ"
+  },
+  {
+   "lang": "ar",
+   "text": "الفَصْلُ الـ 3 مِنَ الكِتاب",
+   "spoken": "الفَصْلُ الثَّالِثُ مِنَ الكِتاب"
+  },
+  {
+   "lang": "ar",
+   "text": "سَنَةَ 1830م",
+   "spoken": "سَنَةَ أَلْفٍ وَثَمَانِمِائَةٍ وَثَلَاثِينَ لِلْمِيلَادِ"
+  },
+  {
+   "lang": "ar",
+   "text": "عام 622هـ",
+   "spoken": "عام سِتِّمِائَةٍ وَاثْنَيْنِ وَعِشْرِينَ لِلْهِجْرَةِ"
+  },
+  {
+   "lang": "ar",
+   "text": "عام1830 وَ 3,5 كلغ",
+   "spoken": "عام أَلْفٍ وَثَمَانِمِائَةٍ وَثَلَاثِينَ وَ ثَلَاثَةٍ فَاصِلَةٌ خَمْسَةٌ كلغ"
+  },
+  {
+   "lang": "ar",
+   "text": "١٨ فيفري ١٩٥٦",
+   "spoken": "الثَّامِنَ عَشَرَ مِنْ فيفري أَلْفٍ وَتِسْعِمِائَةٍ وَسِتَّةٍ وَخَمْسِينَ"
+  },
+  {
+   "lang": "ar",
+   "text": "مِنْ 1954 إلى 1962",
+   "spoken": "مِنْ أَلْفٍ وَتِسْعِمِائَةٍ وَأَرْبَعَةٍ وَخَمْسِينَ إلى أَلْفٍ وَتِسْعِمِائَةٍ وَاثْنَيْنِ وَسِتِّينَ"
+  },
+  {
+   "lang": "ar",
+   "text": "الصَّفْحَةُ 08",
+   "spoken": "الصَّفْحَةُ صِفْرٌ ثَمَانِيَةٌ"
+  },
+  {
+   "lang": "ar",
+   "text": "العَدَدُ 1234567",
+   "spoken": "العَدَدُ مِلْيُونٌ وَمِائَتَانِ وَأَرْبَعَةٌ وَثَلَاثُونَ أَلْفًا وَخَمْسُمِائَةٍ وَسَبْعَةٌ وَسِتُّونَ"
+  },
+  {
+   "lang": "ar",
+   "text": "لا رَقْمَ هُنا",
+   "spoken": "لا رَقْمَ هُنا"
+  },
+  {
+   "lang": "ar",
+   "text": "‫أَعُدُّ 0 ثُمَّ 10‬",
+   "spoken": "أَعُدُّ صِفْرٌ ثُمَّ عَشَرَةٌ"
+  },
+  {
+   "lang": "fr",
+   "text": "Le 1er novembre 1954, la 2e fois et la 1re page.",
+   "spoken": "Le premier novembre mille neuf cent cinquante-quatre, la deuxième fois et la première page."
+  },
+  {
+   "lang": "fr",
+   "text": "Il a 3,5 kg et 80 ans ; 200 000 habitants ; le 21e siècle ; 71 élèves.",
+   "spoken": "Il a trois virgule cinq kg et quatre-vingts ans ; deux cent mille habitants ; le vingt et unième siècle ; soixante et onze élèves."
+  },
+  {
+   "lang": "fr",
+   "text": "Le 3ème jour, 1 000 000 de mots",
+   "spoken": "Le troisième jour, un million de mots"
+  },
+  {
+   "lang": "fr",
+   "text": "Les nombres 80, 200, 201 et 1 500 ; 3 000 élèves",
+   "spoken": "Les nombres quatre-vingts, deux cents, deux cent un et mille cinq cents ; trois mille élèves"
+  },
+  {
+   "lang": "ar",
+   "text": "10 000 دينار وَ 9 999",
+   "spoken": "عَشَرَةُ آلَافٍ دينار وَ تِسْعَةُ آلَافٍ وَتِسْعُمِائَةٍ وَتِسْعَةٌ وَتِسْعُونَ"
+  },
+  {
+   "lang": "en",
+   "text": "In 1954 the 21st day, 1,250 people, 3.5 km.",
+   "spoken": "In nineteen fifty-four the twenty-first day, one thousand two hundred and fifty people, three point five km."
+  },
+  {
+   "lang": "en",
+   "text": "In 2005 and 2026 and 1905 and 1000 and 1900.",
+   "spoken": "In two thousand and five and twenty twenty-six and nineteen oh five and one thousand and nineteen hundred."
+  },
+  {
+   "lang": "en",
+   "text": "My 1st, 2nd, 3rd and 12th tries; call 007.",
+   "spoken": "My first, second, third and twelfth tries; call zero zero seven."
+  },
+  {
+   "lang": "en",
+   "text": "12345 is a number",
+   "spoken": "twelve thousand three hundred and forty-five is a number"
+  },
+  {
+   "lang": "es",
+   "text": "En 1954 hubo 3 casas",
+   "spoken": "En 1954 hubo 3 casas"
+  },
+  {
+   "lang": "ar",
+   "text": "اِنْدَلَعَتِ الثَّوْرَةُ في 1954",
+   "spoken": "اِنْدَلَعَتِ الثَّوْرَةُ في أَلْفٍ وَتِسْعِمِائَةٍ وَأَرْبَعَةٍ وَخَمْسِينَ"
+  },
+  {
+   "lang": "ar",
+   "text": "سَنَةِ 1962",
+   "spoken": "سَنَةِ أَلْفٍ وَتِسْعِمِائَةٍ وَاثْنَيْنِ وَسِتِّينَ"
+  },
+  {
+   "lang": "ar",
+   "text": "وَفي 5 جويلِيَة",
+   "spoken": "وَفي الخَامِسِ مِنْ جويلِيَة"
+  },
+  {
+   "lang": "ar",
+   "text": "بَيْنَ 6 أَشْهُرٍ وَ3 سَنَوات",
+   "spoken": "بَيْنَ سِتَّةِ أَشْهُرٍ وَثَلَاثِ سَنَوات"
+  },
+  {
+   "lang": "ar",
+   "text": "طول الحبل 3م",
+   "spoken": "طول الحبل ثَلَاثَةُ أَمْتَارٍ"
+  },
+  {
+   "lang": "ar",
+   "text": "سباق 100م",
+   "spoken": "سباق مِائَةُ مِتْرٍ"
+  },
+  {
+   "lang": "ar",
+   "text": "المسافة 25م.",
+   "spoken": "المسافة خَمْسَةٌ وَعِشْرُونَ مِتْرًا."
+  },
+  {
+   "lang": "ar",
+   "text": "1962 م",
+   "spoken": "أَلْفٌ وَتِسْعُمِائَةٍ وَاثْنَانِ وَسِتُّونَ لِلْمِيلَادِ"
+  },
+  {
+   "lang": "fr",
+   "text": "4 560",
+   "spoken": "quatre mille cinq cent soixante"
+  },
+  {
+   "lang": "ar",
+   "text": "12 300 دج",
+   "spoken": "اِثْنَا عَشَرَ أَلْفًا وَثَلَاثُمِائَةٍ دج"
+  },
+  {
+   "lang": "en",
+   "text": "1 000",
+   "spoken": "one thousand"
+  },
+  {
+   "lang": "ar",
+   "text": "الذكرى الـ1000",
+   "spoken": "الذكرى الأَلْفُ"
+  },
+  {
+   "lang": "ar",
+   "text": "-5",
+   "spoken": "سَالِبُ خَمْسَةٍ"
+  },
+  {
+   "lang": "fr",
+   "text": "1/2",
+   "spoken": "un demi"
+  },
+  {
+   "lang": "ar",
+   "text": "3/4",
+   "spoken": "ثَلَاثَةٌ عَلَى أَرْبَعَةٍ"
+  },
+  {
+   "lang": "ar",
+   "text": "2026-11-01",
+   "spoken": "أَلْفَانِ وَسِتَّةٌ وَعِشْرُونَ أَحَدَ عَشَرَ وَاحِدٌ"
+  },
+  {
+   "lang": "ar",
+   "text": "3 بنات",
+   "spoken": "ثَلَاثُ بنات"
+  },
+  {
+   "lang": "ar",
+   "text": "5 - 3 = 2",
+   "spoken": "خَمْسَةٌ - ثَلَاثَةٌ = اِثْنَانِ"
+  },
+  {
+   "lang": "ar",
+   "text": "الصفحات 8-9",
+   "spoken": "الصفحات ثَمَانِيَةٌ إِلَى تِسْعَةٍ"
+  },
+  {
+   "lang": "ar",
+   "text": "في 12 شهرًا",
+   "spoken": "في اِثْنَيْ عَشَرَ شهرًا"
+  },
+  {
+   "lang": "ar",
+   "text": "مِنْ 3 حيوانات",
+   "spoken": "مِنْ ثَلَاثَةِ حيوانات"
+  }
+ ]
+}

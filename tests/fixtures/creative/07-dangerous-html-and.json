@@ -1,0 +1,15 @@
+{
+ "about": "dangerous html and css parts",
+ "custom": {
+  "html": "<iframe></iframe><a href=\"javascript:x\">a</a>",
+  "css": "@import 'x.css'; .a{background:url(http://x/y.png)}",
+  "js": "function scene(t, el, api) {\n  var p = api.ease(api.phase(t, 0, 0.8));\n  return '<div style=\"font-size:40px;opacity:' + (p >= 1 ? 1 : p) + '\">' + api.esc('الزَّمان') + '</div>';\n}\n"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "markup",
+   "network"
+  ]
+ }
+}

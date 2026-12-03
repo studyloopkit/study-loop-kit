@@ -1,0 +1,8 @@
+{"slk":1,"kind":"lesson","id":"xx/film/gallery/fr","version":"1.0.0","title":"Les repères du temps","lang":"fr","dir":"ltr","digits":"western",
+ "license":"CC-BY-SA-4.0","authors":["Study Loop Kit"],"reviewed_by_teacher":false,
+ "skills":[{"id":"S1","name":"La frise du temps"}],
+ "items":[
+  {"id":"f1","skill":"S1","type":"fact","front":"Qu’est-ce qu’une époque ?","back":"Une époque est une longue période du passé, avec ses habitudes et ses grands événements."},
+  {"id":"s1","skill":"S1","type":"sequence","prompt":"Je range les événements du plus ancien au plus récent","steps":["Invention de l’imprimerie 1450","Révolution française 1789","Premier vol en avion 1903","Premiers pas sur la Lune 1969"],"timeline":true},
+  {"id":"c1","skill":"S1","type":"choice","question":"Où je place l’événement le plus ancien sur la frise ?","options":["À gauche","À droite"],"answer":"À gauche","show":2,"shuffle":false}
+ ]}

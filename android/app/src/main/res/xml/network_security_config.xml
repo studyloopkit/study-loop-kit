@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain http (no TLS) is needed for ONE thing: the same-Wi-Fi exchange with a laptop (`slk serve` with its Wi-Fi option, on
+     http://<private address>:<port>). Android cannot name private address ranges (192.168.0.0/16, 10.0.0.0/8,
+     172.16.0.0/12) here, so plain http is allowed in general and narrowed elsewhere:
+     - the app's own code fetches plain http only from a private address that the parent scanned or typed
+       (SLK.native.lanUrlOk); it loads no page, script or style from any other site;
+     - the services the app talks to are listed below as https only;
+     - only the system's certificate authorities are trusted (never one a user or another app added).
+     Risk: on a hostile Wi-Fi, the plain-http exchange can be read or changed by someone on the same network.
+     docs/ANDROID.md explains it. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">github.io</domain>
+        <domain includeSubdomains="true">githubusercontent.com</domain>
+        <domain includeSubdomains="true">googleapis.com</domain>
+    </domain-config>
+</network-security-config>

@@ -1,0 +1,28 @@
+{
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "about": "an unknown mode is dropped with a warning (the film is then not creative: its custom beats play their slides)",
+ "input": {
+  "slk": 1,
+  "kind": "outline",
+  "lesson": "dz/3ap/history/t1-d1",
+  "mode": "turbo",
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "x",
+    "items": [
+     "a7"
+    ],
+    "effect": "custom"
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1"
+  ],
+  "warnings": 1
+ }
+}

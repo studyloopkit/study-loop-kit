@@ -1,0 +1,14 @@
+{
+ "about": "French poem of four lines with a title: grey model to write over, then 4 ruled lines",
+ "seed": "p0em",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "t3",
+  "skill": "S2",
+  "type": "copy_text",
+  "title": "Le corbeau et le renard (début)",
+  "text": "Maître Corbeau, sur un arbre perché,\nTenait en son bec un fromage.\nMaître Renard, par l’odeur alléché,\nLui tint à peu près ce langage :"
+ }
+}

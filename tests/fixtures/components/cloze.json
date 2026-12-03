@@ -1,0 +1,14 @@
+{
+  "name": "cloze", "version": 1,
+  "aliases": ["fill_blank", "fill_in_the_blank", "gap_fill", "texte_a_trous"],
+  "answer": "produced",
+  "marking": "auto",
+  "verb": { "ar": "أُكْمِلُ", "fr": "je complète", "en": "I complete" },
+  "schema": { "type": "object", "required": ["text"], "properties": {
+      "prompt": { "type": "string" },
+      "text":   { "type": "string", "minLength": 3, "pattern": "\\{[^{}]+\\}" },
+      "bank":   { "type": "array", "items": { "type": "string", "minLength": 1 }, "maxItems": 12 },
+      "fade":   { "type": "boolean", "default": false } } },
+  "card": "cloze: a sentence with blanks in {braces}; the child types the words. text needs at least one {blank}; alternatives as {a|b}. bank = optional word bank. Example: {\"id\":\"a3\",\"skill\":\"S3\",\"type\":\"cloze\",\"text\":\"الزمان: من {الماضي} إلى {الحاضر}\"}. Mistakes: no braces; [brackets] instead of {braces}.",
+  "example": { "id": "x3", "skill": "S3", "type": "cloze", "text": "الزمان: من {الماضي} إلى {الحاضر}" }
+}

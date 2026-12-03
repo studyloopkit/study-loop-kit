@@ -1,0 +1,13 @@
+{
+ "about": "the title card in the clean look, fr",
+ "lesson": "film/gallery/sample-fr.lesson.json",
+ "beat": {
+  "id": "t",
+  "items": []
+ },
+ "t": 1,
+ "times": [
+  0,
+  2.5
+ ]
+}

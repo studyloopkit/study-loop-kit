@@ -1,0 +1,80 @@
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node caches
+node_modules/
+npm-debug.log*
+
+# Generated media & heavy build artifacts
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.m4a
+# ...except the front page's demo films (published by .github/workflows/pages.yml; 1280x720, a few MB each)
+!assets/home/demo/*.mp4
+*.pcm
+out/
+dist/
+build/
+tmp/
+.cache/
+
+# Private student work (keep subjects/_template/ and examples/ tracked!)
+subjects/*/sources/book/*
+subjects/*/sources/exams/*
+subjects/*/sources/crops/*
+subjects/*/sources/manifest.json
+subjects/*/answers/*
+subjects/*/round-*/
+!subjects/_template/
+!subjects/_template/**
+!**/.gitkeep
+
+# Child data written by the app or `slk serve` (never commit)
+subjects/*/evidence.jsonl
+subjects/**/evidence.jsonl
+subjects/*/child.json
+subjects/*/lesson.json
+# the phone's files (`slk serve --lan`, `slk sync`) and the replies written for it
+**/inbox/phone-*
+**/outbox/
+!subjects/_template/**
+
+# Android app (python3 slk.py apk): build outputs, the generated web copy and config, the Capacitor library copy
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/node_modules/
+android/package-lock.json
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/mipmap-xxxhdpi/
+# signing keys never enter the repository (docs/ANDROID.md)
+*.keystore
+*.jks
+*.p12
+
+# Demo film (demo/build.sh): generated voice, captures, frames and renders; the film page links per language
+demo/.work/
+demo/_film-*.html
+
+# Review screenshots (local only)
+final/

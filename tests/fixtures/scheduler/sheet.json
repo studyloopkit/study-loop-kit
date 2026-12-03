@@ -1,0 +1,47 @@
+{
+  "about": "SLK.scheduler.sheet: recipe 'check' (diagnostic: every skill once or twice, exam-like formats, kept by skill) and 'review' (what a session would pick, 10 items by default). fn = sheet. Notation: see first.json.",
+  "cases": [
+    {
+      "name": "check sheet: one item per skill in the best exam format",
+      "why": "Same picks as a first check; why 'diagnostic', purpose 'first' (never played).",
+      "fn": "sheet", "lessons": ["u1"], "events": [], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60, "recipe": "check"},
+      "expect": {"recipe": "check", "items": ["u1 a3 first diagnostic", "u1 b3 first diagnostic", "u1 c1 first diagnostic", "u1 d1 first diagnostic"],
+        "reasons": ["first_check"], "minutes": 5}
+    },
+    {
+      "name": "check sheet with two items per skill: two different formats, grouped by skill",
+      "why": "Round 2 avoids the format already on the sheet: S1 a2 classify, S2 b2 match, S3 c2 truefalse, S4 d2 (only choice left). 8 items, 10 minutes.",
+      "fn": "sheet", "lessons": ["u1"], "events": [], "now": "2026-12-10T17:00:00Z",
+      "opts": {"tzOffsetMinutes": 60, "recipe": "check", "perSkill": 2},
+      "expect": {"items": ["u1 a3 first diagnostic", "u1 a2 first diagnostic", "u1 b3 first diagnostic", "u1 b2 first diagnostic",
+        "u1 c1 first diagnostic", "u1 c2 first diagnostic", "u1 d1 first diagnostic", "u1 d2 first diagnostic"], "minutes": 10}
+    },
+    {
+      "name": "check sheet on a played lesson: purpose check, the last format avoided",
+      "why": "S1 was answered with cloze: a2 instead. The lesson is played, so every item is a 'check'.",
+      "fn": "sheet", "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60, "recipe": "check"},
+      "events": [["2026-12-09T17:00:00Z", "S1", "a3", "cloze", 1, "none"]],
+      "expect": {"items": ["u1 a2 check diagnostic", "u1 b3 check diagnostic", "u1 c1 check diagnostic", "u1 d1 check diagnostic"], "reasons": []}
+    },
+    {
+      "name": "review sheet: the session's picks, sized for paper (10)",
+      "why": "The gap-priority state of gaps.json with 10 places: the same 8, then round 3: S2 b1 (choice, already right alone, last choice), S1 a5 (never played) before a1. 12.5 -> 13 minutes.",
+      "fn": "sheet", "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60, "recipe": "review"},
+      "events": [
+        ["2026-12-07T10:00:00Z", "S3", "c1", "sequence", 0, "none"],
+        ["2026-12-08T10:00:00Z", "S1", "a1", "choice", 1, "none"],
+        ["2026-12-08T10:00:00Z", "S2", "b1", "choice", 1, "none"],
+        ["2026-12-09T10:00:00Z", "S1", "a3", "cloze", 0, "none"]],
+      "expect": {"recipe": "review", "items": ["u1 c3 train concept", "u1 c2 train concept", "u1 b3 check second_format", "u1 a3 train recall",
+        "u1 d1 new new", "u1 c1 train concept", "u1 b2 check second_format", "u1 a2 train recall",
+        "u1 b1 check second_format", "u1 a5 train recall"], "minutes": 13}
+    },
+    {
+      "name": "an unknown recipe falls back to review and says so",
+      "why": "recipe 'quiz' -> review of a fresh lesson = its first check.",
+      "fn": "sheet", "lessons": ["u1"], "events": [], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60, "recipe": "quiz"},
+      "expect": {"recipe": "review", "items": ["u1 a3 first first", "u1 b3 first first", "u1 c1 first first", "u1 d1 first first"],
+        "reasons": ["first_check", "unknown_recipe"]}
+    }
+  ]
+}

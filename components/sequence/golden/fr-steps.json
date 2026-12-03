@@ -1,0 +1,26 @@
+{
+ "about": "French, left to right, lesson ends, 5 of 6 steps, number boxes",
+ "seed": "fr01",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "q3",
+  "skill": "S2",
+  "type": "sequence",
+  "prompt": "Je range les étapes de la graine à la plante.",
+  "steps": [
+   "Je sème la graine.",
+   "J’arrose la terre.",
+   "La graine gonfle.",
+   "Une racine sort.",
+   "Une tige pousse.",
+   "Les feuilles apparaissent."
+  ],
+  "show": 5,
+  "ends": [
+   "au début",
+   "à la fin"
+  ]
+ }
+}

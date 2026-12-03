@@ -1,0 +1,22 @@
+{
+  "name": "money",
+  "version": 1,
+  "aliases": ["coins", "count_money", "make_amount", "monnaie", "argent", "currency"],
+  "answer": "produced",
+  "marking": "auto",
+  "verb": { "ar": "أَحْسُبُ النُّقود", "fr": "je compte la monnaie", "en": "I count money" },
+  "schema": {
+    "type": "object",
+    "required": ["currency"],
+    "properties": {
+      "currency": { "type": "string", "minLength": 3, "maxLength": 40 },
+      "task": { "type": "string", "enum": ["count", "make", "mix"], "default": "count" },
+      "max": { "type": "integer", "minimum": 10, "maximum": 100000, "default": 500 },
+      "notes": { "type": "boolean", "default": true },
+      "n": { "type": "integer", "minimum": 1, "maximum": 6, "default": 3 },
+      "prompt": { "type": "string", "minLength": 1, "maxLength": 160 }
+    }
+  },
+  "card": "Coins and notes made by the app: write only the currency and the range.\nThe app draws new numbers each time and computes every answer: never write numbers, questions or answers.\ncurrency: the code of the money in the curriculum profile (Algeria \"DZD\"); the app takes its coins and notes from there.\ntask: count = add up the coins and notes shown · make = pick coins and notes that make an amount · mix = either.\nmax: the largest amount (default 500). notes: false = coins only. n: how many amounts (1-6).\nStart with coins only and a small max (100), then larger.",
+  "example": {"id": "d1", "skill": "S2", "type": "money", "currency": "DZD", "task": "count", "max": 300, "notes": false, "n": 3}
+}

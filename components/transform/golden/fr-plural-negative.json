@@ -1,0 +1,2 @@
+{"about": "French: affirmative -> negative, phrases; accents count; a long result gets a wide line", "seed": "m3n4", "lang": "fr", "dir": "ltr", "digits": "western",
+ "item": {"id": "t4", "skill": "S2", "type": "transform", "from": "phrase affirmative", "to": "phrase négative", "show": 3, "pairs": [["Je mange une pomme.", "Je ne mange pas de pomme."], ["Il est à l’école.", "{Il n’est pas à l’école.|Il n'est pas à l'école.}"], ["Nous jouons dehors.", "Nous ne jouons pas dehors."], ["Tu as été sage.", "Tu n’as pas été sage."]]}}

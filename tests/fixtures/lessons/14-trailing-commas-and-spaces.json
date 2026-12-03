@@ -1,0 +1,38 @@
+{
+ "name": "14-trailing-commas-and-spaces",
+ "about": "trailing commas and padded strings are repaired",
+ "input": "Voici la leçon :\n\n{\"slk\": 1, \"kind\": \"lesson\", \"id\": \"fr/ce2/francais/u1-l1\", \"version\": \"1.0.0\", \"title\": \" Les verbes d’état \", \"lang\": \"fr\", \"dir\": \"ltr\", \"skills\": [{\"id\": \"S1\", \"name\": \"Reconnaître un verbe d’état\",},], \"items\": [{\"id\": \"v1\", \"skill\": \"S1 \", \"type\": \"choice\", \"question\": \"Quel est le verbe d’état ?\", \"options\": [\"sembler\", \"courir\",], \"answer\": 0,},],}\n\nBonne révision !",
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "v1"
+  ],
+  "rejected": [],
+  "rejected_errors": [],
+  "repairs": [
+   [
+    "unwrapped",
+    ""
+   ],
+   [
+    "trailing_commas",
+    ""
+   ],
+   [
+    "trimmed",
+    "title"
+   ],
+   [
+    "trimmed",
+    "items[0].skill"
+   ]
+  ],
+  "errors": [],
+  "warnings": [],
+  "items": {
+   "v1": {
+    "skill": "S1"
+   }
+  }
+ }
+}

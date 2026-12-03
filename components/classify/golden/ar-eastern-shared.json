@@ -1,0 +1,9 @@
+{
+  "about": "Eastern digits shown, a member written in two groups (one card, right in both), show larger than the pool",
+  "seed": "0000",
+  "lang": "ar", "dir": "rtl", "digits": "eastern",
+  "item": { "id": "m7", "skill": "S1", "type": "classify",
+    "prompt": "أُصَنِّفُ هذِهِ الحَيَوانات (5 بِطاقات)",
+    "groups": { "يَطير": ["العُصْفور", "البَطَّة", "النَّسْر"], "يَسْبَح": ["السَّمَكَة", "البَطَّة", "الدُّلْفين"] },
+    "show": 12 }
+}

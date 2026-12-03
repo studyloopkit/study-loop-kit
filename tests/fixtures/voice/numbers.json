@@ -1,0 +1,1360 @@
+{
+ "about": "SLK.voice.words / slk_voice.words: number words for speech (ar fully vowelled, nominative; fr; en British 'and'). null = not said as one number.",
+ "cases": [
+  {
+   "lang": "ar",
+   "n": 0,
+   "words": "صِفْرٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 1,
+   "words": "وَاحِدٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 2,
+   "words": "اِثْنَانِ"
+  },
+  {
+   "lang": "ar",
+   "n": 3,
+   "words": "ثَلَاثَةٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 7,
+   "words": "سَبْعَةٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 8,
+   "words": "ثَمَانِيَةٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 10,
+   "words": "عَشَرَةٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 11,
+   "words": "أَحَدَ عَشَرَ"
+  },
+  {
+   "lang": "ar",
+   "n": 12,
+   "words": "اِثْنَا عَشَرَ"
+  },
+  {
+   "lang": "ar",
+   "n": 13,
+   "words": "ثَلَاثَةَ عَشَرَ"
+  },
+  {
+   "lang": "ar",
+   "n": 19,
+   "words": "تِسْعَةَ عَشَرَ"
+  },
+  {
+   "lang": "ar",
+   "n": 20,
+   "words": "عِشْرُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 21,
+   "words": "وَاحِدٌ وَعِشْرُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 22,
+   "words": "اِثْنَانِ وَعِشْرُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 30,
+   "words": "ثَلَاثُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 45,
+   "words": "خَمْسَةٌ وَأَرْبَعُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 99,
+   "words": "تِسْعَةٌ وَتِسْعُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 100,
+   "words": "مِائَةٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 101,
+   "words": "مِائَةٌ وَوَاحِدٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 102,
+   "words": "مِائَةٌ وَاثْنَانِ"
+  },
+  {
+   "lang": "ar",
+   "n": 110,
+   "words": "مِائَةٌ وَعَشَرَةٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 111,
+   "words": "مِائَةٌ وَأَحَدَ عَشَرَ"
+  },
+  {
+   "lang": "ar",
+   "n": 120,
+   "words": "مِائَةٌ وَعِشْرُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 200,
+   "words": "مِائَتَانِ"
+  },
+  {
+   "lang": "ar",
+   "n": 201,
+   "words": "مِائَتَانِ وَوَاحِدٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 300,
+   "words": "ثَلَاثُمِائَةٍ"
+  },
+  {
+   "lang": "ar",
+   "n": 800,
+   "words": "ثَمَانِمِائَةٍ"
+  },
+  {
+   "lang": "ar",
+   "n": 999,
+   "words": "تِسْعُمِائَةٍ وَتِسْعَةٌ وَتِسْعُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 1000,
+   "words": "أَلْفٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 1001,
+   "words": "أَلْفٌ وَوَاحِدٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 1002,
+   "words": "أَلْفٌ وَاثْنَانِ"
+  },
+  {
+   "lang": "ar",
+   "n": 1010,
+   "words": "أَلْفٌ وَعَشَرَةٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 1100,
+   "words": "أَلْفٌ وَمِائَةٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 1830,
+   "words": "أَلْفٌ وَثَمَانِمِائَةٍ وَثَلَاثُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 1945,
+   "words": "أَلْفٌ وَتِسْعُمِائَةٍ وَخَمْسَةٌ وَأَرْبَعُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 1954,
+   "words": "أَلْفٌ وَتِسْعُمِائَةٍ وَأَرْبَعَةٌ وَخَمْسُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 1962,
+   "words": "أَلْفٌ وَتِسْعُمِائَةٍ وَاثْنَانِ وَسِتُّونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 2000,
+   "words": "أَلْفَانِ"
+  },
+  {
+   "lang": "ar",
+   "n": 2001,
+   "words": "أَلْفَانِ وَوَاحِدٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 2002,
+   "words": "أَلْفَانِ وَاثْنَانِ"
+  },
+  {
+   "lang": "ar",
+   "n": 2010,
+   "words": "أَلْفَانِ وَعَشَرَةٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 2026,
+   "words": "أَلْفَانِ وَسِتَّةٌ وَعِشْرُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 3000,
+   "words": "ثَلَاثَةُ آلَافٍ"
+  },
+  {
+   "lang": "ar",
+   "n": 5000,
+   "words": "خَمْسَةُ آلَافٍ"
+  },
+  {
+   "lang": "ar",
+   "n": 9999,
+   "words": "تِسْعَةُ آلَافٍ وَتِسْعُمِائَةٍ وَتِسْعَةٌ وَتِسْعُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 10000,
+   "words": "عَشَرَةُ آلَافٍ"
+  },
+  {
+   "lang": "ar",
+   "n": 11000,
+   "words": "أَحَدَ عَشَرَ أَلْفًا"
+  },
+  {
+   "lang": "ar",
+   "n": 20000,
+   "words": "عِشْرُونَ أَلْفًا"
+  },
+  {
+   "lang": "ar",
+   "n": 21000,
+   "words": "وَاحِدٌ وَعِشْرُونَ أَلْفًا"
+  },
+  {
+   "lang": "ar",
+   "n": 100000,
+   "words": "مِائَةُ أَلْفٍ"
+  },
+  {
+   "lang": "ar",
+   "n": 101000,
+   "words": "مِائَةُ أَلْفٍ وَأَلْفٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 102000,
+   "words": "مِائَةُ أَلْفٍ وَأَلْفَانِ"
+  },
+  {
+   "lang": "ar",
+   "n": 103000,
+   "words": "مِائَةٌ وَثَلَاثَةُ آلَافٍ"
+  },
+  {
+   "lang": "ar",
+   "n": 111000,
+   "words": "مِائَةٌ وَأَحَدَ عَشَرَ أَلْفًا"
+  },
+  {
+   "lang": "ar",
+   "n": 250000,
+   "words": "مِائَتَانِ وَخَمْسُونَ أَلْفًا"
+  },
+  {
+   "lang": "ar",
+   "n": 999999,
+   "words": "تِسْعُمِائَةٍ وَتِسْعَةٌ وَتِسْعُونَ أَلْفًا وَتِسْعُمِائَةٍ وَتِسْعَةٌ وَتِسْعُونَ"
+  },
+  {
+   "lang": "fr",
+   "n": 0,
+   "words": "zéro"
+  },
+  {
+   "lang": "fr",
+   "n": 1,
+   "words": "un"
+  },
+  {
+   "lang": "fr",
+   "n": 2,
+   "words": "deux"
+  },
+  {
+   "lang": "fr",
+   "n": 3,
+   "words": "trois"
+  },
+  {
+   "lang": "fr",
+   "n": 7,
+   "words": "sept"
+  },
+  {
+   "lang": "fr",
+   "n": 8,
+   "words": "huit"
+  },
+  {
+   "lang": "fr",
+   "n": 10,
+   "words": "dix"
+  },
+  {
+   "lang": "fr",
+   "n": 11,
+   "words": "onze"
+  },
+  {
+   "lang": "fr",
+   "n": 12,
+   "words": "douze"
+  },
+  {
+   "lang": "fr",
+   "n": 13,
+   "words": "treize"
+  },
+  {
+   "lang": "fr",
+   "n": 19,
+   "words": "dix-neuf"
+  },
+  {
+   "lang": "fr",
+   "n": 20,
+   "words": "vingt"
+  },
+  {
+   "lang": "fr",
+   "n": 21,
+   "words": "vingt et un"
+  },
+  {
+   "lang": "fr",
+   "n": 22,
+   "words": "vingt-deux"
+  },
+  {
+   "lang": "fr",
+   "n": 30,
+   "words": "trente"
+  },
+  {
+   "lang": "fr",
+   "n": 45,
+   "words": "quarante-cinq"
+  },
+  {
+   "lang": "fr",
+   "n": 99,
+   "words": "quatre-vingt-dix-neuf"
+  },
+  {
+   "lang": "fr",
+   "n": 100,
+   "words": "cent"
+  },
+  {
+   "lang": "fr",
+   "n": 101,
+   "words": "cent un"
+  },
+  {
+   "lang": "fr",
+   "n": 102,
+   "words": "cent deux"
+  },
+  {
+   "lang": "fr",
+   "n": 110,
+   "words": "cent dix"
+  },
+  {
+   "lang": "fr",
+   "n": 111,
+   "words": "cent onze"
+  },
+  {
+   "lang": "fr",
+   "n": 120,
+   "words": "cent vingt"
+  },
+  {
+   "lang": "fr",
+   "n": 200,
+   "words": "deux cents"
+  },
+  {
+   "lang": "fr",
+   "n": 201,
+   "words": "deux cent un"
+  },
+  {
+   "lang": "fr",
+   "n": 300,
+   "words": "trois cents"
+  },
+  {
+   "lang": "fr",
+   "n": 800,
+   "words": "huit cents"
+  },
+  {
+   "lang": "fr",
+   "n": 999,
+   "words": "neuf cent quatre-vingt-dix-neuf"
+  },
+  {
+   "lang": "fr",
+   "n": 1000,
+   "words": "mille"
+  },
+  {
+   "lang": "fr",
+   "n": 1001,
+   "words": "mille un"
+  },
+  {
+   "lang": "fr",
+   "n": 1002,
+   "words": "mille deux"
+  },
+  {
+   "lang": "fr",
+   "n": 1010,
+   "words": "mille dix"
+  },
+  {
+   "lang": "fr",
+   "n": 1100,
+   "words": "mille cent"
+  },
+  {
+   "lang": "fr",
+   "n": 1830,
+   "words": "mille huit cent trente"
+  },
+  {
+   "lang": "fr",
+   "n": 1945,
+   "words": "mille neuf cent quarante-cinq"
+  },
+  {
+   "lang": "fr",
+   "n": 1954,
+   "words": "mille neuf cent cinquante-quatre"
+  },
+  {
+   "lang": "fr",
+   "n": 1962,
+   "words": "mille neuf cent soixante-deux"
+  },
+  {
+   "lang": "fr",
+   "n": 2000,
+   "words": "deux mille"
+  },
+  {
+   "lang": "fr",
+   "n": 2001,
+   "words": "deux mille un"
+  },
+  {
+   "lang": "fr",
+   "n": 2002,
+   "words": "deux mille deux"
+  },
+  {
+   "lang": "fr",
+   "n": 2010,
+   "words": "deux mille dix"
+  },
+  {
+   "lang": "fr",
+   "n": 2026,
+   "words": "deux mille vingt-six"
+  },
+  {
+   "lang": "fr",
+   "n": 3000,
+   "words": "trois mille"
+  },
+  {
+   "lang": "fr",
+   "n": 5000,
+   "words": "cinq mille"
+  },
+  {
+   "lang": "fr",
+   "n": 9999,
+   "words": "neuf mille neuf cent quatre-vingt-dix-neuf"
+  },
+  {
+   "lang": "fr",
+   "n": 10000,
+   "words": "dix mille"
+  },
+  {
+   "lang": "fr",
+   "n": 11000,
+   "words": "onze mille"
+  },
+  {
+   "lang": "fr",
+   "n": 20000,
+   "words": "vingt mille"
+  },
+  {
+   "lang": "fr",
+   "n": 21000,
+   "words": "vingt et un mille"
+  },
+  {
+   "lang": "fr",
+   "n": 100000,
+   "words": "cent mille"
+  },
+  {
+   "lang": "fr",
+   "n": 101000,
+   "words": "cent un mille"
+  },
+  {
+   "lang": "fr",
+   "n": 102000,
+   "words": "cent deux mille"
+  },
+  {
+   "lang": "fr",
+   "n": 103000,
+   "words": "cent trois mille"
+  },
+  {
+   "lang": "fr",
+   "n": 111000,
+   "words": "cent onze mille"
+  },
+  {
+   "lang": "fr",
+   "n": 250000,
+   "words": "deux cent cinquante mille"
+  },
+  {
+   "lang": "fr",
+   "n": 999999,
+   "words": "neuf cent quatre-vingt-dix-neuf mille neuf cent quatre-vingt-dix-neuf"
+  },
+  {
+   "lang": "en",
+   "n": 0,
+   "words": "zero"
+  },
+  {
+   "lang": "en",
+   "n": 1,
+   "words": "one"
+  },
+  {
+   "lang": "en",
+   "n": 2,
+   "words": "two"
+  },
+  {
+   "lang": "en",
+   "n": 3,
+   "words": "three"
+  },
+  {
+   "lang": "en",
+   "n": 7,
+   "words": "seven"
+  },
+  {
+   "lang": "en",
+   "n": 8,
+   "words": "eight"
+  },
+  {
+   "lang": "en",
+   "n": 10,
+   "words": "ten"
+  },
+  {
+   "lang": "en",
+   "n": 11,
+   "words": "eleven"
+  },
+  {
+   "lang": "en",
+   "n": 12,
+   "words": "twelve"
+  },
+  {
+   "lang": "en",
+   "n": 13,
+   "words": "thirteen"
+  },
+  {
+   "lang": "en",
+   "n": 19,
+   "words": "nineteen"
+  },
+  {
+   "lang": "en",
+   "n": 20,
+   "words": "twenty"
+  },
+  {
+   "lang": "en",
+   "n": 21,
+   "words": "twenty-one"
+  },
+  {
+   "lang": "en",
+   "n": 22,
+   "words": "twenty-two"
+  },
+  {
+   "lang": "en",
+   "n": 30,
+   "words": "thirty"
+  },
+  {
+   "lang": "en",
+   "n": 45,
+   "words": "forty-five"
+  },
+  {
+   "lang": "en",
+   "n": 99,
+   "words": "ninety-nine"
+  },
+  {
+   "lang": "en",
+   "n": 100,
+   "words": "one hundred"
+  },
+  {
+   "lang": "en",
+   "n": 101,
+   "words": "one hundred and one"
+  },
+  {
+   "lang": "en",
+   "n": 102,
+   "words": "one hundred and two"
+  },
+  {
+   "lang": "en",
+   "n": 110,
+   "words": "one hundred and ten"
+  },
+  {
+   "lang": "en",
+   "n": 111,
+   "words": "one hundred and eleven"
+  },
+  {
+   "lang": "en",
+   "n": 120,
+   "words": "one hundred and twenty"
+  },
+  {
+   "lang": "en",
+   "n": 200,
+   "words": "two hundred"
+  },
+  {
+   "lang": "en",
+   "n": 201,
+   "words": "two hundred and one"
+  },
+  {
+   "lang": "en",
+   "n": 300,
+   "words": "three hundred"
+  },
+  {
+   "lang": "en",
+   "n": 800,
+   "words": "eight hundred"
+  },
+  {
+   "lang": "en",
+   "n": 999,
+   "words": "nine hundred and ninety-nine"
+  },
+  {
+   "lang": "en",
+   "n": 1000,
+   "words": "one thousand"
+  },
+  {
+   "lang": "en",
+   "n": 1001,
+   "words": "one thousand and one"
+  },
+  {
+   "lang": "en",
+   "n": 1002,
+   "words": "one thousand and two"
+  },
+  {
+   "lang": "en",
+   "n": 1010,
+   "words": "one thousand and ten"
+  },
+  {
+   "lang": "en",
+   "n": 1100,
+   "words": "one thousand one hundred"
+  },
+  {
+   "lang": "en",
+   "n": 1830,
+   "words": "one thousand eight hundred and thirty"
+  },
+  {
+   "lang": "en",
+   "n": 1945,
+   "words": "one thousand nine hundred and forty-five"
+  },
+  {
+   "lang": "en",
+   "n": 1954,
+   "words": "one thousand nine hundred and fifty-four"
+  },
+  {
+   "lang": "en",
+   "n": 1962,
+   "words": "one thousand nine hundred and sixty-two"
+  },
+  {
+   "lang": "en",
+   "n": 2000,
+   "words": "two thousand"
+  },
+  {
+   "lang": "en",
+   "n": 2001,
+   "words": "two thousand and one"
+  },
+  {
+   "lang": "en",
+   "n": 2002,
+   "words": "two thousand and two"
+  },
+  {
+   "lang": "en",
+   "n": 2010,
+   "words": "two thousand and ten"
+  },
+  {
+   "lang": "en",
+   "n": 2026,
+   "words": "two thousand and twenty-six"
+  },
+  {
+   "lang": "en",
+   "n": 3000,
+   "words": "three thousand"
+  },
+  {
+   "lang": "en",
+   "n": 5000,
+   "words": "five thousand"
+  },
+  {
+   "lang": "en",
+   "n": 9999,
+   "words": "nine thousand nine hundred and ninety-nine"
+  },
+  {
+   "lang": "en",
+   "n": 10000,
+   "words": "ten thousand"
+  },
+  {
+   "lang": "en",
+   "n": 11000,
+   "words": "eleven thousand"
+  },
+  {
+   "lang": "en",
+   "n": 20000,
+   "words": "twenty thousand"
+  },
+  {
+   "lang": "en",
+   "n": 21000,
+   "words": "twenty-one thousand"
+  },
+  {
+   "lang": "en",
+   "n": 100000,
+   "words": "one hundred thousand"
+  },
+  {
+   "lang": "en",
+   "n": 101000,
+   "words": "one hundred and one thousand"
+  },
+  {
+   "lang": "en",
+   "n": 102000,
+   "words": "one hundred and two thousand"
+  },
+  {
+   "lang": "en",
+   "n": 103000,
+   "words": "one hundred and three thousand"
+  },
+  {
+   "lang": "en",
+   "n": 111000,
+   "words": "one hundred and eleven thousand"
+  },
+  {
+   "lang": "en",
+   "n": 250000,
+   "words": "two hundred and fifty thousand"
+  },
+  {
+   "lang": "en",
+   "n": 999999,
+   "words": "nine hundred and ninety-nine thousand nine hundred and ninety-nine"
+  },
+  {
+   "lang": "ar",
+   "n": 1,
+   "ordinal": true,
+   "words": "الأَوَّلُ"
+  },
+  {
+   "lang": "ar",
+   "n": 2,
+   "ordinal": true,
+   "words": "الثَّانِي"
+  },
+  {
+   "lang": "ar",
+   "n": 3,
+   "ordinal": true,
+   "words": "الثَّالِثُ"
+  },
+  {
+   "lang": "ar",
+   "n": 5,
+   "ordinal": true,
+   "words": "الخَامِسُ"
+  },
+  {
+   "lang": "ar",
+   "n": 8,
+   "ordinal": true,
+   "words": "الثَّامِنُ"
+  },
+  {
+   "lang": "ar",
+   "n": 9,
+   "ordinal": true,
+   "words": "التَّاسِعُ"
+  },
+  {
+   "lang": "ar",
+   "n": 10,
+   "ordinal": true,
+   "words": "العَاشِرُ"
+  },
+  {
+   "lang": "ar",
+   "n": 11,
+   "ordinal": true,
+   "words": "الحَادِيَ عَشَرَ"
+  },
+  {
+   "lang": "ar",
+   "n": 12,
+   "ordinal": true,
+   "words": "الثَّانِيَ عَشَرَ"
+  },
+  {
+   "lang": "ar",
+   "n": 19,
+   "ordinal": true,
+   "words": "التَّاسِعَ عَشَرَ"
+  },
+  {
+   "lang": "ar",
+   "n": 20,
+   "ordinal": true,
+   "words": "العِشْرُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 21,
+   "ordinal": true,
+   "words": "الحَادِي وَالعِشْرُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 22,
+   "ordinal": true,
+   "words": "الثَّانِي وَالعِشْرُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 23,
+   "ordinal": true,
+   "words": "الثَّالِثُ وَالعِشْرُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 70,
+   "ordinal": true,
+   "words": "السَّبْعُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 99,
+   "ordinal": true,
+   "words": "التَّاسِعُ وَالتِّسْعُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 100,
+   "ordinal": true,
+   "words": "المِائَةُ"
+  },
+  {
+   "lang": "ar",
+   "n": 101,
+   "ordinal": true,
+   "words": "المِائَةُ وَالأَوَّلُ"
+  },
+  {
+   "lang": "ar",
+   "n": 125,
+   "ordinal": true,
+   "words": "المِائَةُ وَالخَامِسُ وَالعِشْرُونَ"
+  },
+  {
+   "lang": "ar",
+   "n": 999,
+   "ordinal": true,
+   "words": "التِّسْعُمِائَةِ وَالتَّاسِعُ وَالتِّسْعُونَ"
+  },
+  {
+   "lang": "fr",
+   "n": 1,
+   "ordinal": true,
+   "words": "premier"
+  },
+  {
+   "lang": "fr",
+   "n": 2,
+   "ordinal": true,
+   "words": "deuxième"
+  },
+  {
+   "lang": "fr",
+   "n": 3,
+   "ordinal": true,
+   "words": "troisième"
+  },
+  {
+   "lang": "fr",
+   "n": 5,
+   "ordinal": true,
+   "words": "cinquième"
+  },
+  {
+   "lang": "fr",
+   "n": 8,
+   "ordinal": true,
+   "words": "huitième"
+  },
+  {
+   "lang": "fr",
+   "n": 9,
+   "ordinal": true,
+   "words": "neuvième"
+  },
+  {
+   "lang": "fr",
+   "n": 10,
+   "ordinal": true,
+   "words": "dixième"
+  },
+  {
+   "lang": "fr",
+   "n": 11,
+   "ordinal": true,
+   "words": "onzième"
+  },
+  {
+   "lang": "fr",
+   "n": 12,
+   "ordinal": true,
+   "words": "douzième"
+  },
+  {
+   "lang": "fr",
+   "n": 19,
+   "ordinal": true,
+   "words": "dix-neuvième"
+  },
+  {
+   "lang": "fr",
+   "n": 20,
+   "ordinal": true,
+   "words": "vingtième"
+  },
+  {
+   "lang": "fr",
+   "n": 21,
+   "ordinal": true,
+   "words": "vingt et unième"
+  },
+  {
+   "lang": "fr",
+   "n": 22,
+   "ordinal": true,
+   "words": "vingt-deuxième"
+  },
+  {
+   "lang": "fr",
+   "n": 23,
+   "ordinal": true,
+   "words": "vingt-troisième"
+  },
+  {
+   "lang": "fr",
+   "n": 70,
+   "ordinal": true,
+   "words": "soixante-dixième"
+  },
+  {
+   "lang": "fr",
+   "n": 99,
+   "ordinal": true,
+   "words": "quatre-vingt-dix-neuvième"
+  },
+  {
+   "lang": "fr",
+   "n": 100,
+   "ordinal": true,
+   "words": "centième"
+  },
+  {
+   "lang": "fr",
+   "n": 101,
+   "ordinal": true,
+   "words": "cent unième"
+  },
+  {
+   "lang": "fr",
+   "n": 125,
+   "ordinal": true,
+   "words": "cent vingt-cinquième"
+  },
+  {
+   "lang": "fr",
+   "n": 999,
+   "ordinal": true,
+   "words": "neuf cent quatre-vingt-dix-neuvième"
+  },
+  {
+   "lang": "en",
+   "n": 1,
+   "ordinal": true,
+   "words": "first"
+  },
+  {
+   "lang": "en",
+   "n": 2,
+   "ordinal": true,
+   "words": "second"
+  },
+  {
+   "lang": "en",
+   "n": 3,
+   "ordinal": true,
+   "words": "third"
+  },
+  {
+   "lang": "en",
+   "n": 5,
+   "ordinal": true,
+   "words": "fifth"
+  },
+  {
+   "lang": "en",
+   "n": 8,
+   "ordinal": true,
+   "words": "eighth"
+  },
+  {
+   "lang": "en",
+   "n": 9,
+   "ordinal": true,
+   "words": "ninth"
+  },
+  {
+   "lang": "en",
+   "n": 10,
+   "ordinal": true,
+   "words": "tenth"
+  },
+  {
+   "lang": "en",
+   "n": 11,
+   "ordinal": true,
+   "words": "eleventh"
+  },
+  {
+   "lang": "en",
+   "n": 12,
+   "ordinal": true,
+   "words": "twelfth"
+  },
+  {
+   "lang": "en",
+   "n": 19,
+   "ordinal": true,
+   "words": "nineteenth"
+  },
+  {
+   "lang": "en",
+   "n": 20,
+   "ordinal": true,
+   "words": "twentieth"
+  },
+  {
+   "lang": "en",
+   "n": 21,
+   "ordinal": true,
+   "words": "twenty-first"
+  },
+  {
+   "lang": "en",
+   "n": 22,
+   "ordinal": true,
+   "words": "twenty-second"
+  },
+  {
+   "lang": "en",
+   "n": 23,
+   "ordinal": true,
+   "words": "twenty-third"
+  },
+  {
+   "lang": "en",
+   "n": 70,
+   "ordinal": true,
+   "words": "seventieth"
+  },
+  {
+   "lang": "en",
+   "n": 99,
+   "ordinal": true,
+   "words": "ninety-ninth"
+  },
+  {
+   "lang": "en",
+   "n": 100,
+   "ordinal": true,
+   "words": "one hundredth"
+  },
+  {
+   "lang": "en",
+   "n": 101,
+   "ordinal": true,
+   "words": "one hundred and first"
+  },
+  {
+   "lang": "en",
+   "n": 125,
+   "ordinal": true,
+   "words": "one hundred and twenty-fifth"
+  },
+  {
+   "lang": "en",
+   "n": 999,
+   "ordinal": true,
+   "words": "nine hundred and ninety-ninth"
+  },
+  {
+   "lang": "fr",
+   "n": 1,
+   "ordinal": true,
+   "feminine": true,
+   "words": "première"
+  },
+  {
+   "lang": "en",
+   "n": 1100,
+   "year": true,
+   "words": "eleven hundred"
+  },
+  {
+   "lang": "en",
+   "n": 1900,
+   "year": true,
+   "words": "nineteen hundred"
+  },
+  {
+   "lang": "en",
+   "n": 1905,
+   "year": true,
+   "words": "nineteen oh five"
+  },
+  {
+   "lang": "en",
+   "n": 1954,
+   "year": true,
+   "words": "nineteen fifty-four"
+  },
+  {
+   "lang": "en",
+   "n": 1999,
+   "year": true,
+   "words": "nineteen ninety-nine"
+  },
+  {
+   "lang": "en",
+   "n": 2000,
+   "year": true,
+   "words": "two thousand"
+  },
+  {
+   "lang": "en",
+   "n": 2005,
+   "year": true,
+   "words": "two thousand and five"
+  },
+  {
+   "lang": "en",
+   "n": 2010,
+   "year": true,
+   "words": "twenty ten"
+  },
+  {
+   "lang": "en",
+   "n": 2026,
+   "year": true,
+   "words": "twenty twenty-six"
+  },
+  {
+   "lang": "en",
+   "n": 2099,
+   "year": true,
+   "words": "twenty ninety-nine"
+  },
+  {
+   "lang": "en",
+   "n": 1000,
+   "year": true,
+   "words": "one thousand"
+  },
+  {
+   "lang": "en",
+   "n": 999,
+   "year": true,
+   "words": "nine hundred and ninety-nine"
+  },
+  {
+   "lang": "en",
+   "n": 2100,
+   "year": true,
+   "words": "two thousand one hundred"
+  },
+  {
+   "lang": "ar",
+   "n": 1000000,
+   "words": "مِلْيُونٌ"
+  },
+  {
+   "lang": "ar",
+   "n": 2000000,
+   "words": "مِلْيُونَانِ"
+  },
+  {
+   "lang": "ar",
+   "n": 3500000,
+   "words": "ثَلَاثَةُ مَلَايِينَ وَخَمْسُمِائَةِ أَلْفٍ"
+  },
+  {
+   "lang": "ar",
+   "n": 11000000,
+   "words": "أَحَدَ عَشَرَ مِلْيُونًا"
+  },
+  {
+   "lang": "fr",
+   "n": 1000000,
+   "words": "un million"
+  },
+  {
+   "lang": "fr",
+   "n": 200000000,
+   "words": "deux cents millions"
+  },
+  {
+   "lang": "fr",
+   "n": 80000000,
+   "words": "quatre-vingts millions"
+  },
+  {
+   "lang": "en",
+   "n": 1000005,
+   "words": "one million and five"
+  },
+  {
+   "lang": "en",
+   "n": 40000000,
+   "words": "forty million"
+  },
+  {
+   "lang": "ar",
+   "n": 1000000000,
+   "words": null
+  },
+  {
+   "lang": "ar",
+   "n": -1,
+   "words": null
+  },
+  {
+   "lang": "ar",
+   "n": 1.5,
+   "words": null
+  },
+  {
+   "lang": "de",
+   "n": 5,
+   "words": null
+  },
+  {
+   "lang": "fr",
+   "n": 0,
+   "words": "zéro"
+  }
+ ]
+}

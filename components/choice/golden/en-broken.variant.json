@@ -1,0 +1,27 @@
+{
+ "id": "z1#b0rk",
+ "skill": "S1",
+ "type": "choice",
+ "question": "Which one is a fruit?",
+ "show": 4,
+ "shuffle": true,
+ "options": [
+  {
+   "text": "chair",
+   "right": false
+  },
+  {
+   "text": "shoe",
+   "right": false
+  },
+  {
+   "text": "apple",
+   "right": false
+  }
+ ],
+ "answer": [],
+ "multi": false,
+ "drawn": true,
+ "problem": "the answer \"banana\" is not one of the options",
+ "item": "z1"
+}

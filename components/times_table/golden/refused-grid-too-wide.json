@@ -1,0 +1,23 @@
+{
+ "about": "a grid of more than 6 tables is refused",
+ "seed": "0000",
+ "lang": "en",
+ "dir": "ltr",
+ "digits": "western",
+ "refused": true,
+ "item": {
+  "id": "t4",
+  "skill": "S2",
+  "type": "times_table",
+  "tables": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "task": "grid"
+ }
+}

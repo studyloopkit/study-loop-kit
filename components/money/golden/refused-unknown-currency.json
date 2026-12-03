@@ -1,0 +1,15 @@
+{
+ "about": "a currency no curriculum profile has is refused, with the known codes",
+ "seed": "0000",
+ "lang": "en",
+ "dir": "ltr",
+ "digits": "western",
+ "refused": true,
+ "item": {
+  "id": "d3",
+  "skill": "S2",
+  "type": "money",
+  "currency": "EUR",
+  "task": "count"
+ }
+}

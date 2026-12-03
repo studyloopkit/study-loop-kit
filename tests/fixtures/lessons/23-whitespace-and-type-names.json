@@ -1,0 +1,158 @@
+{
+ "name": "23-whitespace-and-type-names",
+ "about": "ids and type names use the same white-space set (JavaScript's) and ASCII-only lower-casing",
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "dz/3ap/history/t1-d1",
+  "version": "1.0.0",
+  "title": "التاريخ",
+  "skills": [
+   {
+    "id": "S1",
+    "name": "أنواع الأحداث"
+   },
+   {
+    "id": "S\u001f2",
+    "name": "x"
+   }
+  ],
+  "items": [
+   {
+    "id": "a\u001cb",
+    "skill": "S1",
+    "type": "choice",
+    "question": "متى؟",
+    "options": [
+     "1954",
+     "1962"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "ab",
+    "skill": "S1",
+    "type": "choice",
+    "question": "متى؟",
+    "options": [
+     "1954",
+     "1962"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c﻿d",
+    "skill": "S1",
+    "type": "choice",
+    "question": "متى؟",
+    "options": [
+     "1954",
+     "1962"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "d4",
+    "skill": "S1",
+    "type": "multiple\u001cchoice",
+    "question": "متى؟",
+    "options": [
+     "1954",
+     "1962"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "e5",
+    "skill": "S1",
+    "type": "Multiple﻿Choice",
+    "question": "متى؟",
+    "options": [
+     "1954",
+     "1962"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "f6",
+    "skill": "S1",
+    "type": "MULTIPLECHOICE",
+    "question": "متى؟",
+    "options": [
+     "1954",
+     "1962"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "g7",
+    "skill": "S1",
+    "type": "ＭＣＱ",
+    "question": "متى؟",
+    "options": [
+     "1954",
+     "1962"
+    ],
+    "answer": 0
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "a\u001cb",
+   "ab",
+   "e5"
+  ],
+  "rejected": [
+   "c﻿d",
+   "d4",
+   "f6",
+   "g7"
+  ],
+  "rejected_errors": [
+   [
+    [
+     "pattern",
+     "items[2].id"
+    ]
+   ],
+   [
+    [
+     "type_unknown",
+     "items[3].type"
+    ]
+   ],
+   [
+    [
+     "type_unknown",
+     "items[5].type"
+    ]
+   ],
+   [
+    [
+     "type_unknown",
+     "items[6].type"
+    ]
+   ]
+  ],
+  "repairs": [
+   [
+    "alias",
+    "items[4].type"
+   ]
+  ],
+  "errors": [],
+  "warnings": [
+   "items[3].question",
+   "items[3].options",
+   "items[3].answer",
+   "items[5].question",
+   "items[5].options",
+   "items[5].answer",
+   "items[6].question",
+   "items[6].options",
+   "items[6].answer"
+  ]
+ }
+}

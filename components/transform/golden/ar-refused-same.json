@@ -1,0 +1,2 @@
+{"about": "refused: a base that is already its result (vowel marks aside); the app lists it in the fix request", "seed": "k7f2", "lang": "ar", "dir": "rtl", "digits": "western", "refused": true,
+ "item": {"id": "t5", "skill": "S1", "type": "transform", "from": "المُفْرَد", "to": "الجَمْع", "pairs": [["قَلَم", "أَقْلام"], ["كِتاب", "كِتابٌ"]]}}

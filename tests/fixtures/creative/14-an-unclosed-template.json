@@ -1,0 +1,12 @@
+{
+ "about": "an unclosed template and brace",
+ "custom": {
+  "js": "function scene(t, el) { return `a ${t"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "unclosed"
+  ]
+ }
+}

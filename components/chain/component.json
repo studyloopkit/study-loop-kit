@@ -1,0 +1,28 @@
+{
+  "name": "chain",
+  "version": 1,
+  "aliases": ["cause_effect", "cause_and_effect", "food_chain", "causal_chain", "process_chain", "chaine", "chaîne", "chaine_alimentaire"],
+  "answer": "selected",
+  "marking": "auto",
+  "verb": { "ar": "أُكَوِّنُ السِّلْسِلَة", "fr": "je construis la chaîne", "en": "I build the chain" },
+  "schema": {
+    "type": "object",
+    "required": ["steps"],
+    "properties": {
+      "prompt": { "type": "string", "minLength": 1, "maxLength": 160 },
+      "steps": {
+        "type": "array", "minItems": 3, "maxItems": 10,
+        "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+      },
+      "arrow": { "type": "string", "minLength": 1, "maxLength": 40 },
+      "extra": {
+        "type": "array", "maxItems": 3,
+        "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+      },
+      "first": { "type": "boolean", "default": true },
+      "show": { "type": "integer", "minimum": 3, "maximum": 8, "default": 6 }
+    }
+  },
+  "card": "Build a chain: cause → effect or a food chain; the child links the cards with arrows.\nsteps: 3-10 short texts (≤ 6 words) IN ARROW ORDER: each step causes / feeds the next one. Scored link by link.\nFood chain: the eaten first, then its eater (العُشْب → الأَرْنَب → الثَّعْلَب): the arrow means \"is eaten by\".\nNot for dates or a day's routine (that is sequence). Each step once; no two steps that could swap.\narrow: optional word on every arrow (\"يُؤْكَلُ مِنْ\", \"donc\"). extra: 0-3 WRONG cards that belong to no link.\nfirst: false = the first box is not given. show: a run of that many steps is drawn from a longer chain.",
+  "example": {"id": "h1", "skill": "S2", "type": "chain", "prompt": "أُكَوِّنُ سِلْسِلَةً غِذائِيَّة.", "steps": ["العُشْب", "الجَرادَة", "العُصْفور", "الصَّقْر"], "arrow": "يُؤْكَلُ مِنْ", "extra": ["السَّمَكَة"]}
+}

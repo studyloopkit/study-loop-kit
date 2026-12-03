@@ -1,0 +1,80 @@
+{
+  "about": "Due checks of secure skills (rule 1, rule 2 rotation, rule 8 no backlog). Notation: see first.json.",
+  "cases": [
+    {
+      "name": "a due check uses a format other than the last one",
+      "why": "S1 secure on 12-08 (right alone cloze) -> next check 12-09 00:00Z, due now. Last format cloze, so the best other: a2 classify(2). New S2: b3. next_check null: nothing secure is due later.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-08T17:00:00Z", "S1", "a3", "cloze", 1, "none"]],
+      "expect": {"items": ["u1 a2 check due", "u1 b3 new new"], "reasons": ["due", "new_skill"], "minutes": 3, "next_check": null}
+    },
+    {
+      "name": "due checks ordered by exam weight x weakness x days overdue, ties by skill order",
+      "why": "S1 due 12-09 00:00Z (local day 12-09): 3 x 2 x 2 = 12. S3 secure by two selected formats on 12-07, due 12-08: 2 x 2 x 3 = 12. S2 due 12-10: 3 x 2 x 1 = 6. Order S1, S3 (tie, skill order), S2. S1 -> a2 (not cloze); S3 -> c1 (last format truefalse); S2 -> b2 match (not cloze). New S4: d1.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [
+        ["2026-12-07T10:00:00Z", "S3", "c1", "sequence", 1, "none"],
+        ["2026-12-07T11:00:00Z", "S3", "c2", "truefalse", 1, "none"],
+        ["2026-12-08T10:00:00Z", "S1", "a3", "cloze", 1, "none"],
+        ["2026-12-09T10:00:00Z", "S2", "b3", "cloze", 1, "none"]],
+      "expect": {"items": ["u1 a2 check due", "u1 c1 check due", "u1 b2 check due", "u1 d1 new new"],
+        "reasons": ["due", "new_skill"], "minutes": 5}
+    },
+    {
+      "id": "B4", "name": "nine days away: one session of normal length, no backlog",
+      "why": "u4: ten skills made secure on 12-01, all due since 12-02. Same priority (3 x 2 x 9), so skill order: K1..K8 fill the 8 places; K9 and K10 wait for another day. Each check avoids the last format (cloze) -> the choice item. The result has no count of missed work.",
+      "lessons": ["u4"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [
+        ["2026-12-01T10:00:00Z", "K1", "k1c", "cloze", 1, "none"], ["2026-12-01T10:01:00Z", "K2", "k2c", "cloze", 1, "none"],
+        ["2026-12-01T10:02:00Z", "K3", "k3c", "cloze", 1, "none"], ["2026-12-01T10:03:00Z", "K4", "k4c", "cloze", 1, "none"],
+        ["2026-12-01T10:04:00Z", "K5", "k5c", "cloze", 1, "none"], ["2026-12-01T10:05:00Z", "K6", "k6c", "cloze", 1, "none"],
+        ["2026-12-01T10:06:00Z", "K7", "k7c", "cloze", 1, "none"], ["2026-12-01T10:07:00Z", "K8", "k8c", "cloze", 1, "none"],
+        ["2026-12-01T10:08:00Z", "K9", "k9c", "cloze", 1, "none"], ["2026-12-01T10:09:00Z", "K10", "k10c", "cloze", 1, "none"]],
+      "expect": {"items": ["u4 k1s check due", "u4 k2s check due", "u4 k3s check due", "u4 k4s check due",
+        "u4 k5s check due", "u4 k6s check due", "u4 k7s check due", "u4 k8s check due"],
+        "reasons": ["back_after_break", "due"], "minutes": 10, "ask": [], "next_check": null}
+    },
+    {
+      "id": "B4", "name": "nine days away with a smaller session: still the fixed size, most overdue first",
+      "why": "Same as above but K10 has been due longest (made secure on 11-25, due 11-26): 3 x 2 x 15 = 90 beats 54. size 3: K10, K1, K2.",
+      "lessons": ["u4"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60, "size": 3},
+      "events": [
+        ["2026-12-01T10:00:00Z", "K1", "k1c", "cloze", 1, "none"], ["2026-12-01T10:01:00Z", "K2", "k2c", "cloze", 1, "none"],
+        ["2026-12-01T10:02:00Z", "K3", "k3c", "cloze", 1, "none"], ["2026-11-25T10:09:00Z", "K10", "k10c", "cloze", 1, "none"]],
+      "expect": {"items": ["u4 k10s check due", "u4 k1s check due", "u4 k2s check due"],
+        "reasons": ["back_after_break", "due"], "minutes": 4}
+    },
+    {
+      "name": "a retained skill weighs half of a secure one",
+      "why": "S1 retained (secure 11-20, checks 11-21 and 11-28), due 12-05: 3 x 1 x 6 = 18. S2 secure 12-03, due 12-04: 3 x 2 x 7 = 42. S2 first: b2 match (not cloze). S1: last format choice -> a3 cloze. New S3: c1. Last answer 12-03, 7 days ago: back_after_break.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [
+        ["2026-11-20T10:00:00Z", "S1", "a3", "cloze", 1, "none"],
+        ["2026-11-21T10:00:00Z", "S1", "a2", "classify", 1, "none"],
+        ["2026-11-28T10:00:00Z", "S1", "a1", "choice", 1, "none"],
+        ["2026-12-03T10:00:00Z", "S2", "b3", "cloze", 1, "none"]],
+      "expect": {"items": ["u1 b2 check due", "u1 a3 check due", "u1 c1 new new"],
+        "reasons": ["back_after_break", "due", "new_skill"], "minutes": 4}
+    },
+    {
+      "name": "everything secure and nothing due: an empty session and the day of the next check",
+      "why": "u2: T1 secure by cloze at 10:00, T2 secure by truefalse + match at 10:30/11:00 on 12-10; both due 12-11 00:00Z. No gaps, no new skills.",
+      "lessons": ["u2"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [
+        ["2026-12-10T10:00:00Z", "T1", "t2", "cloze", 1, "none"],
+        ["2026-12-10T10:30:00Z", "T2", "v1", "truefalse", 1, "none"],
+        ["2026-12-10T11:00:00Z", "T2", "v2", "match", 1, "none"]],
+      "expect": {"items": [], "reasons": ["nothing_due"], "minutes": 0, "next_check": "2026-12-11T00:00:00Z"}
+    },
+    {
+      "name": "opts.extra: early practice of secure skills, soonest next check first",
+      "why": "Same state. Both next checks are 12-11 00:00Z: lesson then skill order. T1 avoids cloze -> t1 choice; T2 avoids match -> v1 truefalse.",
+      "lessons": ["u2"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60, "extra": true},
+      "events": [
+        ["2026-12-10T10:00:00Z", "T1", "t2", "cloze", 1, "none"],
+        ["2026-12-10T10:30:00Z", "T2", "v1", "truefalse", 1, "none"],
+        ["2026-12-10T11:00:00Z", "T2", "v2", "match", 1, "none"]],
+      "expect": {"items": ["u2 t1 train extra", "u2 v1 train extra"], "reasons": ["extra"], "minutes": 3, "next_check": "2026-12-11T00:00:00Z"}
+    }
+  ]
+}

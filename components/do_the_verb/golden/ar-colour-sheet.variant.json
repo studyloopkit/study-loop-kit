@@ -1,0 +1,43 @@
+{
+ "id": "v9#c0l1",
+ "skill": "S1",
+ "type": "do_the_verb",
+ "verb": "لَوِّنْ",
+ "prompt": "لَوِّنِ الأَسْماء.",
+ "words": [
+  "مَدْرَسَة",
+  "كَتَبَ",
+  "قَلَم",
+  "ذَهَبَ"
+ ],
+ "answer": [
+  "مَدْرَسَة",
+  "قَلَم"
+ ],
+ "action": "colour",
+ "drawn": true,
+ "mode": "pick",
+ "sheet": "لَوِّنْ",
+ "kind": "inline",
+ "list": true,
+ "tokens": [
+  {
+   "t": "قَلَم",
+   "target": true
+  },
+  {
+   "t": "مَدْرَسَة",
+   "target": true
+  },
+  {
+   "t": "كَتَبَ",
+   "target": false
+  },
+  {
+   "t": "ذَهَبَ",
+   "target": false
+  }
+ ],
+ "response": "action",
+ "item": "v9"
+}

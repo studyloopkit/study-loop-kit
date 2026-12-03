@@ -1,0 +1,787 @@
+{
+ "about": "corrections that are waiting or in the future, formats without a component, UTF-16 id order, time range, unreadable now and numbers, exam_date as a calendar day and the last two days",
+ "cases": [
+  {
+   "name": "a waiting correction hides nothing",
+   "now": "2026-12-02T00:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-a001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a002",
+     "t": "2026-12-01T11:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 0,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "waiting",
+     "replaces": "e-a001"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "secure",
+     "barrier": null,
+     "next_due": "2026-12-02T00:00:00Z",
+     "last_alone": "2026-12-01T10:00:00Z",
+     "attempts": 1,
+     "secure_since": "2026-12-01T10:00:00Z"
+    }
+   }
+  },
+  {
+   "name": "a correction dated after now hides nothing yet",
+   "now": "2026-12-31T00:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-a001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a002",
+     "t": "2027-06-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 0,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final",
+     "replaces": "e-a001"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "secure",
+     "barrier": null,
+     "next_due": "2026-12-02T00:00:00Z",
+     "last_alone": "2026-12-01T10:00:00Z",
+     "attempts": 1,
+     "secure_since": "2026-12-01T10:00:00Z"
+    }
+   }
+  },
+  {
+   "name": "two final events that replace each other both disappear",
+   "now": "2026-12-05T00:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-a001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final",
+     "replaces": "e-a002"
+    },
+    {
+     "id": "e-a002",
+     "t": "2026-12-02T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final",
+     "replaces": "e-a001"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "new",
+     "barrier": null,
+     "next_due": null,
+     "last_alone": null,
+     "attempts": 0,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "a selected answer without a component is not a second format",
+   "now": "2026-12-03T00:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-a001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "choice",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "selected",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a002",
+     "t": "2026-12-02T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "selected",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "gap",
+     "barrier": null,
+     "next_due": null,
+     "last_alone": "2026-12-02T10:00:00Z",
+     "attempts": 2,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "an empty component is not a second format",
+   "now": "2026-12-03T00:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-a001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "choice",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "selected",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a002",
+     "t": "2026-12-02T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "selected",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "gap",
+     "barrier": null,
+     "next_due": null,
+     "last_alone": "2026-12-02T10:00:00Z",
+     "attempts": 2,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "same-time ids compare as UTF-16 code units",
+   "now": "2026-12-02T00:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-！",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-😀",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 0,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "secure",
+     "barrier": null,
+     "next_due": "2026-12-02T00:00:00Z",
+     "last_alone": "2026-12-01T10:00:00Z",
+     "attempts": 2,
+     "secure_since": "2026-12-01T10:00:00Z"
+    }
+   }
+  },
+  {
+   "name": "a time in year 9999 is unreadable (and so is such a now)",
+   "now": "9999-12-31T23:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-a001",
+     "t": "9999-12-31T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "new",
+     "barrier": null,
+     "next_due": null,
+     "last_alone": null,
+     "attempts": 0,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "the last readable day still gives a four-digit next_due",
+   "now": "9998-12-31T23:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-a001",
+     "t": "9998-12-31T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "secure",
+     "barrier": null,
+     "next_due": "9999-01-01T00:00:00Z",
+     "last_alone": "9998-12-31T10:00:00Z",
+     "attempts": 1,
+     "secure_since": "9998-12-31T10:00:00Z"
+    }
+   }
+  },
+  {
+   "name": "numeric times: before 1970 unreadable, epoch ms read",
+   "now": "2025-12-01T12:00:00Z",
+   "skills": [
+    "S1",
+    "S2"
+   ],
+   "events": [
+    {
+     "id": "e-a001",
+     "t": -86400001,
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a002",
+     "t": 1764583200000,
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S2",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "new",
+     "barrier": null,
+     "next_due": null,
+     "last_alone": null,
+     "attempts": 0,
+     "secure_since": null
+    },
+    "S2": {
+     "state": "secure",
+     "barrier": null,
+     "next_due": "2025-12-02T00:00:00Z",
+     "last_alone": "2025-12-01T10:00:00Z",
+     "attempts": 1,
+     "secure_since": "2025-12-01T10:00:00Z"
+    }
+   }
+  },
+  {
+   "name": "an unreadable now is the current time, not no cut-off",
+   "now": "garbage",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-a001",
+     "t": "2099-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "new",
+     "barrier": null,
+     "next_due": null,
+     "last_alone": null,
+     "attempts": 0,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "a score too large to read is ignored",
+   "now": "2026-12-05T00:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-a001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "new",
+     "barrier": null,
+     "next_due": null,
+     "last_alone": null,
+     "attempts": 0,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "exam_date with a time and zone is read as its calendar day",
+   "now": "2026-12-02T00:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "opts": {
+    "exam_date": "2026-12-06T01:00:00+03:00"
+   },
+   "events": [
+    {
+     "id": "e-a001",
+     "t": "2026-11-20T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a002",
+     "t": "2026-11-21T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a003",
+     "t": "2026-11-24T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a004",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "retained",
+     "barrier": null,
+     "next_due": "2026-12-04T00:00:00Z",
+     "last_alone": "2026-12-01T10:00:00Z",
+     "attempts": 4,
+     "secure_since": "2026-11-20T10:00:00Z"
+    }
+   }
+  },
+  {
+   "name": "exam date: a check the day before the exam is due on the exam day",
+   "now": "2026-12-09T12:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "opts": {
+    "exam_date": "2026-12-10"
+   },
+   "events": [
+    {
+     "id": "e-a001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a002",
+     "t": "2026-12-02T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a003",
+     "t": "2026-12-05T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a004",
+     "t": "2026-12-08T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a005",
+     "t": "2026-12-09T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "retained",
+     "barrier": null,
+     "next_due": "2026-12-10T00:00:00Z",
+     "last_alone": "2026-12-09T10:00:00Z",
+     "attempts": 5,
+     "secure_since": "2026-12-01T10:00:00Z"
+    }
+   }
+  },
+  {
+   "name": "exam date: from the exam day on, the normal intervals return",
+   "now": "2026-12-10T12:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "opts": {
+    "exam_date": "2026-12-10"
+   },
+   "events": [
+    {
+     "id": "e-a001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a002",
+     "t": "2026-12-02T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a003",
+     "t": "2026-12-05T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a004",
+     "t": "2026-12-08T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a005",
+     "t": "2026-12-09T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-a006",
+     "t": "2026-12-10T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "retained",
+     "barrier": null,
+     "next_due": "2027-01-09T00:00:00Z",
+     "last_alone": "2026-12-10T10:00:00Z",
+     "attempts": 6,
+     "secure_since": "2026-12-01T10:00:00Z"
+    }
+   }
+  }
+ ]
+}

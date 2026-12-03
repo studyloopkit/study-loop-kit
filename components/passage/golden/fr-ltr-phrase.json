@@ -1,0 +1,14 @@
+{
+  "about": "French, left to right, no title, default prompt, a find of two words in a row, a number as answer, true",
+  "seed": "x9q1",
+  "lang": "fr", "dir": "ltr", "digits": "western",
+  "item": { "id": "q4", "skill": "S1", "type": "passage",
+    "text": "Le matin, Lina prend le bus pour aller à l’école. Le trajet dure 20 minutes. À midi, elle mange à la cantine avec ses amis.",
+    "questions": {
+      "Combien de minutes dure le trajet ?": 20,
+      "Lina va à l’école à pied.": false,
+      "Où Lina mange-t-elle à midi ?": ["à la cantine", "à la maison", "au parc", "chez sa grand-mère"],
+      "Lina mange avec ses amis.": true
+    },
+    "find": { "Je souligne les mots qui disent quand.": ["Le matin", "À midi"] } }
+}

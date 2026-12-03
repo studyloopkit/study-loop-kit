@@ -1,0 +1,13 @@
+{
+ "about": "CSS animations and transitions move by the clock, not t",
+ "custom": {
+  "js": "function scene(t) { return '<b class=\"sp\">x</b>'; }",
+  "css": "@keyframes spin{to{transform:rotate(1turn)}}\n.sp{animation:spin .7s linear infinite;transition: opacity 1s}"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "moves_after_1"
+  ]
+ }
+}

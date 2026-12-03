@@ -1,0 +1,48 @@
+{
+ "id": "u3#e5c4",
+ "skill": "S2",
+ "type": "measure",
+ "quantity": "capacity",
+ "task": "mix",
+ "level": 2,
+ "n": 2,
+ "qs": [
+  {
+   "given": [
+    [
+     665,
+     "cL"
+    ]
+   ],
+   "ask": [
+    "L",
+    "cL"
+   ],
+   "answer": [
+    6,
+    65
+   ],
+   "task": "convert",
+   "qty": "capacity"
+  },
+  {
+   "given": [
+    [
+     480,
+     "cL"
+    ]
+   ],
+   "ask": [
+    "L",
+    "cL"
+   ],
+   "answer": [
+    4,
+    80
+   ],
+   "task": "convert",
+   "qty": "capacity"
+  }
+ ],
+ "item": "u3"
+}

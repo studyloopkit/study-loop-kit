@@ -1,0 +1,16 @@
+{
+ "about": "addition with a carry, 3 digits, Arabic page: the sums stay left to right",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "g1",
+  "skill": "S1",
+  "type": "column_arithmetic",
+  "op": "add",
+  "digits": 3,
+  "carry": true,
+  "n": 3
+ }
+}

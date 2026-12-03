@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Free, open-source study loop for parents: ten minutes a day to help a child master the school book. No account, no ads, no AI inside; results stay on the device.">
+<meta name="color-scheme" content="light dark">
+<script src="assets/home/theme.js"></script>
+<title>حلقة المراجعة — عشر دقائق في اليوم ليُتقن طفلك دروس الكتاب المدرسي</title>
+<!-- The project's front page. Hand-written (not generated); its pictures are real screens of the app (assets/home/),
+     its links to GitHub come from app/config.js (assets/home/home.js). Three languages, one <main> each. -->
+<link rel="stylesheet" href="assets/home/site.css">
+<noscript><style>div[data-l][hidden]{display:block!important}.spin{display:none}</style></noscript>
+</head>
+<body>
+
+<!-- ============================================================ العربية -->
+<div data-l="ar" lang="ar" dir="rtl">
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#ar-top" aria-label="حلقة المراجعة">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0b6e60"/><path d="M28.5 14.5a10 10 0 1 0 1.4 8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M29.6 8.8l-.6 6.4-6.3-1.1" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="20.5" r="3" fill="#f4c27a"/></svg>
+      <span>حلقة المراجعة<small>Study Loop</small></span>
+    </a>
+    <nav class="menu" aria-label="أقسام الصفحة">
+      <a href="#ar-how">الحلقة</a>
+      <a href="#ar-inside">ما في التطبيق</a>
+      <a href="#ar-modules">الوحدات</a>
+      <a href="#ar-privacy">الخصوصية</a>
+      <a href="#ar-join">شاركوا معنا</a>
+      <a href="#ar-support">ادعموا المشروع</a>
+      <a href="#ar-guides">الأدلّة</a>
+    </nav>
+    <button type="button" class="theme" data-theme-toggle aria-label="تبديل الوضع الفاتح والداكن" title="تبديل الوضع الفاتح والداكن"><svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg><svg class="i-sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <nav class="langs" aria-label="اللغة">
+      <a href="?lang=ar" data-set-lang="ar" lang="ar">ع</a><a href="?lang=fr" data-set-lang="fr" lang="fr">FR</a><a href="?lang=en" data-set-lang="en" lang="en">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main id="ar-top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow"><span class="chip">مجّاني</span><span class="chip">مفتوح المصدر</span><span class="chip">للأولياء</span></div>
+        <p class="kick">عشر دقائق في اليوم لإتقان الكتاب المدرسي</p>
+        <h1>حلقةٌ تُعيد كلّ درس حتّى يرسخ.</h1>
+        <p class="lead">من صفحات الكتاب إلى فيلم الدرس، ثمّ اختبار تشخيصيّ يُصوَّر ويُرسَل إلى مساعدكم الذكيّ، فيعود بفيلم مخصّص لطفلكم وتمارين على أخطائه بالضبط. ثمّ تدور الحلقة من جديد، حتّى ترسخ كلّ مهارة. بلا حساب ولا إعلانات.</p>
+        <div class="btns">
+          <a class="btn primary" href="app/index.html"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>افتحوا التطبيق</a>
+          <a class="btn" href="#ar-demo" data-demo><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.4v7.2l5.8-3.6z" fill="currentColor"/></svg>شاهدوا العرض (75 ثانية)</a>
+          <a class="btn" data-gh="releases" href="#ar-faq" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>تطبيق أندرويد</a>
+          <a class="btn" href="site/index.html">دروس جاهزة</a>
+        </div>
+        <p class="note">يعمل في أيّ متصفّح، على الهاتف أو اللوحة أو الحاسوب. لا شيء يُثبَّت.</p>
+      </div>
+      <div class="loopbox"><div class="loop" role="img" aria-label="حلقة المراجعة في ستّ خطوات: مصادر الدرس ← فيديو الدرس ← اختبار تشخيصيّ ← تصوير الحلول إلى الذكاء الاصطناعي ← فيديو مخصّص وتمارين ← والحلقة تستمرّ">
+        <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38"/><g class="chev"><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(69.00 17.09) rotate(30)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(88.00 50.00) rotate(90)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(69.00 82.91) rotate(150)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(31.00 82.91) rotate(210)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(12.00 50.00) rotate(270)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(31.00 17.09) rotate(330)"/></g></svg>
+        <div class="spin" aria-hidden="true"><span class="dot"></span></div>
+        <div class="hub"><img src="assets/home/app-loop.webp" width="540" height="855" alt="شاشة التطبيق: شريط الحلقة وبطاقة «فيلم خاصّ بطفلكم»"></div>
+        <ol class="stations" aria-hidden="true"><li class="st" style="--a:0deg"><b>1</b><span>مصادر الدرس</span></li><li class="st" style="--a:60deg"><b>2</b><span>فيديو الدرس</span></li><li class="st" style="--a:120deg"><b>3</b><span>اختبار تشخيصيّ</span></li><li class="st ai" style="--a:180deg"><b>4</b><span>تصوير الحلول إلى الذكاء الاصطناعي</span></li><li class="st ai" style="--a:240deg"><b>5</b><span>فيديو مخصّص وتمارين</span></li><li class="st" style="--a:300deg"><b>6</b><span>والحلقة تستمرّ</span></li></ol>
+      </div></div>
+    </div>
+    <div class="wrap facts-wrap">
+      <div class="facts">
+        <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>بلا حساب ولا إعلانات</div>
+        <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>النتائج محفوظة على جهازكم</div>
+        <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M9 4v2m3 0c-1 4-4 7-7 8m3-4c1.5 2 3.5 3.5 6 4M13 20l4-9 4 9m-6.5-3h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>بالعربية والفرنسية والإنجليزية</div>
+        <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4m8-8l4 4-4 4M14 5l-4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>مجّاني ومفتوح المصدر</div>
+      </div>
+    </div>
+    <div class="wrap demo-wrap" id="ar-demo">
+      <figure class="demo">
+        <video controls preload="none" playsinline width="1280" height="720" poster="assets/home/demo/poster-ar.webp" src="assets/home/demo/demo-ar.mp4" aria-labelledby="ar-demo-t">
+          <track kind="captions" srclang="ar" label="العربية" src="assets/home/demo/demo-ar.vtt" default>
+          لا يعرض متصفّحكم الفيديو هنا.
+        </video>
+        <figcaption><span class="demo-tx"><b id="ar-demo-t">الحلقة في 75 ثانية</b><span>عرض قصير بالصوت والترجمة، بشاشات حقيقية من التطبيق: من صفحات الكتاب إلى الجولة الثانية. الدرس والإجابات المعروضة أمثلة.</span></span><a class="demo-dl" href="assets/home/demo/demo-ar.mp4" download>تنزيل الفيديو (3.7 ميغابايت)</a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="s alt" id="ar-how">
+    <div class="wrap">
+      <p class="kicker">كيف تدور الحلقة</p>
+      <h2>ستّ خطوات، ثمّ من جديد</h2>
+      <p class="intro">لا تحتاجون إلى معرفة تقنية. التطبيق يقول لكم في كلّ مرّة ما الخطوة التالية.</p>
+      <div class="steps">
+        <div class="card step"><span class="num">1</span><h3>مصادر الدرس</h3><p>صوّروا صفحات الكتاب أو ورقة المعلّم وأعطوها لمحادثة الذكاء الاصطناعي التي تستعملونها، فتكتب الدرس. أو اختاروا درسًا شاركته عائلات أخرى.</p></div>
+        <div class="card step"><span class="num">2</span><h3>فيديو الدرس</h3><p>فيلم قصير يشرح الدرس بأمثلة الكتاب نفسها، بمظهر تختارونه. إن لم يكن موجودًا، يطلبه التطبيق من مساعدكم بلمسة.</p></div>
+        <div class="card step"><span class="num">3</span><h3>اختبار تشخيصيّ</h3><p>سؤال لكلّ جزء من الدرس، على الشاشة أو على ورقة مطبوعة، لنعرف ما يعرفه الطفل وحده. بلا علامة ولا ضغط.</p></div>
+        <div class="card step ai"><span class="num">4</span><h3>تصوير الحلول إلى الذكاء الاصطناعي</h3><p>صوّروا الورقة المحلولة وأرسلوها مع رسالة التطبيق إلى مساعدكم، ثمّ الصقوا جوابه. نحو ست لمسات، بلا كتابة.</p></div>
+        <div class="card step ai"><span class="num">5</span><h3>فيديو مخصّص وتمارين</h3><p>يعود الجواب بفيلم قصير (دقيقة أو دقيقتان) على ما أخطأ فيه طفلكم بالضبط، وبتمارين جديدة على المهارات نفسها.</p></div>
+        <div class="card step"><span class="num">6</span><h3>والحلقة تستمرّ</h3><p>يعيد التطبيق كلّ مهارة بعد أيّام ثمّ بعد أسبوع. وإن ظهر خطأ جديد، تعود الحلقة إلى الفيلم المخصّص والتمارين، حتّى ترسخ كلّ مهارة.</p></div>
+      </div>
+      <p class="back"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>الحلقة لا تتوقّف: كلّ خطأ جديد يصنع فيلمًا وتمارين جديدة، حتّى يُجيب الطفل وحده، ثمّ بعد أسبوع.</p>
+    </div>
+  </section>
+
+  <section class="s" id="ar-why">
+    <div class="wrap">
+      <p class="kicker">لماذا ينجح</p>
+      <h2>ثلاث أفكار بسيطة من علم التعلّم</h2>
+      <p class="intro">إعادة قراءة الدرس تُعطي شعورًا بالفهم، لكنّها لا تُثبّته. ما يُثبّته هو أن يسترجع الطفل الجواب بنفسه، في أوقات متباعدة.</p>
+      <div class="grid3">
+        <div class="rule"><h3>أسئلة، لا إعادة قراءة</h3><p>كلّ دقيقة تدرّب هي استرجاع: يكتب الطفل الجواب أو يختاره، فيقوى في الذاكرة.</p></div>
+        <div class="rule"><h3>مراجعة متباعدة</h3><p>يعود كلّ جزء من الدرس بعد أيّام، ثمّ بعد أسبوع، في الوقت الذي يكاد يُنسى فيه.</p></div>
+        <div class="rule"><h3>وحده أم بمساعدة؟</h3><p>لا تُحسب المهارة مُتقَنة إلّا إذا أجاب عنها الطفل وحده على أسئلة جديدة، ثمّ مرّة أخرى بعد أسبوع. لا نِسَب مئوية تُخفي ما ينقص.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s alt" id="ar-inside">
+    <div class="wrap">
+      <p class="kicker">ما في التطبيق</p>
+      <h2>شاشات حقيقية من التطبيق</h2>
+      <p class="intro">كلّ ما ترونه هنا يعمل اليوم، دون إنترنت بعد أوّل فتح (إلّا تسجيل الصوت).</p>
+      <div class="shots">
+        <div class="shot tall"><figure><div class="frame"><img src="assets/home/app-summary.webp" width="540" height="1110" alt="ملخّص درس التاريخ مع زرّ PDF" loading="lazy"></div><figcaption><b>ملخّص الدرس و PDF</b><span>الحقائق، وما يُحفظ بالترتيب، والأخطاء الشائعة مع أمثلة. وبلمسة واحدة: الملخّص وورقة تدرّب جديدة وتصحيحها.</span></figcaption></figure></div>
+        <div class="shot page"><figure><div class="frame"><img src="assets/home/sheet.webp" width="720" height="861" alt="ورقة تدرّب مطبوعة في الرياضيات" loading="lazy"></div><figcaption><b>أوراق مطبوعة</b><span>ورقة جديدة في كلّ مرّة مع تصحيحها، تُصحَّح بلمسات أو بصور.</span></figcaption></figure></div>
+        <div class="shot film"><figure><div class="frame"><img src="assets/home/film.webp" width="960" height="540" alt="مشهد من فيلم درس: قطار التواريخ على السبورة" loading="lazy"></div><figcaption><b>أفلام قصيرة للدرس (اختياري)</b><span>يكتب مساعدكم مخطّطًا تعتمدونه، ثمّ فيلمًا بمظهر تختارونه: سبورة، دفتر، متحف… التواريخ من اليمين (الأقدم) إلى اليسار.</span></figcaption></figure></div>
+        <div class="shot tall"><figure><div class="frame"><img src="assets/home/app-classify.webp" width="540" height="1110" alt="تمرين تصنيف الأحداث حسب نوعها" loading="lazy"></div><figcaption><b>أكثر من عشرين نوعًا من التمارين</b><span>العمليّات العموديّة، الخانات، المستقيم العدديّ، الساعة، النقود، ترتيب الأحداث، النصوص الناقصة، القراءة بصوت…</span></figcaption></figure></div>
+      </div>
+      <div class="feats" style="margin-top:34px">
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 16v-4m4 4V8m4 8v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>تقدّم يُقرأ بسهولة</b><span>سطر لكلّ جزء من الدرس: «وحده» أو «بمساعدة»، ويوم المراجعة القادمة.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>صوت واضح (اختياري)</b><span>الصقوا مفتاحًا مجّانيًّا من Google AI Studio فتُسجَّل الأسئلة بصوت واضح. ودونه يقرأ صوت الجهاز.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>دروس تُشارَك برابط</b><span>رابط أو ملفّ واحد يفتح الدرس مباشرة في التطبيق.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>نسخة احتياطية في ملفّ</b><span>انتقلوا إلى هاتف جديد دون أن تضيع أيّ إجابة.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h12M3 17h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>العربية أوّلًا</b><span>من اليمين إلى اليسار، نصّ مشكول، وأرقام 0-9 كما في الكتاب.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l4 4v10l-4 4H8l-4-4V7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>هادئ عن قصد</b><span>لا نقاط ولا ترتيب بين الأطفال ولا إشعارات مزعجة. الخطأ يُقال له «ليس بعد».</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s mods" id="ar-modules">
+    <div class="wrap">
+      <p class="kicker">وحدات يضيفها الجميع</p>
+      <h2>كلّ تمرين وكلّ مظهر وحدة في مجلّد واحد</h2>
+      <p class="intro">التطبيق مبنيّ من وحدات. نموذج ذكاء اصطناعي قويّ أو مطوّر يبني الوحدة مرّة واحدة، ثمّ تملؤها النماذج الرخيصة بدروس لا تُحصى. أضيفوا نوع تمرين، أو مظهرًا للأفلام، أو مؤثّرًا: مجلّد واحد، ولا شيء آخر يتغيّر.</p>
+      <div class="mods-head"><h3>أنواع التمارين</h3><span>23 نوعًا، تعمل على الشاشة وعلى الورق وفي الأفلام</span></div>
+      <div class="modgrid"><figure class="mod"><img src="assets/home/modules/column_arithmetic.webp" width="560" height="280" alt="أَحْسُبُ عَمودِيًّا" loading="lazy"><figcaption><b>أَحْسُبُ عَمودِيًّا</b><code>column_arithmetic</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/clock.webp" width="560" height="280" alt="أَقْرَأُ السّاعَة" loading="lazy"><figcaption><b>أَقْرَأُ السّاعَة</b><code>clock</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/money.webp" width="560" height="280" alt="أَحْسُبُ النُّقود" loading="lazy"><figcaption><b>أَحْسُبُ النُّقود</b><code>money</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/sequence.webp" width="560" height="280" alt="أُرَتِّبُ" loading="lazy"><figcaption><b>أُرَتِّبُ</b><code>sequence</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/classify.webp" width="560" height="280" alt="أُصَنِّفُ" loading="lazy"><figcaption><b>أُصَنِّفُ</b><code>classify</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/label_image.webp" width="560" height="280" alt="أُسَمّي" loading="lazy"><figcaption><b>أُسَمّي</b><code>label_image</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/read_aloud.webp" width="560" height="280" alt="أَقْرَأُ بِصَوْتٍ مُرْتَفِع" loading="lazy"><figcaption><b>أَقْرَأُ بِصَوْتٍ مُرْتَفِع</b><code>read_aloud</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/match.webp" width="560" height="280" alt="أَرْبِطُ بِسَهْمٍ" loading="lazy"><figcaption><b>أَرْبِطُ بِسَهْمٍ</b><code>match</code></figcaption></figure></div>
+      <details class="morebox"><summary>عرض الأنواع الـ23 كلّها</summary><div class="modgrid"><figure class="mod"><img src="assets/home/modules/chain.webp" width="560" height="280" alt="أُكَوِّنُ السِّلْسِلَة" loading="lazy"><figcaption><b>أُكَوِّنُ السِّلْسِلَة</b><code>chain</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/choice.webp" width="560" height="280" alt="أَخْتارُ" loading="lazy"><figcaption><b>أَخْتارُ</b><code>choice</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/cloze.webp" width="560" height="280" alt="أُكْمِلُ" loading="lazy"><figcaption><b>أُكْمِلُ</b><code>cloze</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/compare.webp" width="560" height="280" alt="أُقارِنُ" loading="lazy"><figcaption><b>أُقارِنُ</b><code>compare</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/copy_text.webp" width="560" height="280" alt="أَنْقُلُ" loading="lazy"><figcaption><b>أَنْقُلُ</b><code>copy_text</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/do_the_verb.webp" width="560" height="280" alt="أُنَفِّذُ التَّعْليمَة" loading="lazy"><figcaption><b>أُنَفِّذُ التَّعْليمَة</b><code>do_the_verb</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/fact.webp" width="560" height="280" alt="أَتَذَكَّرُ" loading="lazy"><figcaption><b>أَتَذَكَّرُ</b><code>fact</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/measure.webp" width="560" height="280" alt="أَقيسُ وَأُحَوِّل" loading="lazy"><figcaption><b>أَقيسُ وَأُحَوِّل</b><code>measure</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/number_line.webp" width="560" height="280" alt="أَسْتَعْمِلُ الشَّريطَ العَدَدِيّ" loading="lazy"><figcaption><b>أَسْتَعْمِلُ الشَّريطَ العَدَدِيّ</b><code>number_line</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/passage.webp" width="560" height="280" alt="أَقْرَأُ ثُمَّ أُجيبُ" loading="lazy"><figcaption><b>أَقْرَأُ ثُمَّ أُجيبُ</b><code>passage</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/place_value.webp" width="560" height="280" alt="أُفَكِّكُ العَدَد" loading="lazy"><figcaption><b>أُفَكِّكُ العَدَد</b><code>place_value</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/times_table.webp" width="560" height="280" alt="أَحْفَظُ جَدْوَلَ الضَّرْب" loading="lazy"><figcaption><b>أَحْفَظُ جَدْوَلَ الضَّرْب</b><code>times_table</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/transform.webp" width="560" height="280" alt="أُحَوِّلُ" loading="lazy"><figcaption><b>أُحَوِّلُ</b><code>transform</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/truefalse.webp" width="560" height="280" alt="أَضَعُ عَلامَةً" loading="lazy"><figcaption><b>أَضَعُ عَلامَةً</b><code>truefalse</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/word_order.webp" width="560" height="280" alt="أُرَتِّبُ" loading="lazy"><figcaption><b>أُرَتِّبُ</b><code>word_order</code></figcaption></figure></div></details>
+      <div class="filmmods">
+        <div><div class="mods-head"><h3>مظاهر الأفلام</h3><span>4 مظاهر</span></div><div class="lookgrid"><figure class="look"><img src="assets/home/film/look-chalkboard.webp" width="480" height="270" alt="سَبّورَة" loading="lazy"><figcaption>سَبّورَة</figcaption></figure><figure class="look"><img src="assets/home/film/look-notebook.webp" width="480" height="270" alt="دَفْتَر" loading="lazy"><figcaption>دَفْتَر</figcaption></figure><figure class="look"><img src="assets/home/film/look-museum.webp" width="480" height="270" alt="مَتْحَف" loading="lazy"><figcaption>مَتْحَف</figcaption></figure><figure class="look"><img src="assets/home/film/look-clean.webp" width="480" height="270" alt="بَسيط" loading="lazy"><figcaption>بَسيط</figcaption></figure></div></div>
+        <div><div class="mods-head"><h3>مؤثّرات الأفلام</h3><span>9 مؤثّرات، شاهدوها تتحرّك في معرض الأفلام</span></div><ul class="fxlist"><li>إِطارٌ بِاليَد</li><li>كِتابَةٌ بِالطَّباشير</li><li>كَشيدَة</li><li>قَلْبُ الصَّفْحَة</li><li>اِقْتِرابُ الكاميرا</li><li>بُقْعَةُ ضَوْء</li><li>خَتْم</li><li>قِطارُ الزَّمَن</li><li>آلَةٌ كاتِبَة</li></ul>
+          <a class="btn" href="site/film.html">معرض الأفلام</a></div>
+      </div>
+      <div class="buildbox">
+        <div><h3>اصنعوا وحدتكم</h3><p>انسخوا مجلّد وحدة قريبة وغيّروها. الاختبارات تتحقّق منها تلقائيًّا: النصوص العربية، الاتّجاه من اليمين إلى اليسار، الهاتف بعرض 360 بكسل، والنصوص الغريبة.</p>
+          <div class="btns"><a class="btn" href="guides/modules.html">دليل الوحدات</a><a class="btn" href="guides/films.html">دليل الأفلام</a></div></div>
+        <div class="tree" dir="ltr"><p><code>components/clock/</code></p><ul><li><code>component.json</code><span>الحقول، وبطاقة قصيرة للمساعد</span></li><li><code>sample.js</code><span>يولّد أسئلة جديدة في كلّ مرّة</span></li><li><code>play.js</code><span>على الشاشة</span></li><li><code>paper.js</code><span>على الورقة المطبوعة</span></li><li><code>slide.js</code><span>في الأفلام</span></li><li><code>golden/</code><span>أمثلة تتحقّق منها الاختبارات</span></li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s alt" id="ar-ai">
+    <div class="wrap">
+      <p class="kicker">الذكاء الاصطناعي</p>
+      <h2>مساعدكم هو العقل، والتطبيق هو اليدان</h2>
+      <p class="intro">لا يحتوي التطبيق على أيّ ذكاء اصطناعي، لهذا هو مجّاني ويعمل دون إنترنت ويبقى بسيطًا. اتّصاله الوحيد بخدمة ذكاء اصطناعي اختياريّ: الصوت الواضح يُرسل نصوص الأسئلة فقط، لا شيء عن طفلكم، إلى خدمة الصوت من Google بمفتاحكم.</p>
+      <div class="split">
+        <div class="side ai"><h3>محادثة الذكاء الاصطناعي التي تستعملونها</h3><ul><li>تكتب الدرس من صور صفحات الكتاب.</li><li>تقرأ صور الأوراق المصحَّحة.</li><li>تصنع فيلمًا قصيرًا على أخطاء طفلكم، وتمارين جديدة عليها.</li>
+          <li>تُجيب حين يطلب التطبيق المساعدة.</li><li>أيّ محادثة تصلح: الرسالة تشرح نفسها.</li></ul></div>
+        <div class="side app"><h3>التطبيق</h3><ul><li>يعرض الأسئلة ويصحّحها فورًا.</li><li>يحفظ الإجابات ويختار مواعيد المراجعة.</li><li>يطبع الأوراق والملخّصات.</li><li>لا يُرسل إلى مساعدكم إلّا ما تختارون أنتم إرساله.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="ar-privacy">
+    <div class="wrap">
+      <p class="kicker">الخصوصية</p>
+      <h2>بيانات طفلكم تبقى عندكم</h2>
+      <p class="intro">صُمّم التطبيق للأطفال، فالخصوصية فيه قاعدة لا خيار.</p>
+      <ul class="ticks">
+        <li>لا حساب ولا تسجيل ولا تتبّع ولا إعلانات.</li>
+        <li>الإجابات والتقدّم محفوظة على الجهاز. لا يخرج منها شيء إلّا ما ترسلونه أنتم إلى مساعدكم، دون اسم الطفل.</li>
+        <li>النسخة الاحتياطية ملفّ تحتفظون به أنتم.</li>
+        <li>لا يحمل أيّ درس مُشارَك اسم طفل أو أيّ معلومة عنه.</li>
+        <li>صور الأوراق تُحذف من الهاتف بعد 7 أيّام من وصول التصحيح (30 يومًا على الأكثر).</li>
+        <li>مفتاح الصوت يبقى على جهازكم.</li>
+        <li>تطبيق أندرويد يستعمل إذنًا واحدًا هو الإنترنت، ولا يطلب منكم أيّ إذن.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="s alt aud" id="ar-join">
+    <div class="wrap">
+      <p class="kicker">شاركوا معنا</p>
+      <h2>مشروع تبنيه العائلات معًا</h2>
+      <p class="intro">والحلقة الكبرى تدور بين العائلات: كلّ درس يكتبه وليّ لطفله يمكن أن يفيد آلاف الأطفال في القسم نفسه.</p>
+      <ol class="bigloop"><li>عائلة تكتب درسًا</li><li>عائلات أخرى تستعمله وتُبلغ عن أخطائه</li><li>معلّم يراجعه</li><li>درس أفضل للجميع</li><li class="again" aria-hidden="true">↺</li></ol>
+      <div class="grid3">
+        <div class="card"><p class="who">للأولياء</p><h3>ابدؤوا في دقيقة</h3><ul><li>افتحوا التطبيق واضغطوا «تجربة درس المثال».</li><li>أو اختاروا درسًا جاهزًا لقسم طفلكم.</li><li>دليل قصير لأسبوع كامل.</li></ul><div class="btns"><a class="btn primary" href="app/index.html">افتحوا التطبيق</a><a class="btn" href="guides/parents.html">دليل الأولياء</a></div></div>
+        <div class="card"><p class="who">للمعلّمين والأولياء</p><h3>دروس أكثر، وأصحّ</h3><ul><li>شاركوا درسًا كتبتموه: «إهداء هذا الدرس لعائلات أخرى» في التطبيق.</li><li>راجعوا درسًا لم يراجعه معلّم بعد، أو أبلغوا عن خطأ.</li><li>انظروا أيّ وحدات الكتاب ما زالت بلا درس.</li></ul><div class="btns"><a class="btn" href="site/coverage.html">الدروس الناقصة</a><a class="btn" href="site/index.html">كلّ الدروس</a></div></div>
+        <div class="card"><p class="who">للمطوّرين والمصمّمين</p><h3>كلّ إضافة في مجلّد واحد</h3><ul><li>نوع تمرين جديد = مجلّد واحد في <bdi dir="ltr">components/</bdi>.</li><li>مظهر أو مؤثّر جديد للأفلام = مجلّد واحد في <bdi dir="ltr">film/</bdi>.</li><li>JavaScript و Python بسيطان، بلا خطوة بناء، مع اختبارات.</li></ul><div class="btns"><a class="btn" href="guides/contribute.html">كيف تساهمون</a><a class="btn" href="site/film.html">معرض الأفلام</a><a class="btn" data-gh="repo" href="#" hidden>GitHub</a></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="ar-support">
+    <div class="wrap">
+      <p class="kicker">ادعموا المشروع</p>
+      <h2>للرعاة والشركاء</h2>
+      <div class="sponsor">
+        <div>
+          <p class="intro" style="margin-bottom:18px">التطبيق مجّاني وسيبقى مجّانيًّا. دعمكم يذهب إلى ما لا يستطيع وليّ واحد فعله وحده:</p>
+          <ul class="ticks" style="grid-template-columns:1fr">
+            <li><b>مراجعة الدروس من معلّمين</b>، مادّة بمادّة، قبل أن تصل إلى آلاف الأطفال.</li>
+            <li><b>أقسام ومواد أكثر</b>: من السنة الأولى إلى الخامسة ابتدائي، ثمّ مناهج بلدان أخرى.</li>
+            <li><b>النشر على Google Play</b> والتجربة على هواتف بسيطة ورخيصة.</li>
+            <li><b>أصوات مسجّلة وإتاحة</b> للأطفال الذين يجدون صعوبة في القراءة.</li>
+          </ul>
+          <p class="note">نرحّب بالمدارس، وجمعيّات أولياء التلاميذ، والمؤسّسات، والناشرين الذين يريدون جعل كتبهم جاهزة للتدرّب.</p>
+        </div>
+        <div class="pledge">
+          <h3>وعدنا</h3>
+          <p>لا يشتري الدعم أبدًا الوصول إلى الأطفال أو إلى نتائجهم. لا إعلانات، ولا بيع للبيانات، ولا نسخة مدفوعة تُخفي جزءًا من التطبيق.</p>
+          <a class="btn" data-gh="discussions" href="#" hidden>تواصلوا معنا على GitHub</a>
+          <p class="note" data-no-gh style="color:inherit;opacity:.85">عنوان التواصل يُضاف قريبًا.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s alt" id="ar-status">
+    <div class="wrap">
+      <p class="kicker">أين وصلنا</p>
+      <h2>نسخة أولى، تعمل اليوم</h2>
+      <div class="status">
+        <div class="card"><b>السنة الثالثة ابتدائي</b><p>درس جاهز لكلّ مادّة من المنهاج الجزائري (اللغة العربية، الرياضيات، التربية الإسلامية، التربية العلمية، التاريخ)، لم يراجعه معلّم بعد.</p></div>
+        <div class="card"><b>أيّ قسم، أيّ منهاج</b><p>يمكن صنع درس لأيّ كتاب مدرسي: يكفي تصوير صفحاته.</p></div>
+        <div class="card"><b>3 لغات</b><p>شاشات التطبيق بالعربية والفرنسية والإنجليزية، على الويب وأندرويد (7.0 فما فوق).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s faq" id="ar-faq">
+    <div class="wrap">
+      <p class="kicker">أسئلة شائعة</p>
+      <h2>قبل أن تبدؤوا</h2>
+      <details><summary>هل هو مجّاني فعلًا؟</summary><p>نعم. الشيفرة مفتوحة برخصة MIT، والدروس المشارَكة برخصة CC BY-SA 4.0. لا نسخة مدفوعة ولا إعلانات.</p></details>
+      <details><summary>هل أحتاج إلى الذكاء الاصطناعي؟</summary><p>لا، للتدرّب على الدروس الجاهزة. محادثة ذكاء اصطناعي (أيّها) تساعدكم فقط على صنع دروس جديدة وقراءة صور الأوراق.</p></details>
+      <details><summary>هل يحتاج إلى الإنترنت؟</summary><p>لفتحه أوّل مرّة على الويب فقط؛ بعدها يعمل دون اتّصال. تطبيق أندرويد يعمل دون اتّصال من البداية. الصوت المسجَّل وقائمة الدروس المشارَكة يحتاجان إلى الإنترنت.</p></details>
+      <details><summary>أين تُحفظ نتائج طفلي؟</summary><p>على جهازكم فقط. لا يراها أحد غيركم، ولا نحن. احفظوا نسخة احتياطية من «الإعدادات» من حين لآخر.</p></details>
+      <details><summary>كيف أُثبّت تطبيق أندرويد؟</summary><p>حمّلوا ملفّ ‎.apk‎ من صفحة الإصدارات على GitHub، ويسألكم الهاتف مرّة واحدة السماح بالتثبيت من المتصفّح. يمكن أيضًا استعمال التطبيق من المتصفّح دون تثبيت شيء.</p></details>
+      <details><summary>وجدت خطأ في درس. ماذا أفعل؟</summary><p>في التطبيق: «الدروس» ثمّ «المزيد» ثمّ «الإبلاغ عن خطأ». يُحضّر التطبيق البلاغ دون أيّ معلومة عن طفلكم.</p></details>
+    </div>
+  </section>
+
+<!-- GUIDES ar: written by `python3 slk.py guides` (tools/slk_guides.py home_section); edit there -->
+  <section class="s alt hgsec" id="ar-guides">
+    <div class="wrap">
+      <p class="kicker">الأدلّة</p>
+      <h2>أربعة أدلّة قصيرة، لكلّ واحد منكم</h2>
+      <p class="intro">دليل للأولياء لأسبوع كامل مع التطبيق، وثلاثة أدلّة لمن يريد أن يساهم: درسًا أو ترجمة، أو نوع تمرين جديدًا، أو مظهرًا للأفلام.</p>
+      <div class="hguides">
+        <a class="hg main" href="guides/parents.html"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16.5 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 19.5c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5M13.5 15.2c.9-.8 1.9-1.2 3-1.2 2.5 0 4.5 2 4.5 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="who">للأولياء</span><b>دليل الأولياء</b><span class="t">كلّ ما تحتاجونه لأسبوع مع التطبيق: الحلقة، والأوراق المطبوعة، والمساعد، والنسخة الاحتياطية.</span><span class="hg-meta"><span class="hg-time"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>مدّة القراءة: 10 دقائق</span></span><span class="hg-go">اقرؤوا الدليل<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="hg" href="guides/contribute.html"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="who">للجميع</span><b>المساهمة</b><span class="t">ثلاثة أنواع من المساعدة، من الأصغر: درس، أو ترجمة، أو نوع تمرين جديد.</span><span class="hg-meta"><span class="hg-time"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>مدّة القراءة: 8 دقائق</span><span class="hg-en"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>بالإنجليزية</span></span><span class="hg-go">اقرؤوا الدليل<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="hg" href="guides/modules.html"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 13.5v6M13.5 16.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="who">للمطوّرين</span><b>دليل الوحدات</b><span class="t">نوع تمرين جديد في مجلّد واحد: الملفّات، والقواعد التي تتحقّق منها الاختبارات، والأوامر.</span><span class="hg-meta"><span class="hg-time"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>مدّة القراءة: 5 دقائق</span><span class="hg-en"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>بالإنجليزية</span></span><span class="hg-go">اقرؤوا الدليل<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="hg" href="guides/films.html"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></span><span class="who">للمطوّرين والمصمّمين</span><b>دليل الأفلام</b><span class="t">مظهر فيلم أو مؤثّر جديد في مجلّد واحد، وكيف تتحقّق منه الاختبارات.</span><span class="hg-meta"><span class="hg-time"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>مدّة القراءة: 6 دقائق</span><span class="hg-en"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>بالإنجليزية</span></span><span class="hg-go">اقرؤوا الدليل<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      </div>
+    </div>
+  </section>
+<!-- /GUIDES ar -->
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <a href="app/index.html">التطبيق</a>
+      <a href="site/index.html">الدروس المشارَكة</a>
+      <a href="site/coverage.html">الدروس الناقصة</a>
+      <a href="site/film.html">معرض الأفلام</a>
+      <a href="guides/parents.html">دليل الأولياء</a>
+      <a href="guides/contribute.html">المساهمة</a>
+      <a data-gh="repo" href="#" hidden>GitHub</a>
+    </div>
+    <p>حلقة المراجعة (Study Loop Kit) — مشروع مفتوح المصدر برخصة <bdi dir="ltr">MIT</bdi>. الدروس برخصة <bdi dir="ltr">CC BY-SA 4.0</bdi>. يبنيه أولياء ومساهمون، في العلن.</p>
+  </div>
+</footer>
+</div>
+
+<!-- ============================================================ Français -->
+<div data-l="fr" lang="fr" dir="ltr" hidden>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#fr-top" aria-label="Study Loop">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0b6e60"/><path d="M28.5 14.5a10 10 0 1 0 1.4 8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M29.6 8.8l-.6 6.4-6.3-1.1" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="20.5" r="3" fill="#f4c27a"/></svg>
+      <span>Study Loop<small lang="ar">حلقة المراجعة</small></span>
+    </a>
+    <nav class="menu" aria-label="Sections">
+      <a href="#fr-how">La boucle</a>
+      <a href="#fr-inside">L’application</a>
+      <a href="#fr-modules">Modules</a>
+      <a href="#fr-privacy">Confidentialité</a>
+      <a href="#fr-join">Participer</a>
+      <a href="#fr-support">Soutenir</a>
+      <a href="#fr-guides">Guides</a>
+    </nav>
+    <button type="button" class="theme" data-theme-toggle aria-label="Basculer clair / sombre" title="Basculer clair / sombre"><svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg><svg class="i-sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <nav class="langs" aria-label="Langue">
+      <a href="?lang=ar" data-set-lang="ar" lang="ar">ع</a><a href="?lang=fr" data-set-lang="fr" lang="fr">FR</a><a href="?lang=en" data-set-lang="en" lang="en">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main id="fr-top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow"><span class="chip">Gratuit</span><span class="chip">Open source</span><span class="chip">Pour les parents</span></div>
+        <p class="kick">Dix minutes par jour pour maîtriser le livre de classe</p>
+        <h1>Une boucle qui ramène chaque leçon jusqu’à ce qu’elle tienne.</h1>
+        <p class="lead">Des pages du livre au film de la leçon, puis un test diagnostique photographié et envoyé à votre assistant IA, qui revient avec un film fait pour votre enfant et des exercices sur ses erreurs exactes. Puis la boucle repart, jusqu’à ce que chaque notion tienne. Sans compte, sans publicité.</p>
+        <div class="btns">
+          <a class="btn primary" href="app/index.html"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Ouvrir l’application</a>
+          <a class="btn" href="#fr-demo" data-demo><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.4v7.2l5.8-3.6z" fill="currentColor"/></svg>Voir la démo (70&nbsp;s)</a>
+          <a class="btn" data-gh="releases" href="#fr-faq" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Application Android</a>
+          <a class="btn" href="site/index.html">Leçons prêtes</a>
+        </div>
+        <p class="note">Fonctionne dans n’importe quel navigateur, sur téléphone, tablette ou ordinateur. Rien à installer.</p>
+      </div>
+      <div class="loopbox"><div class="loop" role="img" aria-label="La boucle de révision en six étapes: Les sources de la leçon → Le film de la leçon → Un test diagnostique → Les réponses photographiées pour l’IA → Un film pour l’enfant + exercices → La boucle continue">
+        <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38"/><g class="chev"><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(69.00 17.09) rotate(30)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(88.00 50.00) rotate(90)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(69.00 82.91) rotate(150)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(31.00 82.91) rotate(210)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(12.00 50.00) rotate(270)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(31.00 17.09) rotate(330)"/></g></svg>
+        <div class="spin" aria-hidden="true"><span class="dot"></span></div>
+        <div class="hub"><img src="assets/home/app-loop.webp" width="540" height="855" alt="Écran de l’application : la boucle et la carte « Un film pour votre enfant »"></div>
+        <ol class="stations" aria-hidden="true"><li class="st" style="--a:0deg"><b>1</b><span>Les sources de la leçon</span></li><li class="st" style="--a:60deg"><b>2</b><span>Le film de la leçon</span></li><li class="st" style="--a:120deg"><b>3</b><span>Un test diagnostique</span></li><li class="st ai" style="--a:180deg"><b>4</b><span>Les réponses photographiées pour l’IA</span></li><li class="st ai" style="--a:240deg"><b>5</b><span>Un film pour l’enfant + exercices</span></li><li class="st" style="--a:300deg"><b>6</b><span>La boucle continue</span></li></ol>
+      </div></div>
+    </div>
+    <div class="wrap facts-wrap">
+      <div class="facts">
+        <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Sans compte ni publicité</div>
+        <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Résultats gardés sur l’appareil</div>
+        <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M9 4v2m3 0c-1 4-4 7-7 8m3-4c1.5 2 3.5 3.5 6 4M13 20l4-9 4 9m-6.5-3h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Arabe, français, anglais</div>
+        <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4m8-8l4 4-4 4M14 5l-4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Gratuit et open source</div>
+      </div>
+    </div>
+    <div class="wrap demo-wrap" id="fr-demo">
+      <figure class="demo">
+        <video controls preload="none" playsinline width="1280" height="720" poster="assets/home/demo/poster-fr.webp" src="assets/home/demo/demo-fr.mp4" aria-labelledby="fr-demo-t">
+          <track kind="captions" srclang="fr" label="Français" src="assets/home/demo/demo-fr.vtt" default>
+          Votre navigateur n’affiche pas la vidéo ici.
+        </video>
+        <figcaption><span class="demo-tx"><b id="fr-demo-t">La boucle en 70&nbsp;secondes</b><span>Une courte visite commentée et sous-titrée, avec de vrais écrans de l’application&nbsp;: des pages du livre au tour 2. La leçon et les réponses montrées sont des exemples.</span></span><a class="demo-dl" href="assets/home/demo/demo-fr.mp4" download>Télécharger (MP4, 3,5&nbsp;Mo)</a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="s alt" id="fr-how">
+    <div class="wrap">
+      <p class="kicker">Comment tourne la boucle</p>
+      <h2>Six étapes, puis on recommence</h2>
+      <p class="intro">Aucune connaissance technique nécessaire : l’application vous dit à chaque fois quoi faire ensuite.</p>
+      <div class="steps">
+        <div class="card step"><span class="num">1</span><h3>Les sources de la leçon</h3><p>Photographiez les pages du livre ou la fiche de l’enseignant et donnez-les à l’assistant IA que vous utilisez : il écrit la leçon. Ou choisissez une leçon partagée par d’autres familles.</p></div>
+        <div class="card step"><span class="num">2</span><h3>Le film de la leçon</h3><p>Un court film qui explique la leçon avec les exemples du livre, dans le style choisi. S’il n’existe pas, l’application le demande à votre assistant en un geste.</p></div>
+        <div class="card step"><span class="num">3</span><h3>Un test diagnostique</h3><p>Une question par partie de la leçon, à l’écran ou sur une feuille imprimée, pour savoir ce que l’enfant sait seul. Sans note ni pression.</p></div>
+        <div class="card step ai"><span class="num">4</span><h3>Les réponses photographiées pour l’IA</h3><p>Photographiez la feuille remplie et envoyez-la avec le message de l’application à votre assistant, puis collez sa réponse. Environ six gestes, sans rien taper.</p></div>
+        <div class="card step ai"><span class="num">5</span><h3>Un film pour l’enfant + exercices</h3><p>La réponse apporte un court film (1 à 2 minutes) sur les erreurs exactes de votre enfant, et de nouveaux exercices sur les mêmes notions.</p></div>
+        <div class="card step"><span class="num">6</span><h3>La boucle continue</h3><p>L’application fait revenir chaque notion après quelques jours, puis une semaine. Une nouvelle erreur ramène la boucle au film personnel et aux exercices, jusqu’à ce que tout tienne.</p></div>
+      </div>
+      <p class="back"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>La boucle ne s’arrête pas : chaque nouvelle erreur donne un nouveau film et de nouveaux exercices, jusqu’à ce que l’enfant réponde seul, puis encore une semaine plus tard.</p>
+    </div>
+  </section>
+
+  <section class="s" id="fr-why">
+    <div class="wrap">
+      <p class="kicker">Pourquoi ça marche</p>
+      <h2>Trois idées simples des sciences de l’apprentissage</h2>
+      <p class="intro">Relire la leçon donne l’impression de la savoir, sans l’ancrer. Ce qui l’ancre, c’est de retrouver la réponse soi-même, à des moments espacés.</p>
+      <div class="grid3">
+        <div class="rule"><h3>Des questions, pas de la relecture</h3><p>Chaque minute est un rappel : l’enfant écrit ou choisit la réponse, et elle se consolide.</p></div>
+        <div class="rule"><h3>Des révisions espacées</h3><p>Chaque partie revient après quelques jours, puis une semaine, juste avant d’être oubliée.</p></div>
+        <div class="rule"><h3>Seul ou avec aide ?</h3><p>Une notion n’est acquise que si l’enfant répond seul à des questions nouvelles, puis encore une semaine plus tard. Pas de pourcentage qui cache ce qui manque.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s alt" id="fr-inside">
+    <div class="wrap">
+      <p class="kicker">L’application</p>
+      <h2>De vrais écrans de l’application</h2>
+      <p class="intro">Tout ce que vous voyez ici fonctionne aujourd’hui, hors connexion après la première ouverture (sauf l’enregistrement de la voix).</p>
+      <div class="shots">
+        <div class="shot tall"><figure><div class="frame"><img src="assets/home/app-summary.webp" width="540" height="1110" alt="Résumé de la leçon d’histoire avec le bouton PDF" loading="lazy"></div><figcaption><b>Résumé de leçon et PDF</b><span>Les faits, ce qui s’apprend dans l’ordre, les pièges et des exemples. En un geste : le résumé, une nouvelle feuille d’exercices et son corrigé.</span></figcaption></figure></div>
+        <div class="shot page"><figure><div class="frame"><img src="assets/home/sheet.webp" width="720" height="861" alt="Une feuille d’exercices de mathématiques imprimée" loading="lazy"></div><figcaption><b>Feuilles à imprimer</b><span>Une nouvelle feuille à chaque fois, avec son corrigé, corrigée en quelques touches ou avec des photos.</span></figcaption></figure></div>
+        <div class="shot film"><figure><div class="frame"><img src="assets/home/film.webp" width="960" height="540" alt="Image d’un film de leçon : le train des dates au tableau" loading="lazy"></div><figcaption><b>Courts films de leçon (facultatif)</b><span>Votre assistant écrit un scénario que vous validez, puis un film dans le style choisi : tableau noir, cahier, musée… En arabe, les dates vont de droite (la plus ancienne) à gauche.</span></figcaption></figure></div>
+        <div class="shot tall"><figure><div class="frame"><img src="assets/home/app-classify.webp" width="540" height="1110" alt="Un exercice de classement des événements par type" loading="lazy"></div><figcaption><b>Plus de vingt types d’exercices</b><span>Opérations en colonnes, numération, droite graduée, heure, monnaie, frise chronologique, textes à trous, lecture à voix haute…</span></figcaption></figure></div>
+      </div>
+      <div class="feats" style="margin-top:34px">
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 16v-4m4 4V8m4 8v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>Des progrès lisibles</b><span>Une ligne par partie de la leçon : « Seul » ou « Avec aide », et le jour de la prochaine révision.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Une voix claire (facultatif)</b><span>Collez une clé gratuite de Google AI Studio et les questions sont enregistrées d’une voix claire. Sinon, la voix de l’appareil lit.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>Des leçons partagées par lien</b><span>Un lien ou un fichier ouvre la leçon directement dans l’application.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Une sauvegarde dans un fichier</b><span>Changez de téléphone sans perdre une seule réponse.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h12M3 17h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>L’arabe d’abord</b><span>De droite à gauche, texte vocalisé, chiffres 0-9 comme dans le livre.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l4 4v10l-4 4H8l-4-4V7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>Calme, exprès</b><span>Pas de points, pas de classement entre enfants, pas de notifications pressantes. Une erreur, c’est « pas encore ».</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s mods" id="fr-modules">
+    <div class="wrap">
+      <p class="kicker">Des modules que chacun peut ajouter</p>
+      <h2>Chaque exercice et chaque style est un dossier</h2>
+      <p class="intro">L’application est faite de modules. Un modèle d’IA puissant ou un développeur construit un module une fois ; des modèles bon marché le remplissent ensuite de leçons sans fin. Ajoutez un type d’exercice, un style de film ou un effet : un dossier, rien d’autre ne change.</p>
+      <div class="mods-head"><h3>Types d’exercices</h3><span>23 types, à l’écran, sur papier et dans les films</span></div>
+      <div class="modgrid"><figure class="mod"><img src="assets/home/modules/column_arithmetic.webp" width="560" height="280" alt="je pose et je calcule" loading="lazy"><figcaption><b>je pose et je calcule</b><code>column_arithmetic</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/clock.webp" width="560" height="280" alt="je lis l’heure" loading="lazy"><figcaption><b>je lis l’heure</b><code>clock</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/money.webp" width="560" height="280" alt="je compte la monnaie" loading="lazy"><figcaption><b>je compte la monnaie</b><code>money</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/sequence.webp" width="560" height="280" alt="je range dans l’ordre" loading="lazy"><figcaption><b>je range dans l’ordre</b><code>sequence</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/classify.webp" width="560" height="280" alt="je classe" loading="lazy"><figcaption><b>je classe</b><code>classify</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/label_image.webp" width="560" height="280" alt="je légende" loading="lazy"><figcaption><b>je légende</b><code>label_image</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/read_aloud.webp" width="560" height="280" alt="je lis à voix haute" loading="lazy"><figcaption><b>je lis à voix haute</b><code>read_aloud</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/match.webp" width="560" height="280" alt="je relie" loading="lazy"><figcaption><b>je relie</b><code>match</code></figcaption></figure></div>
+      <details class="morebox"><summary>Voir les 23 types</summary><div class="modgrid"><figure class="mod"><img src="assets/home/modules/chain.webp" width="560" height="280" alt="je construis la chaîne" loading="lazy"><figcaption><b>je construis la chaîne</b><code>chain</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/choice.webp" width="560" height="280" alt="je choisis" loading="lazy"><figcaption><b>je choisis</b><code>choice</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/cloze.webp" width="560" height="280" alt="je complète" loading="lazy"><figcaption><b>je complète</b><code>cloze</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/compare.webp" width="560" height="280" alt="je compare" loading="lazy"><figcaption><b>je compare</b><code>compare</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/copy_text.webp" width="560" height="280" alt="je recopie" loading="lazy"><figcaption><b>je recopie</b><code>copy_text</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/do_the_verb.webp" width="560" height="280" alt="je fais ce que dit la consigne" loading="lazy"><figcaption><b>je fais ce que dit la consigne</b><code>do_the_verb</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/fact.webp" width="560" height="280" alt="je me souviens" loading="lazy"><figcaption><b>je me souviens</b><code>fact</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/measure.webp" width="560" height="280" alt="je mesure et je convertis" loading="lazy"><figcaption><b>je mesure et je convertis</b><code>measure</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/number_line.webp" width="560" height="280" alt="j’utilise la droite graduée" loading="lazy"><figcaption><b>j’utilise la droite graduée</b><code>number_line</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/passage.webp" width="560" height="280" alt="je lis puis je réponds" loading="lazy"><figcaption><b>je lis puis je réponds</b><code>passage</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/place_value.webp" width="560" height="280" alt="je décompose" loading="lazy"><figcaption><b>je décompose</b><code>place_value</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/times_table.webp" width="560" height="280" alt="je récite mes tables" loading="lazy"><figcaption><b>je récite mes tables</b><code>times_table</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/transform.webp" width="560" height="280" alt="je transforme" loading="lazy"><figcaption><b>je transforme</b><code>transform</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/truefalse.webp" width="560" height="280" alt="je coche vrai ou faux" loading="lazy"><figcaption><b>je coche vrai ou faux</b><code>truefalse</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/word_order.webp" width="560" height="280" alt="je range" loading="lazy"><figcaption><b>je range</b><code>word_order</code></figcaption></figure></div></details>
+      <div class="filmmods">
+        <div><div class="mods-head"><h3>Styles de film</h3><span>4 styles</span></div><div class="lookgrid"><figure class="look"><img src="assets/home/film/look-chalkboard.webp" width="480" height="270" alt="Tableau noir" loading="lazy"><figcaption>Tableau noir</figcaption></figure><figure class="look"><img src="assets/home/film/look-notebook.webp" width="480" height="270" alt="Cahier" loading="lazy"><figcaption>Cahier</figcaption></figure><figure class="look"><img src="assets/home/film/look-museum.webp" width="480" height="270" alt="Musée" loading="lazy"><figcaption>Musée</figcaption></figure><figure class="look"><img src="assets/home/film/look-clean.webp" width="480" height="270" alt="Sobre" loading="lazy"><figcaption>Sobre</figcaption></figure></div></div>
+        <div><div class="mods-head"><h3>Effets de film</h3><span>9 effets, à voir en mouvement dans la galerie des films</span></div><ul class="fxlist"><li>Encadré à la main</li><li>Écrit à la craie</li><li>Kachida</li><li>Page tournée</li><li>Travelling avant</li><li>Projecteur</li><li>Tampon</li><li>Train du temps</li><li>Machine à écrire</li></ul>
+          <a class="btn" href="site/film.html">Galerie des films</a></div>
+      </div>
+      <div class="buildbox">
+        <div><h3>Faites votre module</h3><p>Copiez le dossier d’un module proche et modifiez-le. Les tests le vérifient tout seuls : textes arabes, sens de droite à gauche, téléphone de 360 px, textes piégés.</p>
+          <div class="btns"><a class="btn" href="guides/modules.html">Guide des modules</a><a class="btn" href="guides/films.html">Guide des films</a></div></div>
+        <div class="tree" dir="ltr"><p><code>components/clock/</code></p><ul><li><code>component.json</code><span>les champs, et une courte fiche pour l’assistant</span></li><li><code>sample.js</code><span>de nouvelles questions à chaque fois</span></li><li><code>play.js</code><span>à l’écran</span></li><li><code>paper.js</code><span>sur la feuille imprimée</span></li><li><code>slide.js</code><span>dans les films</span></li><li><code>golden/</code><span>des exemples vérifiés par les tests</span></li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s alt" id="fr-ai">
+    <div class="wrap">
+      <p class="kicker">L’intelligence artificielle</p>
+      <h2>Votre assistant est le cerveau, l’application les mains</h2>
+      <p class="intro">L’application ne contient aucune IA : c’est pour cela qu’elle est gratuite, qu’elle marche hors connexion et qu’elle reste simple. Son seul appel à une IA est facultatif : la voix claire envoie le texte des questions, jamais rien sur votre enfant, au service vocal de Google avec votre propre clé.</p>
+      <div class="split">
+        <div class="side ai"><h3>L’assistant IA que vous utilisez déjà</h3><ul><li>Écrit la leçon à partir de photos du livre.</li><li>Lit les photos des feuilles corrigées.</li><li>Fait un court film sur les erreurs de votre enfant, et de nouveaux exercices.</li>
+          <li>Répond quand l’application demande de l’aide.</li><li>N’importe lequel convient : le message s’explique de lui-même.</li></ul></div>
+        <div class="side app"><h3>L’application</h3><ul><li>Pose les questions et corrige aussitôt.</li><li>Garde les réponses et planifie les révisions.</li><li>Imprime feuilles et résumés.</li><li>N’envoie à votre assistant que ce que vous choisissez d’envoyer.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="fr-privacy">
+    <div class="wrap">
+      <p class="kicker">Confidentialité</p>
+      <h2>Les données de votre enfant restent chez vous</h2>
+      <p class="intro">L’application est faite pour des enfants : la confidentialité y est une règle, pas une option.</p>
+      <ul class="ticks">
+        <li>Ni compte, ni inscription, ni pistage, ni publicité.</li>
+        <li>Réponses et progrès sont gardés sur l’appareil. Rien n’en sort sauf ce que vous envoyez vous-même à votre assistant, sans le nom de l’enfant.</li>
+        <li>La sauvegarde est un fichier que vous gardez.</li>
+        <li>Aucune leçon partagée ne contient le nom d’un enfant ni rien sur lui.</li>
+        <li>Les photos de feuilles sont effacées du téléphone 7 jours après la correction (30 jours au plus).</li>
+        <li>La clé de la voix reste sur votre appareil.</li>
+        <li>L’application Android n’utilise qu’une permission, Internet, et ne vous en demande aucune.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="s alt aud" id="fr-join">
+    <div class="wrap">
+      <p class="kicker">Participer</p>
+      <h2>Un projet construit par les familles</h2>
+      <p class="intro">Et la grande boucle tourne entre les familles : chaque leçon écrite par un parent pour son enfant peut servir à des milliers d’enfants de la même classe.</p>
+      <ol class="bigloop"><li>Une famille écrit une leçon</li><li>D’autres familles l’utilisent et signalent les erreurs</li><li>Un enseignant la relit</li><li>Une meilleure leçon pour tous</li><li class="again" aria-hidden="true">↺</li></ol>
+      <div class="grid3">
+        <div class="card"><p class="who">Parents</p><h3>Commencez en une minute</h3><ul><li>Ouvrez l’application et touchez « Essayer la leçon d’exemple ».</li><li>Ou choisissez une leçon prête pour la classe de votre enfant.</li><li>Un guide court pour toute une semaine.</li></ul><div class="btns"><a class="btn primary" href="app/index.html">Ouvrir l’application</a><a class="btn" href="guides/parents.html">Guide des parents</a></div></div>
+        <div class="card"><p class="who">Enseignants et parents</p><h3>Plus de leçons, plus justes</h3><ul><li>Partagez une leçon que vous avez écrite : « Offrir cette leçon à d’autres familles » dans l’application.</li><li>Relisez une leçon pas encore vérifiée par un enseignant, ou signalez une erreur.</li><li>Voyez quelles unités du livre n’ont pas encore de leçon.</li></ul><div class="btns"><a class="btn" href="site/coverage.html">Leçons manquantes</a><a class="btn" href="site/index.html">Toutes les leçons</a></div></div>
+        <div class="card"><p class="who">Développeurs et designers</p><h3>Chaque ajout tient dans un dossier</h3><ul><li>Un nouveau type d’exercice = un dossier dans <code>components/</code>.</li><li>Un nouveau style ou effet de film = un dossier dans <code>film/</code>.</li><li>JavaScript et Python simples, sans étape de build, avec des tests.</li></ul><div class="btns"><a class="btn" href="guides/contribute.html">Contribuer</a><a class="btn" href="site/film.html">Galerie des films</a><a class="btn" data-gh="repo" href="#" hidden>GitHub</a></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="fr-support">
+    <div class="wrap">
+      <p class="kicker">Soutenir le projet</p>
+      <h2>Mécènes et partenaires</h2>
+      <div class="sponsor">
+        <div>
+          <p class="intro" style="margin-bottom:18px">L’application est gratuite et le restera. Votre soutien finance ce qu’un parent seul ne peut pas faire :</p>
+          <ul class="ticks" style="grid-template-columns:1fr">
+            <li><b>La relecture des leçons par des enseignants</b>, matière par matière, avant qu’elles n’atteignent des milliers d’enfants.</li>
+            <li><b>Plus de classes et de matières</b> : de la 1<sup>re</sup> à la 5<sup>e</sup> année primaire, puis les programmes d’autres pays.</li>
+            <li><b>La publication sur Google Play</b> et des tests sur des téléphones simples et bon marché.</li>
+            <li><b>Des voix enregistrées et l’accessibilité</b> pour les enfants qui ont du mal à lire.</li>
+          </ul>
+          <p class="note">Écoles, associations de parents d’élèves, fondations et éditeurs qui veulent rendre leurs manuels prêts pour l’entraînement : bienvenue.</p>
+        </div>
+        <div class="pledge">
+          <h3>Notre engagement</h3>
+          <p>Le soutien n’achète jamais l’accès aux enfants ni à leurs résultats. Pas de publicité, pas de vente de données, pas de version payante qui cache une partie de l’application.</p>
+          <a class="btn" data-gh="discussions" href="#" hidden>Nous écrire sur GitHub</a>
+          <p class="note" data-no-gh style="color:inherit;opacity:.85">L’adresse de contact sera ajoutée bientôt.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s alt" id="fr-status">
+    <div class="wrap">
+      <p class="kicker">Où en est le projet</p>
+      <h2>Une première version, qui marche aujourd’hui</h2>
+      <div class="status">
+        <div class="card"><b>3<sup>e</sup> année primaire</b><p>Une leçon prête par matière du programme algérien (arabe, mathématiques, éducation islamique, sciences, histoire), pas encore relue par un enseignant.</p></div>
+        <div class="card"><b>Toute classe, tout programme</b><p>On peut faire une leçon de n’importe quel manuel : il suffit d’en photographier les pages.</p></div>
+        <div class="card"><b>3 langues</b><p>Les écrans de l’application en arabe, français et anglais, sur le web et sur Android (7.0 et plus).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s faq" id="fr-faq">
+    <div class="wrap">
+      <p class="kicker">Questions fréquentes</p>
+      <h2>Avant de commencer</h2>
+      <details><summary>C’est vraiment gratuit ?</summary><p>Oui. Le code est sous licence MIT, les leçons partagées sous CC BY-SA 4.0. Pas de version payante, pas de publicité.</p></details>
+      <details><summary>Faut-il de l’IA ?</summary><p>Non, pour s’entraîner sur les leçons prêtes. Un assistant IA (n’importe lequel) sert seulement à créer de nouvelles leçons et à lire les photos de feuilles.</p></details>
+      <details><summary>Faut-il Internet ?</summary><p>Seulement pour la première ouverture sur le web ; ensuite elle marche hors connexion. L’application Android marche hors connexion dès le début. La voix enregistrée et la liste des leçons partagées demandent Internet.</p></details>
+      <details><summary>Où sont gardés les résultats de mon enfant ?</summary><p>Sur votre appareil uniquement. Personne d’autre ne les voit, pas même nous. Faites une sauvegarde de temps en temps dans « Réglages ».</p></details>
+      <details><summary>Comment installer l’application Android ?</summary><p>Téléchargez le fichier .apk depuis la page des versions sur GitHub ; le téléphone demande une fois d’autoriser l’installation depuis le navigateur. Vous pouvez aussi utiliser l’application dans le navigateur, sans rien installer.</p></details>
+      <details><summary>J’ai trouvé une erreur dans une leçon.</summary><p>Dans l’application : « Leçons », puis « Plus », puis « Signaler une erreur ». L’application prépare le signalement sans aucune donnée sur votre enfant.</p></details>
+    </div>
+  </section>
+
+<!-- GUIDES fr: written by `python3 slk.py guides` (tools/slk_guides.py home_section); edit there -->
+  <section class="s alt hgsec" id="fr-guides">
+    <div class="wrap">
+      <p class="kicker">Guides</p>
+      <h2>Quatre guides courts, un pour chacun</h2>
+      <p class="intro">Un guide pour une semaine entière avec l’application, et trois pour contribuer : une leçon ou une traduction, un nouveau type d’exercice, un style de film.</p>
+      <div class="hguides">
+        <a class="hg main" href="guides/parents.html"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16.5 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 19.5c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5M13.5 15.2c.9-.8 1.9-1.2 3-1.2 2.5 0 4.5 2 4.5 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="who">Parents</span><b>Guide des parents</b><span class="t">Tout ce qu’il faut pour une semaine avec l’application : la boucle, les fiches imprimées, l’assistant, la copie de sauvegarde.</span><span class="hg-meta"><span class="hg-time"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>9 min de lecture</span></span><span class="hg-go">Lire le guide<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="hg" href="guides/contribute.html"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="who">Tous</span><b>Contribuer</b><span class="t">Trois façons d’aider, de la plus petite : une leçon, une traduction, un nouveau type d’exercice.</span><span class="hg-meta"><span class="hg-time"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>8 min de lecture</span><span class="hg-en"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>En anglais</span></span><span class="hg-go">Lire le guide<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="hg" href="guides/modules.html"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 13.5v6M13.5 16.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="who">Développeurs</span><b>Guide des modules</b><span class="t">Un nouveau type d’exercice dans un seul dossier : les fichiers, les règles que vérifient les tests, les commandes.</span><span class="hg-meta"><span class="hg-time"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>5 min de lecture</span><span class="hg-en"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>En anglais</span></span><span class="hg-go">Lire le guide<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="hg" href="guides/films.html"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></span><span class="who">Développeurs et designers</span><b>Guide des films</b><span class="t">Un style de film ou un effet dans un seul dossier, et comment les tests le vérifient.</span><span class="hg-meta"><span class="hg-time"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>6 min de lecture</span><span class="hg-en"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>En anglais</span></span><span class="hg-go">Lire le guide<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      </div>
+    </div>
+  </section>
+<!-- /GUIDES fr -->
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <a href="app/index.html">L’application</a>
+      <a href="site/index.html">Leçons partagées</a>
+      <a href="site/coverage.html">Leçons manquantes</a>
+      <a href="site/film.html">Galerie des films</a>
+      <a href="guides/parents.html">Guide des parents</a>
+      <a href="guides/contribute.html">Contribuer</a>
+      <a data-gh="repo" href="#" hidden>GitHub</a>
+    </div>
+    <p>Study Loop Kit (حلقة المراجعة) — projet open source sous licence MIT. Leçons sous CC BY-SA 4.0. Construit en public par des parents et des contributeurs.</p>
+  </div>
+</footer>
+</div>
+
+<!-- ============================================================ English -->
+<div data-l="en" lang="en" dir="ltr" hidden>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#en-top" aria-label="Study Loop">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0b6e60"/><path d="M28.5 14.5a10 10 0 1 0 1.4 8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M29.6 8.8l-.6 6.4-6.3-1.1" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="20.5" r="3" fill="#f4c27a"/></svg>
+      <span>Study Loop<small lang="ar">حلقة المراجعة</small></span>
+    </a>
+    <nav class="menu" aria-label="Sections">
+      <a href="#en-how">The loop</a>
+      <a href="#en-inside">Inside the app</a>
+      <a href="#en-modules">Modules</a>
+      <a href="#en-privacy">Privacy</a>
+      <a href="#en-join">Get involved</a>
+      <a href="#en-support">Support</a>
+      <a href="#en-guides">Guides</a>
+    </nav>
+    <button type="button" class="theme" data-theme-toggle aria-label="Switch light / dark" title="Switch light / dark"><svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg><svg class="i-sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <nav class="langs" aria-label="Language">
+      <a href="?lang=ar" data-set-lang="ar" lang="ar">ع</a><a href="?lang=fr" data-set-lang="fr" lang="fr">FR</a><a href="?lang=en" data-set-lang="en" lang="en">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main id="en-top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow"><span class="chip">Free</span><span class="chip">Open source</span><span class="chip">For parents</span></div>
+        <p class="kick">Ten minutes a day to master the school book</p>
+        <h1>A loop that brings every lesson back until it sticks.</h1>
+        <p class="lead">From the book’s pages to the lesson film, then a diagnostic test photographed and sent to your AI assistant, which comes back with a film made for your child and practice on their exact mistakes. Then the loop turns again, until every skill sticks. No account, no ads.</p>
+        <div class="btns">
+          <a class="btn primary" href="app/index.html"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Open the app</a>
+          <a class="btn" href="#en-demo" data-demo><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.4v7.2l5.8-3.6z" fill="currentColor"/></svg>Watch the demo (65 s)</a>
+          <a class="btn" data-gh="releases" href="#en-faq" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Android app</a>
+          <a class="btn" href="site/index.html">Ready-made lessons</a>
+        </div>
+        <p class="note">Works in any browser, on a phone, a tablet or a computer. Nothing to install.</p>
+      </div>
+      <div class="loopbox"><div class="loop" role="img" aria-label="The study loop in six steps: The lesson sources → The lesson film → A diagnostic test → Photos of the answers to AI → A film for your child + practice → The loop goes on">
+        <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38"/><g class="chev"><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(69.00 17.09) rotate(30)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(88.00 50.00) rotate(90)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(69.00 82.91) rotate(150)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(31.00 82.91) rotate(210)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(12.00 50.00) rotate(270)"/><path d="M-1.6 -2.4L1.4 0L-1.6 2.4" transform="translate(31.00 17.09) rotate(330)"/></g></svg>
+        <div class="spin" aria-hidden="true"><span class="dot"></span></div>
+        <div class="hub"><img src="assets/home/app-loop.webp" width="540" height="855" alt="The app’s screen: the loop strip and the card “A film made for your child”"></div>
+        <ol class="stations" aria-hidden="true"><li class="st" style="--a:0deg"><b>1</b><span>The lesson sources</span></li><li class="st" style="--a:60deg"><b>2</b><span>The lesson film</span></li><li class="st" style="--a:120deg"><b>3</b><span>A diagnostic test</span></li><li class="st ai" style="--a:180deg"><b>4</b><span>Photos of the answers to AI</span></li><li class="st ai" style="--a:240deg"><b>5</b><span>A film for your child + practice</span></li><li class="st" style="--a:300deg"><b>6</b><span>The loop goes on</span></li></ol>
+      </div></div>
+    </div>
+    <div class="wrap facts-wrap">
+      <div class="facts">
+        <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>No account, no ads</div>
+        <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Results kept on your device</div>
+        <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M9 4v2m3 0c-1 4-4 7-7 8m3-4c1.5 2 3.5 3.5 6 4M13 20l4-9 4 9m-6.5-3h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Arabic, French, English</div>
+        <div class="fact"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4m8-8l4 4-4 4M14 5l-4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Free and open source</div>
+      </div>
+    </div>
+    <div class="wrap demo-wrap" id="en-demo">
+      <figure class="demo">
+        <video controls preload="none" playsinline width="1280" height="720" poster="assets/home/demo/poster-en.webp" src="assets/home/demo/demo-en.mp4" aria-labelledby="en-demo-t">
+          <track kind="captions" srclang="en" label="English" src="assets/home/demo/demo-en.vtt" default>
+          Your browser does not show the video here.
+        </video>
+        <figcaption><span class="demo-tx"><b id="en-demo-t">The loop in 65 seconds</b><span>A short narrated, captioned tour with real screens of the app: from the book’s pages to round 2. The lesson and the answers shown are examples.</span></span><a class="demo-dl" href="assets/home/demo/demo-en.mp4" download>Download (MP4, 3.2 MB)</a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="s alt" id="en-how">
+    <div class="wrap">
+      <p class="kicker">How the loop turns</p>
+      <h2>Six steps, then round again</h2>
+      <p class="intro">No technical knowledge needed: the app always tells you what to do next.</p>
+      <div class="steps">
+        <div class="card step"><span class="num">1</span><h3>The lesson sources</h3><p>Photograph the book pages or the teacher’s sheet and give them to the AI chat you use: it writes the lesson. Or pick a lesson shared by other families.</p></div>
+        <div class="card step"><span class="num">2</span><h3>The lesson film</h3><p>A short film that explains the lesson with the book’s own examples, in the look you choose. If there is none yet, the app asks your assistant for it in one tap.</p></div>
+        <div class="card step"><span class="num">3</span><h3>A diagnostic test</h3><p>One question per part of the lesson, on screen or on a printed sheet, to see what your child knows alone. No score, no stress.</p></div>
+        <div class="card step ai"><span class="num">4</span><h3>Photos of the answers to AI</h3><p>Photograph the completed sheet and send it with the app’s message to your assistant, then paste its answer back. About six taps, no typing.</p></div>
+        <div class="card step ai"><span class="num">5</span><h3>A film for your child + practice</h3><p>The answer brings a short film (1–2 minutes) on your child’s exact mistakes, and fresh exercises on the same skills.</p></div>
+        <div class="card step"><span class="num">6</span><h3>The loop goes on</h3><p>The app brings each skill back after a few days, then a week. A new mistake takes the loop back to the personal film and practice, until everything sticks.</p></div>
+      </div>
+      <p class="back"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>The loop never stops: every new mistake makes a new film and new practice, until your child answers alone, and again a week later.</p>
+    </div>
+  </section>
+
+  <section class="s" id="en-why">
+    <div class="wrap">
+      <p class="kicker">Why it works</p>
+      <h2>Three simple ideas from the science of learning</h2>
+      <p class="intro">Re-reading a lesson feels like knowing it, but does not make it stick. What makes it stick is recalling the answer yourself, at spaced-out moments.</p>
+      <div class="grid3">
+        <div class="rule"><h3>Questions, not re-reading</h3><p>Every minute is recall: the child writes or picks the answer, and it gets stronger in memory.</p></div>
+        <div class="rule"><h3>Spaced checks</h3><p>Each part of the lesson comes back after a few days, then a week, just as it is about to slip.</p></div>
+        <div class="rule"><h3>Alone, or with help?</h3><p>A skill counts as learned only when the child answers it alone on fresh questions, and again a week later. No percentages that hide what is missing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s alt" id="en-inside">
+    <div class="wrap">
+      <p class="kicker">Inside the app</p>
+      <h2>Real screens from the app</h2>
+      <p class="intro">Everything shown here works today, offline after the first opening (except recording the voice).</p>
+      <div class="shots">
+        <div class="shot tall"><figure><div class="frame"><img src="assets/home/app-summary.webp" width="540" height="1110" alt="The history lesson’s summary with the PDF button" loading="lazy"></div><figcaption><b>Lesson summary and PDF</b><span>The facts, what to learn in order, common traps and examples. One tap gives the summary, a fresh practice sheet and its answer key.</span></figcaption></figure></div>
+        <div class="shot page"><figure><div class="frame"><img src="assets/home/sheet.webp" width="720" height="861" alt="A printed maths practice sheet" loading="lazy"></div><figcaption><b>Printed sheets</b><span>A new sheet every time, with its answer key, marked with a few taps or with photos.</span></figcaption></figure></div>
+        <div class="shot film"><figure><div class="frame"><img src="assets/home/film.webp" width="960" height="540" alt="A frame from a lesson film: a train of dates on a chalkboard" loading="lazy"></div><figcaption><b>Short lesson films (optional)</b><span>Your assistant writes a storyboard for you to approve, then a film in the look you choose: chalkboard, notebook, museum… In Arabic, dates run from right (oldest) to left.</span></figcaption></figure></div>
+        <div class="shot tall"><figure><div class="frame"><img src="assets/home/app-classify.webp" width="540" height="1110" alt="An exercise sorting events by kind" loading="lazy"></div><figcaption><b>More than twenty kinds of exercise</b><span>Column sums, place value, number line, clocks, money, timelines, fill-in texts, reading aloud…</span></figcaption></figure></div>
+      </div>
+      <div class="feats" style="margin-top:34px">
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 16v-4m4 4V8m4 8v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>Progress you can read</b><span>One line per part of the lesson: Alone or With help, and the day of the next check.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>A clear voice (optional)</b><span>Paste a free Google AI Studio key and the questions are recorded in a clear voice. Without it, the device’s voice reads.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>Lessons shared by link</b><span>One link or one file opens the lesson straight in the app.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>A backup in one file</b><span>Move to a new phone without losing a single answer.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h12M3 17h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>Arabic first</b><span>Right to left, vowelled text, and digits 0-9 as in the book.</span></div></div>
+        <div class="feat"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l4 4v10l-4 4H8l-4-4V7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>Calm on purpose</b><span>No points, no ranking between children, no nagging notifications. A mistake is “not yet”.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s mods" id="en-modules">
+    <div class="wrap">
+      <p class="kicker">Modules anyone can add</p>
+      <h2>Every exercise and every look is one folder</h2>
+      <p class="intro">The app is built from modules. A strong AI model or a developer builds a module once; cheap models then fill it with endless lessons. Add a kind of exercise, a film look or an effect: one folder, nothing else changes.</p>
+      <div class="mods-head"><h3>Kinds of exercise</h3><span>23 kinds, on screen, on paper and in films</span></div>
+      <div class="modgrid"><figure class="mod"><img src="assets/home/modules/column_arithmetic.webp" width="560" height="280" alt="I work it out in columns" loading="lazy"><figcaption><b>I work it out in columns</b><code>column_arithmetic</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/clock.webp" width="560" height="280" alt="I tell the time" loading="lazy"><figcaption><b>I tell the time</b><code>clock</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/money.webp" width="560" height="280" alt="I count money" loading="lazy"><figcaption><b>I count money</b><code>money</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/sequence.webp" width="560" height="280" alt="I put in order" loading="lazy"><figcaption><b>I put in order</b><code>sequence</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/classify.webp" width="560" height="280" alt="I sort" loading="lazy"><figcaption><b>I sort</b><code>classify</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/label_image.webp" width="560" height="280" alt="I label" loading="lazy"><figcaption><b>I label</b><code>label_image</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/read_aloud.webp" width="560" height="280" alt="I read aloud" loading="lazy"><figcaption><b>I read aloud</b><code>read_aloud</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/match.webp" width="560" height="280" alt="I match" loading="lazy"><figcaption><b>I match</b><code>match</code></figcaption></figure></div>
+      <details class="morebox"><summary>Show all 23 kinds</summary><div class="modgrid"><figure class="mod"><img src="assets/home/modules/chain.webp" width="560" height="280" alt="I build the chain" loading="lazy"><figcaption><b>I build the chain</b><code>chain</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/choice.webp" width="560" height="280" alt="I choose" loading="lazy"><figcaption><b>I choose</b><code>choice</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/cloze.webp" width="560" height="280" alt="I complete" loading="lazy"><figcaption><b>I complete</b><code>cloze</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/compare.webp" width="560" height="280" alt="I compare" loading="lazy"><figcaption><b>I compare</b><code>compare</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/copy_text.webp" width="560" height="280" alt="I copy" loading="lazy"><figcaption><b>I copy</b><code>copy_text</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/do_the_verb.webp" width="560" height="280" alt="I do what the instruction says" loading="lazy"><figcaption><b>I do what the instruction says</b><code>do_the_verb</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/fact.webp" width="560" height="280" alt="I remember" loading="lazy"><figcaption><b>I remember</b><code>fact</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/measure.webp" width="560" height="280" alt="I measure and convert" loading="lazy"><figcaption><b>I measure and convert</b><code>measure</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/number_line.webp" width="560" height="280" alt="I use the number line" loading="lazy"><figcaption><b>I use the number line</b><code>number_line</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/passage.webp" width="560" height="280" alt="I read, then I answer" loading="lazy"><figcaption><b>I read, then I answer</b><code>passage</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/place_value.webp" width="560" height="280" alt="I break the number up" loading="lazy"><figcaption><b>I break the number up</b><code>place_value</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/times_table.webp" width="560" height="280" alt="I know my times tables" loading="lazy"><figcaption><b>I know my times tables</b><code>times_table</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/transform.webp" width="560" height="280" alt="I change" loading="lazy"><figcaption><b>I change</b><code>transform</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/truefalse.webp" width="560" height="280" alt="I mark true or false" loading="lazy"><figcaption><b>I mark true or false</b><code>truefalse</code></figcaption></figure><figure class="mod"><img src="assets/home/modules/word_order.webp" width="560" height="280" alt="I put in order" loading="lazy"><figcaption><b>I put in order</b><code>word_order</code></figcaption></figure></div></details>
+      <div class="filmmods">
+        <div><div class="mods-head"><h3>Film looks</h3><span>4 looks</span></div><div class="lookgrid"><figure class="look"><img src="assets/home/film/look-chalkboard.webp" width="480" height="270" alt="Chalkboard" loading="lazy"><figcaption>Chalkboard</figcaption></figure><figure class="look"><img src="assets/home/film/look-notebook.webp" width="480" height="270" alt="Notebook" loading="lazy"><figcaption>Notebook</figcaption></figure><figure class="look"><img src="assets/home/film/look-museum.webp" width="480" height="270" alt="Museum" loading="lazy"><figcaption>Museum</figcaption></figure><figure class="look"><img src="assets/home/film/look-clean.webp" width="480" height="270" alt="Clean" loading="lazy"><figcaption>Clean</figcaption></figure></div></div>
+        <div><div class="mods-head"><h3>Film effects</h3><span>9 effects; see them move in the film gallery</span></div><ul class="fxlist"><li>Hand-drawn box</li><li>Chalk writing</li><li>Kashida</li><li>Page turn</li><li>Push in</li><li>Spotlight</li><li>Stamp</li><li>Time train</li><li>Typewriter</li></ul>
+          <a class="btn" href="site/film.html">Film gallery</a></div>
+      </div>
+      <div class="buildbox">
+        <div><h3>Build your own module</h3><p>Copy the folder of a similar module and change it. The tests check it on their own: Arabic text, right-to-left, a 360 px phone, hostile text.</p>
+          <div class="btns"><a class="btn" href="guides/modules.html">Modules guide</a><a class="btn" href="guides/films.html">Films guide</a></div></div>
+        <div class="tree" dir="ltr"><p><code>components/clock/</code></p><ul><li><code>component.json</code><span>the fields, and a short card for the assistant</span></li><li><code>sample.js</code><span>fresh questions every time</span></li><li><code>play.js</code><span>on screen</span></li><li><code>paper.js</code><span>on the printed sheet</span></li><li><code>slide.js</code><span>in films</span></li><li><code>golden/</code><span>examples the tests check</span></li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s alt" id="en-ai">
+    <div class="wrap">
+      <p class="kicker">About AI</p>
+      <h2>Your assistant is the brain. The app is the hands.</h2>
+      <p class="intro">The app contains no AI: that is why it is free, works offline and stays simple. Its only AI call is optional: the clear voice sends the question texts, never anything about your child, to Google’s speech service with your own key.</p>
+      <div class="split">
+        <div class="side ai"><h3>The AI chat you already use</h3><ul><li>Writes the lesson from photos of the book.</li><li>Reads photos of marked sheets.</li><li>Makes a short film on your child’s mistakes, and fresh exercises on them.</li>
+          <li>Answers when the app asks for help.</li><li>Any chat works: the message explains itself.</li></ul></div>
+        <div class="side app"><h3>The app</h3><ul><li>Asks the questions and marks them at once.</li><li>Keeps the answers and plans the checks.</li><li>Prints sheets and summaries.</li><li>Sends your assistant only what you choose to send.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="en-privacy">
+    <div class="wrap">
+      <p class="kicker">Privacy</p>
+      <h2>Your child’s data stays with you</h2>
+      <p class="intro">The app is made for children, so privacy is a rule, not a setting.</p>
+      <ul class="ticks">
+        <li>No account, no sign-up, no tracking, no ads.</li>
+        <li>Answers and progress are kept on the device. Nothing leaves it except what you send to your assistant yourself, without your child’s name.</li>
+        <li>A backup is a file you keep.</li>
+        <li>No shared lesson ever holds a child’s name or anything about them.</li>
+        <li>Photos of sheets are deleted from the phone 7 days after the marks arrive (30 days at most).</li>
+        <li>The voice key stays on your device.</li>
+        <li>The Android app uses one permission, internet, and asks you for none.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="s alt aud" id="en-join">
+    <div class="wrap">
+      <p class="kicker">Get involved</p>
+      <h2>A project families build together</h2>
+      <p class="intro">And the bigger loop turns between families: every lesson a parent writes for their own child can help thousands of children in the same class.</p>
+      <ol class="bigloop"><li>A family writes a lesson</li><li>Other families use it and report mistakes</li><li>A teacher reviews it</li><li>A better lesson for everyone</li><li class="again" aria-hidden="true">↺</li></ol>
+      <div class="grid3">
+        <div class="card"><p class="who">Parents</p><h3>Start in one minute</h3><ul><li>Open the app and tap “Try the example lesson”.</li><li>Or pick a ready-made lesson for your child’s class.</li><li>A short guide for a whole week.</li></ul><div class="btns"><a class="btn primary" href="app/index.html">Open the app</a><a class="btn" href="guides/parents.html">Parents’ guide</a></div></div>
+        <div class="card"><p class="who">Teachers and parents</p><h3>More lessons, and better ones</h3><ul><li>Share a lesson you wrote: “Offer this lesson to other families” in the app.</li><li>Review a lesson no teacher has checked yet, or report a mistake.</li><li>See which units of the book still have no lesson.</li></ul><div class="btns"><a class="btn" href="site/coverage.html">Missing lessons</a><a class="btn" href="site/index.html">All lessons</a></div></div>
+        <div class="card"><p class="who">Developers and designers</p><h3>Every addition fits in one folder</h3><ul><li>A new kind of exercise = one folder in <code>components/</code>.</li><li>A new film look or effect = one folder in <code>film/</code>.</li><li>Plain JavaScript and Python, no build step, with tests.</li></ul><div class="btns"><a class="btn" href="guides/contribute.html">How to contribute</a><a class="btn" href="site/film.html">Film gallery</a><a class="btn" data-gh="repo" href="#" hidden>GitHub</a></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="en-support">
+    <div class="wrap">
+      <p class="kicker">Support the project</p>
+      <h2>Sponsors and partners</h2>
+      <div class="sponsor">
+        <div>
+          <p class="intro" style="margin-bottom:18px">The app is free and will stay free. Your support pays for what one parent cannot do alone:</p>
+          <ul class="ticks" style="grid-template-columns:1fr">
+            <li><b>Teacher review of lessons</b>, subject by subject, before they reach thousands of children.</li>
+            <li><b>More classes and subjects</b>: primary years 1 to 5, then other countries’ curricula.</li>
+            <li><b>Publishing on Google Play</b> and testing on simple, low-cost phones.</li>
+            <li><b>Recorded voices and accessibility</b> for children who find reading hard.</li>
+          </ul>
+          <p class="note">Schools, parents’ associations, foundations and publishers who want to make their books ready for practice are welcome.</p>
+        </div>
+        <div class="pledge">
+          <h3>Our promise</h3>
+          <p>Support never buys access to children or their results. No ads, no selling data, no paid version that hides part of the app.</p>
+          <a class="btn" data-gh="discussions" href="#" hidden>Talk to us on GitHub</a>
+          <p class="note" data-no-gh style="color:inherit;opacity:.85">A contact address is coming soon.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s alt" id="en-status">
+    <div class="wrap">
+      <p class="kicker">Where we are</p>
+      <h2>A first version that works today</h2>
+      <div class="status">
+        <div class="card"><b>Primary Year 3</b><p>One ready-made lesson per subject of the Algerian curriculum (Arabic, maths, Islamic education, science, history), not yet reviewed by a teacher.</p></div>
+        <div class="card"><b>Any class, any curriculum</b><p>A lesson can be made from any school book: photographing its pages is enough.</p></div>
+        <div class="card"><b>3 languages</b><p>The app’s screens in Arabic, French and English, on the web and on Android (7.0 and later).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s faq" id="en-faq">
+    <div class="wrap">
+      <p class="kicker">Questions</p>
+      <h2>Before you start</h2>
+      <details><summary>Is it really free?</summary><p>Yes. The code is under the MIT licence and shared lessons under CC BY-SA 4.0. No paid version, no ads.</p></details>
+      <details><summary>Do I need AI?</summary><p>Not to practise with ready-made lessons. An AI chat (any one) only helps you make new lessons and read photos of sheets.</p></details>
+      <details><summary>Does it need the internet?</summary><p>Only to open it the first time on the web; after that it works offline. The Android app works offline from the start. The recorded voice and the list of shared lessons need the internet.</p></details>
+      <details><summary>Where are my child’s results kept?</summary><p>On your device only. Nobody else sees them, not even us. Save a backup from Settings now and then.</p></details>
+      <details><summary>How do I install the Android app?</summary><p>Download the .apk file from the project’s releases page on GitHub; the phone asks once to allow installing from the browser. You can also use the app in the browser without installing anything.</p></details>
+      <details><summary>I found a mistake in a lesson.</summary><p>In the app: Lessons, then More, then Report a mistake. The app prepares the report without anything about your child.</p></details>
+    </div>
+  </section>
+
+<!-- GUIDES en: written by `python3 slk.py guides` (tools/slk_guides.py home_section); edit there -->
+  <section class="s alt hgsec" id="en-guides">
+    <div class="wrap">
+      <p class="kicker">Guides</p>
+      <h2>Four short guides, one for each of you</h2>
+      <p class="intro">One for a whole week with the app, and three for anyone who wants to help: a lesson or a translation, a new kind of exercise, a film look.</p>
+      <div class="hguides">
+        <a class="hg main" href="guides/parents.html"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16.5 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 19.5c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5M13.5 15.2c.9-.8 1.9-1.2 3-1.2 2.5 0 4.5 2 4.5 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="who">Parents</span><b>Parents’ guide</b><span class="t">Everything for a week with the app: the loop, printed sheets, your assistant and backups.</span><span class="hg-meta"><span class="hg-time"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>8 min read</span></span><span class="hg-go">Read the guide<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="hg" href="guides/contribute.html"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="who">Everyone</span><b>Contributing</b><span class="t">Three kinds of help, from the smallest: a lesson, a translation, a new kind of question.</span><span class="hg-meta"><span class="hg-time"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>8 min read</span></span><span class="hg-go">Read the guide<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="hg" href="guides/modules.html"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 13.5v6M13.5 16.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="who">Developers</span><b>Modules guide</b><span class="t">A new kind of exercise in one folder: the files, the rules the tests check, the commands.</span><span class="hg-meta"><span class="hg-time"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>5 min read</span></span><span class="hg-go">Read the guide<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="hg" href="guides/films.html"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></span><span class="who">Developers and designers</span><b>Films guide</b><span class="t">A film look or a beat effect in one folder, and how the tests check it.</span><span class="hg-meta"><span class="hg-time"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>6 min read</span></span><span class="hg-go">Read the guide<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      </div>
+    </div>
+  </section>
+<!-- /GUIDES en -->
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <a href="app/index.html">The app</a>
+      <a href="site/index.html">Shared lessons</a>
+      <a href="site/coverage.html">Missing lessons</a>
+      <a href="site/film.html">Film gallery</a>
+      <a href="guides/parents.html">Parents’ guide</a>
+      <a href="guides/contribute.html">Contributing</a>
+      <a data-gh="repo" href="#" hidden>GitHub</a>
+    </div>
+    <p>Study Loop Kit (حلقة المراجعة) — open source under the MIT licence. Lessons under CC BY-SA 4.0. Built in the open by parents and contributors.</p>
+  </div>
+</footer>
+</div>
+
+<script src="app/config.js"></script>
+<script src="assets/home/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "about": "French, left to right, 3 groups, default show (6) from 9 members, no prompt (default line)",
+  "seed": "x9q1",
+  "lang": "fr", "dir": "ltr", "digits": "western",
+  "item": { "id": "n3", "skill": "S2", "type": "classify",
+    "groups": { "nom": ["chat", "maison", "école"], "verbe": ["manger", "courir", "lire"], "adjectif": ["grand", "rouge", "joli"] } }
+}

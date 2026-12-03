@@ -1,0 +1,98 @@
+{
+ "about": "beats the checker refuses, each with a message a model can act on",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": {
+  "slk": 1,
+  "kind": "outline",
+  "lesson": "dz/3ap/history/t1-d1",
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "fine",
+    "items": [
+     "a7"
+    ]
+   },
+   {
+    "id": "b1",
+    "intent": "same id again",
+    "items": [
+     "a8"
+    ]
+   },
+   {
+    "id": "b2",
+    "intent": "an item the lesson does not have",
+    "items": [
+     "z9"
+    ]
+   },
+   {
+    "id": "b3",
+    "intent": "too many items",
+    "items": [
+     "a1",
+     "a2",
+     "a3",
+     "a4",
+     "a5"
+    ]
+   },
+   {
+    "id": "b4",
+    "items": [
+     "a1"
+    ]
+   },
+   {
+    "id": "b5",
+    "intent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "items": []
+   },
+   {
+    "id": "مشهد 1",
+    "intent": "an id with spaces and Arabic",
+    "items": []
+   },
+   "b6",
+   {
+    "id": "b7",
+    "intent": "items as an object",
+    "items": {
+     "a": "a1"
+    }
+   },
+   {
+    "id": "b8",
+    "intent": "   ",
+    "items": []
+   },
+   {
+    "id": true,
+    "intent": "a boolean id",
+    "items": []
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1"
+  ],
+  "rejected": [
+   "b1",
+   "b2",
+   "b3",
+   "b4",
+   "b5",
+   "مشهد 1",
+   null,
+   "b7",
+   "b8",
+   null
+  ],
+  "errors": [],
+  "warnings": 0
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "about": "a chat reply: prose around a fenced block, no slk/kind, ids and items to repair, unknown fields, components kept or dropped",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": "Here is the plan:\n```json\n{\"lesson\": \"dz/3ap/history/t1-d1\", \"title\": \"  الحَدَثُ\\nوَالزَّمان \", \"foo\": 1, \"beats\": [{\"intent\": \"title card\", \"items\": []}, {\"id\": 3, \"intent\": \"the four kinds\\nof events\", \"items\": \"a1, c1\"}, {\"id\": \" b4‫\", \"intent\": \"traps\", \"items\": [\"a٦\", \"a6\", \"a6\"], \"narration\": \"no\"}, {\"id\": \"b5\", \"intent\": \"sort with an alias\", \"items\": [\"a1\"], \"component\": \"sort_game\"}, {\"id\": \"b6\", \"intent\": \"wrong component\", \"items\": [\"a1\"], \"component\": \"fact\"}, {\"id\": \"b7\", \"intent\": \"title with items\", \"items\": [\"a7\"], \"component\": \"Title\"}, {\"id\": \"b8\", \"intent\": \"unknown component\", \"items\": [\"a7\"], \"component\": \"hologram\"}, {\"id\": \"auto-1\", \"intent\": \"a written id that an automatic one must not take\", \"items\": [\"d7\"]}]}\n```\nTell me what you think.",
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "auto-1x",
+   "3",
+   "b4",
+   "b5",
+   "b6",
+   "b7",
+   "b8",
+   "auto-1"
+  ],
+  "rejected": [],
+  "errors": [],
+  "warnings": 5
+ }
+}

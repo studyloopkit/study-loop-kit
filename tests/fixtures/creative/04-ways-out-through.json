@@ -1,0 +1,12 @@
+{
+ "about": "ways out through members and the guard's own name",
+ "custom": {
+  "js": "function scene(t, el) { var w = el.ownerDocument.defaultView; var c = el.constructor; __slkG = null; return document.cookie; }"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "forbidden"
+  ]
+ }
+}

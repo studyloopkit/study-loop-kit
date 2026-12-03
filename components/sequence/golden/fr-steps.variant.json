@@ -1,0 +1,27 @@
+{
+ "id": "q3#fr01",
+ "skill": "S2",
+ "type": "sequence",
+ "prompt": "Je range les étapes de la graine à la plante.",
+ "show": 5,
+ "ends": [
+  "au début",
+  "à la fin"
+ ],
+ "timeline": false,
+ "steps": [
+  "Je sème la graine.",
+  "J’arrose la terre.",
+  "Une racine sort.",
+  "Une tige pousse.",
+  "Les feuilles apparaissent."
+ ],
+ "order": [
+  "Une tige pousse.",
+  "Je sème la graine.",
+  "J’arrose la terre.",
+  "Une racine sort.",
+  "Les feuilles apparaissent."
+ ],
+ "item": "q3"
+}

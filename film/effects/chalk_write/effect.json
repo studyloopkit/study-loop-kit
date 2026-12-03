@@ -1,0 +1,18 @@
+{
+  "name": "chalk_write",
+  "version": 1,
+  "kind": "entrance",
+  "target": "text",
+  "window": [0.0, 0.5],
+  "heavy": true,
+  "label": { "ar": "كِتابَةٌ بِالطَّباشير", "fr": "Écrit à la craie", "en": "Chalk writing" },
+  "about": "The words are written in reading order: the outline of each word is drawn first, then it fills in, with a bright chalk tip and dust.",
+  "about_ar": "تُكْتَبُ الكَلِماتُ بِتَرْتيبِ القِراءَة: يُرْسَمُ شَكْلُ كُلِّ كَلِمَةٍ ثُمَّ يُمْلَأ، بِطَرَفِ طَبْشورٍ مُضيء.",
+  "about_fr": "Les mots s’écrivent dans l’ordre de lecture : le contour de chaque mot d’abord, puis il se remplit, avec une pointe de craie.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "text": { "type": "string", "maxLength": 60, "default": "" }
+    }
+  }
+}

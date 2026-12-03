@@ -1,0 +1,55 @@
+/* match — bundled into app/components.js as a string; the shells add it to the page once.
+   Paper: .mt-paper (A4 sheet). Play: .mt-play (phone first, 360 px). Colours come from app.css tokens. */
+
+.c-match .mt-q { margin: 0 0 .3em; font-weight: 700; }
+.c-match .mt-how { margin: 0 0 .5em; font-size: .86em; color: var(--muted, #5b5348); }
+
+/* ---- paper */
+.mt-grid { border-collapse: separate; border-spacing: 0 2.2mm; width: 100%; table-layout: fixed; }
+.mt-grid th { font-size: .9em; font-weight: 700; padding: 0 2mm 1mm; border-bottom: .3mm solid #3d362c; text-align: start; }
+.mt-grid td { vertical-align: middle; line-height: 1.3; }
+.mt-grid .mt-a, .mt-grid .mt-b { width: 37%; padding: 1.4mm 2mm; border: .3mm solid #3d362c; border-radius: 1.5mm; }
+.mt-grid th.mt-a, .mt-grid th.mt-b { border: 0; border-bottom: .3mm solid #3d362c; border-radius: 0; }
+.mt-grid .mt-dot { width: 5mm; text-align: center; }
+.mt-grid .mt-dot i { display: inline-block; width: 2.6mm; height: 2.6mm; border-radius: 50%; background: #3d362c; vertical-align: middle; }
+.mt-grid .mt-gap { width: auto; }
+.mt-n, .mt-l { display: inline-block; min-width: 5mm; margin-inline-end: 2mm; font-weight: 700; text-align: center; }
+.mt-l { color: #5b5348; }
+.mt-key ul { list-style: none; margin: 0; padding: 0; }
+.mt-key li { margin: 0 0 .2em; }
+
+/* ---- play */
+.mt-play { display: flex; flex-direction: column; gap: 12px; }
+.mt-play .mt-q { font-size: 1.15em; }
+.mt-play .mt-how { margin: 0; }
+.mt-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+.mt-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mt-head { margin: 0; font-weight: 700; font-size: .9em; text-align: center; padding-bottom: 4px; border-bottom: 1px solid var(--line, #d8cfbf); }
+.mt-item { -webkit-tap-highlight-color: transparent; font: inherit; font-size: 1em; line-height: 1.3; min-height: 52px; padding: 8px 10px;
+  border-radius: 12px; border: 2px solid var(--line, #d8cfbf); background: var(--card, #fff); color: var(--ink, #2b2620);
+  cursor: pointer; touch-action: manipulation; text-align: start; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  width: 100%; overflow-wrap: anywhere; }
+.mt-item:focus-visible { outline: 3px solid var(--accent, #0d7a6b); outline-offset: 2px; }
+.mt-text { flex: 1; min-width: 0; }
+.mt-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid var(--line, #d8cfbf); font-weight: 700; font-size: .85em; background: var(--card, #fff); }
+.mt-cola .mt-badge { background: var(--soft, #f4efe6); border-color: var(--soft, #f4efe6); }
+.mt-item.mt-sel { border-color: var(--accent, #0d7a6b); background: var(--accent-soft, #dff1ec);
+  box-shadow: 0 0 0 3px var(--accent-soft, #dff1ec); transform: translateY(-2px); }
+.mt-picking .mt-item:not(.mt-sel):not(.mt-linked) { border-style: dashed; border-color: var(--accent, #0d7a6b); }
+.mt-item.mt-linked .mt-badge { color: #fff; }
+.mt-c0 { --mt: #0d7a6b; } .mt-c1 { --mt: #7c3aed; } .mt-c2 { --mt: #b45309; } .mt-c3 { --mt: #2563eb; }
+.mt-c4 { --mt: #be185d; } .mt-c5 { --mt: #4d7c0f; } .mt-c6 { --mt: #0e7490; } .mt-c7 { --mt: #6b4f3a; }
+.mt-item.mt-linked { border-color: var(--mt); }
+.mt-item.mt-linked .mt-badge { background: var(--mt); border-color: var(--mt); }
+.mt-item.mt-ok { border-color: var(--ok, #1f8a4c); background: var(--ok-soft, #e3f4e8); }
+.mt-item.mt-ok .mt-text::after { content: " ✓"; color: var(--ok, #1f8a4c); font-weight: 700; }
+.mt-item.mt-bad { border-color: var(--bad, #c2410c); background: var(--bad-soft, #fdeadf); }
+.mt-item.mt-bad .mt-text::after { content: " ✗"; color: var(--bad, #c2410c); font-weight: 700; }
+.mt-fix { flex-basis: 100%; font-size: .85em; color: var(--muted, #5b5348); }
+.mt-fix::before { content: "→ "; }
+[dir="rtl"] .mt-fix::before { content: "← "; }
+.mt-item:disabled { cursor: default; opacity: 1; }
+.mt-check { font: inherit; font-weight: 700; min-height: 48px; border-radius: 14px; border: 0; padding: 10px 18px;
+  background: var(--accent, #0d7a6b); color: #fff; cursor: pointer; }
+.mt-check:disabled { background: var(--line, #d8cfbf); color: var(--muted, #5b5348); cursor: default; }

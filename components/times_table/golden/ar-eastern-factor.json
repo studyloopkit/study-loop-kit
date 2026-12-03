@@ -1,0 +1,17 @@
+{
+ "about": "missing factors (3 × … = 12), Eastern digits",
+ "seed": "e5c4",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "eastern",
+ "item": {
+  "id": "t3",
+  "skill": "S2",
+  "type": "times_table",
+  "tables": [
+   3
+  ],
+  "missing": "factor",
+  "n": 4
+ }
+}

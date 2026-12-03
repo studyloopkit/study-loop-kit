@@ -1,0 +1,68 @@
+{
+  "name": "place_value",
+  "version": 1,
+  "aliases": [
+    "place_value_table",
+    "units_tens_hundreds",
+    "decompose_number",
+    "base_ten_blocks",
+    "numeration",
+    "tableau_de_numeration"
+  ],
+  "answer": "produced",
+  "marking": "auto",
+  "verb": {
+    "ar": "أُفَكِّكُ العَدَد",
+    "fr": "je décompose",
+    "en": "I break the number up"
+  },
+  "schema": {
+    "type": "object",
+    "properties": {
+      "min": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 99999,
+        "default": 10
+      },
+      "max": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 99999,
+        "default": 999
+      },
+      "task": {
+        "type": "string",
+        "enum": [
+          "table",
+          "blocks",
+          "number",
+          "mix"
+        ],
+        "default": "mix"
+      },
+      "n": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 8,
+        "default": 3
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    }
+  },
+  "card": "Units, tens, hundreds made by the app: write only a number range.\nThe app draws new numbers each time and computes every answer: never write numbers, questions or answers.\nmin, max: the numbers' range (0-99999, max ≥ min + n). The table has one column per digit of max (units … ten thousands).\ntask: table = write a number's digits in the table · blocks = count the blocks (max ≤ 999) into the table ·\n  number = write the number from \"4 units, 2 tens, 3 hundreds\" · mix = any of them. n: how many numbers (1-8).\nThe child always fills units first, then tens, then hundreds (as the book teaches).",
+  "example": {
+    "id": "v1",
+    "skill": "S1",
+    "type": "place_value",
+    "min": 100,
+    "max": 999,
+    "task": "blocks",
+    "n": 2,
+    "prompt": "أَعُدُّ وَأَكْتُبُ في الجَدْوَل."
+  }
+}

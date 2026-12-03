@@ -1,0 +1,39 @@
+{
+ "id": "q6#e1f3",
+ "skill": "S1",
+ "type": "passage",
+ "text": "C’est lundi. Le chemin de l’école est court. Les enfants arrivent tôt.",
+ "questions": {
+  "Qui arrive tôt ?": "{les enfants|Les enfants}"
+ },
+ "find": {
+  "Je souligne le verbe être.": [
+   "est"
+  ],
+  "Je souligne le mot école.": [
+   "école"
+  ]
+ },
+ "qs": [
+  {
+   "kind": "short",
+   "ask": "Qui arrive tôt ?",
+   "answer": "{les enfants|Les enfants}"
+  },
+  {
+   "kind": "find",
+   "ask": "Je souligne le verbe être.",
+   "words": [
+    "est"
+   ]
+  },
+  {
+   "kind": "find",
+   "ask": "Je souligne le mot école.",
+   "words": [
+    "école"
+   ]
+  }
+ ],
+ "item": "q6"
+}

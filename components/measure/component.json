@@ -1,0 +1,20 @@
+{
+  "name": "measure",
+  "version": 1,
+  "aliases": ["measures", "measurement", "units", "unit_conversion", "convert_units", "mesures", "conversions", "ruler"],
+  "answer": "produced",
+  "marking": "auto",
+  "verb": { "ar": "أَقيسُ وَأُحَوِّل", "fr": "je mesure et je convertis", "en": "I measure and convert" },
+  "schema": {
+    "type": "object",
+    "properties": {
+      "quantity": { "type": "string", "enum": ["length", "mass", "capacity", "mix"], "default": "length" },
+      "task": { "type": "string", "enum": ["read", "convert", "mix"], "default": "mix" },
+      "level": { "type": "integer", "minimum": 1, "maximum": 2, "default": 1 },
+      "n": { "type": "integer", "minimum": 1, "maximum": 6, "default": 3 },
+      "prompt": { "type": "string", "minLength": 1, "maxLength": 160 }
+    }
+  },
+  "card": "Length, mass, capacity made by the app: read a ruler, scale or jug; convert units.\nThe app draws new numbers each time and computes every answer: never write numbers, questions or answers.\nquantity: length (m, cm, mm) · mass (kg, g) · capacity (L, cL) · mix.\ntask: read = read a ruler, a scale or a jug and write the value · convert = 3 m = … cm, 400 cL = … L · mix = both.\nlevel: 1 = whole units (7 cm, 300 g, 2 kg = 2000 g) · 2 = finer (7 cm 4 mm, 250 g, 3 m 25 cm = … cm).\nn: how many questions (1-6).",
+  "example": {"id": "u1", "skill": "S1", "type": "measure", "quantity": "length", "task": "mix", "level": 1, "n": 4, "prompt": "أَقيسُ وَأُحَوِّلُ الأَطْوال."}
+}

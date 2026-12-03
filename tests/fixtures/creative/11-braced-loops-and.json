@@ -1,0 +1,10 @@
+{
+ "about": "braced loops and do-while are fine",
+ "custom": {
+  "js": "function scene(t, el) { var x = 0; for (var i = 0; i < 3; i++) { x++; } while (x > 0) { x--; } do { x++; } while (x < 2); for (const k of [1]) { x += k; } return '' + x; }"
+ },
+ "expect": {
+  "ok": true,
+  "codes": []
+ }
+}

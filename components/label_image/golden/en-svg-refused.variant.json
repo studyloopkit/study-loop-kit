@@ -1,0 +1,54 @@
+{
+ "id": "g3#s7g0",
+ "skill": "S1",
+ "type": "label_image",
+ "image": "assets/heart.svg",
+ "alt": "the heart",
+ "labels": {
+  "left atrium": [
+   62,
+   30
+  ],
+  "right atrium": [
+   38,
+   30
+  ],
+  "left ventricle": [
+   60,
+   70
+  ]
+ },
+ "show": 6,
+ "bank": true,
+ "spots": [
+  {
+   "n": 1,
+   "text": "right atrium",
+   "x": 38,
+   "y": 30,
+   "ask": true
+  },
+  {
+   "n": 2,
+   "text": "left atrium",
+   "x": 62,
+   "y": 30,
+   "ask": true
+  },
+  {
+   "n": 3,
+   "text": "left ventricle",
+   "x": 60,
+   "y": 70,
+   "ask": true
+  }
+ ],
+ "tiles": [
+  "right atrium",
+  "left ventricle",
+  "left atrium"
+ ],
+ "drawn": true,
+ "problem": "the image must be a PNG, JPG or WebP file in the lesson (\"assets/plant.png\"); SVG is never taken",
+ "item": "g3"
+}

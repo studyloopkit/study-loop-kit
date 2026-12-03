@@ -1,0 +1,9 @@
+{
+  "about": "the card example, Arabic, right to left, 4 cards from 2 groups",
+  "seed": "k7f2",
+  "lang": "ar", "dir": "rtl", "digits": "western",
+  "item": { "id": "a1", "skill": "S1", "type": "classify",
+    "prompt": "أُصَنِّفُ الأَحْداثَ حَسَبَ نَوْعِها",
+    "groups": { "شَخْصِيّ": ["عيدُ ميلادي", "يَوْمُ دُخولي المَدْرَسَة"], "وَطَنِيّ": ["عيدُ الاِسْتِقْلال", "أَوَّلُ نوفَمْبَر 1954"] },
+    "show": 4 }
+}

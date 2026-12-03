@@ -1,0 +1,228 @@
+{
+ "name": "25-declared-checks",
+ "about": "component.json checks: one_of (answer among the options, coarse match) and has_blank; checks run only on items that passed their schema",
+ "registry": {
+  "pick": {
+   "name": "pick",
+   "schema": {
+    "type": "object",
+    "required": [
+     "question",
+     "options",
+     "answer"
+    ],
+    "properties": {
+     "question": {
+      "type": "string"
+     },
+     "options": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+       "type": [
+        "string",
+        "object"
+       ],
+       "required": [
+        "text"
+       ],
+       "properties": {
+        "text": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "answer": {
+      "type": [
+       "string",
+       "array"
+      ],
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "checks": [
+    {
+     "rule": "one_of",
+     "field": "answer",
+     "in": "options",
+     "key": "text"
+    },
+    {
+     "rule": "nonsense"
+    },
+    "x"
+   ]
+  },
+  "gap": {
+   "name": "gap",
+   "schema": {
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "properties": {
+     "text": {
+      "type": "string"
+     }
+    }
+   },
+   "checks": [
+    {
+     "rule": "has_blank",
+     "field": "text",
+     "fix": "Write the answer in {braces}."
+    }
+   ]
+  }
+ },
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "dz/3ap/history/t1-d1",
+  "version": "1.0.0",
+  "title": "درس",
+  "lang": "ar",
+  "skills": [
+   {
+    "id": "S1",
+    "name": "أنواع الأحداث"
+   }
+  ],
+  "items": [
+   {
+    "id": "c1",
+    "skill": "S1",
+    "type": "pick",
+    "question": "متى؟",
+    "options": [
+     "1954",
+     "1962"
+    ],
+    "answer": "1830"
+   },
+   {
+    "id": "c2",
+    "skill": "S1",
+    "type": "pick",
+    "question": "من؟",
+    "options": [
+     {
+      "text": "الأَمير عَبْدُ القادِر"
+     },
+     "أحمد باي"
+    ],
+    "answer": "الامير عبد القادر"
+   },
+   {
+    "id": "c3",
+    "skill": "S1",
+    "type": "pick",
+    "question": "Qui ?",
+    "options": [
+     "Élève",
+     "Maître"
+    ],
+    "answer": [
+     "eleve!",
+     "Prof"
+    ]
+   },
+   {
+    "id": "c4",
+    "skill": "S1",
+    "type": "pick",
+    "question": "x",
+    "options": "not a list",
+    "answer": "a"
+   },
+   {
+    "id": "g1",
+    "skill": "S1",
+    "type": "gap",
+    "text": "اندلعت الثورة سنة 1954"
+   },
+   {
+    "id": "g2",
+    "skill": "S1",
+    "type": "gap",
+    "text": "a \\{literal\\} b {} {  |  } [x] ___"
+   },
+   {
+    "id": "g3",
+    "skill": "S1",
+    "type": "gap",
+    "text": "اندلعت الثورة سنة {1954|١٩٥٤}"
+   },
+   {
+    "id": "g4",
+    "skill": "S1",
+    "type": "gap",
+    "text": "a {unclosed b {ok}"
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "c2",
+   "g3",
+   "g4"
+  ],
+  "rejected": [
+   "c1",
+   "c3",
+   "c4",
+   "g1",
+   "g2"
+  ],
+  "rejected_errors": [
+   [
+    [
+     "one_of",
+     "items[0].answer"
+    ]
+   ],
+   [
+    [
+     "one_of",
+     "items[2].answer[1]"
+    ]
+   ],
+   [
+    [
+     "type",
+     "items[3].options"
+    ]
+   ],
+   [
+    [
+     "has_blank",
+     "items[4].text"
+    ]
+   ],
+   [
+    [
+     "has_blank",
+     "items[5].text"
+    ]
+   ]
+  ],
+  "repairs": [
+   [
+    "digits",
+    "items[6].text"
+   ]
+  ],
+  "errors": [],
+  "warnings": [],
+  "items": {},
+  "fix_request_contains": [
+   "got the text \"1830\"",
+   "Write the answer in {braces}."
+  ]
+ }
+}

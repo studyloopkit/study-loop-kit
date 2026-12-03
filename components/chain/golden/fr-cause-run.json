@@ -1,0 +1,25 @@
+{
+ "about": "French cause -> effect chain of 7 steps, show 4: a run of 4 consecutive steps is drawn; first false, so every box is empty",
+ "seed": "r4in",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "h2",
+  "skill": "S2",
+  "type": "chain",
+  "prompt": "Je construis la chaîne du cycle de l’eau.",
+  "steps": [
+   "le soleil chauffe la mer",
+   "l’eau s’évapore",
+   "la vapeur monte",
+   "la vapeur se refroidit",
+   "les nuages se forment",
+   "il pleut",
+   "l’eau revient à la mer"
+  ],
+  "arrow": "donc",
+  "first": false,
+  "show": 4
+ }
+}

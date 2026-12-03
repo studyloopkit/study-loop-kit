@@ -1,0 +1,5 @@
+.fx-typewriter-h{visibility:hidden}
+.fx-typewriter-a{position:relative;display:inline-block}
+.fx-typewriter-in{display:inline-block}
+.fx-typewriter-c{display:inline-block;width:0;height:1.05em;margin:0 .04em;border-inline-start:.09em solid var(--fs-accent,#0b6e60);vertical-align:-.15em;border-radius:1px}
+.fx-typewriter-ca{position:absolute;top:.12em;margin:0;transform:translateX(-50%)}

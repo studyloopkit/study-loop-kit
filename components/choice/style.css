@@ -1,0 +1,48 @@
+/* choice — bundled into app/components.js as a string; the shells add it to the page once.
+   Paper: .ch-opts (A4 sheet). Play: .ch-play (phone first, 360 px). Colours come from app.css tokens. */
+
+.c-choice .ch-q { margin: 0 0 .3em; font-weight: 700; }
+.c-choice .ch-how { margin: 0 0 .5em; font-size: .86em; color: var(--muted, #5b5348); }
+
+/* ---- paper */
+.ch-opts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2mm 9mm; }
+.ch-opts li { display: flex; align-items: center; gap: 2.5mm; line-height: 1.35; break-inside: avoid; }
+.ch-opts.ch-long li { flex: 1 1 100%; }
+.ch-opts.ch-pics li { flex-wrap: wrap; justify-content: center; width: 36mm; }
+.ch-opts.ch-pics .ch-img { order: -1; flex: 0 0 100%; }
+.ch-opts .ch-bx { flex: none; display: inline-block; width: 5mm; height: 5mm; border: .35mm solid #3d362c; border-radius: 1mm; }
+.ch-opts .ch-img { display: block; width: 32mm; height: 26mm; object-fit: contain; }
+.ch-key p { margin: 0 0 .25em; }
+.ch-key .ch-warn { color: #9a3412; }
+
+/* ---- play */
+.ch-play { display: flex; flex-direction: column; gap: 12px; }
+.ch-play .ch-q { font-size: 1.15em; }
+.ch-play .ch-how { margin: 0; }
+.ch-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.ch-list.ch-short, .ch-list.ch-pics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ch-opt { -webkit-tap-highlight-color: transparent; font: inherit; font-size: 1.1em; line-height: 1.35; min-height: 54px;
+  padding: 10px 14px; border-radius: 14px; border: 2px solid var(--line, #d8cfbf); background: var(--card, #fff);
+  color: var(--ink, #2b2620); cursor: pointer; touch-action: manipulation; text-align: start; overflow-wrap: anywhere;
+  display: flex; align-items: center; gap: 10px; position: relative; }
+.ch-short .ch-opt { justify-content: center; text-align: center; }
+.ch-pics .ch-opt { flex-direction: column; justify-content: flex-start; text-align: center; }
+.ch-opt .ch-img { display: block; width: 100%; max-height: 120px; object-fit: contain; border-radius: 8px; }
+.ch-opt .ch-t { min-width: 0; }
+.ch-opt:focus-visible { outline: 3px solid var(--accent, #0d7a6b); outline-offset: 2px; }
+.ch-opt.ch-sel { border-color: var(--accent, #0d7a6b); background: var(--accent-soft, #dff1ec);
+  box-shadow: 0 0 0 3px var(--accent-soft, #dff1ec); }
+.ch-opt.ch-ok { border-color: var(--ok, #1f8a4c); background: var(--ok-soft, #e3f4e8); }
+.ch-opt.ch-ok::after { content: "✓"; color: var(--ok, #1f8a4c); font-weight: 700; margin-inline-start: auto; }
+.ch-opt.ch-bad { border-color: var(--bad, #c2410c); background: var(--bad-soft, #fdeadf); }
+.ch-opt.ch-bad::after { content: "✗"; color: var(--bad, #c2410c); font-weight: 700; margin-inline-start: auto; }
+.ch-opt.ch-miss { border-color: var(--ok, #1f8a4c); border-style: dashed; }
+.ch-opt.ch-miss::after { content: "✓"; color: var(--ok, #1f8a4c); font-weight: 700; margin-inline-start: auto; opacity: .8; }
+.ch-short .ch-opt.ch-ok::after, .ch-short .ch-opt.ch-bad::after, .ch-short .ch-opt.ch-miss::after,
+.ch-pics .ch-opt.ch-ok::after, .ch-pics .ch-opt.ch-bad::after, .ch-pics .ch-opt.ch-miss::after {
+  margin: 0; position: absolute; top: 4px; inset-inline-end: 8px; }
+.ch-opt:disabled { cursor: default; opacity: 1; }
+.ch-done .ch-opt:not(.ch-ok):not(.ch-bad):not(.ch-miss) { opacity: .6; }
+.ch-check { font: inherit; font-weight: 700; min-height: 48px; border-radius: 14px; border: 0; padding: 10px 18px;
+  background: var(--accent, #0d7a6b); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ch-check:disabled { background: var(--line, #d8cfbf); color: var(--muted, #5b5348); cursor: default; }

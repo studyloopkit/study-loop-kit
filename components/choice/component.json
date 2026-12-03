@@ -1,0 +1,103 @@
+{
+  "name": "choice",
+  "version": 1,
+  "aliases": [
+    "mcq",
+    "qcm",
+    "multiple_choice",
+    "quiz",
+    "single_choice",
+    "multi_choice",
+    "choose"
+  ],
+  "answer": "selected",
+  "marking": "auto",
+  "verb": {
+    "ar": "أَخْتارُ",
+    "fr": "je choisis",
+    "en": "I choose"
+  },
+  "schema": {
+    "type": "object",
+    "required": [
+      "question",
+      "options",
+      "answer"
+    ],
+    "properties": {
+      "question": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 240
+      },
+      "options": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 12,
+        "items": {
+          "type": [
+            "string",
+            "object"
+          ],
+          "minLength": 1,
+          "maxLength": 120,
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "image": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "alt": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        }
+      },
+      "answer": {
+        "type": [
+          "string",
+          "array"
+        ],
+        "minLength": 1,
+        "maxLength": 120,
+        "minItems": 1,
+        "maxItems": 6,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "show": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 8,
+        "default": 4
+      },
+      "shuffle": {
+        "type": "boolean",
+        "default": true
+      }
+    }
+  },
+  "checks": [
+    {
+      "rule": "one_of",
+      "field": "answer",
+      "in": "options",
+      "key": "text",
+      "fix": "Copy the answer exactly from \"options\" (same letters and vowel marks), or add it to \"options\"."
+    }
+  ],
+  "card": "Multiple choice: the child picks the right option (or every right one).\nquestion: short, no answer in it. options: short (≤ 10 words), no two alike, numbers in quotes (\"1954\").\nanswer: an option's text, copied; a list if several are right. Never an index or a letter.\nWrong options: believable, same kind and length, clearly wrong. Every right one is in each draw of `show`.\nshuffle: false keeps the written order. Picture: {\"text\":\"cat\",\"image\":\"assets/cat.png\"}.",
+  "example": {"id": "b1", "skill": "S2", "type": "choice", "question": "مَتى اِنْدَلَعَتِ الثَّوْرَة؟", "options": ["1954", "1962", "1945", "1830"], "answer": "1954", "show": 3}
+}

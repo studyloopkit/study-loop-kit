@@ -1,0 +1,60 @@
+{
+ "id": "u1#k7f2",
+ "skill": "S2",
+ "type": "measure",
+ "quantity": "length",
+ "task": "mix",
+ "level": 1,
+ "n": 3,
+ "qs": [
+  {
+   "given": [
+    [
+     160,
+     "mm"
+    ]
+   ],
+   "ask": [
+    "cm"
+   ],
+   "answer": [
+    16
+   ],
+   "task": "convert",
+   "qty": "length"
+  },
+  {
+   "given": [
+    [
+     14,
+     "cm"
+    ]
+   ],
+   "ask": [
+    "mm"
+   ],
+   "answer": [
+    140
+   ],
+   "task": "convert",
+   "qty": "length"
+  },
+  {
+   "given": [
+    [
+     19,
+     "cm"
+    ]
+   ],
+   "ask": [
+    "mm"
+   ],
+   "answer": [
+    190
+   ],
+   "task": "convert",
+   "qty": "length"
+  }
+ ],
+ "item": "u1"
+}

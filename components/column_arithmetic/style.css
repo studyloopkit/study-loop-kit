@@ -1,0 +1,85 @@
+/* column_arithmetic — bundled into app/components.js as a string; the shells add it once.
+   Paper: .ca-grid of sums in columns (A4). Play: .ca-play, one sum at a time with a keypad (360 px). */
+
+.c-column_arithmetic .ca-q { margin: 0 0 .3em; font-weight: 700; }
+.c-column_arithmetic .ca-problem { color: var(--bad-ink, #a3370a); font-size: .86em; }
+.c-column_arithmetic [dir="ltr"] { direction: ltr; }
+
+/* ---- paper */
+.ca-grid { display: flex; flex-wrap: wrap; gap: 4mm 9mm; align-items: flex-start; }
+.ca-cell { display: flex; gap: 2mm; align-items: flex-start; break-inside: avoid; }
+.ca-no { font-weight: 700; font-size: .85em; min-width: 4mm; }
+.ca-sum .ca-cells { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ca-grid .ca-cells td { width: 7mm; height: 7.5mm; padding: 0; text-align: center; vertical-align: middle; font-size: 1.15em; }
+.ca-grid .ca-crow td { height: 4.5mm; }
+.ca-grid .ca-cr span { display: inline-block; width: 4.5mm; height: 4.5mm; line-height: 4.5mm; border: .25mm dotted #8a8172; font-size: .62em; }
+.ca-grid .ca-sign { width: 5mm; font-weight: 700; }
+.ca-grid .ca-line td { border-top: .45mm solid #2b2620; }
+.ca-grid .ca-box { border: .3mm solid #5b5348; }
+.ca-grid .ca-line td.ca-sign { border-top: 0; }
+.ca-key .ca-box, .ca-key .ca-cr { font-weight: 700; }
+.ca-div { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 1.15em; }
+.ca-div td { padding: 1mm 2.5mm; vertical-align: top; }
+.ca-div .ca-dv { border-inline-start: .45mm solid #2b2620; border-bottom: .45mm solid #2b2620; text-align: start; }
+.ca-div .ca-qt { border-inline-start: .45mm solid #2b2620; padding-top: 1.5mm; }
+.ca-div .ca-work { height: 12mm; }
+.ca-grid .ca-div .ca-cells td { border: .3mm solid #5b5348; }
+.ca-rem { margin: 1mm 0 0; font-size: .9em; display: flex; gap: 2mm; align-items: center; }
+.ca-grid .ca-one { display: inline-block; width: 7mm; height: 7mm; border: .3mm solid #5b5348; text-align: center; line-height: 7mm; }
+
+/* ---- play */
+.ca-play { display: flex; flex-direction: column; gap: 12px; outline: none; }
+.ca-play .ca-q { font-size: 1.15em; }
+.ca-play .ca-how { margin: 0; font-size: .86em; color: var(--muted, #6b6257); }
+.ca-tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.ca-tab { font: inherit; font-weight: 700; min-width: 44px; min-height: 44px; border-radius: 22px; border: 2px solid var(--line, #ddd3c3);
+  background: var(--card, #fff); color: var(--ink, #2b2620); cursor: pointer; touch-action: manipulation; }
+.ca-tab.ca-has { border-color: var(--accent, #0b6e60); }
+.ca-tab.ca-cur { background: var(--accent, #0b6e60); border-color: var(--accent, #0b6e60); color: var(--accent-ink, #fff); }
+.ca-tab.ca-ok { border-color: var(--ok, #17703c); background: var(--ok-soft, #e3f4e8); color: var(--ok, #17703c); }
+.ca-tab.ca-bad { border-color: var(--bad, #c2410c); background: var(--bad-soft, #fdeadf); color: var(--bad-ink, #a3370a); }
+.ca-tab.ca-cur.ca-ok, .ca-tab.ca-cur.ca-bad { box-shadow: 0 0 0 3px var(--accent-soft, #dff1ec); }
+.ca-tab.ca-ok::after { content: " ✓"; }
+.ca-tab.ca-bad::after { content: " ✗"; }
+.ca-step { margin: 0; text-align: center; font-weight: 700; color: var(--accent, #0b6e60); }
+.ca-stage { display: flex; justify-content: center; padding: 10px; border-radius: 16px; background: var(--soft, #f4efe6); }
+.ca-stage .ca-sum { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ca-stage .ca-cells { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ca-stage .ca-cells td { padding: 0; text-align: center; vertical-align: middle; }
+.ca-stage .ca-d { width: 46px; height: 46px; font-size: 1.7em; }
+.ca-stage .ca-sign { width: 30px; font-size: 1.6em; font-weight: 700; }
+.ca-stage .ca-line > td { border-top: 3px solid var(--ink, #2b2620); padding-top: 6px; }
+.ca-stage .ca-line > td.ca-sign { border-top: 0; }
+.ca-field { display: flex; gap: 0; }
+.ca-cellbtn { font: inherit; font-size: 1.6em; font-weight: 700; width: 46px; height: 50px; padding: 0; border-radius: 10px;
+  border: 2px solid var(--line, #ddd3c3); background: var(--card, #fff); color: var(--ink, #2b2620); cursor: pointer;
+  touch-action: manipulation; font-variant-numeric: tabular-nums; }
+.ca-crbtn { font: inherit; font-size: 1em; width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 2px dashed var(--line, #ddd3c3);
+  background: transparent; color: var(--accent, #0b6e60); font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.ca-cellbtn.ca-on, .ca-crbtn.ca-on { border: 3px solid var(--accent, #0b6e60); background: var(--accent-soft, #dff1ec); }
+.ca-crbtn.ca-filled { border-style: solid; }
+.ca-cellbtn:disabled, .ca-crbtn:disabled { cursor: default; }
+.ca-sum.ca-ok .ca-cellbtn { border-color: var(--ok, #17703c); background: var(--ok-soft, #e3f4e8); }
+.ca-sum.ca-bad .ca-cellbtn { border-color: var(--bad, #c2410c); background: var(--bad-soft, #fdeadf); }
+.ca-fix { margin: 0; font-weight: 700; font-size: 1.2em; color: var(--ok, #17703c); }
+.ca-stage .ca-div { font-size: 1.6em; }
+.ca-stage .ca-div td { padding: 4px 10px; }
+.ca-stage .ca-div .ca-dv { border-left: 3px solid var(--ink, #2b2620); border-bottom: 3px solid var(--ink, #2b2620); }
+.ca-stage .ca-div .ca-qt { border-left: 3px solid var(--ink, #2b2620); font-size: .62em; }
+.ca-stage .ca-div .ca-work { height: 40px; }
+.ca-stage .ca-rem { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1em; }
+.ca-pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.ca-key { font: inherit; font-size: 1.35em; font-weight: 700; min-height: 48px; border-radius: 12px; border: 2px solid var(--line, #ddd3c3);
+  background: var(--card, #fff); color: var(--ink, #2b2620); cursor: pointer; touch-action: manipulation; padding: 0; }
+.ca-key:active { background: var(--accent-soft, #dff1ec); }
+.ca-del { color: var(--bad-ink, #a3370a); }
+.ca-check { font: inherit; font-weight: 700; min-height: 48px; border-radius: 14px; border: 0; padding: 10px 18px;
+  background: var(--accent, #0b6e60); color: #fff; cursor: pointer; }
+.ca-check:disabled { background: var(--line, #ddd3c3); color: var(--muted, #6b6257); cursor: default; }
+.ca-play button:focus-visible { outline: 3px solid var(--accent, #0b6e60); outline-offset: 2px; }
+
+/* compensation marks (sub, method "compensation") and a two-digit multiplier's partial products */
+.ca-grid .ca-comprow td { height: 4.5mm; }
+.ca-grid .ca-wk { color: #5b5348; }
+.ca-play .ca-comprow .ca-crbtn { border-color: var(--mid, #b7791f); }
+.ca-play .ca-wkrow .ca-cellbtn { background: var(--soft, #f4efe6); }

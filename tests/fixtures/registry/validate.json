@@ -1,0 +1,3103 @@
+{
+ "cases": [
+  {
+   "name": "a clean index",
+   "value": {
+    "slk": 1,
+    "kind": "index",
+    "curricula": [
+     {
+      "id": "dz-primary",
+      "country": "dz",
+      "title": {
+       "ar": "الجزائر",
+       "en": "Algeria"
+      },
+      "grades": [
+       {
+        "id": "3ap",
+        "title": {
+         "ar": "السنة الثالثة"
+        },
+        "subjects": [
+         {
+          "id": "arabic",
+          "title": {
+           "ar": "العربية",
+           "fr": "Arabe",
+           "en": "Arabic"
+          },
+          "units": [
+           {
+            "id": "t1-u1",
+            "title": "الأخوان",
+            "term": 1
+           },
+           {
+            "id": "t1-u2",
+            "title": "الوعد",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "science",
+          "title": {
+           "ar": "العلوم",
+           "fr": "Sciences"
+          },
+          "units": [
+           {
+            "id": "t1-food",
+            "title": "أغذيتي",
+            "term": 1
+           },
+           {
+            "id": "t1-pulse",
+            "title": "النبض",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "history",
+          "title": {
+           "ar": "التاريخ",
+           "fr": "Histoire",
+           "en": "History"
+          },
+          "units": [
+           {
+            "id": "t1-d1",
+            "title": "الميدان الأول",
+            "term": 1
+           },
+           {
+            "id": "d2",
+            "title": "التاريخ العام",
+            "term": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "packs": [
+     {
+      "id": "dz/3ap/history/t1-d1",
+      "version": "1.0.0",
+      "title": "التّاريخ — الحَدَث",
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "3ap",
+      "subject": "history",
+      "unit": "t1-d1",
+      "unit_title": "الميدان الأول",
+      "skills": 4,
+      "items": 36,
+      "types": {
+       "classify": 3,
+       "fact": 8
+      },
+      "license": "CC-BY-SA-4.0",
+      "reviewed_by_teacher": false,
+      "bytes": 22003,
+      "link": false,
+      "assets": 0,
+      "path": "dz/3ap/history/t1-d1/lesson.json"
+     }
+    ]
+   },
+   "errors": [],
+   "parse": {
+    "ok": true,
+    "index": {
+     "slk": 1,
+     "kind": "index",
+     "curricula": [
+      {
+       "id": "dz-primary",
+       "country": "dz",
+       "title": {
+        "ar": "الجزائر",
+        "en": "Algeria"
+       },
+       "grades": [
+        {
+         "id": "3ap",
+         "title": {
+          "ar": "السنة الثالثة"
+         },
+         "subjects": [
+          {
+           "id": "arabic",
+           "title": {
+            "ar": "العربية",
+            "fr": "Arabe",
+            "en": "Arabic"
+           },
+           "units": [
+            {
+             "id": "t1-u1",
+             "title": "الأخوان",
+             "term": 1
+            },
+            {
+             "id": "t1-u2",
+             "title": "الوعد",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "science",
+           "title": {
+            "ar": "العلوم",
+            "fr": "Sciences"
+           },
+           "units": [
+            {
+             "id": "t1-food",
+             "title": "أغذيتي",
+             "term": 1
+            },
+            {
+             "id": "t1-pulse",
+             "title": "النبض",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "history",
+           "title": {
+            "ar": "التاريخ",
+            "fr": "Histoire",
+            "en": "History"
+           },
+           "units": [
+            {
+             "id": "t1-d1",
+             "title": "الميدان الأول",
+             "term": 1
+            },
+            {
+             "id": "d2",
+             "title": "التاريخ العام",
+             "term": null
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "packs": [
+      {
+       "id": "dz/3ap/history/t1-d1",
+       "version": "1.0.0",
+       "title": "التّاريخ — الحَدَث",
+       "lang": "ar",
+       "curriculum": "dz-primary",
+       "grade": "3ap",
+       "subject": "history",
+       "unit": "t1-d1",
+       "unit_title": "الميدان الأول",
+       "skills": 4,
+       "items": 36,
+       "types": {
+        "classify": 3,
+        "fact": 8
+       },
+       "license": "CC-BY-SA-4.0",
+       "reviewed_by_teacher": false,
+       "bytes": 22003,
+       "link": false,
+       "assets": 0,
+       "path": "dz/3ap/history/t1-d1/lesson.json"
+      }
+     ]
+    },
+    "errors": []
+   }
+  },
+  {
+   "name": "an empty index",
+   "value": {
+    "slk": 1,
+    "kind": "index",
+    "curricula": [
+     {
+      "id": "dz-primary",
+      "country": "dz",
+      "title": {
+       "ar": "الجزائر",
+       "en": "Algeria"
+      },
+      "grades": [
+       {
+        "id": "3ap",
+        "title": {
+         "ar": "السنة الثالثة"
+        },
+        "subjects": [
+         {
+          "id": "arabic",
+          "title": {
+           "ar": "العربية",
+           "fr": "Arabe",
+           "en": "Arabic"
+          },
+          "units": [
+           {
+            "id": "t1-u1",
+            "title": "الأخوان",
+            "term": 1
+           },
+           {
+            "id": "t1-u2",
+            "title": "الوعد",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "science",
+          "title": {
+           "ar": "العلوم",
+           "fr": "Sciences"
+          },
+          "units": [
+           {
+            "id": "t1-food",
+            "title": "أغذيتي",
+            "term": 1
+           },
+           {
+            "id": "t1-pulse",
+            "title": "النبض",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "history",
+          "title": {
+           "ar": "التاريخ",
+           "fr": "Histoire",
+           "en": "History"
+          },
+          "units": [
+           {
+            "id": "t1-d1",
+            "title": "الميدان الأول",
+            "term": 1
+           },
+           {
+            "id": "d2",
+            "title": "التاريخ العام",
+            "term": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "packs": []
+   },
+   "errors": [],
+   "parse": {
+    "ok": true,
+    "index": {
+     "slk": 1,
+     "kind": "index",
+     "curricula": [
+      {
+       "id": "dz-primary",
+       "country": "dz",
+       "title": {
+        "ar": "الجزائر",
+        "en": "Algeria"
+       },
+       "grades": [
+        {
+         "id": "3ap",
+         "title": {
+          "ar": "السنة الثالثة"
+         },
+         "subjects": [
+          {
+           "id": "arabic",
+           "title": {
+            "ar": "العربية",
+            "fr": "Arabe",
+            "en": "Arabic"
+           },
+           "units": [
+            {
+             "id": "t1-u1",
+             "title": "الأخوان",
+             "term": 1
+            },
+            {
+             "id": "t1-u2",
+             "title": "الوعد",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "science",
+           "title": {
+            "ar": "العلوم",
+            "fr": "Sciences"
+           },
+           "units": [
+            {
+             "id": "t1-food",
+             "title": "أغذيتي",
+             "term": 1
+            },
+            {
+             "id": "t1-pulse",
+             "title": "النبض",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "history",
+           "title": {
+            "ar": "التاريخ",
+            "fr": "Histoire",
+            "en": "History"
+           },
+           "units": [
+            {
+             "id": "t1-d1",
+             "title": "الميدان الأول",
+             "term": 1
+            },
+            {
+             "id": "d2",
+             "title": "التاريخ العام",
+             "term": null
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "packs": []
+    },
+    "errors": []
+   }
+  },
+  {
+   "name": "not an object",
+   "value": [
+    1,
+    2
+   ],
+   "errors": [
+    {
+     "path": "",
+     "code": "type"
+    }
+   ],
+   "parse": {
+    "ok": false,
+    "index": null,
+    "errors": [
+     {
+      "path": "",
+      "code": "type"
+     }
+    ]
+   }
+  },
+  {
+   "name": "wrong kind and slk",
+   "value": {
+    "slk": 2,
+    "kind": "lesson",
+    "packs": []
+   },
+   "errors": [
+    {
+     "path": "slk",
+     "code": "mismatch"
+    },
+    {
+     "path": "kind",
+     "code": "mismatch"
+    }
+   ],
+   "parse": {
+    "ok": false,
+    "index": null,
+    "errors": [
+     {
+      "path": "slk",
+      "code": "mismatch"
+     },
+     {
+      "path": "kind",
+      "code": "mismatch"
+     }
+    ]
+   }
+  },
+  {
+   "name": "slk true is not 1",
+   "value": {
+    "slk": true,
+    "kind": "index",
+    "packs": []
+   },
+   "errors": [
+    {
+     "path": "slk",
+     "code": "mismatch"
+    }
+   ],
+   "parse": {
+    "ok": false,
+    "index": null,
+    "errors": [
+     {
+      "path": "slk",
+      "code": "mismatch"
+     }
+    ]
+   }
+  },
+  {
+   "name": "packs missing",
+   "value": {
+    "slk": 1,
+    "kind": "index"
+   },
+   "errors": [
+    {
+     "path": "packs",
+     "code": "missing"
+    }
+   ],
+   "parse": {
+    "ok": false,
+    "index": null,
+    "errors": [
+     {
+      "path": "packs",
+      "code": "missing"
+     }
+    ]
+   }
+  },
+  {
+   "name": "packs not a list; curricula not a list",
+   "value": {
+    "slk": 1,
+    "kind": "index",
+    "packs": {},
+    "curricula": {}
+   },
+   "errors": [
+    {
+     "path": "packs",
+     "code": "type"
+    },
+    {
+     "path": "curricula",
+     "code": "type"
+    }
+   ],
+   "parse": {
+    "ok": false,
+    "index": null,
+    "errors": [
+     {
+      "path": "packs",
+      "code": "type"
+     },
+     {
+      "path": "curricula",
+      "code": "type"
+     }
+    ]
+   }
+  },
+  {
+   "name": "an entry that is not an object",
+   "value": {
+    "slk": 1,
+    "kind": "index",
+    "curricula": [
+     {
+      "id": "dz-primary",
+      "country": "dz",
+      "title": {
+       "ar": "الجزائر",
+       "en": "Algeria"
+      },
+      "grades": [
+       {
+        "id": "3ap",
+        "title": {
+         "ar": "السنة الثالثة"
+        },
+        "subjects": [
+         {
+          "id": "arabic",
+          "title": {
+           "ar": "العربية",
+           "fr": "Arabe",
+           "en": "Arabic"
+          },
+          "units": [
+           {
+            "id": "t1-u1",
+            "title": "الأخوان",
+            "term": 1
+           },
+           {
+            "id": "t1-u2",
+            "title": "الوعد",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "science",
+          "title": {
+           "ar": "العلوم",
+           "fr": "Sciences"
+          },
+          "units": [
+           {
+            "id": "t1-food",
+            "title": "أغذيتي",
+            "term": 1
+           },
+           {
+            "id": "t1-pulse",
+            "title": "النبض",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "history",
+          "title": {
+           "ar": "التاريخ",
+           "fr": "Histoire",
+           "en": "History"
+          },
+          "units": [
+           {
+            "id": "t1-d1",
+            "title": "الميدان الأول",
+            "term": 1
+           },
+           {
+            "id": "d2",
+            "title": "التاريخ العام",
+            "term": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "packs": [
+     "dz/3ap/history/t1-d1",
+     {
+      "id": "dz/3ap/history/t1-d1",
+      "version": "1.0.0",
+      "title": "التّاريخ — الحَدَث",
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "3ap",
+      "subject": "history",
+      "unit": "t1-d1",
+      "unit_title": "الميدان الأول",
+      "skills": 4,
+      "items": 36,
+      "types": {
+       "classify": 3,
+       "fact": 8
+      },
+      "license": "CC-BY-SA-4.0",
+      "reviewed_by_teacher": false,
+      "bytes": 22003,
+      "link": false,
+      "assets": 0,
+      "path": "dz/3ap/history/t1-d1/lesson.json"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "path": "packs[0]",
+     "code": "type"
+    }
+   ],
+   "parse": {
+    "ok": true,
+    "index": {
+     "slk": 1,
+     "kind": "index",
+     "curricula": [
+      {
+       "id": "dz-primary",
+       "country": "dz",
+       "title": {
+        "ar": "الجزائر",
+        "en": "Algeria"
+       },
+       "grades": [
+        {
+         "id": "3ap",
+         "title": {
+          "ar": "السنة الثالثة"
+         },
+         "subjects": [
+          {
+           "id": "arabic",
+           "title": {
+            "ar": "العربية",
+            "fr": "Arabe",
+            "en": "Arabic"
+           },
+           "units": [
+            {
+             "id": "t1-u1",
+             "title": "الأخوان",
+             "term": 1
+            },
+            {
+             "id": "t1-u2",
+             "title": "الوعد",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "science",
+           "title": {
+            "ar": "العلوم",
+            "fr": "Sciences"
+           },
+           "units": [
+            {
+             "id": "t1-food",
+             "title": "أغذيتي",
+             "term": 1
+            },
+            {
+             "id": "t1-pulse",
+             "title": "النبض",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "history",
+           "title": {
+            "ar": "التاريخ",
+            "fr": "Histoire",
+            "en": "History"
+           },
+           "units": [
+            {
+             "id": "t1-d1",
+             "title": "الميدان الأول",
+             "term": 1
+            },
+            {
+             "id": "d2",
+             "title": "التاريخ العام",
+             "term": null
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "packs": [
+      {
+       "id": "dz/3ap/history/t1-d1",
+       "version": "1.0.0",
+       "title": "التّاريخ — الحَدَث",
+       "lang": "ar",
+       "curriculum": "dz-primary",
+       "grade": "3ap",
+       "subject": "history",
+       "unit": "t1-d1",
+       "unit_title": "الميدان الأول",
+       "skills": 4,
+       "items": 36,
+       "types": {
+        "classify": 3,
+        "fact": 8
+       },
+       "license": "CC-BY-SA-4.0",
+       "reviewed_by_teacher": false,
+       "bytes": 22003,
+       "link": false,
+       "assets": 0,
+       "path": "dz/3ap/history/t1-d1/lesson.json"
+      }
+     ]
+    },
+    "errors": [
+     {
+      "path": "packs[0]",
+      "code": "type"
+     }
+    ]
+   }
+  },
+  {
+   "name": "missing and mistyped fields",
+   "value": {
+    "slk": 1,
+    "kind": "index",
+    "curricula": [
+     {
+      "id": "dz-primary",
+      "country": "dz",
+      "title": {
+       "ar": "الجزائر",
+       "en": "Algeria"
+      },
+      "grades": [
+       {
+        "id": "3ap",
+        "title": {
+         "ar": "السنة الثالثة"
+        },
+        "subjects": [
+         {
+          "id": "arabic",
+          "title": {
+           "ar": "العربية",
+           "fr": "Arabe",
+           "en": "Arabic"
+          },
+          "units": [
+           {
+            "id": "t1-u1",
+            "title": "الأخوان",
+            "term": 1
+           },
+           {
+            "id": "t1-u2",
+            "title": "الوعد",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "science",
+          "title": {
+           "ar": "العلوم",
+           "fr": "Sciences"
+          },
+          "units": [
+           {
+            "id": "t1-food",
+            "title": "أغذيتي",
+            "term": 1
+           },
+           {
+            "id": "t1-pulse",
+            "title": "النبض",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "history",
+          "title": {
+           "ar": "التاريخ",
+           "fr": "Histoire",
+           "en": "History"
+          },
+          "units": [
+           {
+            "id": "t1-d1",
+            "title": "الميدان الأول",
+            "term": 1
+           },
+           {
+            "id": "d2",
+            "title": "التاريخ العام",
+            "term": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "packs": [
+     {
+      "id": "dz/3ap/history/t1-d1",
+      "title": 3,
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "3ap",
+      "subject": "history",
+      "unit": "t1-d1",
+      "unit_title": "الميدان الأول",
+      "skills": 4,
+      "items": -1,
+      "types": {
+       "classify": 3,
+       "fact": 8
+      },
+      "license": "CC-BY-SA-4.0",
+      "reviewed_by_teacher": 1,
+      "bytes": 1.5,
+      "link": "yes",
+      "assets": 0,
+      "path": "dz/3ap/history/t1-d1/lesson.json"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "path": "packs[0].version",
+     "code": "missing"
+    },
+    {
+     "path": "packs[0].title",
+     "code": "type"
+    },
+    {
+     "path": "packs[0].items",
+     "code": "type"
+    },
+    {
+     "path": "packs[0].bytes",
+     "code": "type"
+    },
+    {
+     "path": "packs[0].reviewed_by_teacher",
+     "code": "type"
+    },
+    {
+     "path": "packs[0].link",
+     "code": "type"
+    }
+   ],
+   "parse": {
+    "ok": true,
+    "index": {
+     "slk": 1,
+     "kind": "index",
+     "curricula": [
+      {
+       "id": "dz-primary",
+       "country": "dz",
+       "title": {
+        "ar": "الجزائر",
+        "en": "Algeria"
+       },
+       "grades": [
+        {
+         "id": "3ap",
+         "title": {
+          "ar": "السنة الثالثة"
+         },
+         "subjects": [
+          {
+           "id": "arabic",
+           "title": {
+            "ar": "العربية",
+            "fr": "Arabe",
+            "en": "Arabic"
+           },
+           "units": [
+            {
+             "id": "t1-u1",
+             "title": "الأخوان",
+             "term": 1
+            },
+            {
+             "id": "t1-u2",
+             "title": "الوعد",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "science",
+           "title": {
+            "ar": "العلوم",
+            "fr": "Sciences"
+           },
+           "units": [
+            {
+             "id": "t1-food",
+             "title": "أغذيتي",
+             "term": 1
+            },
+            {
+             "id": "t1-pulse",
+             "title": "النبض",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "history",
+           "title": {
+            "ar": "التاريخ",
+            "fr": "Histoire",
+            "en": "History"
+           },
+           "units": [
+            {
+             "id": "t1-d1",
+             "title": "الميدان الأول",
+             "term": 1
+            },
+            {
+             "id": "d2",
+             "title": "التاريخ العام",
+             "term": null
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "packs": []
+    },
+    "errors": [
+     {
+      "path": "packs[0].version",
+      "code": "missing"
+     },
+     {
+      "path": "packs[0].title",
+      "code": "type"
+     },
+     {
+      "path": "packs[0].items",
+      "code": "type"
+     },
+     {
+      "path": "packs[0].bytes",
+      "code": "type"
+     },
+     {
+      "path": "packs[0].reviewed_by_teacher",
+      "code": "type"
+     },
+     {
+      "path": "packs[0].link",
+      "code": "type"
+     }
+    ]
+   }
+  },
+  {
+   "name": "float items that are whole numbers are fine",
+   "value": {
+    "slk": 1,
+    "kind": "index",
+    "curricula": [
+     {
+      "id": "dz-primary",
+      "country": "dz",
+      "title": {
+       "ar": "الجزائر",
+       "en": "Algeria"
+      },
+      "grades": [
+       {
+        "id": "3ap",
+        "title": {
+         "ar": "السنة الثالثة"
+        },
+        "subjects": [
+         {
+          "id": "arabic",
+          "title": {
+           "ar": "العربية",
+           "fr": "Arabe",
+           "en": "Arabic"
+          },
+          "units": [
+           {
+            "id": "t1-u1",
+            "title": "الأخوان",
+            "term": 1
+           },
+           {
+            "id": "t1-u2",
+            "title": "الوعد",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "science",
+          "title": {
+           "ar": "العلوم",
+           "fr": "Sciences"
+          },
+          "units": [
+           {
+            "id": "t1-food",
+            "title": "أغذيتي",
+            "term": 1
+           },
+           {
+            "id": "t1-pulse",
+            "title": "النبض",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "history",
+          "title": {
+           "ar": "التاريخ",
+           "fr": "Histoire",
+           "en": "History"
+          },
+          "units": [
+           {
+            "id": "t1-d1",
+            "title": "الميدان الأول",
+            "term": 1
+           },
+           {
+            "id": "d2",
+            "title": "التاريخ العام",
+            "term": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "packs": [
+     {
+      "id": "dz/3ap/history/t1-d1",
+      "version": "1.0.0",
+      "title": "التّاريخ — الحَدَث",
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "3ap",
+      "subject": "history",
+      "unit": "t1-d1",
+      "unit_title": "الميدان الأول",
+      "skills": 4.0,
+      "items": 36.0,
+      "types": {
+       "classify": 3,
+       "fact": 8
+      },
+      "license": "CC-BY-SA-4.0",
+      "reviewed_by_teacher": false,
+      "bytes": 22003,
+      "link": false,
+      "assets": 0,
+      "path": "dz/3ap/history/t1-d1/lesson.json"
+     }
+    ]
+   },
+   "errors": [],
+   "parse": {
+    "ok": true,
+    "index": {
+     "slk": 1,
+     "kind": "index",
+     "curricula": [
+      {
+       "id": "dz-primary",
+       "country": "dz",
+       "title": {
+        "ar": "الجزائر",
+        "en": "Algeria"
+       },
+       "grades": [
+        {
+         "id": "3ap",
+         "title": {
+          "ar": "السنة الثالثة"
+         },
+         "subjects": [
+          {
+           "id": "arabic",
+           "title": {
+            "ar": "العربية",
+            "fr": "Arabe",
+            "en": "Arabic"
+           },
+           "units": [
+            {
+             "id": "t1-u1",
+             "title": "الأخوان",
+             "term": 1
+            },
+            {
+             "id": "t1-u2",
+             "title": "الوعد",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "science",
+           "title": {
+            "ar": "العلوم",
+            "fr": "Sciences"
+           },
+           "units": [
+            {
+             "id": "t1-food",
+             "title": "أغذيتي",
+             "term": 1
+            },
+            {
+             "id": "t1-pulse",
+             "title": "النبض",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "history",
+           "title": {
+            "ar": "التاريخ",
+            "fr": "Histoire",
+            "en": "History"
+           },
+           "units": [
+            {
+             "id": "t1-d1",
+             "title": "الميدان الأول",
+             "term": 1
+            },
+            {
+             "id": "d2",
+             "title": "التاريخ العام",
+             "term": null
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "packs": [
+      {
+       "id": "dz/3ap/history/t1-d1",
+       "version": "1.0.0",
+       "title": "التّاريخ — الحَدَث",
+       "lang": "ar",
+       "curriculum": "dz-primary",
+       "grade": "3ap",
+       "subject": "history",
+       "unit": "t1-d1",
+       "unit_title": "الميدان الأول",
+       "skills": 4.0,
+       "items": 36.0,
+       "types": {
+        "classify": 3,
+        "fact": 8
+       },
+       "license": "CC-BY-SA-4.0",
+       "reviewed_by_teacher": false,
+       "bytes": 22003,
+       "link": false,
+       "assets": 0,
+       "path": "dz/3ap/history/t1-d1/lesson.json"
+      }
+     ]
+    },
+    "errors": []
+   }
+  },
+  {
+   "name": "bad id, bad version, bad path",
+   "value": {
+    "slk": 1,
+    "kind": "index",
+    "curricula": [
+     {
+      "id": "dz-primary",
+      "country": "dz",
+      "title": {
+       "ar": "الجزائر",
+       "en": "Algeria"
+      },
+      "grades": [
+       {
+        "id": "3ap",
+        "title": {
+         "ar": "السنة الثالثة"
+        },
+        "subjects": [
+         {
+          "id": "arabic",
+          "title": {
+           "ar": "العربية",
+           "fr": "Arabe",
+           "en": "Arabic"
+          },
+          "units": [
+           {
+            "id": "t1-u1",
+            "title": "الأخوان",
+            "term": 1
+           },
+           {
+            "id": "t1-u2",
+            "title": "الوعد",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "science",
+          "title": {
+           "ar": "العلوم",
+           "fr": "Sciences"
+          },
+          "units": [
+           {
+            "id": "t1-food",
+            "title": "أغذيتي",
+            "term": 1
+           },
+           {
+            "id": "t1-pulse",
+            "title": "النبض",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "history",
+          "title": {
+           "ar": "التاريخ",
+           "fr": "Histoire",
+           "en": "History"
+          },
+          "units": [
+           {
+            "id": "t1-d1",
+            "title": "الميدان الأول",
+            "term": 1
+           },
+           {
+            "id": "d2",
+            "title": "التاريخ العام",
+            "term": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "packs": [
+     {
+      "id": "DZ/3ap/history",
+      "version": "1.0",
+      "title": "التّاريخ — الحَدَث",
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "3ap",
+      "subject": "history",
+      "unit": "t1-d1",
+      "unit_title": "الميدان الأول",
+      "skills": 4,
+      "items": 36,
+      "types": {
+       "classify": 3,
+       "fact": 8
+      },
+      "license": "CC-BY-SA-4.0",
+      "reviewed_by_teacher": false,
+      "bytes": 22003,
+      "link": false,
+      "assets": 0,
+      "path": "../x/lesson.json"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "path": "packs[0].id",
+     "code": "pattern"
+    },
+    {
+     "path": "packs[0].path",
+     "code": "pattern"
+    },
+    {
+     "path": "packs[0].version",
+     "code": "pattern"
+    }
+   ],
+   "parse": {
+    "ok": true,
+    "index": {
+     "slk": 1,
+     "kind": "index",
+     "curricula": [
+      {
+       "id": "dz-primary",
+       "country": "dz",
+       "title": {
+        "ar": "الجزائر",
+        "en": "Algeria"
+       },
+       "grades": [
+        {
+         "id": "3ap",
+         "title": {
+          "ar": "السنة الثالثة"
+         },
+         "subjects": [
+          {
+           "id": "arabic",
+           "title": {
+            "ar": "العربية",
+            "fr": "Arabe",
+            "en": "Arabic"
+           },
+           "units": [
+            {
+             "id": "t1-u1",
+             "title": "الأخوان",
+             "term": 1
+            },
+            {
+             "id": "t1-u2",
+             "title": "الوعد",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "science",
+           "title": {
+            "ar": "العلوم",
+            "fr": "Sciences"
+           },
+           "units": [
+            {
+             "id": "t1-food",
+             "title": "أغذيتي",
+             "term": 1
+            },
+            {
+             "id": "t1-pulse",
+             "title": "النبض",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "history",
+           "title": {
+            "ar": "التاريخ",
+            "fr": "Histoire",
+            "en": "History"
+           },
+           "units": [
+            {
+             "id": "t1-d1",
+             "title": "الميدان الأول",
+             "term": 1
+            },
+            {
+             "id": "d2",
+             "title": "التاريخ العام",
+             "term": null
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "packs": []
+    },
+    "errors": [
+     {
+      "path": "packs[0].id",
+      "code": "pattern"
+     },
+     {
+      "path": "packs[0].path",
+      "code": "pattern"
+     },
+     {
+      "path": "packs[0].version",
+      "code": "pattern"
+     }
+    ]
+   }
+  },
+  {
+   "name": "fields that do not match the id",
+   "value": {
+    "slk": 1,
+    "kind": "index",
+    "curricula": [
+     {
+      "id": "dz-primary",
+      "country": "dz",
+      "title": {
+       "ar": "الجزائر",
+       "en": "Algeria"
+      },
+      "grades": [
+       {
+        "id": "3ap",
+        "title": {
+         "ar": "السنة الثالثة"
+        },
+        "subjects": [
+         {
+          "id": "arabic",
+          "title": {
+           "ar": "العربية",
+           "fr": "Arabe",
+           "en": "Arabic"
+          },
+          "units": [
+           {
+            "id": "t1-u1",
+            "title": "الأخوان",
+            "term": 1
+           },
+           {
+            "id": "t1-u2",
+            "title": "الوعد",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "science",
+          "title": {
+           "ar": "العلوم",
+           "fr": "Sciences"
+          },
+          "units": [
+           {
+            "id": "t1-food",
+            "title": "أغذيتي",
+            "term": 1
+           },
+           {
+            "id": "t1-pulse",
+            "title": "النبض",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "history",
+          "title": {
+           "ar": "التاريخ",
+           "fr": "Histoire",
+           "en": "History"
+          },
+          "units": [
+           {
+            "id": "t1-d1",
+            "title": "الميدان الأول",
+            "term": 1
+           },
+           {
+            "id": "d2",
+            "title": "التاريخ العام",
+            "term": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "packs": [
+     {
+      "id": "dz/3ap/history/t1-d1",
+      "version": "1.0.0",
+      "title": "التّاريخ — الحَدَث",
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "4ap",
+      "subject": "history",
+      "unit": "t1-d2",
+      "unit_title": "الميدان الأول",
+      "skills": 4,
+      "items": 36,
+      "types": {
+       "classify": 3,
+       "fact": 8
+      },
+      "license": "CC-BY-SA-4.0",
+      "reviewed_by_teacher": false,
+      "bytes": 22003,
+      "link": false,
+      "assets": 0,
+      "path": "dz/3ap/history/t1-d2/lesson.json"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "path": "packs[0].grade",
+     "code": "mismatch"
+    },
+    {
+     "path": "packs[0].unit",
+     "code": "mismatch"
+    },
+    {
+     "path": "packs[0].path",
+     "code": "mismatch"
+    }
+   ],
+   "parse": {
+    "ok": true,
+    "index": {
+     "slk": 1,
+     "kind": "index",
+     "curricula": [
+      {
+       "id": "dz-primary",
+       "country": "dz",
+       "title": {
+        "ar": "الجزائر",
+        "en": "Algeria"
+       },
+       "grades": [
+        {
+         "id": "3ap",
+         "title": {
+          "ar": "السنة الثالثة"
+         },
+         "subjects": [
+          {
+           "id": "arabic",
+           "title": {
+            "ar": "العربية",
+            "fr": "Arabe",
+            "en": "Arabic"
+           },
+           "units": [
+            {
+             "id": "t1-u1",
+             "title": "الأخوان",
+             "term": 1
+            },
+            {
+             "id": "t1-u2",
+             "title": "الوعد",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "science",
+           "title": {
+            "ar": "العلوم",
+            "fr": "Sciences"
+           },
+           "units": [
+            {
+             "id": "t1-food",
+             "title": "أغذيتي",
+             "term": 1
+            },
+            {
+             "id": "t1-pulse",
+             "title": "النبض",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "history",
+           "title": {
+            "ar": "التاريخ",
+            "fr": "Histoire",
+            "en": "History"
+           },
+           "units": [
+            {
+             "id": "t1-d1",
+             "title": "الميدان الأول",
+             "term": 1
+            },
+            {
+             "id": "d2",
+             "title": "التاريخ العام",
+             "term": null
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "packs": []
+    },
+    "errors": [
+     {
+      "path": "packs[0].grade",
+      "code": "mismatch"
+     },
+     {
+      "path": "packs[0].unit",
+      "code": "mismatch"
+     },
+     {
+      "path": "packs[0].path",
+      "code": "mismatch"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a blank title and a too long title",
+   "value": {
+    "slk": 1,
+    "kind": "index",
+    "curricula": [
+     {
+      "id": "dz-primary",
+      "country": "dz",
+      "title": {
+       "ar": "الجزائر",
+       "en": "Algeria"
+      },
+      "grades": [
+       {
+        "id": "3ap",
+        "title": {
+         "ar": "السنة الثالثة"
+        },
+        "subjects": [
+         {
+          "id": "arabic",
+          "title": {
+           "ar": "العربية",
+           "fr": "Arabe",
+           "en": "Arabic"
+          },
+          "units": [
+           {
+            "id": "t1-u1",
+            "title": "الأخوان",
+            "term": 1
+           },
+           {
+            "id": "t1-u2",
+            "title": "الوعد",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "science",
+          "title": {
+           "ar": "العلوم",
+           "fr": "Sciences"
+          },
+          "units": [
+           {
+            "id": "t1-food",
+            "title": "أغذيتي",
+            "term": 1
+           },
+           {
+            "id": "t1-pulse",
+            "title": "النبض",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "history",
+          "title": {
+           "ar": "التاريخ",
+           "fr": "Histoire",
+           "en": "History"
+          },
+          "units": [
+           {
+            "id": "t1-d1",
+            "title": "الميدان الأول",
+            "term": 1
+           },
+           {
+            "id": "d2",
+            "title": "التاريخ العام",
+            "term": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "packs": [
+     {
+      "id": "dz/3ap/history/t1-d1",
+      "version": "1.0.0",
+      "title": " 　 ",
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "3ap",
+      "subject": "history",
+      "unit": "t1-d1",
+      "unit_title": "الميدان الأول",
+      "skills": 4,
+      "items": 36,
+      "types": {
+       "classify": 3,
+       "fact": 8
+      },
+      "license": "CC-BY-SA-4.0",
+      "reviewed_by_teacher": false,
+      "bytes": 22003,
+      "link": false,
+      "assets": 0,
+      "path": "dz/3ap/history/t1-d1/lesson.json"
+     },
+     {
+      "id": "dz/3ap/history/d2",
+      "version": "1.0.0",
+      "title": "ببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببب",
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "3ap",
+      "subject": "history",
+      "unit": "d2",
+      "unit_title": "الميدان الأول",
+      "skills": 4,
+      "items": 36,
+      "types": {
+       "classify": 3,
+       "fact": 8
+      },
+      "license": "CC-BY-SA-4.0",
+      "reviewed_by_teacher": false,
+      "bytes": 22003,
+      "link": false,
+      "assets": 0,
+      "path": "dz/3ap/history/d2/lesson.json"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "path": "packs[0].title",
+     "code": "missing"
+    },
+    {
+     "path": "packs[1].title",
+     "code": "too_long"
+    }
+   ],
+   "parse": {
+    "ok": true,
+    "index": {
+     "slk": 1,
+     "kind": "index",
+     "curricula": [
+      {
+       "id": "dz-primary",
+       "country": "dz",
+       "title": {
+        "ar": "الجزائر",
+        "en": "Algeria"
+       },
+       "grades": [
+        {
+         "id": "3ap",
+         "title": {
+          "ar": "السنة الثالثة"
+         },
+         "subjects": [
+          {
+           "id": "arabic",
+           "title": {
+            "ar": "العربية",
+            "fr": "Arabe",
+            "en": "Arabic"
+           },
+           "units": [
+            {
+             "id": "t1-u1",
+             "title": "الأخوان",
+             "term": 1
+            },
+            {
+             "id": "t1-u2",
+             "title": "الوعد",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "science",
+           "title": {
+            "ar": "العلوم",
+            "fr": "Sciences"
+           },
+           "units": [
+            {
+             "id": "t1-food",
+             "title": "أغذيتي",
+             "term": 1
+            },
+            {
+             "id": "t1-pulse",
+             "title": "النبض",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "history",
+           "title": {
+            "ar": "التاريخ",
+            "fr": "Histoire",
+            "en": "History"
+           },
+           "units": [
+            {
+             "id": "t1-d1",
+             "title": "الميدان الأول",
+             "term": 1
+            },
+            {
+             "id": "d2",
+             "title": "التاريخ العام",
+             "term": null
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "packs": []
+    },
+    "errors": [
+     {
+      "path": "packs[0].title",
+      "code": "missing"
+     },
+     {
+      "path": "packs[1].title",
+      "code": "too_long"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a title of 300 code points is fine (astral)",
+   "value": {
+    "slk": 1,
+    "kind": "index",
+    "curricula": [
+     {
+      "id": "dz-primary",
+      "country": "dz",
+      "title": {
+       "ar": "الجزائر",
+       "en": "Algeria"
+      },
+      "grades": [
+       {
+        "id": "3ap",
+        "title": {
+         "ar": "السنة الثالثة"
+        },
+        "subjects": [
+         {
+          "id": "arabic",
+          "title": {
+           "ar": "العربية",
+           "fr": "Arabe",
+           "en": "Arabic"
+          },
+          "units": [
+           {
+            "id": "t1-u1",
+            "title": "الأخوان",
+            "term": 1
+           },
+           {
+            "id": "t1-u2",
+            "title": "الوعد",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "science",
+          "title": {
+           "ar": "العلوم",
+           "fr": "Sciences"
+          },
+          "units": [
+           {
+            "id": "t1-food",
+            "title": "أغذيتي",
+            "term": 1
+           },
+           {
+            "id": "t1-pulse",
+            "title": "النبض",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "history",
+          "title": {
+           "ar": "التاريخ",
+           "fr": "Histoire",
+           "en": "History"
+          },
+          "units": [
+           {
+            "id": "t1-d1",
+            "title": "الميدان الأول",
+            "term": 1
+           },
+           {
+            "id": "d2",
+            "title": "التاريخ العام",
+            "term": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "packs": [
+     {
+      "id": "dz/3ap/history/t1-d1",
+      "version": "1.0.0",
+      "title": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "3ap",
+      "subject": "history",
+      "unit": "t1-d1",
+      "unit_title": "الميدان الأول",
+      "skills": 4,
+      "items": 36,
+      "types": {
+       "classify": 3,
+       "fact": 8
+      },
+      "license": "CC-BY-SA-4.0",
+      "reviewed_by_teacher": false,
+      "bytes": 22003,
+      "link": false,
+      "assets": 0,
+      "path": "dz/3ap/history/t1-d1/lesson.json"
+     }
+    ]
+   },
+   "errors": [],
+   "parse": {
+    "ok": true,
+    "index": {
+     "slk": 1,
+     "kind": "index",
+     "curricula": [
+      {
+       "id": "dz-primary",
+       "country": "dz",
+       "title": {
+        "ar": "الجزائر",
+        "en": "Algeria"
+       },
+       "grades": [
+        {
+         "id": "3ap",
+         "title": {
+          "ar": "السنة الثالثة"
+         },
+         "subjects": [
+          {
+           "id": "arabic",
+           "title": {
+            "ar": "العربية",
+            "fr": "Arabe",
+            "en": "Arabic"
+           },
+           "units": [
+            {
+             "id": "t1-u1",
+             "title": "الأخوان",
+             "term": 1
+            },
+            {
+             "id": "t1-u2",
+             "title": "الوعد",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "science",
+           "title": {
+            "ar": "العلوم",
+            "fr": "Sciences"
+           },
+           "units": [
+            {
+             "id": "t1-food",
+             "title": "أغذيتي",
+             "term": 1
+            },
+            {
+             "id": "t1-pulse",
+             "title": "النبض",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "history",
+           "title": {
+            "ar": "التاريخ",
+            "fr": "Histoire",
+            "en": "History"
+           },
+           "units": [
+            {
+             "id": "t1-d1",
+             "title": "الميدان الأول",
+             "term": 1
+            },
+            {
+             "id": "d2",
+             "title": "التاريخ العام",
+             "term": null
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "packs": [
+      {
+       "id": "dz/3ap/history/t1-d1",
+       "version": "1.0.0",
+       "title": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+       "lang": "ar",
+       "curriculum": "dz-primary",
+       "grade": "3ap",
+       "subject": "history",
+       "unit": "t1-d1",
+       "unit_title": "الميدان الأول",
+       "skills": 4,
+       "items": 36,
+       "types": {
+        "classify": 3,
+        "fact": 8
+       },
+       "license": "CC-BY-SA-4.0",
+       "reviewed_by_teacher": false,
+       "bytes": 22003,
+       "link": false,
+       "assets": 0,
+       "path": "dz/3ap/history/t1-d1/lesson.json"
+      }
+     ]
+    },
+    "errors": []
+   }
+  },
+  {
+   "name": "a duplicate id",
+   "value": {
+    "slk": 1,
+    "kind": "index",
+    "curricula": [
+     {
+      "id": "dz-primary",
+      "country": "dz",
+      "title": {
+       "ar": "الجزائر",
+       "en": "Algeria"
+      },
+      "grades": [
+       {
+        "id": "3ap",
+        "title": {
+         "ar": "السنة الثالثة"
+        },
+        "subjects": [
+         {
+          "id": "arabic",
+          "title": {
+           "ar": "العربية",
+           "fr": "Arabe",
+           "en": "Arabic"
+          },
+          "units": [
+           {
+            "id": "t1-u1",
+            "title": "الأخوان",
+            "term": 1
+           },
+           {
+            "id": "t1-u2",
+            "title": "الوعد",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "science",
+          "title": {
+           "ar": "العلوم",
+           "fr": "Sciences"
+          },
+          "units": [
+           {
+            "id": "t1-food",
+            "title": "أغذيتي",
+            "term": 1
+           },
+           {
+            "id": "t1-pulse",
+            "title": "النبض",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "history",
+          "title": {
+           "ar": "التاريخ",
+           "fr": "Histoire",
+           "en": "History"
+          },
+          "units": [
+           {
+            "id": "t1-d1",
+            "title": "الميدان الأول",
+            "term": 1
+           },
+           {
+            "id": "d2",
+            "title": "التاريخ العام",
+            "term": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "packs": [
+     {
+      "id": "dz/3ap/history/t1-d1",
+      "version": "1.0.0",
+      "title": "التّاريخ — الحَدَث",
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "3ap",
+      "subject": "history",
+      "unit": "t1-d1",
+      "unit_title": "الميدان الأول",
+      "skills": 4,
+      "items": 36,
+      "types": {
+       "classify": 3,
+       "fact": 8
+      },
+      "license": "CC-BY-SA-4.0",
+      "reviewed_by_teacher": false,
+      "bytes": 22003,
+      "link": false,
+      "assets": 0,
+      "path": "dz/3ap/history/t1-d1/lesson.json"
+     },
+     {
+      "id": "dz/3ap/history/t1-d1",
+      "version": "1.1.0",
+      "title": "التّاريخ — الحَدَث",
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "3ap",
+      "subject": "history",
+      "unit": "t1-d1",
+      "unit_title": "الميدان الأول",
+      "skills": 4,
+      "items": 36,
+      "types": {
+       "classify": 3,
+       "fact": 8
+      },
+      "license": "CC-BY-SA-4.0",
+      "reviewed_by_teacher": false,
+      "bytes": 22003,
+      "link": false,
+      "assets": 0,
+      "path": "dz/3ap/history/t1-d1/lesson.json"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "path": "packs[1].id",
+     "code": "duplicate"
+    }
+   ],
+   "parse": {
+    "ok": true,
+    "index": {
+     "slk": 1,
+     "kind": "index",
+     "curricula": [
+      {
+       "id": "dz-primary",
+       "country": "dz",
+       "title": {
+        "ar": "الجزائر",
+        "en": "Algeria"
+       },
+       "grades": [
+        {
+         "id": "3ap",
+         "title": {
+          "ar": "السنة الثالثة"
+         },
+         "subjects": [
+          {
+           "id": "arabic",
+           "title": {
+            "ar": "العربية",
+            "fr": "Arabe",
+            "en": "Arabic"
+           },
+           "units": [
+            {
+             "id": "t1-u1",
+             "title": "الأخوان",
+             "term": 1
+            },
+            {
+             "id": "t1-u2",
+             "title": "الوعد",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "science",
+           "title": {
+            "ar": "العلوم",
+            "fr": "Sciences"
+           },
+           "units": [
+            {
+             "id": "t1-food",
+             "title": "أغذيتي",
+             "term": 1
+            },
+            {
+             "id": "t1-pulse",
+             "title": "النبض",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "history",
+           "title": {
+            "ar": "التاريخ",
+            "fr": "Histoire",
+            "en": "History"
+           },
+           "units": [
+            {
+             "id": "t1-d1",
+             "title": "الميدان الأول",
+             "term": 1
+            },
+            {
+             "id": "d2",
+             "title": "التاريخ العام",
+             "term": null
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "packs": [
+      {
+       "id": "dz/3ap/history/t1-d1",
+       "version": "1.0.0",
+       "title": "التّاريخ — الحَدَث",
+       "lang": "ar",
+       "curriculum": "dz-primary",
+       "grade": "3ap",
+       "subject": "history",
+       "unit": "t1-d1",
+       "unit_title": "الميدان الأول",
+       "skills": 4,
+       "items": 36,
+       "types": {
+        "classify": 3,
+        "fact": 8
+       },
+       "license": "CC-BY-SA-4.0",
+       "reviewed_by_teacher": false,
+       "bytes": 22003,
+       "link": false,
+       "assets": 0,
+       "path": "dz/3ap/history/t1-d1/lesson.json"
+      }
+     ]
+    },
+    "errors": [
+     {
+      "path": "packs[1].id",
+      "code": "duplicate"
+     }
+    ]
+   }
+  },
+  {
+   "name": "types with a bad count and unit_title not a text",
+   "value": {
+    "slk": 1,
+    "kind": "index",
+    "curricula": [
+     {
+      "id": "dz-primary",
+      "country": "dz",
+      "title": {
+       "ar": "الجزائر",
+       "en": "Algeria"
+      },
+      "grades": [
+       {
+        "id": "3ap",
+        "title": {
+         "ar": "السنة الثالثة"
+        },
+        "subjects": [
+         {
+          "id": "arabic",
+          "title": {
+           "ar": "العربية",
+           "fr": "Arabe",
+           "en": "Arabic"
+          },
+          "units": [
+           {
+            "id": "t1-u1",
+            "title": "الأخوان",
+            "term": 1
+           },
+           {
+            "id": "t1-u2",
+            "title": "الوعد",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "science",
+          "title": {
+           "ar": "العلوم",
+           "fr": "Sciences"
+          },
+          "units": [
+           {
+            "id": "t1-food",
+            "title": "أغذيتي",
+            "term": 1
+           },
+           {
+            "id": "t1-pulse",
+            "title": "النبض",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "history",
+          "title": {
+           "ar": "التاريخ",
+           "fr": "Histoire",
+           "en": "History"
+          },
+          "units": [
+           {
+            "id": "t1-d1",
+            "title": "الميدان الأول",
+            "term": 1
+           },
+           {
+            "id": "d2",
+            "title": "التاريخ العام",
+            "term": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "packs": [
+     {
+      "id": "dz/3ap/history/t1-d1",
+      "version": "1.0.0",
+      "title": "التّاريخ — الحَدَث",
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "3ap",
+      "subject": "history",
+      "unit": "t1-d1",
+      "unit_title": 5,
+      "skills": 4,
+      "items": 36,
+      "types": {
+       "zeta": 1,
+       "alpha": "2",
+       "Beta": -1
+      },
+      "license": "CC-BY-SA-4.0",
+      "reviewed_by_teacher": false,
+      "bytes": 22003,
+      "link": false,
+      "assets": -2,
+      "path": "dz/3ap/history/t1-d1/lesson.json"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "path": "packs[0].assets",
+     "code": "type"
+    },
+    {
+     "path": "packs[0].unit_title",
+     "code": "type"
+    },
+    {
+     "path": "packs[0].types.Beta",
+     "code": "type"
+    },
+    {
+     "path": "packs[0].types.alpha",
+     "code": "type"
+    }
+   ],
+   "parse": {
+    "ok": true,
+    "index": {
+     "slk": 1,
+     "kind": "index",
+     "curricula": [
+      {
+       "id": "dz-primary",
+       "country": "dz",
+       "title": {
+        "ar": "الجزائر",
+        "en": "Algeria"
+       },
+       "grades": [
+        {
+         "id": "3ap",
+         "title": {
+          "ar": "السنة الثالثة"
+         },
+         "subjects": [
+          {
+           "id": "arabic",
+           "title": {
+            "ar": "العربية",
+            "fr": "Arabe",
+            "en": "Arabic"
+           },
+           "units": [
+            {
+             "id": "t1-u1",
+             "title": "الأخوان",
+             "term": 1
+            },
+            {
+             "id": "t1-u2",
+             "title": "الوعد",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "science",
+           "title": {
+            "ar": "العلوم",
+            "fr": "Sciences"
+           },
+           "units": [
+            {
+             "id": "t1-food",
+             "title": "أغذيتي",
+             "term": 1
+            },
+            {
+             "id": "t1-pulse",
+             "title": "النبض",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "history",
+           "title": {
+            "ar": "التاريخ",
+            "fr": "Histoire",
+            "en": "History"
+           },
+           "units": [
+            {
+             "id": "t1-d1",
+             "title": "الميدان الأول",
+             "term": 1
+            },
+            {
+             "id": "d2",
+             "title": "التاريخ العام",
+             "term": null
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "packs": []
+    },
+    "errors": [
+     {
+      "path": "packs[0].assets",
+      "code": "type"
+     },
+     {
+      "path": "packs[0].unit_title",
+      "code": "type"
+     },
+     {
+      "path": "packs[0].types.Beta",
+      "code": "type"
+     },
+     {
+      "path": "packs[0].types.alpha",
+      "code": "type"
+     }
+    ]
+   }
+  },
+  {
+   "name": "one bad entry is left out, the others kept",
+   "value": {
+    "slk": 1,
+    "kind": "index",
+    "curricula": [
+     {
+      "id": "dz-primary",
+      "country": "dz",
+      "title": {
+       "ar": "الجزائر",
+       "en": "Algeria"
+      },
+      "grades": [
+       {
+        "id": "3ap",
+        "title": {
+         "ar": "السنة الثالثة"
+        },
+        "subjects": [
+         {
+          "id": "arabic",
+          "title": {
+           "ar": "العربية",
+           "fr": "Arabe",
+           "en": "Arabic"
+          },
+          "units": [
+           {
+            "id": "t1-u1",
+            "title": "الأخوان",
+            "term": 1
+           },
+           {
+            "id": "t1-u2",
+            "title": "الوعد",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "science",
+          "title": {
+           "ar": "العلوم",
+           "fr": "Sciences"
+          },
+          "units": [
+           {
+            "id": "t1-food",
+            "title": "أغذيتي",
+            "term": 1
+           },
+           {
+            "id": "t1-pulse",
+            "title": "النبض",
+            "term": 1
+           }
+          ]
+         },
+         {
+          "id": "history",
+          "title": {
+           "ar": "التاريخ",
+           "fr": "Histoire",
+           "en": "History"
+          },
+          "units": [
+           {
+            "id": "t1-d1",
+            "title": "الميدان الأول",
+            "term": 1
+           },
+           {
+            "id": "d2",
+            "title": "التاريخ العام",
+            "term": null
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "packs": [
+     {
+      "id": "dz/3ap/science/t1-food",
+      "version": "1.0.0",
+      "title": "التّاريخ — الحَدَث",
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "3ap",
+      "subject": "science",
+      "unit": "t1-food",
+      "unit_title": "الميدان الأول",
+      "skills": 4,
+      "items": 36,
+      "types": {
+       "classify": 3,
+       "fact": 8
+      },
+      "license": "CC-BY-SA-4.0",
+      "reviewed_by_teacher": false,
+      "bytes": 22003,
+      "link": false,
+      "assets": 0,
+      "path": "dz/3ap/science/t1-food/lesson.json"
+     },
+     {
+      "id": "dz/3ap/history/t1-d1",
+      "version": "1.0.0",
+      "title": "التّاريخ — الحَدَث",
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "3ap",
+      "subject": "history",
+      "unit": "t1-d1",
+      "unit_title": "الميدان الأول",
+      "skills": 4,
+      "items": 36,
+      "types": {
+       "classify": 3,
+       "fact": 8
+      },
+      "license": null,
+      "reviewed_by_teacher": false,
+      "bytes": 22003,
+      "link": false,
+      "assets": 0,
+      "path": "dz/3ap/history/t1-d1/lesson.json"
+     },
+     {
+      "id": "dz/3ap/history/t1-d1",
+      "version": "1.0.0",
+      "title": "التّاريخ — الحَدَث",
+      "lang": "ar",
+      "curriculum": "dz-primary",
+      "grade": "3ap",
+      "subject": "history",
+      "unit": "t1-d1",
+      "unit_title": "الميدان الأول",
+      "skills": 4,
+      "items": 36,
+      "types": {
+       "classify": 3,
+       "fact": 8
+      },
+      "license": "CC-BY-SA-4.0",
+      "reviewed_by_teacher": false,
+      "bytes": 22003,
+      "link": false,
+      "assets": 0,
+      "path": "dz/3ap/history/t1-d1/lesson.json"
+     }
+    ]
+   },
+   "errors": [
+    {
+     "path": "packs[1].license",
+     "code": "type"
+    }
+   ],
+   "parse": {
+    "ok": true,
+    "index": {
+     "slk": 1,
+     "kind": "index",
+     "curricula": [
+      {
+       "id": "dz-primary",
+       "country": "dz",
+       "title": {
+        "ar": "الجزائر",
+        "en": "Algeria"
+       },
+       "grades": [
+        {
+         "id": "3ap",
+         "title": {
+          "ar": "السنة الثالثة"
+         },
+         "subjects": [
+          {
+           "id": "arabic",
+           "title": {
+            "ar": "العربية",
+            "fr": "Arabe",
+            "en": "Arabic"
+           },
+           "units": [
+            {
+             "id": "t1-u1",
+             "title": "الأخوان",
+             "term": 1
+            },
+            {
+             "id": "t1-u2",
+             "title": "الوعد",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "science",
+           "title": {
+            "ar": "العلوم",
+            "fr": "Sciences"
+           },
+           "units": [
+            {
+             "id": "t1-food",
+             "title": "أغذيتي",
+             "term": 1
+            },
+            {
+             "id": "t1-pulse",
+             "title": "النبض",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "history",
+           "title": {
+            "ar": "التاريخ",
+            "fr": "Histoire",
+            "en": "History"
+           },
+           "units": [
+            {
+             "id": "t1-d1",
+             "title": "الميدان الأول",
+             "term": 1
+            },
+            {
+             "id": "d2",
+             "title": "التاريخ العام",
+             "term": null
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "packs": [
+      {
+       "id": "dz/3ap/science/t1-food",
+       "version": "1.0.0",
+       "title": "التّاريخ — الحَدَث",
+       "lang": "ar",
+       "curriculum": "dz-primary",
+       "grade": "3ap",
+       "subject": "science",
+       "unit": "t1-food",
+       "unit_title": "الميدان الأول",
+       "skills": 4,
+       "items": 36,
+       "types": {
+        "classify": 3,
+        "fact": 8
+       },
+       "license": "CC-BY-SA-4.0",
+       "reviewed_by_teacher": false,
+       "bytes": 22003,
+       "link": false,
+       "assets": 0,
+       "path": "dz/3ap/science/t1-food/lesson.json"
+      },
+      {
+       "id": "dz/3ap/history/t1-d1",
+       "version": "1.0.0",
+       "title": "التّاريخ — الحَدَث",
+       "lang": "ar",
+       "curriculum": "dz-primary",
+       "grade": "3ap",
+       "subject": "history",
+       "unit": "t1-d1",
+       "unit_title": "الميدان الأول",
+       "skills": 4,
+       "items": 36,
+       "types": {
+        "classify": 3,
+        "fact": 8
+       },
+       "license": "CC-BY-SA-4.0",
+       "reviewed_by_teacher": false,
+       "bytes": 22003,
+       "link": false,
+       "assets": 0,
+       "path": "dz/3ap/history/t1-d1/lesson.json"
+      }
+     ]
+    },
+    "errors": [
+     {
+      "path": "packs[1].license",
+      "code": "type"
+     }
+    ]
+   }
+  },
+  {
+   "name": "not JSON",
+   "text": "{\"slk\": 1, ",
+   "parse": {
+    "ok": false,
+    "index": null,
+    "errors": [
+     {
+      "path": "",
+      "code": "json"
+     }
+    ]
+   }
+  },
+  {
+   "name": "NaN is not JSON",
+   "text": "{\"slk\": 1, \"kind\": \"index\", \"packs\": [], \"x\": NaN}",
+   "parse": {
+    "ok": false,
+    "index": null,
+    "errors": [
+     {
+      "path": "",
+      "code": "json"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a JSON text",
+   "text": "{\"slk\": 1, \"kind\": \"index\", \"curricula\": [{\"id\": \"dz-primary\", \"country\": \"dz\", \"title\": {\"ar\": \"الجزائر\", \"en\": \"Algeria\"}, \"grades\": [{\"id\": \"3ap\", \"title\": {\"ar\": \"السنة الثالثة\"}, \"subjects\": [{\"id\": \"arabic\", \"title\": {\"ar\": \"العربية\", \"fr\": \"Arabe\", \"en\": \"Arabic\"}, \"units\": [{\"id\": \"t1-u1\", \"title\": \"الأخوان\", \"term\": 1}, {\"id\": \"t1-u2\", \"title\": \"الوعد\", \"term\": 1}]}, {\"id\": \"science\", \"title\": {\"ar\": \"العلوم\", \"fr\": \"Sciences\"}, \"units\": [{\"id\": \"t1-food\", \"title\": \"أغذيتي\", \"term\": 1}, {\"id\": \"t1-pulse\", \"title\": \"النبض\", \"term\": 1}]}, {\"id\": \"history\", \"title\": {\"ar\": \"التاريخ\", \"fr\": \"Histoire\", \"en\": \"History\"}, \"units\": [{\"id\": \"t1-d1\", \"title\": \"الميدان الأول\", \"term\": 1}, {\"id\": \"d2\", \"title\": \"التاريخ العام\", \"term\": null}]}]}]}], \"packs\": [{\"id\": \"dz/3ap/history/t1-d1\", \"version\": \"1.0.0\", \"title\": \"التّاريخ — الحَدَث\", \"lang\": \"ar\", \"curriculum\": \"dz-primary\", \"grade\": \"3ap\", \"subject\": \"history\", \"unit\": \"t1-d1\", \"unit_title\": \"الميدان الأول\", \"skills\": 4, \"items\": 36, \"types\": {\"classify\": 3, \"fact\": 8}, \"license\": \"CC-BY-SA-4.0\", \"reviewed_by_teacher\": false, \"bytes\": 22003, \"link\": false, \"assets\": 0, \"path\": \"dz/3ap/history/t1-d1/lesson.json\"}]}",
+   "parse": {
+    "ok": true,
+    "index": {
+     "slk": 1,
+     "kind": "index",
+     "curricula": [
+      {
+       "id": "dz-primary",
+       "country": "dz",
+       "title": {
+        "ar": "الجزائر",
+        "en": "Algeria"
+       },
+       "grades": [
+        {
+         "id": "3ap",
+         "title": {
+          "ar": "السنة الثالثة"
+         },
+         "subjects": [
+          {
+           "id": "arabic",
+           "title": {
+            "ar": "العربية",
+            "fr": "Arabe",
+            "en": "Arabic"
+           },
+           "units": [
+            {
+             "id": "t1-u1",
+             "title": "الأخوان",
+             "term": 1
+            },
+            {
+             "id": "t1-u2",
+             "title": "الوعد",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "science",
+           "title": {
+            "ar": "العلوم",
+            "fr": "Sciences"
+           },
+           "units": [
+            {
+             "id": "t1-food",
+             "title": "أغذيتي",
+             "term": 1
+            },
+            {
+             "id": "t1-pulse",
+             "title": "النبض",
+             "term": 1
+            }
+           ]
+          },
+          {
+           "id": "history",
+           "title": {
+            "ar": "التاريخ",
+            "fr": "Histoire",
+            "en": "History"
+           },
+           "units": [
+            {
+             "id": "t1-d1",
+             "title": "الميدان الأول",
+             "term": 1
+            },
+            {
+             "id": "d2",
+             "title": "التاريخ العام",
+             "term": null
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "packs": [
+      {
+       "id": "dz/3ap/history/t1-d1",
+       "version": "1.0.0",
+       "title": "التّاريخ — الحَدَث",
+       "lang": "ar",
+       "curriculum": "dz-primary",
+       "grade": "3ap",
+       "subject": "history",
+       "unit": "t1-d1",
+       "unit_title": "الميدان الأول",
+       "skills": 4,
+       "items": 36,
+       "types": {
+        "classify": 3,
+        "fact": 8
+       },
+       "license": "CC-BY-SA-4.0",
+       "reviewed_by_teacher": false,
+       "bytes": 22003,
+       "link": false,
+       "assets": 0,
+       "path": "dz/3ap/history/t1-d1/lesson.json"
+      }
+     ]
+    },
+    "errors": []
+   }
+  }
+ ]
+}

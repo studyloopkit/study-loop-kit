@@ -1,0 +1,13 @@
+{
+ "about": "Eastern digits, a number blank, a line break in the text, escaped braces stay literal",
+ "seed": "e4st",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "eastern",
+ "item": {
+  "id": "a5",
+  "skill": "S2",
+  "type": "cloze",
+  "text": "عيدُ الاِسْتِقْلالِ يَوْمَ 5 جويلِيَة {1962}.\nيَوْمُ الشَّهيدِ يَوْمَ {18} فيفْري \\{لا فَراغ\\}."
+ }
+}

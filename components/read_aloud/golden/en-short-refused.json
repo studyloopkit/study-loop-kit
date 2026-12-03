@@ -1,0 +1,14 @@
+{
+ "about": "English, a text of 3 words: refused (too short to time)",
+ "refused": true,
+ "seed": "sh0r",
+ "lang": "en",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "r3",
+  "skill": "S1",
+  "type": "read_aloud",
+  "text": "The cat sleeps."
+ }
+}

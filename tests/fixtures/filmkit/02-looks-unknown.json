@@ -1,0 +1,137 @@
+{
+ "about": "unknown names and bad params: dropped with a warning each, never a rejection; custom passes through",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": {
+  "slk": 1,
+  "kind": "outline",
+  "lesson": "dz/3ap/history/t1-d1",
+  "style": "sepia",
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "x",
+    "items": [],
+    "effect": "zoom_blur",
+    "params": {
+     "a": 1
+    }
+   },
+   {
+    "id": "b2",
+    "intent": "x",
+    "items": [
+     "a7"
+    ],
+    "params": {
+     "word": "x"
+    }
+   },
+   {
+    "id": "b3",
+    "intent": "x",
+    "items": [
+     "a7"
+    ],
+    "effect": "kashida",
+    "params": {
+     "max": 40,
+     "word": "x",
+     "zz": true,
+     "text": 7
+    }
+   },
+   {
+    "id": "b4",
+    "intent": "x",
+    "items": [
+     "a7"
+    ],
+    "effect": "stamp",
+    "params": "red"
+   },
+   {
+    "id": "b5",
+    "intent": "x",
+    "items": [
+     "a7"
+    ],
+    "effect": 5
+   },
+   {
+    "id": "b6",
+    "intent": "x",
+    "items": [
+     "d1"
+    ],
+    "effect": "timeline_train",
+    "params": {
+     "labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g"
+     ]
+    }
+   },
+   {
+    "id": "b7",
+    "intent": "x",
+    "items": [
+     "a7"
+    ],
+    "effect": "custom",
+    "params": {
+     "anything": [
+      1,
+      {
+       "x": 2
+      }
+     ]
+    },
+    "custom": {
+     "scene": "my own",
+     "n": 3
+    }
+   },
+   {
+    "id": "b8",
+    "intent": "x",
+    "items": [
+     "a7"
+    ],
+    "custom": "not an object",
+    "effect": "stamp",
+    "params": {
+     "color": "pink",
+     "at": "‫end‬"
+    }
+   },
+   {
+    "id": "b9",
+    "intent": "x",
+    "items": [
+     "zz9"
+    ],
+    "effect": "stamp"
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1",
+   "b2",
+   "b3",
+   "b4",
+   "b5",
+   "b6",
+   "b7",
+   "b8"
+  ],
+  "warnings": 12
+ }
+}

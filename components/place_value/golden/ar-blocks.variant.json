@@ -1,0 +1,31 @@
+{
+ "id": "v1#k7f2",
+ "skill": "S1",
+ "type": "place_value",
+ "min": 100,
+ "max": 999,
+ "task": "blocks",
+ "n": 2,
+ "places": 3,
+ "qs": [
+  {
+   "x": 331,
+   "task": "blocks",
+   "digits": [
+    1,
+    3,
+    3
+   ]
+  },
+  {
+   "x": 732,
+   "task": "blocks",
+   "digits": [
+    2,
+    3,
+    7
+   ]
+  }
+ ],
+ "item": "v1"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "timeline_train",
+  "version": 1,
+  "kind": "emphasis",
+  "target": "stage",
+  "window": [0.1, 0.72],
+  "heavy": false,
+  "label": { "ar": "قِطارُ الزَّمَن", "fr": "Train du temps", "en": "Time train" },
+  "about": "For sequences and timelines: the board moves up and a train of dated cars rolls in; in Arabic it runs right to left, the oldest car on the right.",
+  "about_ar": "لِلتَّرْتيبِ وَالخَطِّ الزَّمَنِيّ: قِطارٌ بِعَرَباتٍ مُؤَرَّخَةٍ يَدْخُلُ مِنَ اليَمينِ إِلى اليَسار، الأَقْدَمُ عَلى اليَمين.",
+  "about_fr": "Pour les suites et les frises : un train de wagons datés arrive ; en arabe il roule de droite à gauche, le plus ancien à droite.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "labels": { "type": "array", "maxItems": 6, "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "default": [] }
+    }
+  }
+}

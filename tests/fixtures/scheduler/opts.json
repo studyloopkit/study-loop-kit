@@ -1,0 +1,31 @@
+{
+  "about": "Options: size from minutes, components the app can show, exam-format weights. Notation: see first.json.",
+  "cases": [
+    {
+      "name": "5 minutes -> 4 items",
+      "why": "size = round(5 x 0.8) = 4: the first four first-check items of u1 + u2.",
+      "lessons": ["u1", "u2"], "events": [], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60, "minutes": 5},
+      "expect": {"items": ["u1 a3 first first", "u1 b3 first first", "u1 c1 first first", "u1 d1 first first"], "minutes": 5}
+    },
+    {
+      "name": "only components the app can show are picked",
+      "why": "components = choice, truefalse, fact: S1 a1 (choice, weight 1, before a5 in order), S2 b1, S3 c2, S4 d1.",
+      "lessons": ["u1"], "events": [], "now": "2026-12-10T17:00:00Z",
+      "opts": {"tzOffsetMinutes": 60, "components": ["choice", "truefalse", "fact"]},
+      "expect": {"items": ["u1 a1 first first", "u1 b1 first first", "u1 c2 first first", "u1 d1 first first"]}
+    },
+    {
+      "name": "exam-format weights can be changed (a curriculum where true/false is the exam format)",
+      "why": "truefalse weight 5: S1 a5, S3 c2; S2 has no truefalse -> b3; S4 d1.",
+      "lessons": ["u1"], "events": [], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60, "weights": {"truefalse": 5}},
+      "expect": {"items": ["u1 a5 first first", "u1 b3 first first", "u1 c2 first first", "u1 d1 first first"]}
+    },
+    {
+      "name": "perSkill 1: one item per gap skill",
+      "why": "The B9 state with perSkill 1: a3 for S1, b3 for the new S2, no second round.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60, "perSkill": 1},
+      "events": [["2026-12-09T17:00:00Z", "S1", "a1", "choice", 1, "none"]],
+      "expect": {"items": ["u1 a3 check second_format", "u1 b3 new new"], "minutes": 3}
+    }
+  ]
+}

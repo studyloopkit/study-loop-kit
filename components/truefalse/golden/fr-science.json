@@ -1,0 +1,26 @@
+{
+ "about": "French, left to right, 4 of 6 sentences, no rewrite",
+ "seed": "fr01",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "v3",
+  "skill": "S1",
+  "type": "truefalse",
+  "true": [
+   "L’eau gèle à 0 degré.",
+   "Les plantes ont besoin de lumière.",
+   "La Terre tourne autour du Soleil."
+  ],
+  "false": [
+   [
+    "Le Soleil tourne autour de la Terre.",
+    "La Terre tourne autour du Soleil."
+   ],
+   "Les poissons respirent dans l’air.",
+   "Une semaine a 5 jours."
+  ],
+  "show": 4
+ }
+}

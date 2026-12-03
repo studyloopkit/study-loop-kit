@@ -1,0 +1,16 @@
+{
+ "about": "mix up to 9999: four columns; words name the units first",
+ "seed": "0000",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "v2",
+  "skill": "S1",
+  "type": "place_value",
+  "min": 1000,
+  "max": 9999,
+  "task": "mix",
+  "n": 3
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "id": "v4#0000",
+ "skill": "S1",
+ "type": "place_value",
+ "min": 10,
+ "max": 11,
+ "task": "table",
+ "n": 5,
+ "places": 2,
+ "qs": [],
+ "problem": "the range 10-11 has fewer than 5 numbers: widen it or lower \"n\"",
+ "item": "v4"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "chalkboard",
+  "version": 1,
+  "label": { "ar": "سَبّورَة", "fr": "Tableau noir", "en": "Chalkboard" },
+  "about": "The classroom board: dark green slate in a wooden frame, chalk headings, paper cards pinned on it, a little chalk dust.",
+  "about_ar": "سَبّورَةُ القِسْم: لَوْحٌ أَخْضَرُ داكِنٌ في إِطارٍ خَشَبِيّ، عَناوينُ بِالطَّباشير، وَبِطاقاتٌ وَرَقِيَّةٌ مُثَبَّتَةٌ عَلَيْه.",
+  "about_fr": "Le tableau de la classe : ardoise vert foncé dans un cadre en bois, titres à la craie, fiches de papier épinglées dessus.",
+  "palette": { "bg": "#1f3d32", "ink": "#f3f0e4", "accent": "#f4d77a", "muted": "#b9cbbf", "card": "#fbf8ee" },
+  "fonts": ["Baloo", "Readex"],
+  "caption": { "position": "below", "size": "m" },
+  "frame": "A wooden frame with a lit top edge and a chalk ledge below; the slate has a fine grain, wiped arcs of old chalk and dust drifting in the light.",
+  "dark": true
+}

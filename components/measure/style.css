@@ -1,0 +1,42 @@
+/* measure — bundled into app/components.js as a string; the shells add it once.
+   Pictures (ruler, dial scale, jug) are SVG drawn left to right; measures are written in the page's direction. */
+
+.c-measure .ms-q { margin: 0 0 .3em; font-weight: 700; }
+.c-measure .ms-problem { color: var(--bad-ink, #a3370a); font-size: .86em; }
+.ms-pic { display: block; width: 100%; height: auto; }
+
+/* ---- paper */
+.ms-list { display: flex; flex-direction: column; gap: 3mm; }
+.ms-one { break-inside: avoid; }
+.ms-ask { margin: 0 0 1mm; }
+.ms-list .ms-picbox { display: flex; justify-content: center; }
+.ms-list .ms-ruler { width: 110mm; }
+.ms-list .ms-scale, .ms-list .ms-jug { width: 36mm; }
+.ms-line { margin: 0; font-size: 1.1em; }
+.ms-dots { display: inline-block; min-width: 16mm; border-bottom: .3mm dotted #3d362c; text-align: center; font-weight: 700; }
+
+/* ---- play */
+.ms-play { display: flex; flex-direction: column; gap: 12px; }
+.ms-play .ms-q { font-size: 1.15em; }
+.ms-play .ms-list { gap: 14px; }
+.ms-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; border-radius: 16px;
+  background: var(--soft, #f4efe6); border: 2px solid transparent; }
+.ms-card.ms-ok { border-color: var(--ok, #17703c); background: var(--ok-soft, #e3f4e8); }
+.ms-card.ms-bad { border-color: var(--bad, #c2410c); background: var(--bad-soft, #fdeadf); }
+.ms-play .ms-ask { margin: 0; font-weight: 700; }
+.ms-play .ms-picbox { width: 100%; display: flex; justify-content: center; }
+.ms-play .ms-scale .ms-pic, .ms-play .ms-jug .ms-pic { max-width: 220px; }
+.ms-play .ms-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: 1.2em; font-weight: 700; }
+.ms-field { display: inline-flex; align-items: center; gap: 6px; }
+.ms-in { font: inherit; width: 4.2em; min-height: 46px; text-align: center; border-radius: 12px; border: 2px solid var(--line, #ddd3c3);
+  background: var(--card, #fff); color: var(--ink, #2b2620); padding: 2px; }
+.ms-in:focus { outline: 3px solid var(--accent, #0b6e60); outline-offset: 1px; }
+.ms-in.ms-iok { border-color: var(--ok, #17703c); }
+.ms-in.ms-ibad { border-color: var(--bad, #c2410c); }
+.ms-fix { margin: 0; font-weight: 700; color: var(--ok, #17703c); }
+.ms-check { font: inherit; font-weight: 700; min-height: 48px; border-radius: 14px; border: 0; padding: 10px 18px;
+  background: var(--accent, #0b6e60); color: #fff; cursor: pointer; }
+.ms-check:disabled { background: var(--line, #ddd3c3); color: var(--muted, #6b6257); cursor: default; }
+
+/* a conversion on paper: its number, then the measures left to right */
+.ms-conv { display: flex; align-items: baseline; gap: 2mm; }

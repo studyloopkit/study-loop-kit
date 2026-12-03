@@ -1,0 +1,81 @@
+/* place_value — bundled into app/components.js as a string; the shells add it once.
+   Places keep one colour each: units red, tens green, hundreds orange, thousands violet. */
+
+.c-place_value .pv-prompt { margin: 0 0 .3em; font-weight: 700; }
+.c-place_value .pv-problem { color: var(--bad-ink, #a3370a); font-size: .86em; }
+.c-place_value .pv-p0 { color: #c0392b; }
+.c-place_value .pv-p1 { color: #176638; }
+.c-place_value .pv-p2 { color: #a04000; }
+.c-place_value .pv-p3 { color: #5b3fd6; }
+.c-place_value .pv-p4 { color: #1d4f91; }
+.pv-blocks { max-width: 100%; height: auto; }
+
+/* ---- paper */
+.pv-list { display: flex; flex-direction: column; gap: 4mm; }
+.pv-q { break-inside: avoid; }
+.pv-ask { margin: 0 0 1.5mm; font-size: .92em; }
+.pv-src { display: flex; justify-content: center; margin: 0 0 2mm; }
+.pv-x { font-size: 1.5em; font-weight: 700; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.pv-list .pv-blocks { max-height: 34mm; width: auto; }
+.pv-table { border-collapse: collapse; margin: 0 auto; }
+.pv-list .pv-table th, .pv-list .pv-table td { border: .3mm solid #3d362c; padding: 1mm 2mm; text-align: center; min-width: 18mm; }
+.pv-list .pv-table th { font-size: .82em; background: #f1ece2; }
+.pv-list .pv-table td { height: 9mm; font-size: 1.25em; font-weight: 700; }
+.pv-words { margin: 0; line-height: 2; }
+.pv-eq { font-weight: 700; margin: 0 1.5mm; }
+.pv-boxes { display: inline-flex; vertical-align: middle; }
+.pv-list .pv-box { display: inline-block; width: 8mm; height: 8mm; line-height: 8mm; border: .3mm solid #3d362c; text-align: center;
+  font-weight: 700; margin-inline-end: -.3mm; }
+
+/* ---- play */
+.pv-play { display: flex; flex-direction: column; gap: 12px; outline: none; }
+.pv-play .pv-prompt { font-size: 1.15em; }
+.pv-play .pv-how { margin: 0; font-size: .86em; color: var(--muted, #6b6257); }
+.pv-tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.pv-tab { font: inherit; font-weight: 700; min-width: 44px; min-height: 44px; border-radius: 22px; border: 2px solid var(--line, #ddd3c3);
+  background: var(--card, #fff); color: var(--ink, #2b2620); cursor: pointer; touch-action: manipulation; }
+.pv-tab.pv-has { border-color: var(--accent, #0b6e60); }
+.pv-tab.pv-cur { background: var(--accent, #0b6e60); border-color: var(--accent, #0b6e60); color: var(--accent-ink, #fff); }
+.pv-tab.pv-tok { border-color: var(--ok, #17703c); background: var(--ok-soft, #e3f4e8); color: var(--ok, #17703c); }
+.pv-tab.pv-tbad { border-color: var(--bad, #c2410c); background: var(--bad-soft, #fdeadf); color: var(--bad-ink, #a3370a); }
+.pv-tab.pv-tok::after { content: " ✓"; }
+.pv-tab.pv-tbad::after { content: " ✗"; }
+.pv-step { margin: 0; text-align: center; font-weight: 700; color: var(--accent, #0b6e60); }
+.pv-stage { padding: 10px; border-radius: 16px; background: var(--soft, #f4efe6); }
+.pv-one { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pv-play .pv-ask { margin: 0; font-weight: 700; text-align: center; }
+.pv-play .pv-x { font-size: 2.2em; }
+.pv-play .pv-words { font-size: 1.15em; text-align: center; line-height: 1.6; }
+.pv-play .pv-table { border-collapse: separate; border-spacing: 4px 2px; }
+.pv-play .pv-table th { font-size: .78em; font-weight: 700; padding: 2px; }
+.pv-play .pv-table td { padding: 0; text-align: center; }
+.pv-play .pv-boxes { display: flex; gap: 4px; }
+.pv-cell { font: inherit; font-size: 1.6em; font-weight: 700; width: 56px; height: 52px; padding: 0; border-radius: 10px;
+  border: 2px solid var(--line, #ddd3c3); background: var(--card, #fff); color: var(--ink, #2b2620); cursor: pointer; touch-action: manipulation; }
+.pv-cell.pv-c0 { border-bottom: 4px solid #c0392b; }
+.pv-cell.pv-c1 { border-bottom: 4px solid #176638; }
+.pv-cell.pv-c2 { border-bottom: 4px solid #a04000; }
+.pv-cell.pv-c3 { border-bottom: 4px solid #5b3fd6; }
+.pv-cell.pv-c4 { border-bottom: 4px solid #1d4f91; }
+.pv-cell.pv-on { border: 3px solid var(--accent, #0b6e60); background: var(--accent-soft, #dff1ec); }
+.pv-cell:disabled { cursor: default; }
+.pv-one.pv-ok .pv-cell { background: var(--ok-soft, #e3f4e8); }
+.pv-one.pv-bad .pv-cell { background: var(--bad-soft, #fdeadf); }
+.pv-fix { margin: 0; font-weight: 700; color: var(--ok, #17703c); text-align: center; }
+.pv-pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.pv-key { font: inherit; font-size: 1.35em; font-weight: 700; min-height: 48px; border-radius: 12px; border: 2px solid var(--line, #ddd3c3);
+  background: var(--card, #fff); color: var(--ink, #2b2620); cursor: pointer; touch-action: manipulation; padding: 0; }
+.pv-key:active { background: var(--accent-soft, #dff1ec); }
+.pv-del { color: var(--bad-ink, #a3370a); }
+.pv-check { font: inherit; font-weight: 700; min-height: 48px; border-radius: 14px; border: 0; padding: 10px 18px;
+  background: var(--accent, #0b6e60); color: #fff; cursor: pointer; }
+.pv-check:disabled { background: var(--line, #ddd3c3); color: var(--muted, #6b6257); cursor: default; }
+.pv-play button:focus-visible { outline: 3px solid var(--accent, #0b6e60); outline-offset: 2px; }
+
+/* the number task: each box under the name of its place */
+.pv-bc { display: inline-flex; flex-direction: column; align-items: center; gap: 1mm; margin: 0 .6mm; vertical-align: bottom; }
+.pv-bh { font-size: .62em; font-weight: 700; line-height: 1.15; text-align: center; max-width: 16mm; }
+.pv-play .pv-bc { gap: 2px; margin: 0; flex: 1 1 0; min-width: 0; max-width: 64px; }
+.pv-play .pv-bh { font-size: .72em; max-width: none; overflow-wrap: anywhere; }
+.pv-play .pv-bc .pv-cell { width: 100%; min-width: 44px; }
+.pv-play .pv-boxes { justify-content: center; align-items: flex-end; }

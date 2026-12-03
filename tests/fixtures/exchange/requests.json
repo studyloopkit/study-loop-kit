@@ -1,0 +1,1561 @@
+{
+ "about": "What the app asks the assistant (exchange.requests). expect: [kind, skill, component ('fact?' = a re-teach with 2 fact cards and 3 easy items), derived|store]. made by make_cases.py",
+ "registry": "tests/fixtures/components",
+ "cases": [
+  {
+   "id": "D6",
+   "name": "a concept gap asks for a re-teach (what to write: 2 fact cards + 3 easy items)",
+   "state": {
+    "lessons": [
+     {
+      "slk": 1,
+      "kind": "lesson",
+      "id": "xx/1/test/u1",
+      "version": "1.0.0",
+      "title": "Time words",
+      "lang": "en",
+      "skills": [
+       {
+        "id": "S1",
+        "name": "Past and present",
+        "pages": "12"
+       },
+       {
+        "id": "S2",
+        "name": "Days"
+       }
+      ],
+      "items": [
+       {
+        "id": "a1",
+        "skill": "S1",
+        "type": "choice",
+        "question": "Which word is past?",
+        "options": [
+         "was",
+         "is",
+         "will be"
+        ],
+        "answer": "was"
+       },
+       {
+        "id": "a2",
+        "skill": "S1",
+        "type": "classify",
+        "groups": {
+         "past": [
+          "yesterday",
+          "last week"
+         ],
+         "present": [
+          "now",
+          "today"
+         ]
+        }
+       },
+       {
+        "id": "a3",
+        "skill": "S1",
+        "type": "cloze",
+        "text": "Yesterday {was} Monday."
+       },
+       {
+        "id": "b1",
+        "skill": "S2",
+        "type": "choice",
+        "question": "Which day comes after Monday?",
+        "options": [
+         "Tuesday",
+         "Sunday",
+         "Friday"
+        ],
+        "answer": "Tuesday"
+       },
+       {
+        "id": "b2",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Monday comes {Tuesday}."
+       },
+       {
+        "id": "b3",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Friday comes {Saturday}."
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "id": "e-fx00000001",
+      "t": "2026-12-08T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a1#k1",
+      "component": "choice",
+      "score": 0,
+      "max": 1,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000002",
+      "t": "2026-12-09T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a2#k2",
+      "component": "classify",
+      "score": 1,
+      "max": 4,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000003",
+      "t": "2026-12-09T17:05:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a1#k3",
+      "component": "choice",
+      "score": 1,
+      "max": 1,
+      "support": "hint",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     }
+    ],
+    "child": {
+     "gender": "m",
+     "lang": "en"
+    },
+    "profile": {
+     "exam_date": null
+    },
+    "pending": {
+     "requests": []
+    }
+   },
+   "expect": [
+    [
+     "reteach",
+     "S1",
+     "fact?",
+     "derived"
+    ],
+    [
+     "focus_film",
+     null,
+     null,
+     "derived"
+    ]
+   ],
+   "now": "2026-12-10T18:00:00Z"
+  },
+  {
+   "name": "a re-teach already waiting in the store is sent once, filled in (no second one)",
+   "state": {
+    "lessons": [
+     {
+      "slk": 1,
+      "kind": "lesson",
+      "id": "xx/1/test/u1",
+      "version": "1.0.0",
+      "title": "Time words",
+      "lang": "en",
+      "skills": [
+       {
+        "id": "S1",
+        "name": "Past and present",
+        "pages": "12"
+       },
+       {
+        "id": "S2",
+        "name": "Days"
+       }
+      ],
+      "items": [
+       {
+        "id": "a1",
+        "skill": "S1",
+        "type": "choice",
+        "question": "Which word is past?",
+        "options": [
+         "was",
+         "is",
+         "will be"
+        ],
+        "answer": "was"
+       },
+       {
+        "id": "a2",
+        "skill": "S1",
+        "type": "classify",
+        "groups": {
+         "past": [
+          "yesterday",
+          "last week"
+         ],
+         "present": [
+          "now",
+          "today"
+         ]
+        }
+       },
+       {
+        "id": "a3",
+        "skill": "S1",
+        "type": "cloze",
+        "text": "Yesterday {was} Monday."
+       },
+       {
+        "id": "b1",
+        "skill": "S2",
+        "type": "choice",
+        "question": "Which day comes after Monday?",
+        "options": [
+         "Tuesday",
+         "Sunday",
+         "Friday"
+        ],
+        "answer": "Tuesday"
+       },
+       {
+        "id": "b2",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Monday comes {Tuesday}."
+       },
+       {
+        "id": "b3",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Friday comes {Saturday}."
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "id": "e-fx00000001",
+      "t": "2026-12-08T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a1#k1",
+      "component": "choice",
+      "score": 0,
+      "max": 1,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000002",
+      "t": "2026-12-09T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a2#k2",
+      "component": "classify",
+      "score": 1,
+      "max": 4,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000003",
+      "t": "2026-12-09T17:05:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a1#k3",
+      "component": "choice",
+      "score": 1,
+      "max": 1,
+      "support": "hint",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     }
+    ],
+    "child": {
+     "gender": "m",
+     "lang": "en"
+    },
+    "profile": {
+     "exam_date": null
+    },
+    "pending": {
+     "requests": [
+      {
+       "id": "r-store00001",
+       "kind": "reteach",
+       "lesson": "xx/1/test/u1",
+       "skill": "S1",
+       "t": "2026-12-09T18:00:00Z"
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "reteach",
+     "S1",
+     "fact?",
+     "store"
+    ],
+    [
+     "focus_film",
+     null,
+     null,
+     "derived"
+    ]
+   ],
+   "now": "2026-12-10T18:00:00Z"
+  },
+  {
+   "name": "a stored request on a skill that is secure again is dropped",
+   "state": {
+    "lessons": [
+     {
+      "slk": 1,
+      "kind": "lesson",
+      "id": "xx/1/test/u1",
+      "version": "1.0.0",
+      "title": "Time words",
+      "lang": "en",
+      "skills": [
+       {
+        "id": "S1",
+        "name": "Past and present",
+        "pages": "12"
+       },
+       {
+        "id": "S2",
+        "name": "Days"
+       }
+      ],
+      "items": [
+       {
+        "id": "a1",
+        "skill": "S1",
+        "type": "choice",
+        "question": "Which word is past?",
+        "options": [
+         "was",
+         "is",
+         "will be"
+        ],
+        "answer": "was"
+       },
+       {
+        "id": "a2",
+        "skill": "S1",
+        "type": "classify",
+        "groups": {
+         "past": [
+          "yesterday",
+          "last week"
+         ],
+         "present": [
+          "now",
+          "today"
+         ]
+        }
+       },
+       {
+        "id": "a3",
+        "skill": "S1",
+        "type": "cloze",
+        "text": "Yesterday {was} Monday."
+       },
+       {
+        "id": "b1",
+        "skill": "S2",
+        "type": "choice",
+        "question": "Which day comes after Monday?",
+        "options": [
+         "Tuesday",
+         "Sunday",
+         "Friday"
+        ],
+        "answer": "Tuesday"
+       },
+       {
+        "id": "b2",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Monday comes {Tuesday}."
+       },
+       {
+        "id": "b3",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Friday comes {Saturday}."
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "id": "e-fx00000011",
+      "t": "2026-12-09T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a3#k9",
+      "component": "cloze",
+      "score": 1,
+      "max": 1,
+      "support": "none",
+      "response": "produced",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     }
+    ],
+    "child": {
+     "gender": "m",
+     "lang": "en"
+    },
+    "profile": {
+     "exam_date": null
+    },
+    "pending": {
+     "requests": [
+      {
+       "id": "r-store00002",
+       "kind": "reteach",
+       "lesson": "xx/1/test/u1",
+       "skill": "S1"
+      }
+     ]
+    }
+   },
+   "expect": [],
+   "now": "2026-12-10T18:00:00Z"
+  },
+  {
+   "name": "recall gap with 1 unplayed cloze left: 5 new cloze items",
+   "state": {
+    "lessons": [
+     {
+      "slk": 1,
+      "kind": "lesson",
+      "id": "xx/1/test/u1",
+      "version": "1.0.0",
+      "title": "Time words",
+      "lang": "en",
+      "skills": [
+       {
+        "id": "S1",
+        "name": "Past and present",
+        "pages": "12"
+       },
+       {
+        "id": "S2",
+        "name": "Days"
+       }
+      ],
+      "items": [
+       {
+        "id": "a1",
+        "skill": "S1",
+        "type": "choice",
+        "question": "Which word is past?",
+        "options": [
+         "was",
+         "is",
+         "will be"
+        ],
+        "answer": "was"
+       },
+       {
+        "id": "a2",
+        "skill": "S1",
+        "type": "classify",
+        "groups": {
+         "past": [
+          "yesterday",
+          "last week"
+         ],
+         "present": [
+          "now",
+          "today"
+         ]
+        }
+       },
+       {
+        "id": "a3",
+        "skill": "S1",
+        "type": "cloze",
+        "text": "Yesterday {was} Monday."
+       },
+       {
+        "id": "b1",
+        "skill": "S2",
+        "type": "choice",
+        "question": "Which day comes after Monday?",
+        "options": [
+         "Tuesday",
+         "Sunday",
+         "Friday"
+        ],
+        "answer": "Tuesday"
+       },
+       {
+        "id": "b2",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Monday comes {Tuesday}."
+       },
+       {
+        "id": "b3",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Friday comes {Saturday}."
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "id": "e-fx00000004",
+      "t": "2026-12-08T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S2",
+      "item": "b1#k1",
+      "component": "choice",
+      "score": 1,
+      "max": 1,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000005",
+      "t": "2026-12-09T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S2",
+      "item": "b2#k2",
+      "component": "cloze",
+      "score": 0,
+      "max": 1,
+      "support": "none",
+      "response": "produced",
+      "where": "app",
+      "by": "auto",
+      "status": "final",
+      "note": "wrote «Sunday» for «Tuesday»"
+     }
+    ],
+    "child": {
+     "gender": "m",
+     "lang": "en"
+    },
+    "profile": {
+     "exam_date": null
+    },
+    "pending": {
+     "requests": []
+    }
+   },
+   "expect": [
+    [
+     "items",
+     "S2",
+     "cloze",
+     "derived"
+    ],
+    [
+     "focus_film",
+     null,
+     null,
+     "derived"
+    ]
+   ],
+   "now": "2026-12-10T18:00:00Z"
+  },
+  {
+   "name": "recall gap with no cloze left: 5 new cloze items",
+   "state": {
+    "lessons": [
+     {
+      "slk": 1,
+      "kind": "lesson",
+      "id": "xx/1/test/u1",
+      "version": "1.0.0",
+      "title": "Time words",
+      "lang": "en",
+      "skills": [
+       {
+        "id": "S1",
+        "name": "Past and present",
+        "pages": "12"
+       },
+       {
+        "id": "S2",
+        "name": "Days"
+       }
+      ],
+      "items": [
+       {
+        "id": "a1",
+        "skill": "S1",
+        "type": "choice",
+        "question": "Which word is past?",
+        "options": [
+         "was",
+         "is",
+         "will be"
+        ],
+        "answer": "was"
+       },
+       {
+        "id": "a2",
+        "skill": "S1",
+        "type": "classify",
+        "groups": {
+         "past": [
+          "yesterday",
+          "last week"
+         ],
+         "present": [
+          "now",
+          "today"
+         ]
+        }
+       },
+       {
+        "id": "a3",
+        "skill": "S1",
+        "type": "cloze",
+        "text": "Yesterday {was} Monday."
+       },
+       {
+        "id": "b1",
+        "skill": "S2",
+        "type": "choice",
+        "question": "Which day comes after Monday?",
+        "options": [
+         "Tuesday",
+         "Sunday",
+         "Friday"
+        ],
+        "answer": "Tuesday"
+       },
+       {
+        "id": "b2",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Monday comes {Tuesday}."
+       },
+       {
+        "id": "b3",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Friday comes {Saturday}."
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "id": "e-fx00000004",
+      "t": "2026-12-08T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S2",
+      "item": "b1#k1",
+      "component": "choice",
+      "score": 1,
+      "max": 1,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000005",
+      "t": "2026-12-09T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S2",
+      "item": "b2#k2",
+      "component": "cloze",
+      "score": 0,
+      "max": 1,
+      "support": "none",
+      "response": "produced",
+      "where": "app",
+      "by": "auto",
+      "status": "final",
+      "note": "wrote «Sunday» for «Tuesday»"
+     },
+     {
+      "id": "e-fx00000006",
+      "t": "2026-12-09T17:10:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S2",
+      "item": "b3#k3",
+      "component": "cloze",
+      "score": 0,
+      "max": 1,
+      "support": "none",
+      "response": "produced",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     }
+    ],
+    "child": {
+     "gender": "m",
+     "lang": "en"
+    },
+    "profile": {
+     "exam_date": null
+    },
+    "pending": {
+     "requests": []
+    }
+   },
+   "expect": [
+    [
+     "items",
+     "S2",
+     "cloze",
+     "derived"
+    ],
+    [
+     "focus_film",
+     null,
+     null,
+     "derived"
+    ]
+   ],
+   "now": "2026-12-10T18:00:00Z"
+  },
+  {
+   "name": "an answer newer than the last wrong answer: not asked again",
+   "state": {
+    "lessons": [
+     {
+      "slk": 1,
+      "kind": "lesson",
+      "id": "xx/1/test/u1",
+      "version": "1.0.0",
+      "title": "Time words",
+      "lang": "en",
+      "skills": [
+       {
+        "id": "S1",
+        "name": "Past and present",
+        "pages": "12"
+       },
+       {
+        "id": "S2",
+        "name": "Days"
+       }
+      ],
+      "items": [
+       {
+        "id": "a1",
+        "skill": "S1",
+        "type": "choice",
+        "question": "Which word is past?",
+        "options": [
+         "was",
+         "is",
+         "will be"
+        ],
+        "answer": "was"
+       },
+       {
+        "id": "a2",
+        "skill": "S1",
+        "type": "classify",
+        "groups": {
+         "past": [
+          "yesterday",
+          "last week"
+         ],
+         "present": [
+          "now",
+          "today"
+         ]
+        }
+       },
+       {
+        "id": "a3",
+        "skill": "S1",
+        "type": "cloze",
+        "text": "Yesterday {was} Monday."
+       },
+       {
+        "id": "b1",
+        "skill": "S2",
+        "type": "choice",
+        "question": "Which day comes after Monday?",
+        "options": [
+         "Tuesday",
+         "Sunday",
+         "Friday"
+        ],
+        "answer": "Tuesday"
+       },
+       {
+        "id": "b2",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Monday comes {Tuesday}."
+       },
+       {
+        "id": "b3",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Friday comes {Saturday}."
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "id": "e-fx00000001",
+      "t": "2026-12-08T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a1#k1",
+      "component": "choice",
+      "score": 0,
+      "max": 1,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000002",
+      "t": "2026-12-09T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a2#k2",
+      "component": "classify",
+      "score": 1,
+      "max": 4,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000003",
+      "t": "2026-12-09T17:05:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a1#k3",
+      "component": "choice",
+      "score": 1,
+      "max": 1,
+      "support": "hint",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     }
+    ],
+    "child": {
+     "gender": "m",
+     "lang": "en"
+    },
+    "profile": {
+     "exam_date": null
+    },
+    "pending": {
+     "requests": [
+      {
+       "id": "r-done00001",
+       "kind": "done",
+       "reply": "x",
+       "t": "2026-12-09T20:00:00Z",
+       "closed": [
+        {
+         "id": "r-x",
+         "kind": "reteach",
+         "lesson": "xx/1/test/u1",
+         "skill": "S1"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "focus_film",
+     null,
+     null,
+     "derived"
+    ]
+   ],
+   "now": "2026-12-10T18:00:00Z"
+  },
+  {
+   "name": "an answer older than the last wrong answer: asked again",
+   "state": {
+    "lessons": [
+     {
+      "slk": 1,
+      "kind": "lesson",
+      "id": "xx/1/test/u1",
+      "version": "1.0.0",
+      "title": "Time words",
+      "lang": "en",
+      "skills": [
+       {
+        "id": "S1",
+        "name": "Past and present",
+        "pages": "12"
+       },
+       {
+        "id": "S2",
+        "name": "Days"
+       }
+      ],
+      "items": [
+       {
+        "id": "a1",
+        "skill": "S1",
+        "type": "choice",
+        "question": "Which word is past?",
+        "options": [
+         "was",
+         "is",
+         "will be"
+        ],
+        "answer": "was"
+       },
+       {
+        "id": "a2",
+        "skill": "S1",
+        "type": "classify",
+        "groups": {
+         "past": [
+          "yesterday",
+          "last week"
+         ],
+         "present": [
+          "now",
+          "today"
+         ]
+        }
+       },
+       {
+        "id": "a3",
+        "skill": "S1",
+        "type": "cloze",
+        "text": "Yesterday {was} Monday."
+       },
+       {
+        "id": "b1",
+        "skill": "S2",
+        "type": "choice",
+        "question": "Which day comes after Monday?",
+        "options": [
+         "Tuesday",
+         "Sunday",
+         "Friday"
+        ],
+        "answer": "Tuesday"
+       },
+       {
+        "id": "b2",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Monday comes {Tuesday}."
+       },
+       {
+        "id": "b3",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Friday comes {Saturday}."
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "id": "e-fx00000001",
+      "t": "2026-12-08T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a1#k1",
+      "component": "choice",
+      "score": 0,
+      "max": 1,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000002",
+      "t": "2026-12-09T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a2#k2",
+      "component": "classify",
+      "score": 1,
+      "max": 4,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000003",
+      "t": "2026-12-09T17:05:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a1#k3",
+      "component": "choice",
+      "score": 1,
+      "max": 1,
+      "support": "hint",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     }
+    ],
+    "child": {
+     "gender": "m",
+     "lang": "en"
+    },
+    "profile": {
+     "exam_date": null
+    },
+    "pending": {
+     "requests": [
+      {
+       "id": "r-done00002",
+       "kind": "done",
+       "reply": "x",
+       "t": "2026-12-08T20:00:00Z",
+       "closed": [
+        {
+         "id": "r-x",
+         "kind": "reteach",
+         "lesson": "xx/1/test/u1",
+         "skill": "S1"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "reteach",
+     "S1",
+     "fact?",
+     "derived"
+    ],
+    [
+     "focus_film",
+     null,
+     null,
+     "derived"
+    ]
+   ],
+   "now": "2026-12-10T18:00:00Z"
+  },
+  {
+   "name": "B9 right alone in every format the skill has, still not secure... none here: secure needs no request",
+   "state": {
+    "lessons": [
+     {
+      "slk": 1,
+      "kind": "lesson",
+      "id": "xx/1/test/u1",
+      "version": "1.0.0",
+      "title": "Time words",
+      "lang": "en",
+      "skills": [
+       {
+        "id": "S1",
+        "name": "Past and present",
+        "pages": "12"
+       },
+       {
+        "id": "S2",
+        "name": "Days"
+       }
+      ],
+      "items": [
+       {
+        "id": "a1",
+        "skill": "S1",
+        "type": "choice",
+        "question": "Which word is past?",
+        "options": [
+         "was",
+         "is",
+         "will be"
+        ],
+        "answer": "was"
+       },
+       {
+        "id": "a2",
+        "skill": "S1",
+        "type": "classify",
+        "groups": {
+         "past": [
+          "yesterday",
+          "last week"
+         ],
+         "present": [
+          "now",
+          "today"
+         ]
+        }
+       },
+       {
+        "id": "a3",
+        "skill": "S1",
+        "type": "cloze",
+        "text": "Yesterday {was} Monday."
+       },
+       {
+        "id": "b1",
+        "skill": "S2",
+        "type": "choice",
+        "question": "Which day comes after Monday?",
+        "options": [
+         "Tuesday",
+         "Sunday",
+         "Friday"
+        ],
+        "answer": "Tuesday"
+       },
+       {
+        "id": "b2",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Monday comes {Tuesday}."
+       },
+       {
+        "id": "b3",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Friday comes {Saturday}."
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "id": "e-fx00000007",
+      "t": "2026-12-08T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a1#k1",
+      "component": "choice",
+      "score": 1,
+      "max": 1,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000008",
+      "t": "2026-12-08T17:01:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a3#k2",
+      "component": "cloze",
+      "score": 0,
+      "max": 1,
+      "support": "none",
+      "response": "produced",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000009",
+      "t": "2026-12-09T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a1#k3",
+      "component": "choice",
+      "score": 1,
+      "max": 1,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000010",
+      "t": "2026-12-09T17:01:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a2#k4",
+      "component": "classify",
+      "score": 4,
+      "max": 4,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     }
+    ],
+    "child": {
+     "gender": "m",
+     "lang": "en"
+    },
+    "profile": {
+     "exam_date": null
+    },
+    "pending": {
+     "requests": []
+    }
+   },
+   "expect": [],
+   "now": "2026-12-10T18:00:00Z"
+  },
+  {
+   "name": "read and fix requests are passed on as they are",
+   "state": {
+    "lessons": [
+     {
+      "slk": 1,
+      "kind": "lesson",
+      "id": "xx/1/test/u1",
+      "version": "1.0.0",
+      "title": "Time words",
+      "lang": "en",
+      "skills": [
+       {
+        "id": "S1",
+        "name": "Past and present",
+        "pages": "12"
+       },
+       {
+        "id": "S2",
+        "name": "Days"
+       }
+      ],
+      "items": [
+       {
+        "id": "a1",
+        "skill": "S1",
+        "type": "choice",
+        "question": "Which word is past?",
+        "options": [
+         "was",
+         "is",
+         "will be"
+        ],
+        "answer": "was"
+       },
+       {
+        "id": "a2",
+        "skill": "S1",
+        "type": "classify",
+        "groups": {
+         "past": [
+          "yesterday",
+          "last week"
+         ],
+         "present": [
+          "now",
+          "today"
+         ]
+        }
+       },
+       {
+        "id": "a3",
+        "skill": "S1",
+        "type": "cloze",
+        "text": "Yesterday {was} Monday."
+       },
+       {
+        "id": "b1",
+        "skill": "S2",
+        "type": "choice",
+        "question": "Which day comes after Monday?",
+        "options": [
+         "Tuesday",
+         "Sunday",
+         "Friday"
+        ],
+        "answer": "Tuesday"
+       },
+       {
+        "id": "b2",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Monday comes {Tuesday}."
+       },
+       {
+        "id": "b3",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Friday comes {Saturday}."
+       }
+      ]
+     }
+    ],
+    "events": [],
+    "child": {
+     "gender": "m",
+     "lang": "en"
+    },
+    "profile": {
+     "exam_date": null
+    },
+    "pending": {
+     "requests": [
+      {
+       "id": "r-read00001",
+       "kind": "read",
+       "sheet": "R1",
+       "photos": [
+        "photos/p1.jpg"
+       ],
+       "items": [
+        "a1",
+        "b1"
+       ]
+      },
+      {
+       "id": "r-fix000001",
+       "kind": "fix",
+       "lesson": "xx/1/test/u1",
+       "title": "Time words",
+       "count": 1,
+       "text": "item x"
+      },
+      {
+       "id": "r-done00003",
+       "kind": "done",
+       "reply": "y",
+       "t": "2026-12-01T00:00:00Z",
+       "closed": []
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "read",
+     null,
+     null,
+     "store"
+    ],
+    [
+     "fix",
+     null,
+     null,
+     "store"
+    ]
+   ],
+   "now": "2026-12-10T18:00:00Z"
+  },
+  {
+   "id": "E4",
+   "name": "a stored request that an applied answer closed is not asked again (another phone's file brought it back)",
+   "state": {
+    "lessons": [
+     {
+      "slk": 1,
+      "kind": "lesson",
+      "id": "xx/1/test/u1",
+      "version": "1.0.0",
+      "title": "Time words",
+      "lang": "en",
+      "skills": [
+       {
+        "id": "S1",
+        "name": "Past and present",
+        "pages": "12"
+       },
+       {
+        "id": "S2",
+        "name": "Days"
+       }
+      ],
+      "items": [
+       {
+        "id": "a1",
+        "skill": "S1",
+        "type": "choice",
+        "question": "Which word is past?",
+        "options": [
+         "was",
+         "is",
+         "will be"
+        ],
+        "answer": "was"
+       },
+       {
+        "id": "a2",
+        "skill": "S1",
+        "type": "classify",
+        "groups": {
+         "past": [
+          "yesterday",
+          "last week"
+         ],
+         "present": [
+          "now",
+          "today"
+         ]
+        }
+       },
+       {
+        "id": "a3",
+        "skill": "S1",
+        "type": "cloze",
+        "text": "Yesterday {was} Monday."
+       },
+       {
+        "id": "b1",
+        "skill": "S2",
+        "type": "choice",
+        "question": "Which day comes after Monday?",
+        "options": [
+         "Tuesday",
+         "Sunday",
+         "Friday"
+        ],
+        "answer": "Tuesday"
+       },
+       {
+        "id": "b2",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Monday comes {Tuesday}."
+       },
+       {
+        "id": "b3",
+        "skill": "S2",
+        "type": "cloze",
+        "text": "After Friday comes {Saturday}."
+       }
+      ]
+     }
+    ],
+    "events": [
+     {
+      "id": "e-fx00000001",
+      "t": "2026-12-08T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a1#k1",
+      "component": "choice",
+      "score": 0,
+      "max": 1,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000002",
+      "t": "2026-12-09T17:00:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a2#k2",
+      "component": "classify",
+      "score": 1,
+      "max": 4,
+      "support": "none",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     },
+     {
+      "id": "e-fx00000003",
+      "t": "2026-12-09T17:05:00Z",
+      "lesson": "xx/1/test/u1",
+      "skill": "S1",
+      "item": "a1#k3",
+      "component": "choice",
+      "score": 1,
+      "max": 1,
+      "support": "hint",
+      "response": "selected",
+      "where": "app",
+      "by": "auto",
+      "status": "final"
+     }
+    ],
+    "child": {
+     "gender": "m",
+     "lang": "en"
+    },
+    "profile": {
+     "exam_date": null
+    },
+    "pending": {
+     "requests": [
+      {
+       "id": "r-store00009",
+       "kind": "reteach",
+       "lesson": "xx/1/test/u1",
+       "skill": "S1",
+       "t": "2026-12-09T18:00:00Z"
+      },
+      {
+       "id": "r-done00009",
+       "kind": "done",
+       "reply": "z",
+       "t": "2026-12-09T20:00:00Z",
+       "closed": [
+        {
+         "id": "r-store00009",
+         "kind": "reteach",
+         "lesson": "xx/1/test/u1",
+         "skill": "S1"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "focus_film",
+     null,
+     null,
+     "derived"
+    ]
+   ],
+   "now": "2026-12-10T18:00:00Z"
+  }
+ ]
+}

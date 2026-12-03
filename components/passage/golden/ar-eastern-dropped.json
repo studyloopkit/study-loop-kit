@@ -1,0 +1,12 @@
+{
+  "about": "Arabic with Eastern digits on screen; one find whose word is not in the text is left out (dropped)",
+  "seed": "m3a0",
+  "lang": "ar", "dir": "rtl", "digits": "eastern",
+  "item": { "id": "p7", "skill": "S2", "type": "passage",
+    "text": "يَتَكَوَّنُ الأُسْبوعُ مِنْ 7 أَيّام. يَبْدَأُ الأُسْبوعُ الدِّراسِيُّ يَوْمَ الأَحَد.",
+    "questions": {
+      "كَمْ يَوْمًا في الأُسْبوع؟": "7",
+      "يَبْدَأُ الأُسْبوعُ الدِّراسِيُّ يَوْمَ الأَحَد.": true
+    },
+    "find": { "أَضَعُ خَطًّا تَحْتَ اسْمِ شَهْر": ["جانْفي"] } }
+}

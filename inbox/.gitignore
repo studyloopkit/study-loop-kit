@@ -1,0 +1,5 @@
+# Everything a parent drops here is private (book pages, sheets, the child's answers, app files).
+# Only this file and README.md are part of the kit.
+*
+!.gitignore
+!README.md

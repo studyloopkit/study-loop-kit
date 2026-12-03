@@ -1,0 +1,16 @@
+{
+ "about": "a borrow cannot happen with one digit: the app refuses the item and says why",
+ "seed": "0000",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "refused": true,
+ "item": {
+  "id": "g5",
+  "skill": "S1",
+  "type": "column_arithmetic",
+  "op": "sub",
+  "digits": 1,
+  "borrow": true
+ }
+}

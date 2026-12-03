@@ -1,0 +1,28 @@
+{
+ "about": "Arabic with Eastern digits: the numbers on the picture and the lines are ٠-٩; two spots 3 apart are refused (their numbers would cover each other)",
+ "refused": true,
+ "seed": "e4st",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "eastern",
+ "item": {
+  "id": "g4",
+  "skill": "S1",
+  "type": "label_image",
+  "image": "assets/plant.jpg",
+  "labels": {
+   "الزَّهْرَة": [
+    50,
+    14
+   ],
+   "البَتَلَة": [
+    52,
+    16
+   ],
+   "الجُذور": [
+    50,
+    91
+   ]
+  }
+ }
+}

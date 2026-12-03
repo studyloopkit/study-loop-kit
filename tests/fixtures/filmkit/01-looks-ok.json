@@ -1,0 +1,80 @@
+{
+ "about": "a look and effects with good params: kept as written (names lower-cased, texts trimmed); every beat has an effect, so the one warning is the card's rule (half the beats at most)",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": {
+  "slk": 1,
+  "kind": "outline",
+  "lesson": "dz/3ap/history/t1-d1",
+  "title": "t",
+  "style": "Museum",
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "title",
+    "items": [],
+    "effect": "kashida",
+    "params": {
+     "word": "  الزَّمان "
+    }
+   },
+   {
+    "id": "b2",
+    "intent": "fact",
+    "items": [
+     "a7"
+    ],
+    "effect": " push_in",
+    "params": {
+     "amount": "soft",
+     "focus": "head"
+    }
+   },
+   {
+    "id": "b3",
+    "intent": "train",
+    "items": [
+     "d1"
+    ],
+    "effect": "timeline_train",
+    "params": {
+     "labels": [
+      "1945",
+      "1954"
+     ]
+    }
+   },
+   {
+    "id": "b4",
+    "intent": "stamp",
+    "items": [
+     "a6"
+    ],
+    "effect": "STAMP",
+    "params": {
+     "text": "اِنْتَبِه!",
+     "color": "blue",
+     "at": "center"
+    }
+   },
+   {
+    "id": "b5",
+    "intent": "none",
+    "items": [
+     "b4"
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1",
+   "b2",
+   "b3",
+   "b4",
+   "b5"
+  ],
+  "warnings": 1
+ }
+}

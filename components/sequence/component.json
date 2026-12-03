@@ -1,0 +1,27 @@
+{
+  "name": "sequence",
+  "version": 1,
+  "aliases": ["order", "ordering", "put_in_order", "sequencing", "chronology", "timeline", "time_line", "ranger", "ordonner"],
+  "answer": "selected",
+  "marking": "auto",
+  "verb": { "ar": "أُرَتِّبُ", "fr": "je range dans l’ordre", "en": "I put in order" },
+  "schema": {
+    "type": "object",
+    "required": ["steps"],
+    "properties": {
+      "prompt": { "type": "string", "minLength": 1, "maxLength": 160 },
+      "steps": {
+        "type": "array", "minItems": 3, "maxItems": 20,
+        "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+      },
+      "show": { "type": "integer", "minimum": 3, "maximum": 8, "default": 5 },
+      "timeline": { "type": "boolean", "default": false },
+      "ends": {
+        "type": "array", "minItems": 2, "maxItems": 2,
+        "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+      }
+    }
+  },
+  "card": "Put in order: events or steps, from the first (oldest) to the last (newest).\nsteps: 6-12 short texts (≤ 8 words) IN THE RIGHT ORDER, first to last; the app mixes them.\nNo date in every step (it gives the order away); no two steps that could swap.\ntimeline: true for history (a time line, oldest on the right in Arabic). ends: optional end names [first, last].",
+  "example": {"id": "q1", "skill": "S2", "type": "sequence", "steps": ["أَسْتَيْقِظُ", "أَفْطِرُ", "أَدْرُسُ", "أَتَعَشّى", "أَنامُ"], "show": 4}
+}

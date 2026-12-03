@@ -1,0 +1,16 @@
+{
+  "about": "SLK.compare.normalize(text, lang, opts): the comparison form (contract §7). Never shown on screen.",
+  "cases": [
+    {"name": "trim and collapse spaces", "text": "  a \t b\n c  ", "lang": "en", "expect": "a b c"},
+    {"name": "Arabic tashkeel and tatweel removed", "text": "الْمَاضِـي", "lang": "ar", "expect": "الماضي"},
+    {"name": "tanween and shadda removed", "text": "أوّلٌ ماضٍ", "lang": "ar", "expect": "اول ماض"},
+    {"name": "alif forms unified", "text": "أ إ آ ٱ ا", "lang": "ar", "expect": "ا ا ا ا ا"},
+    {"name": "alif maqsura, hamza seats, ta marbuta", "text": "ى ؤ ئ ة", "lang": "ar", "expect": "ي و ي ه"},
+    {"name": "Eastern and Persian digits to Western", "text": "١٩٥٤ ۱۹۶۲", "lang": "ar", "expect": "1954 1962"},
+    {"name": "French case-fold keeps accents", "text": "École", "lang": "fr", "expect": "école"},
+    {"name": "French accents stripped with accents: false", "text": "École Noël ça", "lang": "fr", "opts": {"accents": false}, "expect": "ecole noel ca"},
+    {"name": "typographic apostrophe", "text": "L’été", "lang": "fr", "expect": "l'été"},
+    {"name": "empty and non-text values", "text": null, "lang": "ar", "expect": ""},
+    {"name": "number", "text": 18, "lang": "ar", "expect": "18"}
+  ]
+}

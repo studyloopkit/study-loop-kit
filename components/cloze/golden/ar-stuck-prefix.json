@@ -1,0 +1,14 @@
+{
+ "about": "Arabic, letters written against a blank (وَبِ{الجِلْدِ}, as a cheap model wrote it) stay on the blank's line with the full stop after it; in play the child may also type بِالجِلْدِ",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "c2",
+  "skill": "S2",
+  "type": "cloze",
+  "prompt": "أُكْمِلُ الجُمْلَةَ.",
+  "text": "بِالأُذُنِ نَسْمَعُ، وَبِاللِّسانِ نَتَذَوَّقُ، وَبِ{الجِلْدِ}. وَ«{الأَنْفُ}» لِلشَّمِّ."
+ }
+}

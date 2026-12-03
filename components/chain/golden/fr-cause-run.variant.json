@@ -1,0 +1,23 @@
+{
+ "id": "h2#r4in",
+ "skill": "S2",
+ "type": "chain",
+ "prompt": "Je construis la chaîne du cycle de l’eau.",
+ "steps": [
+  "l’eau s’évapore",
+  "la vapeur monte",
+  "la vapeur se refroidit",
+  "les nuages se forment"
+ ],
+ "arrow": "donc",
+ "first": false,
+ "show": 4,
+ "cards": [
+  "la vapeur se refroidit",
+  "l’eau s’évapore",
+  "la vapeur monte",
+  "les nuages se forment"
+ ],
+ "drawn": true,
+ "item": "h2"
+}

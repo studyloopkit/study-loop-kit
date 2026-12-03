@@ -1,0 +1,12 @@
+{
+ "about": "an unclosed string",
+ "custom": {
+  "js": "function scene(t, el) { return 'abc; }"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "unclosed"
+  ]
+ }
+}

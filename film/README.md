@@ -1,0 +1,74 @@
+# Film looks and effects: how to add one
+
+A film's **look** (style) and a beat's **effect** are each **one folder**. Nothing else names them: `python3 slk.py
+bundle` finds them, the tests check them, the gallery shows them, and an outline only writes their name (a cheap model
+spends a few tokens; a strong model, or you, builds the module once). Contract: `docs/ARCHITECTURE.md` §8.10.
+
+```json
+{"slk":1,"kind":"outline","lesson":"…","style":"museum","beats":[
+  {"id":"b1","intent":"…","items":[],"effect":"kashida","params":{"word":"الزَّمان"}},
+  {"id":"b2","intent":"…","items":["a7"],"effect":"push_in"}]}
+```
+
+An unknown name or a bad param is dropped with a warning (`slk.py storyboard` / `video` print it, the app's loader
+lists it): the film plays its default look (`clean`) or the beat plays without an effect. Never a crash.
+`python3 slk.py card effects` lists every module with its params in one line each; `site/film.html`
+(`python3 slk.py film-gallery`) plays them all.
+
+## A look: `film/styles/<name>/` (`name` = `[a-z][a-z0-9_]+`)
+
+| File | What it holds |
+|---|---|
+| `style.json` | `name` (= folder), `version`, `label` {ar, fr, en}, `about` (one line, English, for the cards), `palette` {bg, ink, accent, muted, card} (`#rrggbb`), `fonts` (only the app's fonts — Readex, Baloo, Scheherazade, JetBrains Mono — or system fonts; nothing is downloaded; a film page embeds Baloo when it is named), `caption` {position: below \| over, size: s \| m \| l}, `frame` (what the background shows), optional `dark: true`. Shape: `STYLE_SCHEMA` in `tools/slk_filmkit.py` |
+| `style.css` | every selector starts with `.fs-<name>` (the stage) or `.fs-<name>-page` (the player around it: the caption `.fu-cap`). Set the variables effects read: `--fs-accent`, `--fs-ink`, `--fs-muted`, `--fs-sheet` (a page that turns), `--fx-chalk`, `--fx-sheen`, `--fx-stamp-blend`. Light mode: rules under `.fs-<name>.fs-light` (no shadows, no textures). Textures only as `data:` URLs or gradients; no `@import`, no `@font-face` |
+| `bg.js` | optional: `SLK.filmStyles.<name>.bg = function (time, ctx) -> html` — the background as a pure function of the film's seconds (`ctx` = {lang, dir, light, w: 1280, h: 720, fx}). Same time → same HTML; a fixed hash, never `Math.random`; move nothing when `ctx.light`; quantise time (about 10 steps a second) so the layer is not rewritten every frame |
+| `golden/<case>.json` | `{about, lesson, beat, t, times, light?}`; the tests keep `<case>.out.json` (the whole stage) |
+
+The stage is drawn in four layers (`app/core/filmstage.js`): `.fs-bg` (your background), `.fs-board` (the
+components' slides: `.sl`, `.sl-head`, `.sl-card`, `.sl-badge`, `.sl-title-main`…), `.fs-band` (an effect's own text)
+and `.fs-over` (an effect's overlay). Restyle the shared `.sl-*` classes; on a dark look, check every component's
+slide for contrast (the cards stay light paper).
+
+## An effect: `film/effects/<name>/`
+
+| File | What it holds |
+|---|---|
+| `effect.json` | `name`, `version`, `kind` (entrance \| emphasis \| transition \| camera), `target` (text: it draws a text; stage: it moves the board and draws an overlay), `window` [a, b] (the part of the beat it plays in: `p` = 0 → 1 between `t` = a and b), `heavy` (true when it blurs, turns in 3D or redraws much), `label` {ar, fr, en}, `about`, `params` (a schema: `{"type":"object","properties":{…}}`, every property with a `default`; texts with `maxLength`). Shape: `EFFECT_SCHEMA` |
+| `effect.js` | `SLK.filmfx.<name> = function (p, params, ctx) -> {style?, html?, cls?, bg?}`: a pure function of `p` (seek-safe: no timers, no clock, no `Math.random`; `ctx.rng` is seeded); `params` come with their defaults; escape every text with `ctx.fx.esc`; `ctx` = {lang, dir, digits, text (target text: the title, the slide's heading, or `params.text`; its digits already set), parts (a sequence's steps, oldest first), light, seed, t, w, h, fx: the helpers clamp, mix, ease, easeIn, easeInOut, smooth, spring(u, response, damping), settle(p, response, damping, span), n(x, d) (a short number), clusters, words, isArabic, kashida(word, n), stretchable, longest, findWord, hand(rng, w, h, wob), esc, pick(ctx, {ar, fr, en}) — app/core/filmstage.js}. Text target: `html` replaces the text, `style`/`cls` go on its element. Stage target: `style` on the board, `html` in the overlay, `bg` on the background |
+| `effect.css` | optional; every selector starts with `.fx-<name>` |
+| `golden/<case>.json` | `{about, lang, text, parts?, params, light?, p?}` where `p` is a **list** of values 0..1 (`[0, 0.5, 1]`; default: ten values from 0 to 1); the tests keep `<case>.out.json` |
+
+Rules the tests check (`tests/filmkit.test.mjs`, `tests/test_filmkit.py`):
+- **Pure**: `python3 slk.py bundle` reads the code's tokens and refuses the clock, chance, timers, the page and the
+  network in any spelling (`Math["random"]`, `performance.now()`, a name built from strings in `[ ]`, `\u` escapes).
+- **Same p → same output**, in two fresh contexts; no `NaN`/`undefined`.
+- **p = 1 is the rest**: the same for any later p, nothing half shown (no blur, no `opacity:0.…`, no hidden letters);
+  an entrance ends on the plain text; a transition leaves nothing.
+- **Escaped**: a hostile text or param never reaches the page as markup.
+- **Light mode** (the player's slow-frame switch, `prefers-reduced-motion`, `?light=1`): a `heavy` effect is only a
+  fade of its rest (of its start, for a transition) — `fxRun` does it; keep `heavy` honest.
+- **RTL and LTR**: every effect works in Arabic and French. Arabic letters stay joined: never split a word into
+  several elements; reveal a word whole (a clip from its right edge), or by grapheme cluster (`fx.clusters`: a
+  letter with its vowel marks). A kashida goes at a joint (`fx.kashida`), never inside lam-alef. Timelines run right
+  (oldest) to left in Arabic.
+- `"custom"` is not a module name: it is kept for beats made by hand (creative mode); the checks pass its `params`
+  and the beat's `custom` object through untouched, and `SLK.film.custom(beat, lesson, ctx, t, opts) -> {bg?, board?,
+  band?, over?}` draws it once a script defines it (until then: the beat's plain frame). `app/ui/creative.js` defines
+  it: creative mode (contract §8.11, `skills/study-loop/references/creative-film.md`) runs a hand-made scene in a
+  sandboxed frame. A scene that proved itself (its words and numbers from `api.data`, the same rules: pure of `t`,
+  still at the end, Arabic whole) is the best start for a new effect folder here: port `scene(t, el, api)` to
+  `SLK.filmfx.<name>(p, params, ctx)`, its data to `params`, add goldens, and open a pull request.
+
+Then, from the kit folder:
+
+```bash
+python3 slk.py bundle                       # regenerate app/filmkit.js (never edit it by hand); bundle --check
+SLK_UPDATE_GOLDEN=<name> node tests/run.mjs # write your goldens, then read them
+python3 slk.py card effects                 # read your line as a model will
+python3 slk.py film-gallery                 # site/film.html: see it move next to the others
+node tests/run.mjs && python3 -m unittest discover tests
+```
+
+Quality bar: light, depth, materials, soft shadows, texture, considered type and timing — not flat clip-art. The
+owner's signature effects from the older film pipeline (`tools/fx/*.js`, `tools/motion.js`) are a good source of ideas:
+springs that settle, presence (enter/exit windows), seeded noise, two-plane camera.

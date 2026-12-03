@@ -1,0 +1,14 @@
+{
+ "about": "the title card in the notebook look, light mode",
+ "lesson": "film/gallery/sample-ar.lesson.json",
+ "beat": {
+  "id": "t",
+  "items": []
+ },
+ "t": 1,
+ "times": [
+  0,
+  9
+ ],
+ "light": true
+}

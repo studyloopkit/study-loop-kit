@@ -1,0 +1,25 @@
+{
+ "id": "q4#tl02",
+ "skill": "S1",
+ "type": "sequence",
+ "prompt": "Je range ces moments de ma vie du plus ancien au plus récent.",
+ "show": 4,
+ "timeline": true,
+ "ends": [
+  "il y a longtemps",
+  "aujourd’hui"
+ ],
+ "steps": [
+  "Je fais mes premiers pas.",
+  "J’entre à l’école maternelle.",
+  "J’apprends à lire au CP.",
+  "J’entre au CE2."
+ ],
+ "order": [
+  "J’entre au CE2.",
+  "J’apprends à lire au CP.",
+  "Je fais mes premiers pas.",
+  "J’entre à l’école maternelle."
+ ],
+ "item": "q4"
+}

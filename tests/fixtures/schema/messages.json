@@ -1,0 +1,14 @@
+{ "about": "message options: a root label, a base path, and the optional examples keyword quoted in fixes",
+  "cases": [
+  { "name": "root label names the value", "schema": {"type": "object", "required": ["title"]}, "value": {}, "root": "the lesson",
+    "valid": false, "errors": [["required", "title"]],
+    "first_error": {"path": "title", "rule": "required", "expected": "a \"title\" field", "got": "nothing", "fix": "Add \"title\" to the lesson."} },
+  { "name": "base path prefixes every error", "schema": {"type": "object", "properties": {"text": {"type": "string"}}}, "value": {"text": 3}, "path": "items[2]",
+    "valid": false, "errors": [["type", "items[2].text"]] },
+  { "name": "examples are quoted in pattern fixes", "schema": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$", "examples": ["1.0.0"]}, "value": "1.0",
+    "path": "version", "valid": false, "errors": [["pattern", "version"]],
+    "first_error": {"path": "version", "rule": "pattern", "expected": "text matching the pattern ^[0-9]+\\.[0-9]+\\.[0-9]+$", "got": "the text \"1.0\"", "fix": "Rewrite \"version\" so it matches ^[0-9]+\\.[0-9]+\\.[0-9]+$. For example: \"1.0.0\"."} },
+  { "name": "examples are quoted in type fixes", "schema": {"type": "integer", "examples": [6]}, "value": "six",
+    "valid": false, "errors": [["type", ""]],
+    "first_error": {"path": "", "rule": "type", "expected": "a whole number", "got": "the text \"six\"", "fix": "Change the value to a whole number. For example: 6."} }
+]}

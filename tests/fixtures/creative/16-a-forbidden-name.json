@@ -1,0 +1,12 @@
+{
+ "about": "a forbidden name hidden in a string used as a key",
+ "custom": {
+  "js": "function scene(t, el) { return el['ownerDocument'] ? 'x' : globalThis2['fetch']; }"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "forbidden"
+  ]
+ }
+}

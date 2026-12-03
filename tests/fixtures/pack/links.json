@@ -1,0 +1,927 @@
+{
+ "about": "Lesson links (A1, A3, H1): #lesson= (deflate-raw or the marked plain form u.), #open=. made by make_zips.py.",
+ "parse": [
+  {
+   "name": "A1 deflate link made by Python",
+   "hash": "#lesson=XY0xDsIwDEWvUnmu2mbNNRgRQwQWipqmqA6oUGWjDFyEATHAwFmS2-CoqlQx2f_Z__8ByNQgRQ61tjuQYJCotZCDTqrvS1E6JFceBbMTdqT5KkEUVVExcdoZZB0e8Ro-ceR5Y2yU3TNVHe9Ua2MI5HqYMlcpyapmtiVT-MY7-A23OmwWv0rMAbPRnQ_JuDXtBZPE3v3Vy2xYxvosPOM4sfBKLLx9wWX-Bw",
+   "expect": {
+    "kind": "lesson",
+    "form": "deflate",
+    "text": "{\"slk\":1,\"kind\":\"lesson\",\"id\":\"xx/1/test/u1\",\"version\":\"1.0.0\",\"title\":\"الزمان\",\"lang\":\"ar\",\"skills\":[{\"id\":\"S1\",\"name\":\"الماضي\"}],\"items\":[{\"id\":\"a1\",\"skill\":\"S1\",\"type\":\"cloze\",\"text\":\"الزمان: {الماضي} ثم {الحاضر}.\"}]}"
+   }
+  },
+  {
+   "name": "A3 plain marked link (no CompressionStream)",
+   "hash": "#lesson=u.eyJzbGsiOjEsImtpbmQiOiJsZXNzb24iLCJpZCI6Inh4LzEvdGVzdC91MSIsInZlcnNpb24iOiIxLjAuMCIsInRpdGxlIjoi2KfZhNiy2YXYp9mGIiwibGFuZyI6ImFyIiwic2tpbGxzIjpbeyJpZCI6IlMxIiwibmFtZSI6Itin2YTZhdin2LbZiiJ9XSwiaXRlbXMiOlt7ImlkIjoiYTEiLCJza2lsbCI6IlMxIiwidHlwZSI6ImNsb3plIiwidGV4dCI6Itin2YTYstmF2KfZhjoge9in2YTZhdin2LbZin0g2KvZhSB72KfZhNit2KfYttixfS4ifV19",
+   "expect": {
+    "kind": "lesson",
+    "form": "plain",
+    "text": "{\"slk\":1,\"kind\":\"lesson\",\"id\":\"xx/1/test/u1\",\"version\":\"1.0.0\",\"title\":\"الزمان\",\"lang\":\"ar\",\"skills\":[{\"id\":\"S1\",\"name\":\"الماضي\"}],\"items\":[{\"id\":\"a1\",\"skill\":\"S1\",\"type\":\"cloze\",\"text\":\"الزمان: {الماضي} ثم {الحاضر}.\"}]}"
+   }
+  },
+  {
+   "name": "full URL before the hash is ignored",
+   "hash": "https://example.github.io/app/#lesson=u.eyJzbGsiOjEsImtpbmQiOiJsZXNzb24iLCJpZCI6Inh4LzEvdGVzdC91MSIsInZlcnNpb24iOiIxLjAuMCIsInRpdGxlIjoi2KfZhNiy2YXYp9mGIiwibGFuZyI6ImFyIiwic2tpbGxzIjpbeyJpZCI6IlMxIiwibmFtZSI6Itin2YTZhdin2LbZiiJ9XSwiaXRlbXMiOlt7ImlkIjoiYTEiLCJza2lsbCI6IlMxIiwidHlwZSI6ImNsb3plIiwidGV4dCI6Itin2YTYstmF2KfZhjoge9in2YTZhdin2LbZin0g2KvZhSB72KfZhNit2KfYttixfS4ifV19",
+   "expect": {
+    "kind": "lesson",
+    "form": "plain",
+    "text": "{\"slk\":1,\"kind\":\"lesson\",\"id\":\"xx/1/test/u1\",\"version\":\"1.0.0\",\"title\":\"الزمان\",\"lang\":\"ar\",\"skills\":[{\"id\":\"S1\",\"name\":\"الماضي\"}],\"items\":[{\"id\":\"a1\",\"skill\":\"S1\",\"type\":\"cloze\",\"text\":\"الزمان: {الماضي} ثم {الحاضر}.\"}]}"
+   }
+  },
+  {
+   "name": "standard base64 with padding is read too",
+   "hash": "#lesson=u.eyJzbGsiOjEsImtpbmQiOiJsZXNzb24iLCJpZCI6Inh4LzEvdGVzdC91MSIsInZlcnNpb24iOiIxLjAuMCIsInRpdGxlIjoi2KfZhNiy2YXYp9mGIiwibGFuZyI6ImFyIiwic2tpbGxzIjpbeyJpZCI6IlMxIiwibmFtZSI6Itin2YTZhdin2LbZiiJ9XSwiaXRlbXMiOlt7ImlkIjoiYTEiLCJza2lsbCI6IlMxIiwidHlwZSI6ImNsb3plIiwidGV4dCI6Itin2YTYstmF2KfZhjoge9in2YTZhdin2LbZin0g2KvZhSB72KfZhNit2KfYttixfS4ifV19",
+   "expect": {
+    "kind": "lesson",
+    "form": "plain",
+    "text": "{\"slk\":1,\"kind\":\"lesson\",\"id\":\"xx/1/test/u1\",\"version\":\"1.0.0\",\"title\":\"الزمان\",\"lang\":\"ar\",\"skills\":[{\"id\":\"S1\",\"name\":\"الماضي\"}],\"items\":[{\"id\":\"a1\",\"skill\":\"S1\",\"type\":\"cloze\",\"text\":\"الزمان: {الماضي} ثم {الحاضر}.\"}]}"
+   }
+  },
+  {
+   "name": "#open= community lesson id",
+   "hash": "#open=dz/3ap/history/t1-d1",
+   "expect": {
+    "kind": "open",
+    "id": "dz/3ap/history/t1-d1"
+   }
+  },
+  {
+   "name": "#open= percent-encoded",
+   "hash": "#open=dz%2F3ap%2Fhistory%2Ft1-d1",
+   "expect": {
+    "kind": "open",
+    "id": "dz/3ap/history/t1-d1"
+   }
+  },
+  {
+   "name": "#open= with a path trick",
+   "hash": "#open=../../etc",
+   "expect": {
+    "kind": "error",
+    "reason": "bad_link"
+   }
+  },
+  {
+   "name": "not base64",
+   "hash": "#lesson=***",
+   "expect": {
+    "kind": "error",
+    "reason": "bad_link"
+   }
+  },
+  {
+   "name": "base64 but not deflate",
+   "hash": "#lesson=__79_P_-_fz__v38__79_A",
+   "expect": {
+    "kind": "error",
+    "reason": "bad_link"
+   }
+  },
+  {
+   "name": "plain form that is not UTF-8",
+   "hash": "#lesson=u.__7AgA",
+   "expect": {
+    "kind": "error",
+    "reason": "bad_link"
+   }
+  },
+  {
+   "name": "bomb in a link: 3 MB of spaces",
+   "hash": "#lesson=7cEBDQAAAMKgKu-f0hxuQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwb",
+   "expect": {
+    "kind": "error",
+    "reason": "too_big"
+   }
+  },
+  {
+   "name": "empty payload",
+   "hash": "#lesson=",
+   "expect": {
+    "kind": "error",
+    "reason": "bad_link"
+   }
+  },
+  {
+   "name": "bytes after the end of the deflate stream",
+   "hash": "#lesson=XY0xDsIwDEWvUnmu2mbNNRgRQwQWipqmqA6oUGWjDFyEATHAwFmS2-CoqlQx2f_Z__8ByNQgRQ61tjuQYJCotZCDTqrvS1E6JFceBbMTdqT5KkEUVVExcdoZZB0e8Ro-ceR5Y2yU3TNVHe9Ua2MI5HqYMlcpyapmtiVT-MY7-A23OmwWv0rMAbPRnQ_JuDXtBZPE3v3Vy2xYxvosPOM4sfBKLLx9wWX-B3h5eg",
+   "expect": {
+    "kind": "error",
+    "reason": "bad_link"
+   }
+  },
+  {
+   "name": "another hash",
+   "hash": "#settings",
+   "expect": null
+  }
+ ],
+ "make": [
+  {
+   "name": "H1 a small lesson fits in a link",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "الزمان",
+    "lang": "ar",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "الماضي"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "الزمان: {الماضي} ثم {الحاضر}."
+     }
+    ]
+   },
+   "base": "https://example.github.io/app/",
+   "expect": {
+    "ok": true
+   }
+  },
+  {
+   "name": "H1 a lesson with pictures: use the file",
+   "base": "",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "الزمان",
+    "lang": "ar",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "الماضي"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "الزمان: {الماضي} ثم {الحاضر}.",
+      "media": {
+       "image": "assets/clock.png",
+       "alt": "x"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "reason": "has_assets"
+   }
+  },
+  {
+   "name": "H1 too long for 1800 characters: use the file",
+   "base": "https://example.github.io/app/",
+   "lesson": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "الزمان",
+    "lang": "ar",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "الماضي"
+     }
+    ],
+    "items": [
+     {
+      "id": "a0",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "0 قققققققققققققققققققققققققققققق {0}"
+     },
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "7919 قققققققققققققققققققققققققققققق {104729}"
+     },
+     {
+      "id": "a2",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "15838 قققققققققققققققققققققققققققققق {209458}"
+     },
+     {
+      "id": "a3",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "23757 قققققققققققققققققققققققققققققق {314187}"
+     },
+     {
+      "id": "a4",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "31676 قققققققققققققققققققققققققققققق {418916}"
+     },
+     {
+      "id": "a5",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "39595 قققققققققققققققققققققققققققققق {523645}"
+     },
+     {
+      "id": "a6",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "47514 قققققققققققققققققققققققققققققق {628374}"
+     },
+     {
+      "id": "a7",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "55433 قققققققققققققققققققققققققققققق {733103}"
+     },
+     {
+      "id": "a8",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "63352 قققققققققققققققققققققققققققققق {837832}"
+     },
+     {
+      "id": "a9",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "71271 قققققققققققققققققققققققققققققق {942561}"
+     },
+     {
+      "id": "a10",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "79190 قققققققققققققققققققققققققققققق {1047290}"
+     },
+     {
+      "id": "a11",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "87109 قققققققققققققققققققققققققققققق {1152019}"
+     },
+     {
+      "id": "a12",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "95028 قققققققققققققققققققققققققققققق {1256748}"
+     },
+     {
+      "id": "a13",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "102947 قققققققققققققققققققققققققققققق {1361477}"
+     },
+     {
+      "id": "a14",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "110866 قققققققققققققققققققققققققققققق {1466206}"
+     },
+     {
+      "id": "a15",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "118785 قققققققققققققققققققققققققققققق {1570935}"
+     },
+     {
+      "id": "a16",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "126704 قققققققققققققققققققققققققققققق {1675664}"
+     },
+     {
+      "id": "a17",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "134623 قققققققققققققققققققققققققققققق {1780393}"
+     },
+     {
+      "id": "a18",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "142542 قققققققققققققققققققققققققققققق {1885122}"
+     },
+     {
+      "id": "a19",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "150461 قققققققققققققققققققققققققققققق {1989851}"
+     },
+     {
+      "id": "a20",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "158380 قققققققققققققققققققققققققققققق {2094580}"
+     },
+     {
+      "id": "a21",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "166299 قققققققققققققققققققققققققققققق {2199309}"
+     },
+     {
+      "id": "a22",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "174218 قققققققققققققققققققققققققققققق {2304038}"
+     },
+     {
+      "id": "a23",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "182137 قققققققققققققققققققققققققققققق {2408767}"
+     },
+     {
+      "id": "a24",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "190056 قققققققققققققققققققققققققققققق {2513496}"
+     },
+     {
+      "id": "a25",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "197975 قققققققققققققققققققققققققققققق {2618225}"
+     },
+     {
+      "id": "a26",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "205894 قققققققققققققققققققققققققققققق {2722954}"
+     },
+     {
+      "id": "a27",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "213813 قققققققققققققققققققققققققققققق {2827683}"
+     },
+     {
+      "id": "a28",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "221732 قققققققققققققققققققققققققققققق {2932412}"
+     },
+     {
+      "id": "a29",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "229651 قققققققققققققققققققققققققققققق {3037141}"
+     },
+     {
+      "id": "a30",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "237570 قققققققققققققققققققققققققققققق {3141870}"
+     },
+     {
+      "id": "a31",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "245489 قققققققققققققققققققققققققققققق {3246599}"
+     },
+     {
+      "id": "a32",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "253408 قققققققققققققققققققققققققققققق {3351328}"
+     },
+     {
+      "id": "a33",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "261327 قققققققققققققققققققققققققققققق {3456057}"
+     },
+     {
+      "id": "a34",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "269246 قققققققققققققققققققققققققققققق {3560786}"
+     },
+     {
+      "id": "a35",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "277165 قققققققققققققققققققققققققققققق {3665515}"
+     },
+     {
+      "id": "a36",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "285084 قققققققققققققققققققققققققققققق {3770244}"
+     },
+     {
+      "id": "a37",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "293003 قققققققققققققققققققققققققققققق {3874973}"
+     },
+     {
+      "id": "a38",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "300922 قققققققققققققققققققققققققققققق {3979702}"
+     },
+     {
+      "id": "a39",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "308841 قققققققققققققققققققققققققققققق {4084431}"
+     },
+     {
+      "id": "a40",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "316760 قققققققققققققققققققققققققققققق {4189160}"
+     },
+     {
+      "id": "a41",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "324679 قققققققققققققققققققققققققققققق {4293889}"
+     },
+     {
+      "id": "a42",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "332598 قققققققققققققققققققققققققققققق {4398618}"
+     },
+     {
+      "id": "a43",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "340517 قققققققققققققققققققققققققققققق {4503347}"
+     },
+     {
+      "id": "a44",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "348436 قققققققققققققققققققققققققققققق {4608076}"
+     },
+     {
+      "id": "a45",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "356355 قققققققققققققققققققققققققققققق {4712805}"
+     },
+     {
+      "id": "a46",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "364274 قققققققققققققققققققققققققققققق {4817534}"
+     },
+     {
+      "id": "a47",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "372193 قققققققققققققققققققققققققققققق {4922263}"
+     },
+     {
+      "id": "a48",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "380112 قققققققققققققققققققققققققققققق {5026992}"
+     },
+     {
+      "id": "a49",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "388031 قققققققققققققققققققققققققققققق {5131721}"
+     },
+     {
+      "id": "a50",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "395950 قققققققققققققققققققققققققققققق {5236450}"
+     },
+     {
+      "id": "a51",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "403869 قققققققققققققققققققققققققققققق {5341179}"
+     },
+     {
+      "id": "a52",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "411788 قققققققققققققققققققققققققققققق {5445908}"
+     },
+     {
+      "id": "a53",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "419707 قققققققققققققققققققققققققققققق {5550637}"
+     },
+     {
+      "id": "a54",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "427626 قققققققققققققققققققققققققققققق {5655366}"
+     },
+     {
+      "id": "a55",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "435545 قققققققققققققققققققققققققققققق {5760095}"
+     },
+     {
+      "id": "a56",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "443464 قققققققققققققققققققققققققققققق {5864824}"
+     },
+     {
+      "id": "a57",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "451383 قققققققققققققققققققققققققققققق {5969553}"
+     },
+     {
+      "id": "a58",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "459302 قققققققققققققققققققققققققققققق {6074282}"
+     },
+     {
+      "id": "a59",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "467221 قققققققققققققققققققققققققققققق {6179011}"
+     },
+     {
+      "id": "a60",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "475140 قققققققققققققققققققققققققققققق {6283740}"
+     },
+     {
+      "id": "a61",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "483059 قققققققققققققققققققققققققققققق {6388469}"
+     },
+     {
+      "id": "a62",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "490978 قققققققققققققققققققققققققققققق {6493198}"
+     },
+     {
+      "id": "a63",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "498897 قققققققققققققققققققققققققققققق {6597927}"
+     },
+     {
+      "id": "a64",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "506816 قققققققققققققققققققققققققققققق {6702656}"
+     },
+     {
+      "id": "a65",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "514735 قققققققققققققققققققققققققققققق {6807385}"
+     },
+     {
+      "id": "a66",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "522654 قققققققققققققققققققققققققققققق {6912114}"
+     },
+     {
+      "id": "a67",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "530573 قققققققققققققققققققققققققققققق {7016843}"
+     },
+     {
+      "id": "a68",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "538492 قققققققققققققققققققققققققققققق {7121572}"
+     },
+     {
+      "id": "a69",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "546411 قققققققققققققققققققققققققققققق {7226301}"
+     },
+     {
+      "id": "a70",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "554330 قققققققققققققققققققققققققققققق {7331030}"
+     },
+     {
+      "id": "a71",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "562249 قققققققققققققققققققققققققققققق {7435759}"
+     },
+     {
+      "id": "a72",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "570168 قققققققققققققققققققققققققققققق {7540488}"
+     },
+     {
+      "id": "a73",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "578087 قققققققققققققققققققققققققققققق {7645217}"
+     },
+     {
+      "id": "a74",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "586006 قققققققققققققققققققققققققققققق {7749946}"
+     },
+     {
+      "id": "a75",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "593925 قققققققققققققققققققققققققققققق {7854675}"
+     },
+     {
+      "id": "a76",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "601844 قققققققققققققققققققققققققققققق {7959404}"
+     },
+     {
+      "id": "a77",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "609763 قققققققققققققققققققققققققققققق {8064133}"
+     },
+     {
+      "id": "a78",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "617682 قققققققققققققققققققققققققققققق {8168862}"
+     },
+     {
+      "id": "a79",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "625601 قققققققققققققققققققققققققققققق {8273591}"
+     },
+     {
+      "id": "a80",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "633520 قققققققققققققققققققققققققققققق {8378320}"
+     },
+     {
+      "id": "a81",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "641439 قققققققققققققققققققققققققققققق {8483049}"
+     },
+     {
+      "id": "a82",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "649358 قققققققققققققققققققققققققققققق {8587778}"
+     },
+     {
+      "id": "a83",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "657277 قققققققققققققققققققققققققققققق {8692507}"
+     },
+     {
+      "id": "a84",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "665196 قققققققققققققققققققققققققققققق {8797236}"
+     },
+     {
+      "id": "a85",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "673115 قققققققققققققققققققققققققققققق {8901965}"
+     },
+     {
+      "id": "a86",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "681034 قققققققققققققققققققققققققققققق {9006694}"
+     },
+     {
+      "id": "a87",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "688953 قققققققققققققققققققققققققققققق {9111423}"
+     },
+     {
+      "id": "a88",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "696872 قققققققققققققققققققققققققققققق {9216152}"
+     },
+     {
+      "id": "a89",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "704791 قققققققققققققققققققققققققققققق {9320881}"
+     },
+     {
+      "id": "a90",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "712710 قققققققققققققققققققققققققققققق {9425610}"
+     },
+     {
+      "id": "a91",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "720629 قققققققققققققققققققققققققققققق {9530339}"
+     },
+     {
+      "id": "a92",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "728548 قققققققققققققققققققققققققققققق {9635068}"
+     },
+     {
+      "id": "a93",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "736467 قققققققققققققققققققققققققققققق {9739797}"
+     },
+     {
+      "id": "a94",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "744386 قققققققققققققققققققققققققققققق {9844526}"
+     },
+     {
+      "id": "a95",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "752305 قققققققققققققققققققققققققققققق {9949255}"
+     },
+     {
+      "id": "a96",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "760224 قققققققققققققققققققققققققققققق {10053984}"
+     },
+     {
+      "id": "a97",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "768143 قققققققققققققققققققققققققققققق {10158713}"
+     },
+     {
+      "id": "a98",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "776062 قققققققققققققققققققققققققققققق {10263442}"
+     },
+     {
+      "id": "a99",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "783981 قققققققققققققققققققققققققققققق {10368171}"
+     },
+     {
+      "id": "a100",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "791900 قققققققققققققققققققققققققققققق {10472900}"
+     },
+     {
+      "id": "a101",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "799819 قققققققققققققققققققققققققققققق {10577629}"
+     },
+     {
+      "id": "a102",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "807738 قققققققققققققققققققققققققققققق {10682358}"
+     },
+     {
+      "id": "a103",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "815657 قققققققققققققققققققققققققققققق {10787087}"
+     },
+     {
+      "id": "a104",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "823576 قققققققققققققققققققققققققققققق {10891816}"
+     },
+     {
+      "id": "a105",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "831495 قققققققققققققققققققققققققققققق {10996545}"
+     },
+     {
+      "id": "a106",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "839414 قققققققققققققققققققققققققققققق {11101274}"
+     },
+     {
+      "id": "a107",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "847333 قققققققققققققققققققققققققققققق {11206003}"
+     },
+     {
+      "id": "a108",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "855252 قققققققققققققققققققققققققققققق {11310732}"
+     },
+     {
+      "id": "a109",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "863171 قققققققققققققققققققققققققققققق {11415461}"
+     },
+     {
+      "id": "a110",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "871090 قققققققققققققققققققققققققققققق {11520190}"
+     },
+     {
+      "id": "a111",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "879009 قققققققققققققققققققققققققققققق {11624919}"
+     },
+     {
+      "id": "a112",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "886928 قققققققققققققققققققققققققققققق {11729648}"
+     },
+     {
+      "id": "a113",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "894847 قققققققققققققققققققققققققققققق {11834377}"
+     },
+     {
+      "id": "a114",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "902766 قققققققققققققققققققققققققققققق {11939106}"
+     },
+     {
+      "id": "a115",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "910685 قققققققققققققققققققققققققققققق {12043835}"
+     },
+     {
+      "id": "a116",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "918604 قققققققققققققققققققققققققققققق {12148564}"
+     },
+     {
+      "id": "a117",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "926523 قققققققققققققققققققققققققققققق {12253293}"
+     },
+     {
+      "id": "a118",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "934442 قققققققققققققققققققققققققققققق {12358022}"
+     },
+     {
+      "id": "a119",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "942361 قققققققققققققققققققققققققققققق {12462751}"
+     }
+    ]
+   },
+   "expect": {
+    "ok": false,
+    "reason": "too_long"
+   }
+  }
+ ]
+}

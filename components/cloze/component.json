@@ -1,0 +1,70 @@
+{
+  "name": "cloze",
+  "version": 1,
+  "aliases": [
+    "fill_blank",
+    "fill_in_the_blank",
+    "fill_blanks",
+    "gap_fill",
+    "texte_a_trous",
+    "blanks"
+  ],
+  "answer": "produced",
+  "marking": "auto",
+  "verb": {
+    "ar": "أُكْمِلُ",
+    "fr": "je complète",
+    "en": "I complete"
+  },
+  "schema": {
+    "type": "object",
+    "required": [
+      "text"
+    ],
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 600
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "bank": {
+        "type": [
+          "boolean",
+          "array"
+        ],
+        "maxItems": 12,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      },
+      "show": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20
+      },
+      "accents": {
+        "type": "boolean",
+        "default": true
+      },
+      "fade": {
+        "type": "boolean"
+      }
+    }
+  },
+  "checks": [
+    {
+      "rule": "has_blank",
+      "field": "text",
+      "fix": "Put each word to find in braces inside the text, for example \"... {1962} ...\"; not [brackets] or ___."
+    }
+  ],
+  "card": "Fill the blanks: a short text; the child writes (or taps) the missing words.\ntext: each missing word in {braces}, 1-8 blanks of ≤ 3 words; never [brackets] or ___. Also right: {الماضي|ماضٍ}.\nStuck letters go inside: {بِالجِلْدِ}, {l'école}, never بِ{الجِلْدِ}. Only one answer fits.\nVowel marks, hamza, capitals are forgiven; numbers must be exact.\nbank: true = answers become tiles; a list = extra WRONG tiles; none = typed. Tiles fade as the child succeeds (fade: false = never).\nshow: blanks hidden (default all). accents: false = accents are optional.",
+  "example": {"id": "c1", "skill": "S2", "type": "cloze", "text": "الزَّمانُ: {الماضي} ثُمَّ {الحاضِر} ثُمَّ {المُسْتَقْبَل}.", "bank": ["الأَمْس"]}
+}

@@ -1,0 +1,11 @@
+{
+ "id": "t4#n0mb",
+ "skill": "S1",
+ "type": "copy_text",
+ "text": "قُلْ هُوَ اللَّهُ أَحَدٌ 1",
+ "quran": true,
+ "drawn": true,
+ "helped": true,
+ "problem": "write the Quran text without verse numbers: one verse per line",
+ "item": "t4"
+}

@@ -1,0 +1,27 @@
+{
+ "p": [
+  0,
+  0.5,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "<span class=\"fx-typewriter-h\">الحَدَثُ</span> <span class=\"fx-typewriter-h\">وَالمَكانُ</span> <span class=\"fx-typewriter-h\">وَالزَّمان</span>",
+   "cls": "fx-typewriter",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ <span class=\"fx-typewriter-a\"><span class=\"fx-typewriter-in\" style=\"clip-path:inset(-20% 0 -20% 28.57%)\">وَالمَكانُ</span><i class=\"fx-typewriter-c fx-typewriter-ca\" aria-hidden=\"true\" style=\"left:28.57%\"></i></span> <span class=\"fx-typewriter-h\">وَالزَّمان</span>",
+   "cls": "fx-typewriter",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ وَالزَّمان",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

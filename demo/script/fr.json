@@ -1,0 +1,110 @@
+{
+ "model": "gemini-3.8-flash-tts",
+ "language": "French",
+ "voices": {
+  "N": {
+   "voice": "Sulafat",
+   "style": "Warm, calm, clear narrator speaking kindly to parents; unhurried but flowing, a gentle smile in the voice, short natural pauses at commas. Read only the transcript, word for word"
+  },
+  "N3": {
+   "voice": "Sulafat",
+   "style": "Warm, calm, clear narrator speaking kindly to parents; slower and unhurried, with a clear pause at the semicolon. Read only the transcript, word for word"
+  }
+ },
+ "lead": 0.7,
+ "gap": 0.3,
+ "sceneGap": 0.35,
+ "tail": 2.2,
+ "requests": [
+  {
+   "id": "l1",
+   "lines": [
+    {
+     "id": "l1",
+     "who": "N",
+     "text": "Dix minutes par jour… et une boucle qui ramène chaque leçon jusqu’à ce qu’elle soit bien ancrée."
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "lines": [
+    {
+     "id": "l2",
+     "who": "N",
+     "text": "Tout part des pages du livre : vous les photographiez, et votre assistant IA écrit la leçon en quelques minutes."
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "lines": [
+    {
+     "id": "l3",
+     "who": "N",
+     "text": "Puis un court film explique la leçon."
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "lines": [
+    {
+     "id": "l4",
+     "who": "N",
+     "text": "Ensuite, un test diagnostique : une question pour chaque partie de la leçon. L’horloge, la monnaie, la soustraction posée, le classement, la lecture à voix haute… vingt-trois types d’exercices."
+    }
+   ]
+  },
+  {
+   "id": "l5",
+   "lines": [
+    {
+     "id": "l5",
+     "who": "N",
+     "text": "L’enfant répond sur papier ; vous photographiez ses réponses et vous les envoyez à votre assistant."
+    }
+   ]
+  },
+  {
+   "id": "l6",
+   "lines": [
+    {
+     "id": "l6",
+     "who": "N",
+     "text": "Il revient avec un film fait pour votre enfant : il part de l’erreur et montre le bon chemin, avec de nouveaux exercices."
+    }
+   ]
+  },
+  {
+   "id": "l7",
+   "lines": [
+    {
+     "id": "l7",
+     "who": "N3",
+     "text": "Et la boucle continue : ce qui est maîtrisé revient en révision quelques jours plus tard ; ce qui ne l’est pas revient dans un nouveau tour."
+    }
+   ]
+  },
+  {
+   "id": "l8",
+   "lines": [
+    {
+     "id": "l8",
+     "who": "N",
+     "text": "Sans compte, sans publicité, et sans IA dans l’application. Les résultats restent sur votre appareil."
+    }
+   ]
+  },
+  {
+   "id": "l9",
+   "lines": [
+    {
+     "id": "l9",
+     "who": "N",
+     "text": "Study Loop : gratuit et open source. Essayez-le, et partagez vos leçons avec nous."
+    }
+   ]
+  }
+ ]
+}

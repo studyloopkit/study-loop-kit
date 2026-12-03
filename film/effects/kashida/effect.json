@@ -1,0 +1,20 @@
+{
+  "name": "kashida",
+  "version": 1,
+  "kind": "emphasis",
+  "target": "text",
+  "window": [0.18, 0.7],
+  "heavy": false,
+  "label": { "ar": "كَشيدَة", "fr": "Kachida", "en": "Kashida" },
+  "about": "The key word stretches with tatweel (ـ), the classic Arabic emphasis, while a light runs along it; in French its letters spread.",
+  "about_ar": "تَمْتَدُّ الكَلِمَةُ المُهِمَّةُ بِالكَشيدَة (ـ)، وَهِيَ طَريقَةُ التَّأْكيدِ العَرَبِيَّة، وَيَمُرُّ عَلَيْها ضَوْء. لا تُمَدُّ كَلِمَةُ «الله».",
+  "about_fr": "Le mot clé s’allonge par la kashida (ـ), l’emphase arabe, pendant qu’une lumière le parcourt ; en français ses lettres s’écartent.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "word": { "type": "string", "maxLength": 40, "default": "", "examples": ["الزَّمان"] },
+      "text": { "type": "string", "maxLength": 60, "default": "" },
+      "max": { "type": "integer", "minimum": 2, "maximum": 12, "default": 6 }
+    }
+  }
+}

@@ -1,0 +1,216 @@
+{
+ "name": "29-lint-glued",
+ "about": "lint (b): letters glued outside the braces of a blank (before, after, tatweel, l'), only in fields named by a has_blank check; spaces, punctuation, digits and escaped braces are not glued",
+ "registry": {
+  "gap": {
+   "name": "gap",
+   "schema": {
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "prompt": {
+      "type": "string"
+     }
+    }
+   },
+   "checks": [
+    {
+     "rule": "has_blank",
+     "field": "text"
+    }
+   ]
+  },
+  "pick": {
+   "name": "pick",
+   "schema": {
+    "type": "object",
+    "required": [
+     "question",
+     "options",
+     "answer"
+    ],
+    "properties": {
+     "question": {
+      "type": "string"
+     },
+     "options": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+       "type": "string"
+      }
+     },
+     "answer": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "tf": {
+   "name": "tf",
+   "schema": {
+    "type": "object",
+    "required": [
+     "true",
+     "false"
+    ],
+    "properties": {
+     "true": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "false": {
+      "type": "array",
+      "items": {
+       "type": [
+        "string",
+        "array"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "sort": {
+   "name": "sort",
+   "schema": {
+    "type": "object",
+    "required": [
+     "groups"
+    ],
+    "properties": {
+     "prompt": {
+      "type": "string"
+     },
+     "groups": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "xx/1/test/lint",
+  "version": "1.0.0",
+  "title": "lint",
+  "lang": "ar",
+  "skills": [
+   {
+    "id": "S1",
+    "name": "مَهارَة"
+   }
+  ],
+  "items": [
+   {
+    "id": "g1",
+    "skill": "S1",
+    "type": "gap",
+    "text": "وَ{انْتَهى} الدَّرْسُ"
+   },
+   {
+    "id": "g2",
+    "skill": "S1",
+    "type": "gap",
+    "text": "{كَتَب}وا الدَّرْسَ"
+   },
+   {
+    "id": "g3",
+    "skill": "S1",
+    "type": "gap",
+    "text": "بِـ{ماذا} أَسْأَلُ؟"
+   },
+   {
+    "id": "g4",
+    "skill": "S1",
+    "type": "gap",
+    "text": "l'{école} est grande"
+   },
+   {
+    "id": "g5",
+    "skill": "S1",
+    "type": "gap",
+    "text": "بَدَأَتِ الثَّوْرَةُ سَنَةَ {1954}م"
+   },
+   {
+    "id": "g6",
+    "skill": "S1",
+    "type": "gap",
+    "text": "بِـ {ماذا}، {وَانْتَهى} «{الماضي}» ({1962}) {نَعَم}، و\\{x} {ok}"
+   },
+   {
+    "id": "g7",
+    "skill": "S1",
+    "type": "gap",
+    "text": "وَ{أَ}كَلَ ثُمَّ فَ{نامَ}"
+   },
+   {
+    "id": "g8",
+    "skill": "S1",
+    "type": "pick",
+    "question": "وَ{انْتَهى}",
+    "options": [
+     "أ",
+     "ب"
+    ],
+    "answer": "أ"
+   },
+   {
+    "id": "g9",
+    "skill": "S1",
+    "type": "gap",
+    "text": "سَ{يَذْهَبُ|يذهب} غَدًا"
+   },
+   {
+    "id": "g10",
+    "skill": "S1",
+    "type": "gap",
+    "text": "{ثُمَّ}’ {x}"
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "g1",
+   "g2",
+   "g3",
+   "g4",
+   "g5",
+   "g6",
+   "g7",
+   "g8",
+   "g9",
+   "g10"
+  ],
+  "rejected": [],
+  "rejected_errors": [],
+  "repairs": [],
+  "errors": [],
+  "warnings": [
+   "items[0].text",
+   "items[1].text",
+   "items[2].text",
+   "items[3].text",
+   "items[4].text",
+   "items[6].text",
+   "items[6].text",
+   "items[8].text"
+  ],
+  "items": {}
+ }
+}

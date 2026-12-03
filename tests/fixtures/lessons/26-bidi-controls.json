@@ -1,0 +1,170 @@
+{
+ "name": "26-bidi-controls",
+ "about": "direction controls (U+202A-202E, U+2066-2069) are removed from texts and field names; a name that becomes __proto__ is dropped",
+ "registry": {
+  "pick": {
+   "name": "pick",
+   "schema": {
+    "type": "object",
+    "required": [
+     "question",
+     "options",
+     "answer"
+    ],
+    "properties": {
+     "question": {
+      "type": "string"
+     },
+     "options": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+       "type": [
+        "string",
+        "object"
+       ],
+       "required": [
+        "text"
+       ],
+       "properties": {
+        "text": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "answer": {
+      "type": [
+       "string",
+       "array"
+      ],
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "checks": [
+    {
+     "rule": "one_of",
+     "field": "answer",
+     "in": "options",
+     "key": "text"
+    },
+    {
+     "rule": "nonsense"
+    },
+    "x"
+   ]
+  },
+  "gap": {
+   "name": "gap",
+   "schema": {
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "properties": {
+     "text": {
+      "type": "string"
+     }
+    }
+   },
+   "checks": [
+    {
+     "rule": "has_blank",
+     "field": "text",
+     "fix": "Write the answer in {braces}."
+    }
+   ]
+  }
+ },
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "dz/3ap/history/t1-d1",
+  "version": "1.0.0",
+  "title": "‮درس",
+  "lang": "ar",
+  "skills": [
+   {
+    "id": "S1",
+    "name": "أنواع الأحداث"
+   }
+  ],
+  "items": [
+   {
+    "id": "b1",
+    "skill": "S1",
+    "type": "pick",
+    "question": "Paris‮ — France 1958",
+    "options": [
+     "1954‮",
+     "1962⁦x⁩"
+    ],
+    "answer": "1954"
+   },
+   {
+    "id": "b2",
+    "skill": "S1",
+    "type": "gap",
+    "text": "{a}",
+    "__proto‮__": {
+     "polluted": true
+    },
+    "no⁧te": "x"
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1",
+   "b2"
+  ],
+  "rejected": [],
+  "rejected_errors": [],
+  "repairs": [
+   [
+    "bidi",
+    "title"
+   ],
+   [
+    "bidi",
+    "items[0].question"
+   ],
+   [
+    "bidi",
+    "items[0].options[0]"
+   ],
+   [
+    "bidi",
+    "items[0].options[1]"
+   ],
+   [
+    "dropped_key",
+    "items[1].__proto__"
+   ],
+   [
+    "bidi",
+    "items[1].note"
+   ]
+  ],
+  "errors": [],
+  "warnings": [
+   "items[1].note"
+  ],
+  "items": {
+   "b1": {
+    "question": "Paris — France 1958",
+    "options": [
+     "1954",
+     "1962x"
+    ]
+   },
+   "b2": {
+    "text": "{a}"
+   }
+  }
+ }
+}

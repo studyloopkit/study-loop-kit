@@ -1,0 +1,30 @@
+{
+  "name": "compare",
+  "version": 1,
+  "aliases": ["comparison", "compare_table", "comparison_table", "two_columns", "then_now", "comparer"],
+  "answer": "selected",
+  "marking": "auto",
+  "verb": { "ar": "أُقارِنُ", "fr": "je compare", "en": "I compare" },
+  "schema": {
+    "type": "object",
+    "required": ["things", "rows"],
+    "properties": {
+      "prompt": { "type": "string", "minLength": 1, "maxLength": 160 },
+      "things": {
+        "type": "array", "minItems": 2, "maxItems": 2,
+        "items": { "type": "string", "minLength": 1, "maxLength": 60 }
+      },
+      "rows": {
+        "type": "array", "minItems": 2, "maxItems": 10,
+        "items": {
+          "type": "array", "minItems": 3, "maxItems": 3,
+          "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+        }
+      },
+      "show": { "type": "integer", "minimum": 2, "maximum": 8, "default": 4 },
+      "typed": { "type": "boolean", "default": false }
+    }
+  },
+  "card": "Compare: a table with two things as columns and one row per attribute; the child fills every cell.\nthings: the two column heads, e.g. [\"في الماضي\", \"في الحاضر\"] or [\"les mammifères\", \"les oiseaux\"].\nrows: 2-10 rows [\"attribute\", \"for thing 1\", \"for thing 2\"], each cell ≤ 6 words:\n[\"الإِضاءَة\", \"الشَّمْعَة\", \"المِصْباح\"]; the two cells of a row differ. show: rows drawn (default 4).\ntyped: false (default) = the cells' words become tiles to place; true = the child writes them (other right words: \"{أ|ب}\").\nNever put a cell's answer in the attribute or in prompt. Vowel marks and capitals are forgiven.",
+  "example": {"id": "k1", "skill": "S2", "type": "compare", "things": ["في الماضي", "في الحاضِر"], "rows": [["الإِضاءَة", "الشَّمْعَة", "المِصْباحُ الكَهْرَبائِيّ"], ["التَّنَقُّل", "الحِصان", "السَّيّارَة"], ["الطَّهْيُ", "الحَطَب", "الغاز"], ["الاِتِّصال", "الرِّسالَة", "الهاتِف"]]}
+}

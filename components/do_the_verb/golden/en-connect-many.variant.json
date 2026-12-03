@@ -1,0 +1,49 @@
+{
+ "id": "v6#c3d4",
+ "skill": "S1",
+ "type": "do_the_verb",
+ "verb": "join",
+ "prompt": "I join each animal to the way it moves.",
+ "pairs": [
+  [
+   "a fish",
+   "it swims"
+  ],
+  [
+   "a shark",
+   "it swims"
+  ],
+  [
+   "an eagle",
+   "it flies"
+  ],
+  [
+   "a snake",
+   "it crawls"
+  ]
+ ],
+ "action": "connect",
+ "drawn": true,
+ "mode": "join",
+ "kind": "pairs",
+ "left": [
+  "a shark",
+  "a fish",
+  "an eagle",
+  "a snake"
+ ],
+ "partner": [
+  1,
+  1,
+  0,
+  2
+ ],
+ "right": [
+  "it flies",
+  "it swims",
+  "it crawls"
+ ],
+ "tfWords": null,
+ "response": "action",
+ "item": "v6"
+}

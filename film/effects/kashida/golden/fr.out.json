@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "Les repères du <span class=\"fx-kashida-w\">temps</span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "Les repères du <span class=\"fx-kashida-w fx-kashida-on\" style=\"letter-spacing:0.02em\">temps<i class=\"fx-kashida-streak\" aria-hidden=\"true\" style=\"opacity:0.184;transform:scaleX(0.384)\"></i></span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "Les repères du <span class=\"fx-kashida-w fx-kashida-on\" style=\"letter-spacing:0.104em\">temps<i class=\"fx-kashida-streak\" aria-hidden=\"true\" style=\"opacity:0.798;transform:scaleX(0.841)\"></i></span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "Les repères du <span class=\"fx-kashida-w fx-kashida-on\" style=\"letter-spacing:0.1em\">temps<i class=\"fx-kashida-streak\" aria-hidden=\"true\" style=\"opacity:0.895;transform:scaleX(0.9)\"></i></span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "Les repères du <span class=\"fx-kashida-w fx-kashida-on\" style=\"letter-spacing:0.099em\">temps<i class=\"fx-kashida-streak\" aria-hidden=\"true\" style=\"opacity:0.911;transform:scaleX(0.91)\"></i></span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "Les repères du <span class=\"fx-kashida-w fx-kashida-on\" style=\"letter-spacing:0.088em\">temps<i class=\"fx-kashida-streak\" aria-hidden=\"true\" style=\"opacity:0.962;transform:scaleX(0.996)\"></i></span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "Les repères du <span class=\"fx-kashida-w fx-kashida-on\" style=\"letter-spacing:0.09em;background-position:50% 0\">temps<i class=\"fx-kashida-streak\" aria-hidden=\"true\" style=\"opacity:0.361;transform:scaleX(1)\"></i></span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "Les repères du <span class=\"fx-kashida-w fx-kashida-on\" style=\"letter-spacing:0.09em;background-position:-34.2% 0\">temps</span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "Les repères du <span class=\"fx-kashida-w fx-kashida-on\" style=\"letter-spacing:0.09em;background-position:-40% 0\">temps</span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "Les repères du <span class=\"fx-kashida-w fx-kashida-on\" style=\"letter-spacing:0.09em\">temps</span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  }
+ ]
+}

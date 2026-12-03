@@ -1,0 +1,13 @@
+{
+ "about": "markup hidden behind a no-break space (JavaScript's \\s) is still markup",
+ "custom": {
+  "js": "function scene(t) { return ''; }",
+  "html": "<img onerror=x src=y><  script>"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "markup"
+  ]
+ }
+}

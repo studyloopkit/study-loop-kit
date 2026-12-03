@@ -1,0 +1,40 @@
+{
+ "id": "l3#e5c4",
+ "skill": "S2",
+ "type": "number_line",
+ "min": 0,
+ "max": 100,
+ "step": 10,
+ "task": "compare",
+ "n": 4,
+ "qs": [
+  {
+   "a": 33,
+   "b": 43,
+   "sign": "<"
+  },
+  {
+   "a": 83,
+   "b": 22,
+   "sign": ">"
+  },
+  {
+   "a": 64,
+   "b": 44,
+   "sign": ">"
+  },
+  {
+   "a": 56,
+   "b": 6,
+   "sign": ">"
+  }
+ ],
+ "response": "selected",
+ "m": 10,
+ "labels": [
+  0,
+  5,
+  10
+ ],
+ "item": "l3"
+}

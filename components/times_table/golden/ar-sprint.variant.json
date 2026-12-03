@@ -1,0 +1,55 @@
+{
+ "id": "t1#k7f2",
+ "skill": "S2",
+ "type": "times_table",
+ "tables": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "task": "sprint",
+ "n": 6,
+ "upto": 10,
+ "missing": "product",
+ "timer": false,
+ "qs": [
+  {
+   "a": 4,
+   "b": 2,
+   "p": 8,
+   "hide": "p"
+  },
+  {
+   "a": 4,
+   "b": 6,
+   "p": 24,
+   "hide": "p"
+  },
+  {
+   "a": 5,
+   "b": 10,
+   "p": 50,
+   "hide": "p"
+  },
+  {
+   "a": 3,
+   "b": 5,
+   "p": 15,
+   "hide": "p"
+  },
+  {
+   "a": 5,
+   "b": 4,
+   "p": 20,
+   "hide": "p"
+  },
+  {
+   "a": 3,
+   "b": 10,
+   "p": 30,
+   "hide": "p"
+  }
+ ],
+ "item": "t1"
+}

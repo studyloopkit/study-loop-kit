@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خطة تطوير Study Loop Kit (الإصدار 5) — الدليل البصري التفاعلي</title>
+<style>
+@font-face {
+  font-family: 'BalooArabic';
+  src: url('../assets/fonts/baloo-arabic-500.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'BalooArabic';
+  src: url('../assets/fonts/baloo-arabic-700.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'BalooArabic';
+  src: url('../assets/fonts/baloo-arabic-800.woff2') format('woff2');
+  font-weight: 800; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Readex';
+  src: url('../assets/fonts/readex-arabic-400.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Readex';
+  src: url('../assets/fonts/readex-arabic-600.woff2') format('woff2');
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Readex';
+  src: url('../assets/fonts/readex-arabic-700.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Readex';
+  src: url('../assets/fonts/readex-latin-400.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF;
+}
+@font-face {
+  font-family: 'Readex';
+  src: url('../assets/fonts/readex-latin-600.woff2') format('woff2');
+  font-weight: 600; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF;
+}
+@font-face {
+  font-family: 'Readex';
+  src: url('../assets/fonts/readex-latin-700.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF;
+}
+@font-face {
+  font-family: 'JBMono';
+  src: url('../assets/fonts/jbmono-500.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+
+:root {
+  --bg: #F8F6F1;
+  --surface: #FFFFFF;
+  --surface-soft: #F3EFE6;
+  --ink: #17202E;
+  --muted: #556275;
+  --border: #E5DFD3;
+  --teal: #0F766E;
+  --teal-soft: #E6F6F4;
+  --blue: #2563EB;
+  --blue-soft: #EAF1FF;
+  --amber: #D97706;
+  --amber-soft: #FEF4E2;
+  --coral: #DC2626;
+  --coral-soft: #FEECEB;
+  --purple: #7C3AED;
+  --purple-soft: #F2ECFE;
+  --green: #16A34A;
+  --green-soft: #E8F9EE;
+  --shadow: 0 8px 28px rgba(23, 32, 46, 0.06);
+  --radius: 18px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Readex', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.72;
+  font-size: 16px;
+}
+
+h1, h2, h3, .display {
+  font-family: 'BalooArabic', 'Readex', sans-serif;
+  line-height: 1.3;
+}
+code, pre, .mono {
+  font-family: 'JBMono', monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Progress bar */
+.progress-bar {
+  position: fixed; top: 0; right: 0; left: 0; height: 4px; z-index: 200;
+  background: rgba(15, 118, 110, 0.12);
+}
+.progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--teal), var(--blue));
+  transition: width 0.1s linear;
+}
+
+/* Top Nav */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(248, 246, 241, 0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1160px; margin: 0 auto; padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'BalooArabic', sans-serif; font-weight: 800; font-size: 1.15rem; color: var(--ink);
+  text-decoration: none;
+}
+.brand-badge {
+  background: var(--teal); color: #fff; font-size: 0.78rem; padding: 3px 10px;
+  border-radius: 999px; font-weight: 700;
+}
+.nav-links {
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+.nav-links a {
+  text-decoration: none; color: var(--muted); font-size: 0.88rem; font-weight: 600;
+  padding: 6px 12px; border-radius: 999px; transition: all 0.2s;
+}
+.nav-links a:hover, .nav-links a.active {
+  background: var(--teal-soft); color: var(--teal);
+}
+
+.wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 80px; }
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, #132A2E 0%, #0F4C5C 52%, #1D3557 100%);
+  color: #fff; border-radius: 26px; padding: 44px 38px;
+  position: relative; overflow: hidden; box-shadow: 0 20px 48px rgba(15, 76, 92, 0.22);
+  margin-bottom: 36px;
+}
+.hero::before {
+  content: ''; position: absolute; left: -80px; top: -80px;
+  width: 320px; height: 320px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.22), transparent 70%);
+  pointer-events: none;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.22);
+  padding: 6px 14px; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
+  margin-bottom: 16px;
+}
+.hero h1 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); font-weight: 800; margin-bottom: 14px; }
+.hero p.lead {
+  font-size: 1.08rem; color: rgba(255,255,255,0.88); max-width: 780px; margin-bottom: 28px;
+}
+.hero-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px;
+}
+.stat-card {
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 16px; padding: 16px 18px; backdrop-filter: blur(8px);
+}
+.stat-num {
+  font-family: 'BalooArabic', sans-serif; font-size: 1.55rem; font-weight: 800; color: #5EEAD4;
+}
+.stat-label { font-size: 0.86rem; color: rgba(255,255,255,0.86); margin-top: 2px; }
+
+/* Section headers */
+section { margin-top: 52px; scroll-margin-top: 76px; }
+.sec-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  margin-bottom: 22px; flex-wrap: wrap;
+}
+.sec-kicker {
+  display: inline-block; font-size: 0.82rem; font-weight: 700; color: var(--teal);
+  background: var(--teal-soft); padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+}
+.sec-head h2 { font-size: clamp(1.45rem, 2.5vw, 1.95rem); font-weight: 800; }
+.sec-sub { color: var(--muted); max-width: 740px; font-size: 0.97rem; margin-top: 4px; }
+
+/* Cards & Grids */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+}
+.card-soft {
+  background: var(--surface-soft); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+}
+
+/* Rules cards */
+.rule-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 18px 20px; box-shadow: var(--shadow); position: relative;
+  border-top: 4px solid var(--teal);
+}
+.rule-card.b { border-top-color: var(--blue); }
+.rule-card.a { border-top-color: var(--amber); }
+.rule-card.p { border-top-color: var(--purple); }
+.rule-card.g { border-top-color: var(--green); }
+.rule-num {
+  display: inline-block; font-family: 'JBMono', monospace; font-size: 0.78rem; font-weight: 700;
+  color: var(--teal); background: var(--teal-soft); padding: 2px 9px; border-radius: 999px; margin-bottom: 8px;
+}
+.rule-card h3 { font-size: 1.06rem; margin-bottom: 6px; }
+.rule-card p { font-size: 0.9rem; color: var(--muted); }
+
+/* Evidence bars */
+.evidence-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
+  padding: 12px 0; border-bottom: 1px dashed var(--border);
+}
+.evidence-row:last-child { border-bottom: none; }
+.badge {
+  display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 3px 10px;
+  border-radius: 999px; white-space: nowrap;
+}
+.badge.red { background: var(--coral-soft); color: var(--coral); }
+.badge.green { background: var(--green-soft); color: var(--green); }
+.badge.amber { background: var(--amber-soft); color: var(--amber); }
+.badge.blue { background: var(--blue-soft); color: var(--blue); }
+.badge.teal { background: var(--teal-soft); color: var(--teal); }
+.badge.purple { background: var(--purple-soft); color: var(--purple); }
+
+/* Architecture Brain vs Hands */
+.arch-grid {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: stretch;
+}
+@media (max-width: 860px) {
+  .arch-grid { grid-template-columns: 1fr; }
+  .arch-middle { flex-direction: row !important; justify-content: center; }
+}
+.arch-box {
+  border-radius: 20px; padding: 24px; border: 2px solid var(--border); background: var(--surface);
+}
+.arch-box.brain { border-color: #93C5FD; background: linear-gradient(180deg, #F5F9FF 0%, #FFFFFF 100%); }
+.arch-box.hands { border-color: #99F6E4; background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 100%); }
+.arch-box h3 { font-size: 1.25rem; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.arch-list { list-style: none; margin-top: 14px; }
+.arch-list li {
+  padding: 7px 0; font-size: 0.92rem; display: flex; align-items: flex-start; gap: 8px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+.arch-list li:last-child { border-bottom: none; }
+.arch-middle {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px;
+  padding: 10px;
+}
+.file-pill {
+  cursor: pointer; border: 2px solid var(--border); background: var(--surface);
+  border-radius: 16px; padding: 12px 16px; text-align: center; min-width: 170px;
+  transition: all 0.2s; font-family: inherit;
+}
+.file-pill:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.file-pill.active.pack { border-color: var(--teal); background: var(--teal-soft); }
+.file-pill.active.sync { border-color: var(--purple); background: var(--purple-soft); }
+.file-detail {
+  margin-top: 16px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 18px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
+}
+
+/* Interactive Tabs */
+.tab-bar {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+}
+.tab-btn {
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--ink);
+  padding: 9px 16px; border-radius: 12px; font-family: inherit; font-weight: 700;
+  font-size: 0.9rem; cursor: pointer; transition: all 0.18s;
+}
+.tab-btn:hover { border-color: var(--teal); color: var(--teal); }
+.tab-btn.active {
+  background: var(--teal); color: #fff; border-color: var(--teal);
+  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.25);
+}
+
+/* One Lesson Simulator */
+.sim-grid {
+  display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; align-items: start;
+}
+@media (max-width: 860px) { .sim-grid { grid-template-columns: 1fr; } }
+.code-box {
+  background: #141C27; color: #E2E8F0; border-radius: 16px; padding: 18px;
+  font-size: 0.84rem; line-height: 1.65; overflow-x: auto; direction: ltr; text-align: left;
+}
+.code-box .k { color: #7DD3FC; }
+.code-box .s { color: #86EFAC; }
+.code-box .n { color: #FCD34D; }
+.preview-stage {
+  background: var(--surface); border: 2px solid var(--border); border-radius: 18px;
+  padding: 22px; min-height: 290px;
+}
+
+/* Mini paper preview */
+.paper-sheet {
+  border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 16px; background: #FFFEFC;
+}
+.paper-table {
+  width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem;
+}
+.paper-table th, .paper-table td {
+  border: 1px solid #94A3B8; padding: 8px 10px; text-align: center;
+}
+.paper-table th { background: #F1F5F9; font-weight: 700; }
+.tick-row {
+  margin-top: 12px; padding-top: 10px; border-top: 1px dashed #CBD5E1;
+  display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.86rem; color: var(--teal); font-weight: 600;
+}
+
+/* Scheduler flow */
+.flow-track {
+  display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 14px; align-items: stretch;
+}
+.flow-node {
+  flex: 1 0 135px; background: var(--surface); border: 2px solid var(--border);
+  border-radius: 14px; padding: 14px 12px; text-align: center; cursor: pointer;
+  transition: all 0.2s;
+}
+.flow-node:hover, .flow-node.active {
+  border-color: var(--teal); background: var(--teal-soft); transform: translateY(-2px);
+}
+.flow-node .step-tag {
+  font-family: 'JBMono', monospace; font-size: 0.72rem; color: var(--muted); display: block; margin-bottom: 4px;
+}
+.flow-node strong { font-size: 0.94rem; display: block; }
+.flow-arrow { align-self: center; color: var(--muted); font-weight: 800; font-size: 1.2rem; }
+
+/* Barrier selector */
+.barrier-grid {
+  display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; margin-top: 18px;
+}
+@media (max-width: 820px) { .barrier-grid { grid-template-columns: 1fr; } }
+.barrier-btn {
+  width: 100%; text-align: right; background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 13px; padding: 12px 15px; margin-bottom: 8px; cursor: pointer;
+  font-family: inherit; font-size: 0.92rem; transition: all 0.16s;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.barrier-btn:hover { border-color: var(--blue); }
+.barrier-btn.active { background: var(--blue-soft); border-color: var(--blue); font-weight: 700; }
+
+/* Interactive Phone Mockup */
+.phone-wrap {
+  display: grid; grid-template-columns: 330px 1fr; gap: 26px; align-items: start;
+}
+@media (max-width: 860px) { .phone-wrap { grid-template-columns: 1fr; } }
+.phone {
+  background: #111827; border-radius: 34px; padding: 12px;
+  box-shadow: 0 22px 46px rgba(17, 24, 39, 0.24); margin: 0 auto; width: 100%; max-width: 330px;
+}
+.phone-screen {
+  background: #F9FAFB; border-radius: 24px; overflow: hidden; min-height: 490px;
+  display: flex; flex-direction: column;
+}
+.phone-header {
+  background: var(--teal); color: #fff; padding: 14px 16px;
+  display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.95rem;
+}
+.phone-body { padding: 14px; flex: 1; font-size: 0.88rem; }
+.phone-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); background: #fff;
+  border-top: 1px solid #E5E7EB;
+}
+.phone-tab {
+  border: none; background: transparent; padding: 11px 6px; font-family: inherit;
+  font-size: 0.82rem; font-weight: 700; color: var(--muted); cursor: pointer;
+}
+.phone-tab.active { color: var(--teal); background: var(--teal-soft); }
+.cta-big {
+  width: 100%; border: none; background: var(--teal); color: #fff; padding: 13px;
+  border-radius: 14px; font-family: 'BalooArabic', sans-serif; font-size: 1.05rem;
+  font-weight: 800; cursor: pointer; margin-bottom: 12px;
+}
+.mini-card {
+  background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 11px 12px;
+  margin-bottom: 9px;
+}
+
+/* Interactive fast marking widget */
+.mark-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px;
+  margin-bottom: 8px; background: var(--surface); cursor: pointer; transition: all 0.15s;
+}
+.mark-item.wrong { border-color: var(--coral); background: var(--coral-soft); }
+.mark-item.half { border-color: var(--amber); background: var(--amber-soft); }
+.mark-item.right { border-color: var(--green); background: var(--green-soft); }
+
+/* Roadmap timeline */
+.roadmap { position: relative; display: flex; flex-direction: column; gap: 12px; }
+.phase-item {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px;
+  padding: 16px 20px; display: grid; grid-template-columns: 140px 1fr auto; gap: 16px; align-items: center;
+}
+@media (max-width: 760px) {
+  .phase-item { grid-template-columns: 1fr; gap: 8px; }
+}
+.phase-code {
+  font-family: 'BalooArabic', sans-serif; font-weight: 800; font-size: 1rem; color: var(--teal);
+}
+.exit-ramp {
+  background: linear-gradient(90deg, #FEF3C7, #FFFBEB); border: 2px dashed #D97706;
+  border-radius: 16px; padding: 14px 20px; display: flex; align-items: center; gap: 12px;
+  font-weight: 700; color: #92400E;
+}
+
+/* Details / Accordion */
+details {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 10px;
+}
+summary {
+  cursor: pointer; font-weight: 700; font-size: 0.98rem; list-style: none;
+  display: flex; justify-content: space-between; align-items: center;
+}
+summary::after { content: '＋'; font-size: 1.2rem; color: var(--teal); }
+details[open] summary::after { content: '－'; }
+details .detail-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.92rem; color: var(--muted); }
+
+/* Print */
+@media print {
+  .topbar, .progress-bar { display: none; }
+  body { background: #fff; }
+  .card, .rule-card, .phase-item { box-shadow: none; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">
+      <span>Study Loop Kit</span>
+      <span class="brand-badge">خطة الإصدار 5</span>
+    </a>
+    <div class="nav-links">
+      <a href="#rules">القواعد 7</a>
+      <a href="#brain-hands">العقل واليدان</a>
+      <a href="#one-lesson">ملف الدرس الواحد</a>
+      <a href="#scheduler">التكرار المتباعد</a>
+      <a href="#app-ux">تجربة التطبيق</a>
+      <a href="#zero-install">بلا تثبيت والصوت</a>
+      <a href="#components">المكونات</a>
+      <a href="#roadmap">خارطة الطريق</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" id="top">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-tag">📘 ملخص بصري وتفاعلي لملف master-feedback.md (الإصدار 5)</div>
+    <h1>كيف نحوّل أداة المراجعة إلى منظومة تعليمية حقيقية تعمل من المتصفح؟</h1>
+    <p class="lead">
+      الفكرة ببساطة: الأداة الحالية تُنتج أوراقاً رائعة <strong>لمرة واحدة فقط</strong>، ثم يتوقف الولي لأن التصحيح والجولة الثانية مُرهقان ومُكلفان.
+      خطة <strong>الإصدار 5</strong> تُعيد بناء الفكرة على مبدأ واحد ذكي: <strong>النماذج القوية تبني المكونات مرة واحدة، المساعد الذكي هو العقل عند الحاجة فقط، والتطبيق/المتصفح هو اليدان والذاكرة يومياً بـ 0 توكن و 0 برامج مُثبّتة.</strong>
+    </p>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="stat-num">57 KB ← &lt;8 KB</div>
+        <div class="stat-label">ما يقرؤه النموذج الذكي من تعليمات لبناء درس</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">4 ملفات ← 1 ملف</div>
+        <div class="stat-label">كتابة الدرس مرة واحدة لتوليد الورقة واللعبة والملخص</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">0 توكن يومياً</div>
+        <div class="stat-label">التدريب، الجدولة، والتصحيح السريع تعمل بالكود وحده</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">0 برامج للتثبيت</div>
+        <div class="stat-label">المتصفح وحده يكفي للولي على الهاتف أو الحاسوب</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION 1: 7 RULES -->
+  <section id="rules">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">01 · الفلسفة الأساسية</span>
+        <h2>القواعد الـ 7 التي تحكم كل قرار في المشروع</h2>
+        <p class="sec-sub">أي فكرة جديدة في المشروع تُختبر أمام هذه القواعد؛ إن خالفتها لا تدخل.</p>
+      </div>
+    </div>
+    <div class="grid-4">
+      <div class="rule-card">
+        <span class="rule-num">R1</span>
+        <h3>القوي يبني، والرخيص يملأ</h3>
+        <p>التصميم والألعاب والجدولة تُبرمَج مرة واحدة بأقوى النماذج. النموذج الرخيص يملأ بيانات صغيرة فقط، والحزمة الجاهزة تعمل بلا نموذج أصلاً.</p>
+      </div>
+      <div class="rule-card b">
+        <span class="rule-num" style="color:var(--blue);background:var(--blue-soft)">R2</span>
+        <h3>التوكنز هي مال الولي</h3>
+        <p>لا يُستدعى المساعد الذكي إلا عند الحاجة الحقيقية للتفكير، ويقرأ ملخصاً من صفحة واحدة لا ملفات ضخمة.</p>
+      </div>
+      <div class="rule-card p">
+        <span class="rule-num" style="color:var(--purple);background:var(--purple-soft)">R3</span>
+        <h3>النمو بالمكونات لا بالمخرجات</h3>
+        <p>المخرجات ثابتة (ملخص، تطبيق، امتحان، تقرير، فيديو اختياري). ما يتوسع هو مكتبة المكونات والحزم بداخلها.</p>
+      </div>
+      <div class="rule-card a">
+        <span class="rule-num" style="color:var(--amber);background:var(--amber-soft)">R4</span>
+        <h3>شاشة واحدة، فعل واحد</h3>
+        <p>يفتح الولي شاشة واحدة تقول له ماذا يفعل الليلة. لا ملفات JSON ولا أسماء أدوات ولا أوامر طرفية.</p>
+      </div>
+      <div class="rule-card g">
+        <span class="rule-num" style="color:var(--green);background:var(--green-soft)">R5</span>
+        <h3>المعيار هو الطفل وحده</h3>
+        <p>النجاح الحقيقي ليس جمال الورقة، بل ما يستطيع الطفل الإجابة عليه <strong>وحده</strong>، في <strong>سؤال جديد</strong>، <strong>بعد أسبوع</strong>.</p>
+      </div>
+      <div class="rule-card b">
+        <span class="rule-num" style="color:var(--blue);background:var(--blue-soft)">R6</span>
+        <h3>التطبيق بلا عقل خاص به</h3>
+        <p>كل ما يحتاج فهماً (قراءة كتاب، تشخيص خطأ، كتابة شرح) يبقى في المساعد الذكي. الاستثناء الاختياري الوحيد هو مفتاح الصوت.</p>
+      </div>
+      <div class="rule-card">
+        <span class="rule-num">R7</span>
+        <h3>المتصفح وحده يكفي</h3>
+        <p>المستخدم العادي لا يُثبّت شيئاً. الأدوات الإضافية (Python / ffmpeg) للخبراء فقط، وحاسوب متواضع يكفي للباقي.</p>
+      </div>
+    </div>
+
+    <!-- Why we needed this -->
+    <div class="card" style="margin-top:20px;">
+      <h3 style="margin-bottom:10px;">📊 لماذا نحتاج هذا التغيير؟ (أرقام حقيقية قِيسَت في المشروع الحالي)</h3>
+      <div class="evidence-row">
+        <div><strong>التجربة الفعلية:</strong> بُنيت 4 حزم للجولة الأولى، صُحّحت ورقة واحدة فقط، و <strong>0 جولات ثانية</strong>!</div>
+        <span class="badge red">الحلقة لم تُغلق</span>
+      </div>
+      <div class="evidence-row">
+        <div><strong>تضخّم التوكنز والتكرار:</strong> يقرأ النموذج <code>57 KB</code> توثيق ويكتب <code>41 KB</code> في 4 ملفات تكرر نفس الدرس (85 كلمة من الملخص مكررة في التطبيق).</div>
+        <span class="badge amber">هدر ×4</span>
+      </div>
+      <div class="evidence-row">
+        <div><strong>خلط النقاط بالمساعدة:</strong> في مثال التصحيح، التمرين <code>5ب</code> أخذ <code>0/0.5</code> والتمرين <code>6.1</code> أخذ <code>1.5/1.5</code> وكلاهما وُسم بالأخضر!</div>
+        <span class="badge red">خطأ قياس حقيقي</span>
+      </div>
+      <div class="evidence-row">
+        <div><strong>صعوبة التشغيل على Windows:</strong> سكربتات <code>bash</code> و Python و Chrome و Node و ffmpeg تُبعد الولي العادي عن الأداة.</div>
+        <span class="badge blue">حاجز تقني عالٍ</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: BRAIN VS HANDS & SYNC -->
+  <section id="brain-hands">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">02 · المعمارية الكبرى</span>
+        <h2>تقسيم الأدوار: «العقل» مقابل «اليدين والذاكرة»</h2>
+        <p class="sec-sub">أكبر تبسيط في الخطة: لا OCR، لا قراءة خطوط داخل التطبيق، لا ذكاء اصطناعي داخل التطبيق، ولا خادم سحابي (Backend).</p>
+      </div>
+    </div>
+
+    <div class="arch-grid">
+      <div class="arch-box brain">
+        <h3>🧠 المساعد الذكي (العقل)</h3>
+        <div style="font-size:0.86rem;color:var(--blue);font-weight:700;">أي مساعد يملكه الولي (ChatGPT / Gemini / Claude / وكيل برمجي)</div>
+        <ul class="arch-list">
+          <li>📖 يقرأ الكتاب المدرسي، كراس القسم، والامتحانات السابقة</li>
+          <li>🗺️ يبني خريطة المهارات ويكتب الدرس مرة واحدة</li>
+          <li>📸 يقرأ صور أوراق الطفل المكتوبة بخط اليد عند المزامنة</li>
+          <li>🩺 يُشخّص سبب الخطأ المفاهيمي ويكتب شرحاً جديداً وأسئلة بديلة</li>
+          <li>💬 يُحاور الولي — ويُستدعى فقط عند وجود «طلب» حقيقي</li>
+        </ul>
+      </div>
+
+      <div class="arch-middle">
+        <button class="file-pill active pack" id="pillPack" onclick="showFileType('pack')">
+          <div style="font-size:1.3rem;">📦</div>
+          <div class="mono" style="font-weight:700;font-size:0.9rem;">.slkpack</div>
+          <div style="font-size:0.78rem;color:var(--teal);font-weight:700;">حزمة الدرس (عامة)</div>
+        </button>
+        <div style="font-size:0.8rem;color:var(--muted);font-weight:700;">⇄ ملفان فقط ⇄</div>
+        <button class="file-pill sync" id="pillSync" onclick="showFileType('sync')">
+          <div style="font-size:1.3rem;">🔒</div>
+          <div class="mono" style="font-weight:700;font-size:0.9rem;">.slksync</div>
+          <div style="font-size:0.78rem;color:var(--purple);font-weight:700;">ملف المزامنة (خاص)</div>
+        </button>
+      </div>
+
+      <div class="arch-box hands">
+        <h3>🖐️ التطبيق / المتصفح (اليدان والذاكرة)</h3>
+        <div style="font-size:0.86rem;color:var(--teal);font-weight:700;">كود واحد يعمل على الحاسوب، أندرويد، وآيفون — بلا خادم وبلا حساب</div>
+        <ul class="arch-list">
+          <li>🎯 يعرض للولي: <strong>«الليلة: 10 دقائق»</strong> بضغطة زر واحدة</li>
+          <li>🎮 يشغّل التدريب التفاعلي أو يُجهّز ورقة A4 للطباعة أو النقل في الكراس</li>
+          <li>📝 يسجل بدقة: هل أجاب الطفل وحده أم بمساعدة؟ وبأي صيغة؟</li>
+          <li>📅 يُجدول المراجعات المتباعدة تلقائياً لأيام طويلة دون الحاجة للمساعد</li>
+          <li>🔔 يرفع «طلباً» للمساعد فقط عند نفاد الأسئلة أو وجود فجوة مفاهيمية أو صور أوراق</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="file-detail" id="fileDetailBox"></div>
+
+    <!-- Self-explaining exchange -->
+    <div class="card-soft" style="margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+      <div>
+        <strong>⚡ 3 طرق للمزامنة (من الأبسط للأسرع):</strong>
+        <p style="font-size:0.88rem;color:var(--muted);margin-top:4px;">1) <strong>النسخ واللصق:</strong> يعمل مع أي دردشة AI بلا تثبيت (6 خطوات بدون كتابة حرف).<br>2) <strong>مشاركة الملف:</strong> لإرفاق صور الأوراق.<br>3) <strong>مسح QR على نفس Wi-Fi:</strong> مزامنة بمسحة واحدة مع الحاسوب.</p>
+      </div>
+      <div>
+        <strong>✨ كل رسالة تشرح نفسها بنفسها:</strong>
+        <p style="font-size:0.88rem;color:var(--muted);margin-top:4px;">نص المزامنة يبدأ بـ 10 أسطر واضحة تشرح للمساعد المطلوب وصيغة الإجابة — حتى لو كانت محادثة جديدة تماماً لا تعرف شيئاً عن الأداة!</p>
+      </div>
+      <div>
+        <strong>🛡️ مستحيل أن تفسد المزامنة:</strong>
+        <p style="font-size:0.88rem;color:var(--muted);margin-top:4px;">سجل الأحداث صغير جداً فيُرسل كاملاً كل مرة، والدمج يتم برقم الحدث (<code>id</code>): لو لصقت نفس الرد مرتين لا يتكرر شيء، ولا ينتظر أي طرف الآخر.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: ONE LESSON FILE SIMULATOR -->
+  <section id="one-lesson">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">03 · جوهر تقليص التوكنز</span>
+        <h2>فكرة «ملف الدرس الواحد» + عقد المكونات</h2>
+        <p class="sec-sub">بدلاً من أن يكتب الذكاء الاصطناعي 4 ملفات مكررة، يكتب الدرس <strong>مرة واحدة</strong> كعناصر صغيرة. جرّب التبديل لترى كيف يُحوّل الكود نفس العنصر إلى 4 مخرجات!</p>
+      </div>
+    </div>
+
+    <div class="sim-grid">
+      <div>
+        <div style="font-weight:700;margin-bottom:8px;font-size:0.94rem;">1) ما يكتبه النموذج الذكي مرة واحدة فقط (بيانات صافية بلا ألوان ولا تنسيق):</div>
+        <pre class="code-box">{
+  <span class="k">"skill"</span>: <span class="s">"S1"</span>,
+  <span class="k">"type"</span>: <span class="s">"classify"</span>,
+  <span class="k">"groups"</span>: {
+    <span class="k">"شخصيّ"</span>: [<span class="s">"يوم دخولي المدرسة"</span>, <span class="s">"عيد ميلادي"</span>, <span class="s">"..."</span>],
+    <span class="k">"وطنيّ"</span>: [<span class="s">"أوّل نوفمبر"</span>, <span class="s">"عيد الاستقلال"</span>, <span class="s">"..."</span>],
+    <span class="k">"دينيّ"</span>: [<span class="s">"عيد الفطر"</span>, <span class="s">"المولد النبوي"</span>, <span class="s">"..."</span>]
+  }
+}</pre>
+        <div class="card-soft" style="margin-top:14px;font-size:0.88rem;">
+          <strong>🎲 التجديد الذكي بالتعيين (Freshness by sampling):</strong><br>
+          يكتب النموذج عنصراً غنياً فيه 12 مثالاً، ثم يسحب الكود 6 أمثلة مختلفة في كل مرة! عنصر واحد يعطي عشرات الأسئلة الجديدة بتكلفة <strong>0 توكن</strong>.<br><br>
+          <strong>🧪 بوابة قبول أي مكون جديد (Rule R1):</strong><br>
+          كل مكون يعيش في مجلد واحد (<code>component.json + paper.js + play.js + slide.js</code>) ولا يُقبل دمجه حتى ينجح <strong>نموذج رخيص</strong> في كتابة عنصر صحيح من أول محاولة ببطاقة طولها 15 سطراً فقط!
+        </div>
+      </div>
+
+      <div>
+        <div style="font-weight:700;margin-bottom:8px;font-size:0.94rem;">2) ما يُنتجه الكود تلقائياً من نفس العنصر (انقر للمعاينة):</div>
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="showOutput('paper', this)">📄 ورقة A4 للطباعة</button>
+          <button class="tab-btn" onclick="showOutput('app', this)">🎮 لعبة في التطبيق</button>
+          <button class="tab-btn" onclick="showOutput('summary', this)">🗂️ بطاقة ملخص</button>
+          <button class="tab-btn" onclick="showOutput('video', this)">🎬 مشهد فيديو</button>
+        </div>
+        <div class="preview-stage" id="outputPreview"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: SPACED REPETITION FOR SKILLS & EVIDENCE -->
+  <section id="scheduler">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">04 · محرك التعلّم والتشخيص</span>
+        <h2>التكرار المتباعد «للمهارات» لا «للبطاقات» + فصل النقاط عن المساعدة</h2>
+        <p class="sec-sub">التكرار التقليدي يُعيد نفس السؤال فيحفظ الطفل الجواب. هنا الوحدة هي <strong>المهارة</strong>، والسؤال <strong>جديد دائماً</strong>، والتدريب يتكيّف مع نوع العائق.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:10px;">مسار كل مهارة (انقر على أي مرحلة لفهمها):</div>
+      <div class="flow-track" id="flowTrack">
+        <div class="flow-node active" onclick="showStage(0, this)"><span class="step-tag">1 · NEW</span><strong>مهارة جديدة</strong></div>
+        <div class="flow-arrow">←</div>
+        <div class="flow-node" onclick="showStage(1, this)"><span class="step-tag">2 · DIAGNOSE</span><strong>تشخيص أولي</strong></div>
+        <div class="flow-arrow">←</div>
+        <div class="flow-node" onclick="showStage(2, this)"><span class="step-tag">3 · GAP</span><strong>تحديد العائق</strong></div>
+        <div class="flow-arrow">←</div>
+        <div class="flow-node" onclick="showStage(3, this)"><span class="step-tag">4 · TRAIN</span><strong>تدريب مُخصّص</strong></div>
+        <div class="flow-arrow">←</div>
+        <div class="flow-node" onclick="showStage(4, this)"><span class="step-tag">5 · CHECK</span><strong>اختبار وحده</strong></div>
+        <div class="flow-arrow">←</div>
+        <div class="flow-node" onclick="showStage(5, this)"><span class="step-tag">6 · RETAINED</span><strong>ترسيخ متباعد</strong></div>
+      </div>
+      <div id="stageExplain" class="card-soft" style="margin-top:6px;font-size:0.93rem;"></div>
+
+      <div class="grid-3" style="margin-top:16px;">
+        <div class="card-soft" style="border-right:4px solid var(--teal);">
+          <strong>🚫 لا ترقية بالحظ</strong>
+          <p style="font-size:0.86rem;color:var(--muted);margin-top:4px;">لا تُعتبر المهارة ثابتة من سؤال اختياري واحد؛ بل من إجابة مكتوبة/فعلية، أو إجابتين اختياريتين بصيغتين مختلفتين.</p>
+        </div>
+        <div class="card-soft" style="border-right:4px solid var(--amber);">
+          <strong>🌿 لا تكدّس متأخرات (No Backlog)</strong>
+          <p style="font-size:0.86rem;color:var(--muted);margin-top:4px;">لو غاب الطفل 9 أيام لا يرى «عندك 45 سؤالاً متأخراً!»؛ بل جلسة عادية من 10 دقائق مُرتّبة بالأولوية.</p>
+        </div>
+        <div class="card-soft" style="border-right:4px solid var(--blue);">
+          <strong>📆 ضغط تلقائي قبل الامتحان</strong>
+          <p style="font-size:0.86rem;color:var(--muted);margin-top:4px;">تاريخ الامتحان يضغط الجدول تلقائياً، وآخر يومين يُعيدان فحص كل المهارات (هذا يغني عن ميزة منفصلة لليلة الامتحان).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Barrier explorer -->
+    <div class="card" style="margin-top:18px;">
+      <h3>🩺 كيف يكتشف النظام «نوع العائق» تلقائياً؟ (انقر على الحالة المُلاحظة)</h3>
+      <p style="font-size:0.9rem;color:var(--muted);margin-bottom:12px;">كل محاولة تُسجّل بـ 3 حقول منفصلة: <strong>النقطة (score)</strong> + <strong>المساعدة (support)</strong> + <strong>نوع الإجابة (selected / produced / action)</strong> — فلا تختلط النقطة بالمساعدة أبداً.</p>
+      <div class="barrier-grid">
+        <div>
+          <button class="barrier-btn active" onclick="showBarrier(0, this)"><span>أجاب صحيحاً، وحده، بالكتابة أو الفعل</span><span class="badge green">لا عائق</span></button>
+          <button class="barrier-btn" onclick="showBarrier(1, this)"><span>أصاب في الاختيار، لكنه أخطأ عندما كتب وحده</span><span class="badge amber">عائق استرجاع</span></button>
+          <button class="barrier-btn" onclick="showBarrier(2, this)"><span>لم يُصب إلا بعد قراءة السؤال له</span><span class="badge blue">عائق قراءة/تعليمة</span></button>
+          <button class="barrier-btn" onclick="showBarrier(3, this)"><span>أجاب شفهياً بشكل صحيح لكنه لم يكتبها</span><span class="badge purple">عائق كتابة</span></button>
+          <button class="barrier-btn" onclick="showBarrier(4, this)"><span>أخطأ حتى بعد القراءة والمساعدة</span><span class="badge red">فجوة مفاهيمية</span></button>
+        </div>
+        <div id="barrierResult" class="card-soft" style="display:flex;flex-direction:column;justify-content:center;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: INTERACTIVE APP UX MOCKUP -->
+  <section id="app-ux">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">05 · تجربة الولي والطفل (تحديث v5 الكبير)</span>
+        <h2>تطبيق بـ 3 تبويبات فقط + تصحيح في دقيقة واحدة</h2>
+        <p class="sec-sub">التحسين الأكبر في الإصدار 5: إزالة كل المصطلحات التقنية (على الشاشة: <strong>درس</strong>، <strong>أرسل لمساعدي</strong>، <strong>وحده / بمساعدة</strong>) وتجربة تفاعلية سلسة. جرّب الهاتف والمُصحّح السريع أدناه!</p>
+      </div>
+    </div>
+
+    <div class="phone-wrap">
+      <!-- Mini phone -->
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-header">
+            <span>📚 مراجعة اليوم</span>
+            <span style="font-size:0.78rem;background:rgba(255,255,255,0.2);padding:2px 9px;border-radius:999px;">وضع الولي</span>
+          </div>
+          <div class="phone-body" id="phoneBody"></div>
+          <div class="phone-tabs">
+            <button class="phone-tab active" onclick="renderPhone('home', this)">🏠 الرئيسية</button>
+            <button class="phone-tab" onclick="renderPhone('lessons', this)">📖 الدروس</button>
+            <button class="phone-tab" onclick="renderPhone('progress', this)">📊 التقدم</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column: UX breakthroughs + interactive fast marker -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <h3 style="margin-bottom:6px;">⚡ جرّب بنفسك: التصحيح السريع بـ «انقر الأخطاء فقط»</h3>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:12px;">بدلاً من 57 نقرة لورقة فيها 19 سؤالاً: انقر فقط على التمارين التي أخطأ فيها الطفل (نقرة = خطأ، نقرتان = نصف نقطة)، ثم اضغط <strong>«الباقي صحيح»</strong>:</p>
+          <div id="fastMarkList"></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;">
+            <button class="tab-btn active" onclick="finishFastMark()">✓ الباقي صحيح</button>
+            <button class="tab-btn" onclick="resetFastMark()">إعادة التجربة</button>
+            <span id="fastMarkSummary" style="font-size:0.88rem;font-weight:700;color:var(--teal);"></span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h4>🔗 المشاركة كرابط أولاً (واتساب)</h4>
+            <p style="font-size:0.88rem;color:var(--muted);margin-top:6px;">الدرس بلا صور يُضغط داخل الرابط نفسه (بعد <code>#</code> فلا يمر عبر أي خادم!). تنقر الأم على الرابط فتصل لأول سؤال في <strong>3 نقرات وأقل من دقيقة</strong> بدون تثبيت التطبيق.</p>
+          </div>
+          <div class="card">
+            <h4>✍️ تسامح ذكي مع الكتابة العربية</h4>
+            <p style="font-size:0.88rem;color:var(--muted);margin-top:6px;">يقبل الإجابة بدون تشكيل أو باختلاف الهمزة (أ/إ/ا) والتاء المربوطة (ة/ه). عند خطأ بحرف واحد يعطي محاولة ثانية: «قريب جداً: راجع الإملاء»، مع زر للولي لتأكيد صحة الإجابة.</p>
+          </div>
+          <div class="card">
+            <h4>💾 حفظ بعد كل سؤال + حماية التاريخ</h4>
+            <p style="font-size:0.88rem;color:var(--muted);margin-top:6px;">لو أُغلق الهاتف في السؤال 4 تُحفظ الإجابات ويظهر «أكمل (بقي 4)». كل مزامنة هي نسخة احتياطية كاملة، وتذكير كل 14 يوماً بحفظ نسخة، مع دمج سلس بين هاتفين.</p>
+          </div>
+          <div class="card">
+            <h4>👶 أول فتح بلا استمارات</h4>
+            <p style="font-size:0.88rem;color:var(--muted);margin-top:6px;">3 أزرار كبيرة + درس تجريبي جاهز. وعند أول «ابدأ» سؤال واحد فقط: <strong>بنت أم ولد؟</strong>. أما التثبيت فيُقترح بعد الجلسة الثانية فقط.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: ZERO INSTALL, VOICE, VIDEO STORYBOARD -->
+  <section id="zero-install">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">06 · الوصول للجميع + الصوت + الفيديو</span>
+        <h2>3 مستويات للتشغيل (والمستوى 0 كامل وحده!)</h2>
+        <p class="sec-sub">مصمّم خصيصاً للعمل على حاسوب Windows متواضع أو هاتف عادي بدون متاجر تطبيقات وبدون برامج معقدة.</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card" style="border-top:5px solid var(--green);">
+        <span class="badge green">المستوى 0 · للجميع (المنتج الأساسي)</span>
+        <h3 style="margin:10px 0 6px;">🌐 المتصفح فقط (0 برامج)</h3>
+        <p style="font-size:0.9rem;color:var(--muted);">افتح صفحة المشروع على <strong>GitHub Pages</strong> (تُخزّن تلقائياً للعمل بدون إنترنت)، أو فك ضغط المجلد في حال انعدام الإنترنت تماماً.</p>
+        <ul class="arch-list" style="margin-top:10px;">
+          <li>✅ ملخص، تدريب، جدولة، تصحيح، ومزامنة</li>
+          <li>✅ طباعة A4 وحفظ PDF من المتصفح مباشرة</li>
+          <li>✅ صوت بمفتاح Google AI Studio وفيديو يعمل في الصفحة</li>
+        </ul>
+      </div>
+
+      <div class="card" style="border-top:5px solid var(--blue);">
+        <span class="badge blue">المستوى 1 · راحة إضافية</span>
+        <h3 style="margin:10px 0 6px;">🐍 + Python 3 (بلا مكتبات خارجية)</h3>
+        <p style="font-size:0.9rem;color:var(--muted);">لمن يستخدم وكيلاً برمجياً على الحاسوب ويريد أداة <code>slk</code> الموحدة (تعمل على Windows و Mac و Linux بدلاً من سكربتات bash).</p>
+        <ul class="arch-list" style="margin-top:10px;">
+          <li>✅ حفظ مباشر في مجلد المادة دون تصدير</li>
+          <li>✅ فحص فوري للحزم وتثبيت المهارات بـ <code>slk install</code></li>
+          <li>✅ مزامنة مع الهاتف بمسح QR على نفس Wi-Fi</li>
+        </ul>
+      </div>
+
+      <div class="card" style="border-top:5px solid var(--purple);">
+        <span class="badge purple">المستوى 2 · للمبدعين فقط</span>
+        <h3 style="margin:10px 0 6px;">🎬 إضافات التصدير (ffmpeg)</h3>
+        <p style="font-size:0.9rem;color:var(--muted);">اختياري تماماً فقط لمن يريد تصدير ملف <strong>MP4</strong> مع موسيقى ومؤثرات صوتية ومكساج احترافي.</p>
+        <ul class="arch-list" style="margin-top:10px;">
+          <li>✅ لا يعطل الحلقة ولا يحتاجه الولي العادي</li>
+          <li>✅ للمشاركة السريعة: تسجيل شاشة الهاتف يكفي</li>
+          <li>✅ وضع خفيف (Light Mode) تلقائي للحواسيب الضعيفة</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px;">
+      <div class="card">
+        <h3>🔊 القراءة الصوتية بـ 3 مستويات + مفتاح الصوت الاختياري</h3>
+        <ol style="padding-right:20px;margin-top:10px;font-size:0.9rem;color:var(--muted);">
+          <li style="margin-bottom:6px;"><strong>مقاطع مُسجّلة داخل الحزمة:</strong> يلصق الولي مفتاح Google AI Studio في الإعدادات (تُجرّب فوراً وتُنتج المقاطع في الخلفية وتُستأنف غداً عند بلوغ الحد اليومي). الكود يحوّل الأرقام مثل <code>1954</code> إلى كلمات عربية قبل الإرسال!</li>
+          <li style="margin-bottom:6px;"><strong>صوت الجهاز المدمج (TTS):</strong> بديل مجاني تلقائي متى توفر صوت جيد للغة.</li>
+          <li><strong>زر «قرأها لي بالغ»:</strong> يعمل دائماً بلا إنترنت ولا مفتاح — ويسجل نفس علامة المساعدة (<code>read_aloud</code>) تماماً مثل القلم الأخضر!</li>
+        </ol>
+        <div style="margin-top:10px;font-size:0.84rem;background:var(--teal-soft);color:var(--teal);padding:9px 12px;border-radius:10px;font-weight:600;">
+          💡 تُصدَّر الحزمة <strong>بدون صوت افتراضياً</strong> (بضعة كيلوبايت لواتساب)، أو <strong>مع الصوت</strong> عند الرغبة.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🎞️ الفيديو الإبداعي: «الستوريبورد أولاً» لتوفير التوكنز</h3>
+        <p style="font-size:0.88rem;color:var(--muted);margin-top:6px;">الفيديو قصة إبداعية لا يُولّد آلياً بشكل جامد، بل يمر بـ 3 خطوات ذكية:</p>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;font-size:0.89rem;">
+          <div class="card-soft" style="padding:10px 14px;"><strong>1) الخطوط العريضة (Outline):</strong> يكتب المساعد قائمة المشاهد (سطر واحد لكل مشهد + أرقام العناصر) بتكلفة بضع مئات من الحروف فقط.</div>
+          <div class="card-soft" style="padding:10px 14px;border-right:4px solid var(--amber);"><strong>2) لوحة القصة (Storyboard — 0 توكن):</strong> يرى الولي لقطات ثابتة والمدة الإجمالية، فيحذف أو يعيد الترتيب أو يعلق قبل كتابة أي نص صوتي!</div>
+          <div class="card-soft" style="padding:10px 14px;border-right:4px solid var(--teal);"><strong>3) الفيلم التفاعلي:</strong> يكتب المساعد السرد <strong>للمشاهد المُعتمدة فقط</strong>، ويعمل الفيلم مباشرة داخل الصفحة في الحاسوب والهاتف.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: COMPONENT BACKLOG -->
+  <section id="components">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">07 · مكتبة البناء المتوسعة</span>
+        <h2>مكتبة المكونات (24 مكوناً ومولّداً جاهزاً للخطة)</h2>
+        <p class="sec-sub">كل مكون جديد يضاف في <strong>مجلد واحد فقط</strong>، فيُحسّن الورقة والتطبيق والفيديو لكل الدروس المكتوبة سابقاً!</p>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="filterComp('unify', this)">🧩 توحيد الموجود (8)</button>
+      <button class="tab-btn" onclick="filterComp('new', this)">✨ مكونات جديدة بالأولوية (9)</button>
+      <button class="tab-btn" onclick="filterComp('gen', this)">🔢 مولّدات رياضية بـ 0 أخطاء (7)</button>
+    </div>
+    <div class="grid-3" id="compGrid"></div>
+  </section>
+
+  <!-- SECTION 8: ROADMAP -->
+  <section id="roadmap">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">08 · خطة التنفيذ المرحلية</span>
+        <h2>خارطة الطريق: من اليوم إلى مجتمع مفتوح المصدر</h2>
+        <p class="sec-sub">مُصممة بمخرجَي توقف واضحين (Exit Ramps) حتى تحصل على قيمة عملية فوراً دون انتظار نهاية المشروع.</p>
+      </div>
+    </div>
+
+    <div class="roadmap">
+      <div class="phase-item" style="border-right:5px solid var(--coral);">
+        <div class="phase-code">المرحلة 0<br><span class="badge red">القياس الأساسي</span></div>
+        <div><strong>شغّل الجولة 2 للتاريخ كما هي الأداة اليوم (بدون كتابة كود).</strong> قِس وقت تحضير الولي وسجّل كل عقبة حقيقية تظهر.</div>
+        <span class="badge red">ابدأ هنا الآن</span>
+      </div>
+
+      <div class="phase-item" style="border-right:5px solid var(--amber);">
+        <div class="phase-code">المرحلة 1<br><span class="badge amber">البيانات الصادقة</span></div>
+        <div>سجل الأحداث (فصل النقاط عن المساعدة)، إصلاح خطأ التصحيح في <code>mark_exam.py</code>، توحيد أرقام المهارات، مربعا الصح على الورقة، <code>child.json</code> و <code>scope.json</code>، ولوحة «الليلة» في الواجهة.</div>
+        <span class="badge amber">بلا إعادة هيكلة</span>
+      </div>
+
+      <div class="exit-ramp">
+        <span>🚩</span>
+        <div><strong>مخرج التوقف A (Exit Ramp A):</strong> هنا لديك نظام صادق ومكتمل يكفي تماماً لامتحانات طفلك الفعلية!</div>
+      </div>
+
+      <div class="phase-item">
+        <div class="phase-code">المرحلة 2<br><span class="badge teal">شريحة واحدة أولاً</span></div>
+        <div>بناء مكون <code>classify</code> بـ JavaScript من ملف درس واحد (يعمل مستضافاً + بالنقر المزدوج + محلياً بـ <code>slk</code>) مع <strong>قياس التوفير الحقيقي في التوكنز</strong>، ثم نقل بقية المكونات وتوليد المدقق والبطاقات آلياً.</div>
+        <span class="badge teal">إثبات المعمارية</span>
+      </div>
+
+      <div class="phase-item">
+        <div class="phase-code">المرحلة 3<br><span class="badge teal">الجدول والتشغيل</span></div>
+        <div>محرك التكرار المتباعد للمهارات (بما فيها قواعد 7–9)، التنويع العشوائي، الحفظ بعد كل سؤال، مقارنة الإجابات العربية المتسامحة، واجهة الـ 3 تبويبات، والتصحيح السريع.</div>
+        <span class="badge teal">أسبوع بـ 0 توكن</span>
+      </div>
+
+      <div class="phase-item">
+        <div class="phase-code">المرحلة 4a<br><span class="badge blue">الحزم والمزامنة</span></div>
+        <div>صيغتا <code>.slkpack</code> و <code>.slksync</code>، أوامر <code>slk</code> و <code>slk install</code> (تعمل على Windows)، النص ذاتي الشرح، الروابط القابلة للمشاركة، النسخ الاحتياطي، <code>git init</code>، الاختبارات، وحزمة التاريخ.</div>
+        <span class="badge blue">دورة كاملة</span>
+      </div>
+
+      <div class="exit-ramp" style="background:linear-gradient(90deg,#DBEAFE,#EFF6FF);border-color:#2563EB;color:#1E40AF;">
+        <span>🚀</span>
+        <div><strong>مخرج التوقف B (Exit Ramp B):</strong> إصدار مفتوح المصدر حقيقي وكامل لأي ولي يستخدم مساعداً ذكياً على حاسوبه!</div>
+      </div>
+
+      <div class="phase-item">
+        <div class="phase-code">المرحلة 4b<br><span class="badge blue">مكتبة المجتمع</span></div>
+        <div>مستودع الحزم العام، الفهرس الآلي (CI)، لوحة تغطية المنهاج، المعرض، وحزم العلوم والتربية الإسلامية واللغة العربية (مجهولة الهوية).</div>
+        <span class="badge blue">4 مواد جاهزة</span>
+      </div>
+
+      <div class="phase-item">
+        <div class="phase-code">المرحلة 4c<br><span class="badge purple">استوديو الصوت</span></div>
+        <div>إعدادات الصوت بمفتاح Google AI Studio، تجميع الأسطر وتقسيمها، تحويل الأرقام لكلمات، قائمة «استمع وأعد التسجيل»، والتصدير بصوت أو بدونه.</div>
+        <span class="badge purple">صوت بنقرة</span>
+      </div>
+
+      <div class="phase-item">
+        <div class="phase-code">المرحلة 5<br><span class="badge purple">تطبيق الهاتف</span></div>
+        <div>نفس الكود على الهاتف (الويب أولاً ثم اقتراح التثبيت)، إصدار <code>.apk</code> مُوقّع على GitHub Releases، الصور، المشاركة، وإبقاء الشاشة مضاءة في وضع الكراس.</div>
+        <span class="badge purple">GitHub فقط حالياً</span>
+      </div>
+
+      <div class="phase-item">
+        <div class="phase-code">المرحلة 6 و 7<br><span class="badge green">مزامنة QR والتوسع</span></div>
+        <div><strong>المرحلة 6:</strong> مزامنة بمسحة QR على Wi-Fi وإشعار التحديثات. <strong>المرحلة 7:</strong> المكونات والمولّدات الجديدة، منهاج دول أخرى، والفيديو عبر Storyboard. (متاجر التطبيقات لاحقاً بعد الإثبات العملي).</div>
+        <span class="badge green">نمو المجتمع</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 9: DECISIONS & RISKS -->
+  <section id="decisions">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">09 · الحوكمة والمخاطر</span>
+        <h2>أهم القرارات المُجمّدة والمخاطر وكيف نحمي الخطة</h2>
+      </div>
+    </div>
+
+    <details open>
+      <summary>🔒 القرارات المعمارية التي يجب تثبيتها من اليوم الأول</summary>
+      <div class="detail-body">
+        <ul style="padding-right:20px;line-height:1.9;">
+          <li><strong>الذكاء الاصطناعي في المساعد فقط:</strong> التطبيق بلا نموذج ولا حساب ولا خادم (الاستثناء الاختياري الوحيد هو مفتاح الصوت).</li>
+          <li><strong>لغة المكونات JavaScript + بيانات:</strong> حتى يعمل نفس الكود على المتصفح والحاسوب والهاتف دون إعادة كتابة.</li>
+          <li><strong>الحزم بيانات فقط بلا كود (رخصة CC BY-SA 4.0 للمحتوى و MIT للكود):</strong> أمان كامل على هواتف العائلات، ولا تدخل بيانات الطفل أي حزمة أبداً.</li>
+          <li><strong>توزيع التطبيق عبر GitHub حالياً:</strong> <code>.apk</code> مُوقّع بمفتاح ثابت واحد على Releases، وصفحة GitHub Pages للآيفون والحاسوب.</li>
+          <li><strong>سجل أحداث قابل للإضافة فقط (Append-only):</strong> يضمن دمجاً بلا أخطاء وخصوصية كاملة على جهاز العائلة.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>⚠️ أبرز المخاطر وكيف وضعت الخطة لها صمّام أمان</summary>
+      <div class="detail-body">
+        <ul style="padding-right:20px;line-height:1.9;">
+          <li><strong>خطر تأخّر الجولة الثانية بسبب إعادة البناء:</strong> الحل = المرحلتان 0 و 1 لا تحتاجان أي إعادة هيكلة + مخرج التوقف A.</li>
+          <li><strong>خطر ألا يُوفر ملف الدرس الواحد التوكنز المتوقعة:</strong> الحل = قياس مكون <code>classify</code> وحده في المرحلة 2 قبل نقل البقية.</li>
+          <li><strong>خطر ملل الولي من المزامنة اليدوية:</strong> الحل = التطبيق يعمل أياماً وحده، يطلب المزامنة فقط عند الحاجة، والنص يشرح نفسه لأي دردشة، ومع الحاسوب مسحة QR واحدة.</li>
+          <li><strong>خطر ضياع سجل الطفل عند مسح المتصفح:</strong> الحل = طلب التخزين الدائم، كل مزامنة هي نسخة احتياطية، وتذكير كل 14 يوماً.</li>
+          <li><strong>خطر فشل الصوت أو نفاد الحصة المجانية:</strong> الحل = المقاطع تُصنع في الخلفية وتُخزّن للأبد، وزر «قرأها لي بالغ» يعمل دائماً بلا إنترنت.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>📏 كيف نعرف أن الخطة نجحت فعلاً؟ (مقاييس النجاح)</summary>
+      <div class="detail-body">
+        <ul style="padding-right:20px;line-height:1.9;">
+          <li><strong>الطفل:</strong> ارتفاع النقطة الفردية (بدون مساعدة) من الجولة 1 إلى الجولة 2 في كل مهارة مستهدفة، وبقاء <strong>9 من 10</strong> مهارات محفوظة بعد أسبوع.</li>
+          <li><strong>الولي:</strong> تحضير الجلسة في أقل من <strong>5 دقائق</strong>، تصحيح 19 سؤالاً في <strong>دقيقة واحدة</strong>، من رابط واتساب لأول سؤال في <strong>3 نقرات</strong>، و <strong>0 جلسات ضائعة</strong> عند الانقطاع.</li>
+          <li><strong>المطوّر والتوكنز:</strong> أقل من <code>8 KB</code> قراءة لبناء درس، <code>0</code> توكن يومياً، نجاح النموذج الرخيص في <strong>9 من 10</strong> عناصر من أول محاولة، وتعديل <strong>مجلد واحد</strong> لإضافة أي مكون.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+</main>
+
+<script>
+// Scroll progress
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('progressFill').style.width = Math.min(100, Math.max(0, pct)) + '%';
+});
+
+// 1. File types toggle
+const fileData = {
+  pack: [
+    { t: 'ما الذي بداخلها؟', d: 'ملف الدرس (المهارات + العناصر) + الصور المرخّصة + مقاطع الصوت (اختيارية). بيانات فقط، لا تحتوي أي كود.' },
+    { t: 'الخصوصية والمشاركة', d: 'عامة ومُصمّمة للمشاركة بين العائلات والمعلمين عبر رابط واتساب (للنص) أو ملف .slkpack أو مكتبة GitHub.' },
+    { t: 'الأمان والترخيص', d: 'ممنوع صور صفحات الكتاب المحمية، وممنوع بيانات الطفل. رخصة المحتوى المقترحة: CC-BY-SA-4.0.' }
+  ],
+  sync: [
+    { t: 'من التطبيق ← للمساعد', d: 'ملخص digest.md من صفحة واحدة + كامل سجل أحداث الطفل + 3 أنواع طلبات فقط (items / reteach / read) + صور الأوراق.' },
+    { t: 'من المساعد ← للتطبيق', d: 'ملاحظة قصيرة للولي note.md + نتائج تصحيح الصور + عناصر جديدة أو إعادة شرح للفجوات + تحديث اختياري للخطة.' },
+    { t: 'الخصوصية', d: 'ملف خاص بالطفل فقط (لا يُشارك مع المجتمع أبداً)، ويُستخدم أيضاً كنسخة احتياطية وللدمج بين هاتفي الأب والأم.' }
+  ]
+};
+function showFileType(kind) {
+  document.getElementById('pillPack').classList.toggle('active', kind === 'pack');
+  document.getElementById('pillSync').classList.toggle('active', kind === 'sync');
+  document.getElementById('fileDetailBox').innerHTML = fileData[kind].map(x =>
+    `<div><strong style="color:${kind==='pack'?'var(--teal)':'var(--purple)'};">${x.t}</strong><p style="font-size:0.88rem;color:var(--muted);margin-top:4px;">${x.d}</p></div>`
+  ).join('');
+}
+showFileType('pack');
+
+// 2. One lesson output simulator
+const outputs = {
+  paper: `<div class="paper-sheet">
+    <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);margin-bottom:8px;">
+      <span>التمرين 1 · المهارة S1 (صفحة A4 ثابتة)</span><span>3 نقاط</span>
+    </div>
+    <strong>أُصَنِّفُ الأحداثَ التاليةَ في الجدول:</strong>
+    <div style="background:#F1F5F9;padding:8px 10px;border-radius:8px;margin-top:8px;font-size:0.86rem;">
+      أوّل نوفمبر · عيد الفطر · يوم دخولي المدرسة · عيد الاستقلال · المولد النبوي · عيد ميلادي
+    </div>
+    <table class="paper-table">
+      <tr><th>شخصيّ</th><th>وطنيّ</th><th>دينيّ</th></tr>
+      <tr><td style="height:44px;"></td><td></td><td></td></tr>
+    </table>
+    <div class="tick-row">
+      <span>☐ قُرِئَ لَهُ السُّؤال</span>
+      <span>☐ أَجابَ شَفَهِيًّا</span>
+    </div>
+  </div>`,
+  app: `<div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="color:var(--teal);">🎮 لعبة التصنيف التفاعلية</strong>
+      <button style="border:1px solid var(--blue);background:var(--blue-soft);color:var(--blue);padding:4px 10px;border-radius:999px;font-family:inherit;font-weight:700;font-size:0.8rem;">🔊 استمع للسؤال (يسجّل read_aloud)</button>
+    </div>
+    <div style="background:var(--amber-soft);border:1.5px dashed var(--amber);border-radius:12px;padding:12px;text-align:center;font-weight:700;margin-bottom:12px;">
+      اسحب البطاقة إلى السلة المناسبة: «أوّل نوفمبر»
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
+      <div style="border:2px solid var(--teal);background:var(--teal-soft);border-radius:12px;padding:12px 6px;font-weight:700;">شخصيّ</div>
+      <div style="border:2px solid var(--blue);background:var(--blue-soft);border-radius:12px;padding:12px 6px;font-weight:700;">وطنيّ ✓</div>
+      <div style="border:2px solid var(--purple);background:var(--purple-soft);border-radius:12px;padding:12px 6px;font-weight:700;">دينيّ</div>
+    </div>
+    <p style="font-size:0.82rem;color:var(--muted);margin-top:12px;">يحفظ المحاولة الأولى تلقائياً، ويدمج النتيجة مباشرة في سجل مهارة <code>S1</code>.</p>
+  </div>`,
+  summary: `<div style="border:2px solid var(--teal);border-radius:16px;padding:18px;background:linear-gradient(180deg,#F0FDFA,#FFFFFF);">
+    <span class="badge teal">بطاقة ملخص · المهارة S1</span>
+    <h3 style="margin:8px 0;">أنواع الأحداث الثلاثة</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;font-size:0.86rem;">
+      <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;"><strong>شخصيّ</strong><br><span style="color:var(--muted);">يخصّني وحدي (دخول المدرسة، ميلادي)</span></div>
+      <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;"><strong>وطنيّ</strong><br><span style="color:var(--muted);">يخصّ الوطن كله (1 نوفمبر، الاستقلال)</span></div>
+      <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;"><strong>دينيّ</strong><br><span style="color:var(--muted);">يخصّ المسلمين (عيد الفطر، المولد)</span></div>
+    </div>
+  </div>`,
+  video: `<div style="background:#0F172A;color:#fff;border-radius:16px;padding:20px;">
+    <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#94A3B8;margin-bottom:10px;">
+      <span>🎬 مشهد فيديو (slide.js · يعمل داخل الصفحة)</span><span>00:18 / 00:45</span>
+    </div>
+    <div style="text-align:center;padding:16px 8px;">
+      <div style="font-family:'BalooArabic',sans-serif;font-size:1.35rem;color:#5EEAD4;margin-bottom:8px;">كيف نفرّق بين الحدث الوطني والديني؟</div>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0;">
+        <span style="background:rgba(59,130,246,0.25);border:1px solid #60A5FA;padding:6px 12px;border-radius:10px;">وطنيّ = أوّل نوفمبر</span>
+        <span style="background:rgba(168,85,247,0.25);border:1px solid #C084FC;padding:6px 12px;border-radius:10px;">دينيّ = عيد الفطر</span>
+      </div>
+      <div style="font-size:0.84rem;color:#CBD5E1;margin-top:10px;">السرد يكتبه المساعد في ورقة المشاهد (Beat Sheet) فقط بعد موافقة الولي على الـ Storyboard.</div>
+    </div>
+  </div>`
+};
+function showOutput(key, btn) {
+  document.querySelectorAll('#one-lesson .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('outputPreview').innerHTML = outputs[key];
+}
+document.getElementById('outputPreview').innerHTML = outputs.paper;
+
+// 3. Scheduler stages
+const stages = [
+  '<strong>1. مهارة جديدة (NEW):</strong> تدخل المهارة من ملف الدرس. يضيف الجدول مهارة واحدة جديدة على الأكثر في جلسة الـ 10 دقائق حتى لا يُرهَق الطفل.',
+  '<strong>2. التشخيص (DIAGNOSE):</strong> يفحص الطفل كل مهارة مرة واحدة (في التطبيق أو على ورقة مطبوعة) مع تسجيل النقطة ومستوى المساعدة بشكل منفصل.',
+  '<strong>3. تحديد العائق (GAP):</strong> يكتشف النظام تلقائياً هل المشكلة استرجاع، أم قراءة وتعليمة، أم كتابة، أم فجوة في الفهم (المفهوم).',
+  '<strong>4. تدريب مخصّص (TRAIN):</strong> يختار التطبيق تلقائياً النشاط المناسب للعائق (مثل ملء فراغ ببنك كلمات يتلاشى، أو مدرب أفعال التعليمات، أو طلب إعادة شرح من المساعد).',
+  '<strong>5. اختبار جديد وحده (CHECK):</strong> لا تنتقل المهارة للأمام إلا بإجابة صحيحة على <strong>سؤال جديد وبلا مساعدة</strong>، وبتغيير صيغة السؤال حتى يتعلم الفكرة لا الشكل.',
+  '<strong>6. ترسيخ متباعد (SECURE → RETAINED):</strong> تُجدول المراجعات تلقائياً بعد <strong>1 ← 3 ← 7 ← 14 ← 30 يوماً</strong>، وتنضغط تلقائياً كلما اقترب موعد الامتحان.'
+];
+function showStage(idx, el) {
+  document.querySelectorAll('#flowTrack .flow-node').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('stageExplain').innerHTML = stages[idx];
+}
+document.getElementById('stageExplain').innerHTML = stages[0];
+
+// 4. Barrier explorer
+const barriers = [
+  { title: 'لا يوجد عائق (متقنة حالياً)', badge: 'green', train: 'مراجعات متباعدة فقط (1 ← 3 ← 7 ← 14 ← 30 يوماً) بصيغ مختلفة للتأكد من بقائها.', ai: 'لا حاجة للمساعد الذكي (0 توكن).' },
+  { title: 'عائق استرجاع (يتعرف عليها لكن لا يستحضرها وحده)', badge: 'amber', train: 'مكون ملء الفراغ (cloze) ببنك كلمات يتناقص تدريجياً + مكون النسخ (copy_text).', ai: 'يعمل داخل التطبيق بـ 0 توكن.' },
+  { title: 'عائق قراءة أو فهم التعليمة', badge: 'blue', train: 'مدرّب أفعال التعليمات (do_the_verb: أحيط، أربط، أرتب) + ورقة القراءة الجهرية (read_aloud).', ai: 'يعمل داخل التطبيق بـ 0 توكن.' },
+  { title: 'عائق كتابة (يعرف الجواب شفهياً ويعجز عن كتابته)', badge: 'purple', train: 'التدرج الكتابي (copy_text: تتبّع ← نسخ ← تلميحات ← وحده) + تركيب المقاطع ثم الكتابة.', ai: 'يعمل داخل التطبيق والورقة بـ 0 توكن.' },
+  { title: 'فجوة مفاهيمية (لم يفهم الفكرة أصلاً)', badge: 'red', train: 'يرفع التطبيق طلب reteach للمساعد ليكتب شرحاً مبسّطاً جديداً وأمثلة طازجة — وخلال انتظار الرد لا يتوقف الطفل بل يتدرب ببطاقة الملخص وبصيغة أسهل.', ai: 'هنا فقط يُستدعى المساعد الذكي!' }
+];
+function showBarrier(idx, btn) {
+  document.querySelectorAll('.barrier-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const b = barriers[idx];
+  document.getElementById('barrierResult').innerHTML = `
+    <span class="badge ${b.badge}" style="align-self:flex-start;margin-bottom:8px;">التشخيص التلقائي</span>
+    <h4 style="font-size:1.08rem;margin-bottom:8px;">${b.title}</h4>
+    <p style="font-size:0.92rem;margin-bottom:10px;"><strong>🎯 التدريب الذي يختاره الكود:</strong> ${b.train}</p>
+    <p style="font-size:0.88rem;color:var(--muted);"><strong>🧠 دور المساعد الذكي:</strong> ${b.ai}</p>
+  `;
+}
+document.getElementById('barrierResult').innerHTML = '';
+showBarrier(0, document.querySelector('.barrier-btn'));
+
+// 5. Interactive Phone Mockup
+const phoneScreens = {
+  home: `
+    <div style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">الليلة · التاريخ (الامتحان بعد 9 أيام)</div>
+    <button class="cta-big" onclick="alert('تبدأ جلسة من 10 دقائق محفوظة بعد كل سؤال!')">▶ ابدأ (10 دقائق)</button>
+    <div class="mini-card" style="border-right:4px solid var(--amber);">
+      <strong>📄 ورقة تنتظر التصحيح</strong>
+      <div style="color:var(--muted);font-size:0.8rem;margin-top:3px;">انقر الأخطاء فقط في دقيقة، أو التقط صورة للمساعد</div>
+    </div>
+    <div class="mini-card" style="border-right:4px solid var(--blue);">
+      <strong>✨ مساعدك جاهز للمساعدة في نقطتين</strong>
+      <div style="color:var(--muted);font-size:0.8rem;margin-top:3px;">إعادة شرح S1 + 5 أسئلة جديدة لـ S3</div>
+      <div style="margin-top:6px;display:flex;gap:6px;">
+        <span class="badge blue">أرسل لمساعدي</span>
+        <span class="badge teal">لصق الرد</span>
+      </div>
+    </div>
+    <div class="mini-card" style="border-right:4px solid var(--green);">
+      <strong>💾 نسخة احتياطية</strong>
+      <div style="color:var(--muted);font-size:0.8rem;margin-top:3px;">تظهر تلقائياً كل 14 يوماً لحفظ تاريخ الطفل</div>
+    </div>
+  `,
+  lessons: `
+    <div style="font-weight:700;margin-bottom:8px;">الدروس المُثبّتة</div>
+    <div class="mini-card">
+      <div style="display:flex;justify-content:space-between;"><strong>التاريخ: الحدث والمكان</strong><span class="badge teal">مُثبّت</span></div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">4 مهارات · 32 عنصراً · مشاركة كرابط 🔗</div>
+    </div>
+    <div class="mini-card">
+      <div style="display:flex;justify-content:space-between;"><strong>العلوم: التغذية والنبات</strong><span class="badge blue">من المجتمع</span></div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">حزمة مجانية جاهزة بلا ذكاء اصطناعي</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;">
+      <div class="mini-card" style="text-align:center;font-weight:700;color:var(--teal);margin:0;">📂 فتح ملف</div>
+      <div class="mini-card" style="text-align:center;font-weight:700;color:var(--blue);margin:0;">🔗 مشاركة رابط</div>
+    </div>
+  `,
+  progress: `
+    <div style="font-weight:700;margin-bottom:8px;">حالة المهارات (بما شوهد فعلاً)</div>
+    <div class="mini-card">
+      <div style="display:flex;justify-content:space-between;"><strong>S2 · المكان والاتجاهات</strong><span>🟢 وحده</span></div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:3px;">أجاب وحده مرتين · الفحص القادم بعد 7 أيام</div>
+    </div>
+    <div class="mini-card">
+      <div style="display:flex;justify-content:space-between;"><strong>S3 · الزمان (الماضي/الحاضر)</strong><span>🟡 بمساعدة</span></div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:3px;">نجح بعد القراءة · تدريب قراءة وتعليمات الليلة</div>
+    </div>
+    <div class="mini-card">
+      <div style="display:flex;justify-content:space-between;"><strong>S1 · وطنيّ أم دينيّ؟</strong><span>🔴 لم يتقنها بعد</span></div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:3px;">بانتظار شرح جديد من المساعد (التدريب مستمر)</div>
+    </div>
+  `
+};
+function renderPhone(tab, btn) {
+  document.querySelectorAll('.phone-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('phoneBody').innerHTML = phoneScreens[tab];
+}
+document.getElementById('phoneBody').innerHTML = phoneScreens.home;
+
+// 6. Interactive Fast Marking demo
+const markSample = [
+  { id: '1أ', q: 'صنّف: عيد ميلادي', key: 'شخصيّ', state: 'pending' },
+  { id: '2ب', q: 'صنّف: أوّل نوفمبر', key: 'وطنيّ', state: 'pending' },
+  { id: '3أ', q: 'أكمل: الزمان يمتد من ... إلى ...', key: 'الماضي ← الحاضر', state: 'pending' },
+  { id: '4أ', q: 'أحِطِ الحدثَ الدينيَّ', key: 'عيد الفطر', state: 'pending' },
+  { id: '5ب', q: 'رتّب: 1945 · 1954 · 1962', key: '1945 ← 1954 ← 1962', state: 'pending' }
+];
+function drawFastMark() {
+  const el = document.getElementById('fastMarkList');
+  el.innerHTML = markSample.map((m, i) => {
+    const label = m.state === 'wrong' ? '✗ خطأ' : m.state === 'half' ? '½ نصف' : m.state === 'right' ? '✓ صحيح' : 'انقر لو أخطأ';
+    const cls = m.state === 'pending' ? '' : m.state;
+    return `<div class="mark-item ${cls}" onclick="cycleMark(${i})">
+      <div><strong>${m.id}:</strong> ${m.q} <span style="color:var(--muted);font-size:0.84rem;">(الإجابة: ${m.key})</span></div>
+      <span class="badge ${m.state==='wrong'?'red':m.state==='half'?'amber':m.state==='right'?'green':'blue'}">${label}</span>
+    </div>`;
+  }).join('');
+}
+function cycleMark(i) {
+  const cur = markSample[i].state;
+  markSample[i].state = cur === 'pending' || cur === 'right' ? 'wrong' : cur === 'wrong' ? 'half' : 'pending';
+  document.getElementById('fastMarkSummary').textContent = '';
+  drawFastMark();
+}
+function finishFastMark() {
+  let w = 0, h = 0, r = 0;
+  markSample.forEach(m => {
+    if (m.state === 'pending') m.state = 'right';
+    if (m.state === 'wrong') w++; else if (m.state === 'half') h++; else r++;
+  });
+  drawFastMark();
+  document.getElementById('fastMarkSummary').textContent = `تم الحفظ في ثوانٍ: ${r} صحيح · ${h} نصف · ${w} خطأ`;
+}
+function resetFastMark() {
+  markSample.forEach(m => m.state = 'pending');
+  document.getElementById('fastMarkSummary').textContent = '';
+  drawFastMark();
+}
+drawFastMark();
+
+// 7. Component Backlog Filter
+const comps = {
+  unify: [
+    { name: 'classify', ar: 'التصنيف', d: 'مجموعات وعناصر ← جدول على الورقة، سحب وإفلات في التطبيق.' },
+    { name: 'sequence', ar: 'الترتيب والخط الزمني', d: 'خطوات مرتبة ← مربعات ترقيم أو خط زمني (من اليمين لليسار).' },
+    { name: 'match', ar: 'الربط بسهم', d: 'أزواج ← عمودان للربط على الورقة، ونقر للربط في التطبيق.' },
+    { name: 'truefalse', ar: 'صحيح أم خطأ', d: 'جمل + تصحيح الخطأ ← قائمة صح/خطأ وسرعة بديهة.' },
+    { name: 'choice', ar: 'الاختيار من متعدد', d: 'سؤال وخيارات ← إحاطة على الورقة واختبار في التطبيق.' },
+    { name: 'cloze', ar: 'ملء الفراغ', d: 'جملة فيها {إجابات} ← نقاط فارغة، ومقاطع ثم كتابة.' },
+    { name: 'passage', ar: 'السند والنص', d: 'نص مع أسئلة تابعة له ← صندوق نص + أسئلة فهم.' },
+    { name: 'fact', ar: 'بطاقة المفهوم', d: 'مصطلح + معنى + مثال + فخ ← بطاقة ملخص وبطاقة قلب.' }
+  ],
+  new: [
+    { name: 'cloze (fading)', ar: 'فراغ ببنك متلاشٍ', d: 'بنك الكلمات يتناقص مع المحاولات لعلاج أكبر عائق: الاسترجاع.' },
+    { name: 'do_the_verb', ar: 'مدرّب أفعال التعليمات', d: 'يطبّق الطفل الفعل نفسه (أُحيطُ، أَربطُ، أُرتّبُ) بلا كتابة إضافية.' },
+    { name: 'label_image', ar: 'تسمية الصورة', d: 'صورة + مواضع التسميات — أساسي لامتحانات العلوم والجغرافيا.' },
+    { name: 'copy_text', ar: 'كراس الكتابة والحفظ', d: 'تتبّع ← نسخ ← تلميحات ← كتابة وحده (للسور والقصائد والتعاريف).' },
+    { name: 'read_aloud', ar: 'ورقة القراءة الجهرية', d: 'نص قصير مع مؤقت وعدد الكلمات في الدقيقة لطلاقة القراءة.' },
+    { name: 'word_order', ar: 'ترتيب الجملة', d: 'كلمات مبعثرة لبناء جملة صحيحة (للعربية والفرنسية والإنجليزية).' },
+    { name: 'transform', ar: 'التحويل الصرفي', d: 'أزواج تحويل (مذكر ← مؤنث، مفرد ← جمع، تصريف الأفعال).' },
+    { name: 'compare', ar: 'جدول المقارنة', d: 'شيئان وصفاتهما (الماضي/الحاضر، مجموعات الحيوانات).' },
+    { name: 'chain', ar: 'سلسلة السبب والنتيجة', d: 'خطوات متسلسلة للعمليات العلمية والسلاسل الغذائية.' }
+  ],
+  gen: [
+    { name: 'column_arithmetic', ar: 'العمليات العمودية', d: 'يكتب النموذج: جمع، 3 أرقام، بالاحتفاظ، 8 تمارين ← الكود يولّدها بلا أي خطأ!' },
+    { name: 'place_value', ar: 'جدول المراتب', d: 'وحدات ← عشرات ← مئات مع التمثيل البصري بالكتل.' },
+    { name: 'number_line', ar: 'المستقيم العددي', d: 'تعيين الأعداد ومقارنتها على مدى وخطوة محددة.' },
+    { name: 'times_table', ar: 'جداول الضرب', d: 'سباقات وشبكات متجددة للتمكن من الحفظ السريع.' },
+    { name: 'clock', ar: 'قراءة الساعة', d: 'ساعات بعقارب ورقمية متدرجة الصعوبة.' },
+    { name: 'money', ar: 'حساب النقود', d: 'عدّ القطع والأوراق النقدية وإرجاع الصرف.' },
+    { name: 'measure', ar: 'القياسات والتحويل', d: 'الأطوال والكتل والسعات وتحويلاتها.' }
+  ]
+};
+function filterComp(group, btn) {
+  document.querySelectorAll('#components .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const tagColor = group === 'unify' ? 'teal' : group === 'new' ? 'amber' : 'purple';
+  document.getElementById('compGrid').innerHTML = comps[group].map(c => `
+    <div class="card" style="padding:16px 18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <strong>${c.ar}</strong>
+        <code class="badge ${tagColor}">${c.name}</code>
+      </div>
+      <p style="font-size:0.87rem;color:var(--muted);">${c.d}</p>
+    </div>
+  `).join('');
+}
+filterComp('unify', document.querySelector('#components .tab-btn'));
+</script>
+</body>
+</html>

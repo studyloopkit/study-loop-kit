@@ -1,0 +1,110 @@
+{
+ "name": "31-skill-summary",
+ "about": "a skill may carry a short \"summary\" (1-3 sentences, at most 400 letters) shown first on the lesson summary page; a summary that is not text or too long is an envelope error that never blocks the items",
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "dz/3ap/history/t1-d9",
+  "version": "1.0.0",
+  "title": "التاريخ — الحدث والمكان والزمان",
+  "lang": "ar",
+  "dir": "rtl",
+  "digits": "western",
+  "curriculum": "dz-primary",
+  "grade": "3ap",
+  "subject": "history",
+  "unit": "t1-d1",
+  "license": "CC-BY-SA-4.0",
+  "authors": [
+   "Study Loop Kit"
+  ],
+  "reviewed_by_teacher": false,
+  "extends": null,
+  "skills": [
+   {
+    "id": "S1",
+    "name": "أنواع الأحداث",
+    "pages": "8-9",
+    "traps": [
+     "الخلط بين الشخصيّ والعائليّ"
+    ],
+    "summary": "الحَدَثُ شَيْءٌ وَقَعَ في حَياتي. أَنْواعُهُ أَرْبَعَة: شَخْصِيّ، عائِلِيّ، وَطَنِيّ، دينِيّ."
+   },
+   {
+    "id": "S2",
+    "name": "أحداث وطنية",
+    "pages": "10",
+    "summary": 12
+   },
+   {
+    "id": "S3",
+    "name": "الزمان",
+    "pages": "11-12",
+    "teacher_wording": "أُرَتِّبُ الأحداث من الماضي إلى الحاضر",
+    "summary": "ااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااااا"
+   }
+  ],
+  "items": [
+   {
+    "id": "a1",
+    "skill": "S1",
+    "type": "classify",
+    "prompt": "أُصَنِّفُ الأحداث",
+    "groups": {
+     "شخصيّ": [
+      "يوم دخولي المدرسة",
+      "عيد ميلادي"
+     ],
+     "وطنيّ": [
+      "أوّل نوفمبر",
+      "5 جويلية"
+     ]
+    }
+   },
+   {
+    "id": "a2",
+    "skill": "S2",
+    "type": "choice",
+    "question": "متى اندلعت الثورة التحريرية؟",
+    "options": [
+     "1954",
+     "1962",
+     "1830"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "a3",
+    "skill": "S3",
+    "type": "cloze",
+    "text": "الزمان: من {الماضي} إلى {الحاضر}"
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "a1",
+   "a2",
+   "a3"
+  ],
+  "rejected": [],
+  "rejected_errors": [],
+  "repairs": [],
+  "errors": [
+   [
+    "type",
+    "skills[1].summary"
+   ],
+   [
+    "maxLength",
+    "skills[2].summary"
+   ]
+  ],
+  "warnings": [],
+  "fix_request_contains": [
+   "skills[1].summary",
+   "skills[2].summary"
+  ]
+ }
+}

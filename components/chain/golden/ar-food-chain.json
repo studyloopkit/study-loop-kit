@@ -1,0 +1,23 @@
+{
+ "about": "Arabic food chain with an arrow word and one wrong card: the first box is given, the child places 3 cards (3 links)",
+ "seed": "f00d",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "h1",
+  "skill": "S2",
+  "type": "chain",
+  "prompt": "أُكَوِّنُ سِلْسِلَةً غِذائِيَّة.",
+  "steps": [
+   "العُشْب",
+   "الجَرادَة",
+   "العُصْفور",
+   "الصَّقْر"
+  ],
+  "arrow": "يُؤْكَلُ مِنْ",
+  "extra": [
+   "السَّمَكَة"
+  ]
+ }
+}

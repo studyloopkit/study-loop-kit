@@ -1,0 +1,20 @@
+{
+ "about": "Arabic with a bank of extra wrong words and show 2: two of the four blanks are hidden and become tiles, the other two print filled in; a bank word equal to an answer is dropped",
+ "seed": "q2w3",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "a4",
+  "skill": "S2",
+  "type": "cloze",
+  "prompt": "أُكْمِلُ بِالكَلِمَةِ المُناسِبَة.",
+  "text": "اِنْدَلَعَتِ الثَّوْرَةُ في {أَوَّلِ نوفَمْبَر} سَنَةَ {1954}، وَاسْتَقَلَّتِ {الجَزائِرُ} سَنَةَ {1962}.",
+  "bank": [
+   "1830",
+   "تونُس",
+   "1954"
+  ],
+  "show": 2
+ }
+}

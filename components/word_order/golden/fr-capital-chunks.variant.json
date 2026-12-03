@@ -1,0 +1,41 @@
+{
+ "id": "w2#b7c8",
+ "skill": "S1",
+ "type": "word_order",
+ "show": 2,
+ "sentences": [
+  "Hier, / je suis allé / à la plage. | Je suis allé / à la plage / hier.",
+  "Le petit chat / dort / sur le lit.",
+  "Où vas-tu ce matin ?"
+ ],
+ "hide_capital": true,
+ "lines": [
+  {
+   "sentence": "Où vas-tu ce matin ?",
+   "also": [],
+   "tiles": [
+    "ce",
+    "matin",
+    "où",
+    "vas-tu"
+   ],
+   "end": "?",
+   "dir": "ltr",
+   "cap": true
+  },
+  {
+   "sentence": "Le petit chat dort sur le lit.",
+   "also": [],
+   "tiles": [
+    "sur le lit",
+    "le petit chat",
+    "dort"
+   ],
+   "end": ".",
+   "dir": "ltr",
+   "cap": true
+  }
+ ],
+ "drawn": true,
+ "item": "w2"
+}

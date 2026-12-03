@@ -1,0 +1,29 @@
+{
+ "about": "English, an SVG picture: refused by the app (packs never take SVG); the sheet still prints and the key says it needs fixing",
+ "refused": true,
+ "seed": "s7g0",
+ "lang": "en",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "g3",
+  "skill": "S1",
+  "type": "label_image",
+  "image": "assets/heart.svg",
+  "alt": "the heart",
+  "labels": {
+   "left atrium": [
+    62,
+    30
+   ],
+   "right atrium": [
+    38,
+    30
+   ],
+   "left ventricle": [
+    60,
+    70
+   ]
+  }
+ }
+}

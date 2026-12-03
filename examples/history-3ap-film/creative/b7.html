@@ -1,0 +1,82 @@
+<!-- b7 · الزَّمَنُ وَالزَّمان: a clock turns once (one hour: a short, fixed time), then a dial of years winds from the
+     oldest date of the lesson to today while a ribbon of years fills from right (oldest) to left. Still from t = 0.92. -->
+<style>
+  svg { position: absolute; inset: 0; width: 1280px; height: 720px; }
+</style>
+<script>
+function scene(t, el, api) {
+  var P = api.palette, ar = api.lang === "ar", n = api.num;
+  var W = ar ? {
+    t1: "الزَّمَن", s1: "وَقْتٌ قَصير: ساعَةٌ أَوْ يَوْم", h1: "ساعَةٌ واحِدَة",
+    t2: "الزَّمان", s2: "مُدَّةٌ طَويلَة: مِنَ الماضي إِلى الحاضِر", old: "الأَقْدَم", now: "اليَوْم"
+  } : {
+    t1: "le temps court", s1: "une heure ou un jour", h1: "une heure",
+    t2: "la longue durée", s2: "du passé jusqu’à aujourd’hui", old: "le plus ancien", now: "aujourd’hui"
+  };
+  var YEARS = [1945, 1954, 1956, 1962, 2025], Y0 = 1945, Y1 = 2025;
+  // the two panels: in Arabic the short time is on the right (read first), the long one on the left
+  var cx1 = ar ? 960 : 320, cx2 = ar ? 320 : 960, cy = 300;
+  var a = api.easeInOut(api.phase(t, 0.08, 0.42));          // the clock: one turn of the minute hand
+  var b = api.easeInOut(api.phase(t, 0.48, 0.88));          // the dial of years: from 1945 to 2025
+  var in1 = api.phase(t, 0, 0.1), in2 = api.phase(t, 0.4, 0.5), cap = api.phase(t, 0.84, 0.92);
+  function op(p) { return p >= 1 ? "1" : api.ease(p).toFixed(3); }
+  function hand(x, y, ang, len, w, color) {
+    var r = (ang - 90) * Math.PI / 180;
+    return '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len * Math.cos(r)).toFixed(1) + '" y2="' + (y + len * Math.sin(r)).toFixed(1) +
+      '" stroke="' + color + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+  }
+  function wedge(x, y, r, a0, a1, color) {
+    if (a1 - a0 < 0.5) return "";
+    var p0 = (a0 - 90) * Math.PI / 180, p1 = (a1 - 90) * Math.PI / 180, big = a1 - a0 > 180 ? 1 : 0;
+    return '<path d="M' + x + ' ' + y + ' L' + (x + r * Math.cos(p0)).toFixed(1) + ' ' + (y + r * Math.sin(p0)).toFixed(1) +
+      ' A' + r + ' ' + r + ' 0 ' + big + ' 1 ' + (x + r * Math.cos(p1)).toFixed(1) + ' ' + (y + r * Math.sin(p1)).toFixed(1) + ' Z" fill="' + color + '"/>';
+  }
+  function face(x, y, r) {
+    var s = '<circle cx="' + x + '" cy="' + (y + 8) + '" r="' + (r + 10) + '" fill="#000" opacity="0.12"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 10) + '" fill="' + P.ink + '"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + P.card + '"/>';
+    for (var i = 0; i < 12; i++) {
+      var g = i * 30 * Math.PI / 180, r0 = i % 3 ? r - 14 : r - 24;
+      s += '<line x1="' + (x + r0 * Math.sin(g)).toFixed(1) + '" y1="' + (y - r0 * Math.cos(g)).toFixed(1) + '" x2="' + (x + (r - 4) * Math.sin(g)).toFixed(1) +
+        '" y2="' + (y - (r - 4) * Math.cos(g)).toFixed(1) + '" stroke="' + P.ink + '" stroke-width="' + (i % 3 ? 3 : 6) + '"/>';
+    }
+    return s;
+  }
+  // panel 1: the clock (12:00 -> 1:00), the hour it took filled in
+  var p1 = '<g opacity="' + op(in1) + '">' + face(cx1, cy, 150) +
+    wedge(cx1, cy, 132, 0, 30 * a, "rgba(140,59,42,0.22)") +
+    hand(cx1, cy, 30 * a, 80, 12, P.ink) + hand(cx1, cy, 360 * a, 120, 7, P.accent) +
+    '<circle cx="' + cx1 + '" cy="' + cy + '" r="11" fill="' + P.accent + '"/>' +
+    '<text x="' + cx1 + '" y="120" text-anchor="middle" font-size="54" font-weight="800" fill="' + P.accent + '">' + api.esc(W.t1) + '</text>' +
+    '<text x="' + cx1 + '" y="530" text-anchor="middle" font-size="32" fill="' + P.ink + '">' + api.esc(W.s1) + '</text>' +
+    '<text x="' + cx1 + '" y="574" text-anchor="middle" font-size="28" font-weight="700" fill="' + P.muted + '" opacity="' + op(api.phase(t, 0.36, 0.46)) + '">' + api.esc(W.h1) + '</text></g>';
+  // panel 2: the dial of years winds four turns; the year in its middle counts up
+  var year = Math.round(Y0 + (Y1 - Y0) * b);
+  var p2 = '<g opacity="' + op(in2) + '">' + face(cx2, cy, 150) +
+    hand(cx2, cy, 4 * 360 * b, 120, 7, P.accent) +
+    '<rect x="' + (cx2 - 78) + '" y="' + (cy + 34) + '" width="156" height="56" rx="12" fill="' + P.ink + '"/>' +
+    '<text x="' + cx2 + '" y="' + (cy + 75) + '" text-anchor="middle" font-size="38" font-weight="700" fill="#fff" direction="ltr">' + n(year) + '</text>' +
+    '<circle cx="' + cx2 + '" cy="' + cy + '" r="11" fill="' + P.accent + '"/>' +
+    '<text x="' + cx2 + '" y="120" text-anchor="middle" font-size="54" font-weight="800" fill="' + P.accent + '">' + api.esc(W.t2) + '</text>';
+  // the ribbon of years: oldest on the right in Arabic (on the left in French), filled up to the year shown
+  var x0 = cx2 + (ar ? 250 : -250), x1 = cx2 + (ar ? -250 : 250), ry = 500;
+  function xOf(y) { return x0 + (x1 - x0) * (y - Y0) / (Y1 - Y0); }
+  var xNow = xOf(Y0 + (Y1 - Y0) * b);
+  p2 += '<line x1="' + x0 + '" y1="' + ry + '" x2="' + x1 + '" y2="' + ry + '" stroke="#d6cbb8" stroke-width="12" stroke-linecap="round"/>' +
+    '<line x1="' + x0 + '" y1="' + ry + '" x2="' + xNow.toFixed(1) + '" y2="' + ry + '" stroke="' + P.accent + '" stroke-width="12" stroke-linecap="round"/>';
+  YEARS.forEach(function (y, i) {
+    // 1954 and 1956 are close: 1954 below, 1956 a dot only, the others above
+    var x = xOf(y), lit = Y0 + (Y1 - Y0) * b >= y - 0.01, up = y !== 1954;
+    p2 += '<circle cx="' + x.toFixed(1) + '" cy="' + ry + '" r="' + (lit ? 11 : 8) + '" fill="' + (lit ? P.accent : P.card) + '" stroke="' + P.accent + '" stroke-width="4"/>';
+    if (y !== 1956 && (i === 0 || i === YEARS.length - 1 || lit)) {
+      p2 += '<text x="' + x.toFixed(1) + '" y="' + (up ? ry - 24 : ry + 44) + '" text-anchor="middle" font-size="24" font-weight="700" fill="' + P.ink + '" direction="ltr">' + n(y) + '</text>';
+    }
+  });
+  p2 += '<text x="' + x0 + '" y="' + (ry + 78) + '" text-anchor="middle" font-size="24" fill="' + P.muted + '">' + api.esc(W.old) + '</text>' +
+    '<text x="' + x1 + '" y="' + (ry + 78) + '" text-anchor="middle" font-size="24" fill="' + P.muted + '">' + api.esc(W.now) + '</text></g>';
+  var p3 = cap > 0 ? '<text x="640" y="650" text-anchor="middle" font-size="32" font-weight="700" fill="' + P.ink + '" opacity="' + op(cap) + '">' + api.esc(W.s2) + '</text>' : "";
+  return '<svg viewBox="0 0 1280 720">' +
+    '<line x1="640" y1="90" x2="640" y2="590" stroke="#cfc3ae" stroke-width="3" stroke-dasharray="4 12"/>' +
+    p1 + p2 + p3 + '</svg>';
+}
+</script>

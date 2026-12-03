@@ -1,0 +1,51 @@
+{
+ "id": "k6#cmp1",
+ "skill": "S1",
+ "type": "column_arithmetic",
+ "op": "sub",
+ "digits": 3,
+ "borrow": true,
+ "method": "compensation",
+ "n": 2,
+ "carry": "any",
+ "remainder": false,
+ "qs": [
+  {
+   "op": "sub",
+   "a": 375,
+   "b": 85,
+   "r": 290,
+   "carries": [
+    0,
+    1,
+    0
+   ],
+   "width": 3,
+   "method": "compensation",
+   "comp": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "op": "sub",
+   "a": 681,
+   "b": 67,
+   "r": 614,
+   "carries": [
+    1,
+    0,
+    0
+   ],
+   "width": 3,
+   "method": "compensation",
+   "comp": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "item": "k6"
+}

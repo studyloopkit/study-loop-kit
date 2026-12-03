@@ -1,0 +1,61 @@
+{
+  "about": "Local days come only from opts.tzOffsetMinutes (pure code never reads the clock or the zone). Notation: see first.json.",
+  "cases": [
+    {
+      "name": "the session day is the local date: 23:30 UTC is already tomorrow in Algeria",
+      "why": "now 12-10 23:30Z, +60 -> 12-11 00:30 local.",
+      "lessons": ["u1"], "events": [], "now": "2026-12-10T23:30:00Z", "opts": {"tzOffsetMinutes": 60},
+      "expect": {"day": "2026-12-11", "reasons": ["first_check"]}
+    },
+    {
+      "name": "the same moment is still today in New York",
+      "why": "now 12-10 23:30Z, -300 -> 12-10 18:30 local.",
+      "lessons": ["u1"], "events": [], "now": "2026-12-10T23:30:00Z", "opts": {"tzOffsetMinutes": -300},
+      "expect": {"day": "2026-12-10", "reasons": ["first_check"]}
+    },
+    {
+      "name": "no offset given: UTC days",
+      "why": "Default offset 0.",
+      "lessons": ["u1"], "events": [], "now": "2026-12-10T23:30:00Z", "opts": {},
+      "expect": {"day": "2026-12-10"}
+    },
+    {
+      "name": "a break counted in UTC days: 2 days, no welcome back",
+      "why": "Last answer 12-08 00:30Z, now 12-10 23:30Z: UTC days 12-08 -> 12-10 = 2. S1 secure, due 12-09: check a2; new b3.",
+      "lessons": ["u1"], "now": "2026-12-10T23:30:00Z", "opts": {"tzOffsetMinutes": 0},
+      "events": [["2026-12-08T00:30:00Z", "S1", "a3", "cloze", 1, "none"]],
+      "expect": {"items": ["u1 a2 check due", "u1 b3 new new"], "reasons": ["due", "new_skill"]}
+    },
+    {
+      "name": "the same moments in local days at +60: 3 days, welcome back",
+      "why": "Local 12-08 01:30 -> 12-11 00:30 = 3 days.",
+      "lessons": ["u1"], "now": "2026-12-10T23:30:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-08T00:30:00Z", "S1", "a3", "cloze", 1, "none"]],
+      "expect": {"items": ["u1 a2 check due", "u1 b3 new new"], "reasons": ["back_after_break", "due", "new_skill"]}
+    },
+    {
+      "name": "B4: days when nothing could be practised are not a break",
+      "why": "Review finding. S1-S4 all secure (one cloze each on 12-01 00:30Z, local 12-01): next checks 12-02 00:00Z. Answered on 12-02 (a2 b2 c1 d1 checks: next 12-05 00:00Z). Now 12-06 17:00Z (+60, local 12-06): last answer local 12-02; nothing could be practised on 12-03 and 12-04; the first day with something to do was 12-05, one day missed: due checks, no welcome back.",
+      "lessons": [{"id": "x/1/h/sec", "skills": [{"id": "S1"}, {"id": "S2"}], "items": [{"id": "a1", "skill": "S1", "type": "cloze"}, {"id": "a2", "skill": "S1", "type": "choice"}, {"id": "b1", "skill": "S2", "type": "cloze"}, {"id": "b2", "skill": "S2", "type": "choice"}]}],
+      "now": "2026-12-06T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-01T00:30:00Z", "S1", "a1", "cloze", 1, "none"], ["2026-12-01T00:31:00Z", "S2", "b1", "cloze", 1, "none"],
+        ["2026-12-02T17:00:00Z", "S1", "a2", "choice", 1, "none"], ["2026-12-02T17:01:00Z", "S2", "b2", "choice", 1, "none"]],
+      "expect": {"reasons": ["due"]}
+    },
+    {
+      "name": "B4: the same lesson a week later is a break (the checks were due from 12-05)",
+      "why": "Same events, now 12-09 17:00Z: checks due since 12-05, local days 12-05..12-08 missed: welcome back.",
+      "lessons": [{"id": "x/1/h/sec", "skills": [{"id": "S1"}, {"id": "S2"}], "items": [{"id": "a1", "skill": "S1", "type": "cloze"}, {"id": "a2", "skill": "S1", "type": "choice"}, {"id": "b1", "skill": "S2", "type": "cloze"}, {"id": "b2", "skill": "S2", "type": "choice"}]}],
+      "now": "2026-12-09T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-01T00:30:00Z", "S1", "a1", "cloze", 1, "none"], ["2026-12-01T00:31:00Z", "S2", "b1", "cloze", 1, "none"],
+        ["2026-12-02T17:00:00Z", "S1", "a2", "choice", 1, "none"], ["2026-12-02T17:01:00Z", "S2", "b2", "choice", 1, "none"]],
+      "expect": {"reasons": ["back_after_break", "due"]}
+    },
+    {
+      "name": "an unreadable now gives an empty result, never the device clock",
+      "why": "'yesterday' is not a time.",
+      "lessons": ["u1"], "events": [], "now": "yesterday", "opts": {},
+      "expect": {"items": [], "reasons": ["bad_time"], "minutes": 0, "ask": [], "next_check": null, "day": null}
+    }
+  ]
+}

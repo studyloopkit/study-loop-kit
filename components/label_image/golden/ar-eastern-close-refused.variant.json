@@ -1,0 +1,53 @@
+{
+ "id": "g4#e4st",
+ "skill": "S1",
+ "type": "label_image",
+ "image": "assets/plant.jpg",
+ "labels": {
+  "الزَّهْرَة": [
+   50,
+   14
+  ],
+  "البَتَلَة": [
+   52,
+   16
+  ],
+  "الجُذور": [
+   50,
+   91
+  ]
+ },
+ "show": 6,
+ "bank": true,
+ "spots": [
+  {
+   "n": 1,
+   "text": "الزَّهْرَة",
+   "x": 50,
+   "y": 14,
+   "ask": true
+  },
+  {
+   "n": 2,
+   "text": "البَتَلَة",
+   "x": 52,
+   "y": 16,
+   "ask": true
+  },
+  {
+   "n": 3,
+   "text": "الجُذور",
+   "x": 50,
+   "y": 91,
+   "ask": true
+  }
+ ],
+ "tiles": [
+  "الجُذور",
+  "الزَّهْرَة",
+  "البَتَلَة"
+ ],
+ "drawn": true,
+ "problem": "the labels \"الزَّهْرَة\" and \"البَتَلَة\" are at nearly the same spot: keep spots at least 8 apart",
+ "item": "g4"
+}

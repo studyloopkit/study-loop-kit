@@ -1,0 +1,40 @@
+/* times_table — bundled into app/components.js as a string; the shells add it once. Facts and grids run left to right. */
+
+.c-times_table .tt-q { margin: 0 0 .3em; font-weight: 700; }
+.c-times_table .tt-problem { color: var(--bad-ink, #a3370a); font-size: .86em; }
+
+/* ---- paper */
+.tt-facts { display: grid; grid-template-columns: repeat(2, max-content); gap: 3mm 16mm; font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.tt-blank { display: inline-block; min-width: 13mm; border-bottom: .3mm dotted #3d362c; text-align: center; font-weight: 700; }
+.tt-grid { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.c-times_table:not(.tt-play) .tt-grid th, .c-times_table:not(.tt-play) .tt-grid td { border: .3mm solid #3d362c; width: 10mm; height: 7mm; text-align: center; }
+.c-times_table:not(.tt-play) .tt-grid th { background: #f1ece2; }
+.tt-key .tt-hole { font-weight: 700; background: #eef6f3; }
+
+/* ---- play */
+.tt-play { display: flex; flex-direction: column; gap: 12px; }
+.tt-play .tt-q { font-size: 1.15em; }
+.tt-play .tt-how { margin: 0; font-size: .86em; color: var(--muted, #6b6257); }
+.tt-clock { margin: 0; font-weight: 700; color: var(--muted, #6b6257); text-align: center; }
+.tt-zone { display: flex; justify-content: center; }
+.tt-play .tt-facts { display: flex; flex-direction: column; gap: 8px; font-size: 1.3em; }
+.tt-play .tt-fact { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.tt-n { font-weight: 700; min-width: 1.4em; text-align: center; }
+.tt-op { color: var(--muted, #6b6257); }
+.tt-in { font: inherit; font-weight: 700; width: 3.2em; min-height: 46px; padding: 2px 4px; text-align: center; border-radius: 12px;
+  border: 2px solid var(--line, #ddd3c3); background: var(--card, #fff); color: var(--ink, #2b2620); }
+.tt-in:focus { outline: 3px solid var(--accent, #0b6e60); outline-offset: 1px; }
+.tt-in.tt-ok { border-color: var(--ok, #17703c); background: var(--ok-soft, #e3f4e8); }
+.tt-in.tt-bad { border-color: var(--bad, #c2410c); background: var(--bad-soft, #fdeadf); }
+.tt-fix { font-weight: 700; color: var(--ok, #17703c); font-size: .8em; }
+.tt-fix::before { content: "→ "; }
+.tt-play .tt-grid { border-collapse: separate; border-spacing: 3px; font-size: 1.05em; }
+.tt-play .tt-grid th { color: var(--accent, #0b6e60); width: 40px; height: 30px; }
+.tt-play .tt-grid td { width: 44px; height: 46px; text-align: center; border-radius: 8px; background: var(--soft, #f4efe6); padding: 0; }
+.tt-play .tt-grid td.tt-hole { background: transparent; }
+.tt-play .tt-grid .tt-in { width: 44px; padding: 0; font-size: 1em; }
+.tt-play .tt-grid .tt-fix { display: block; font-size: .75em; }
+.tt-play .tt-grid .tt-fix::before { content: ""; }
+.tt-check { font: inherit; font-weight: 700; min-height: 48px; border-radius: 14px; border: 0; padding: 10px 18px;
+  background: var(--accent, #0b6e60); color: #fff; cursor: pointer; }
+.tt-check:disabled { background: var(--line, #ddd3c3); color: var(--muted, #6b6257); cursor: default; }

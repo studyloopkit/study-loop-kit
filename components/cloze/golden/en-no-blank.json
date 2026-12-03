@@ -1,0 +1,14 @@
+{
+ "about": "English, a text with no {blank}: the sheet prints the text and the key says it needs fixing (play refuses it)",
+ "refused": true,
+ "seed": "b0rk",
+ "lang": "en",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "z2",
+  "skill": "S1",
+  "type": "cloze",
+  "text": "The cat sleeps on the [sofa]."
+ }
+}

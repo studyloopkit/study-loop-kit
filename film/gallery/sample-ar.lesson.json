@@ -1,0 +1,8 @@
+{"slk":1,"kind":"lesson","id":"xx/film/gallery/ar","version":"1.0.0","title":"الحَدَثُ وَالمَكانُ وَالزَّمان","lang":"ar","dir":"rtl","digits":"western",
+ "license":"CC-BY-SA-4.0","authors":["Study Loop Kit"],"reviewed_by_teacher":false,
+ "skills":[{"id":"S1","name":"الزَّمان"}],
+ "items":[
+  {"id":"f1","skill":"S1","type":"fact","front":"ما هُوَ الزَّمان؟","back":"الزَّمانُ فَتْرَةٌ طَويلَةٌ تَمْتَدُّ مِنَ الماضي إِلى الحاضِر."},
+  {"id":"s1","skill":"S1","type":"sequence","prompt":"أُرَتِّبُ الأَحْداثَ مِنَ الأَقْدَمِ إِلى الأَحْدَث","steps":["مَجازِرُ 8 ماي 1945","اِنْدِلاعُ الثَّوْرَةِ 1954","يَوْمُ الطّالِبِ 1956","عيدُ الاِسْتِقْلالِ 1962"],"timeline":true},
+  {"id":"c1","skill":"S1","type":"choice","question":"أَيْنَ أَضَعُ الحَدَثَ الأَقْدَمَ عَلى الخَطِّ الزَّمَنِيّ؟","options":["عَلى اليَمين","عَلى اليَسار"],"answer":"عَلى اليَمين","show":2,"shuffle":false}
+ ]}

@@ -1,0 +1,159 @@
+{
+ "name": "07-aliases",
+ "about": "item type aliases and case/dash variants are read as the component name; a4 and a5 copy a1 and a2, so the repeat lint warns on them (whole item)",
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "dz/3ap/history/t1-d1",
+  "version": "1.0.0",
+  "title": "التاريخ — الحدث والمكان والزمان",
+  "lang": "ar",
+  "dir": "rtl",
+  "digits": "western",
+  "curriculum": "dz-primary",
+  "grade": "3ap",
+  "subject": "history",
+  "unit": "t1-d1",
+  "license": "CC-BY-SA-4.0",
+  "authors": [
+   "Study Loop Kit"
+  ],
+  "reviewed_by_teacher": false,
+  "extends": null,
+  "skills": [
+   {
+    "id": "S1",
+    "name": "أنواع الأحداث",
+    "pages": "8-9",
+    "traps": [
+     "الخلط بين الشخصيّ والعائليّ"
+    ]
+   },
+   {
+    "id": "S2",
+    "name": "أحداث وطنية",
+    "pages": "10"
+   },
+   {
+    "id": "S3",
+    "name": "الزمان",
+    "pages": "11-12",
+    "teacher_wording": "أُرَتِّبُ الأحداث من الماضي إلى الحاضر"
+   }
+  ],
+  "items": [
+   {
+    "id": "a1",
+    "skill": "S1",
+    "type": "Classify",
+    "prompt": "أُصَنِّفُ الأحداث",
+    "groups": {
+     "شخصيّ": [
+      "يوم دخولي المدرسة",
+      "عيد ميلادي"
+     ],
+     "وطنيّ": [
+      "أوّل نوفمبر",
+      "5 جويلية"
+     ]
+    }
+   },
+   {
+    "id": "a2",
+    "skill": "S2",
+    "type": "MCQ",
+    "question": "متى اندلعت الثورة التحريرية؟",
+    "options": [
+     "1954",
+     "1962",
+     "1830"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "a3",
+    "skill": "S3",
+    "type": "fill-blank",
+    "text": "الزمان: من {الماضي} إلى {الحاضر}"
+   },
+   {
+    "id": "a4",
+    "skill": "S1",
+    "type": "sort game",
+    "prompt": "أُصَنِّفُ الأحداث",
+    "groups": {
+     "شخصيّ": [
+      "يوم دخولي المدرسة",
+      "عيد ميلادي"
+     ],
+     "وطنيّ": [
+      "أوّل نوفمبر",
+      "5 جويلية"
+     ]
+    }
+   },
+   {
+    "id": "a5",
+    "skill": "S2",
+    "type": "QCM",
+    "question": "متى اندلعت الثورة التحريرية؟",
+    "options": [
+     "1954",
+     "1962",
+     "1830"
+    ],
+    "answer": 0
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "a1",
+   "a2",
+   "a3",
+   "a4",
+   "a5"
+  ],
+  "rejected": [],
+  "rejected_errors": [],
+  "repairs": [
+   [
+    "alias",
+    "items[0].type"
+   ],
+   [
+    "alias",
+    "items[1].type"
+   ],
+   [
+    "alias",
+    "items[2].type"
+   ],
+   [
+    "alias",
+    "items[3].type"
+   ],
+   [
+    "alias",
+    "items[4].type"
+   ]
+  ],
+  "errors": [],
+  "warnings": [
+   "items[3]",
+   "items[4]"
+  ],
+  "items": {
+   "a2": {
+    "type": "choice"
+   },
+   "a3": {
+    "type": "cloze"
+   },
+   "a4": {
+    "type": "classify"
+   }
+  }
+ }
+}

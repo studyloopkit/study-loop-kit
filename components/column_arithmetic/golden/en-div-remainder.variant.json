@@ -1,0 +1,33 @@
+{
+ "id": "g4#s3ed",
+ "skill": "S1",
+ "type": "column_arithmetic",
+ "op": "div",
+ "digits": 2,
+ "remainder": true,
+ "n": 2,
+ "carry": "any",
+ "qs": [
+  {
+   "op": "div",
+   "a": 75,
+   "b": 2,
+   "q": 37,
+   "rem": 1,
+   "withRem": true,
+   "carries": [],
+   "width": 2
+  },
+  {
+   "op": "div",
+   "a": 27,
+   "b": 6,
+   "q": 4,
+   "rem": 3,
+   "withRem": true,
+   "carries": [],
+   "width": 2
+  }
+ ],
+ "item": "g4"
+}

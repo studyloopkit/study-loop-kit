@@ -1,0 +1,2 @@
+{"about": "Arabic, two sentences shown, one with another right order after |; tiles run right to left", "seed": "k7f2", "lang": "ar", "dir": "rtl", "digits": "western",
+ "item": {"id": "w1", "skill": "S1", "type": "word_order", "show": 2, "sentences": ["اِحْتَفَلَ الجَزائِرِيّونَ بِعيدِ الاِسْتِقْلالِ.", "اِنْدَلَعَتِ الثَّوْرَةُ التَّحْريرِيَّةُ سَنَةَ 1954. | سَنَةَ 1954 اِنْدَلَعَتِ الثَّوْرَةُ التَّحْريرِيَّةُ."]}}

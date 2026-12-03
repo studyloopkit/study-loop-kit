@@ -1,0 +1,194 @@
+{
+ "about": "clipKey(spoken, voice, lang) = 'v' + hash16(lang \\n voice \\n spoken); hash16 = two FNV-1a 32 over UTF-8; prompt and request body (systemInstruction is not supported by speech models).",
+ "keys": [
+  {
+   "spoken": "أَلْفٌ",
+   "voice": "Sulafat",
+   "lang": "ar",
+   "key": "vf69b826326f6b827"
+  },
+  {
+   "spoken": "",
+   "voice": "",
+   "lang": "",
+   "key": "v878f567551e09ec9"
+  },
+  {
+   "spoken": "hello",
+   "voice": "Kore",
+   "lang": "en",
+   "key": "v2fb3ceed9b662359"
+  },
+  {
+   "spoken": "hello",
+   "voice": "Sulafat",
+   "lang": "en",
+   "key": "vc133630067b6bd74"
+  },
+  {
+   "spoken": "hello",
+   "voice": "Kore",
+   "lang": "fr",
+   "key": "v01cb9d7053188d14"
+  },
+  {
+   "spoken": "😀 emoji",
+   "voice": "Kore",
+   "lang": "en",
+   "key": "v1e59553c5126d540"
+  },
+  {
+   "spoken": "\ud800 abc",
+   "voice": "Sulafat",
+   "lang": "ar",
+   "key": "v61669b35aa0fdf81",
+   "note": "a lone surrogate is one U+FFFD in both languages"
+  }
+ ],
+ "hashes": [
+  {
+   "text": "",
+   "hash": "811c9dc5e46e5109"
+  },
+  {
+   "text": "a",
+   "hash": "e40c292c01aa26b8"
+  },
+  {
+   "text": "abc",
+   "hash": "1a47e90b8e020437"
+  },
+  {
+   "text": "سَلام",
+   "hash": "1c4b1b0564659b29"
+  }
+ ],
+ "prompts": [
+  {
+   "texts": [
+    "سَطْرٌ واحِد"
+   ],
+   "lang": "ar",
+   "prompt": "## Director's notes\nStyle: a calm, warm and clear female teacher reading to a 9-year-old child, in Modern Standard Arabic (fusha) with every vowel and case ending, at a slow, even pace.\n\n## Transcript:\nسَطْرٌ واحِد",
+   "request": {
+    "contents": [
+     {
+      "parts": [
+       {
+        "text": "## Director's notes\nStyle: a calm, warm and clear female teacher reading to a 9-year-old child, in Modern Standard Arabic (fusha) with every vowel and case ending, at a slow, even pace.\n\n## Transcript:\nسَطْرٌ واحِد"
+       }
+      ]
+     }
+    ],
+    "generationConfig": {
+     "responseModalities": [
+      "AUDIO"
+     ],
+     "speechConfig": {
+      "voiceConfig": {
+       "prebuiltVoiceConfig": {
+        "voiceName": "Kore"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "texts": [
+    "one",
+    " two  ",
+    ""
+   ],
+   "lang": "en",
+   "prompt": "## Director's notes\nStyle: a calm, warm and clear female teacher reading to a 9-year-old child, in clear standard English, at a slow, even pace.\nRead every line of the transcript once, in order, exactly as written. After each line, stay silent for two full seconds before the next one.\n\n## Transcript:\none\n\ntwo",
+   "request": {
+    "contents": [
+     {
+      "parts": [
+       {
+        "text": "## Director's notes\nStyle: a calm, warm and clear female teacher reading to a 9-year-old child, in clear standard English, at a slow, even pace.\nRead every line of the transcript once, in order, exactly as written. After each line, stay silent for two full seconds before the next one.\n\n## Transcript:\none\n\ntwo"
+       }
+      ]
+     }
+    ],
+    "generationConfig": {
+     "responseModalities": [
+      "AUDIO"
+     ],
+     "speechConfig": {
+      "voiceConfig": {
+       "prebuiltVoiceConfig": {
+        "voiceName": "Kore"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "texts": [
+    "un",
+    "deux",
+    "trois"
+   ],
+   "lang": "fr",
+   "prompt": "## Director's notes\nStyle: a calm, warm and clear female teacher reading to a 9-year-old child, in standard French, at a slow, even pace.\nRead every line of the transcript once, in order, exactly as written. After each line, stay silent for two full seconds before the next one.\n\n## Transcript:\nun\n\ndeux\n\ntrois",
+   "request": {
+    "contents": [
+     {
+      "parts": [
+       {
+        "text": "## Director's notes\nStyle: a calm, warm and clear female teacher reading to a 9-year-old child, in standard French, at a slow, even pace.\nRead every line of the transcript once, in order, exactly as written. After each line, stay silent for two full seconds before the next one.\n\n## Transcript:\nun\n\ndeux\n\ntrois"
+       }
+      ]
+     }
+    ],
+    "generationConfig": {
+     "responseModalities": [
+      "AUDIO"
+     ],
+     "speechConfig": {
+      "voiceConfig": {
+       "prebuiltVoiceConfig": {
+        "voiceName": "Kore"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "texts": "seul",
+   "lang": "de",
+   "prompt": "## Director's notes\nStyle: a calm, warm and clear female teacher reading to a 9-year-old child, in clear standard English, at a slow, even pace.\n\n## Transcript:\nseul",
+   "request": {
+    "contents": [
+     {
+      "parts": [
+       {
+        "text": "## Director's notes\nStyle: a calm, warm and clear female teacher reading to a 9-year-old child, in clear standard English, at a slow, even pace.\n\n## Transcript:\nseul"
+       }
+      ]
+     }
+    ],
+    "generationConfig": {
+     "responseModalities": [
+      "AUDIO"
+     ],
+     "speechConfig": {
+      "voiceConfig": {
+       "prebuiltVoiceConfig": {
+        "voiceName": "Kore"
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "url": {
+  "model": "gemini-3.8-flash-tts",
+  "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent"
+ }
+}

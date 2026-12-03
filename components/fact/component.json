@@ -1,0 +1,19 @@
+{
+  "name": "fact",
+  "version": 1,
+  "aliases": ["flashcard", "flash_card", "fact_card", "recall_card", "revision_card", "reteach"],
+  "answer": "produced",
+  "marking": "boxes",
+  "verb": { "ar": "أَتَذَكَّرُ", "fr": "je me souviens", "en": "I remember" },
+  "schema": {
+    "type": "object",
+    "required": ["front", "back"],
+    "properties": {
+      "front": { "type": "string", "minLength": 1, "maxLength": 160 },
+      "back": { "type": "string", "minLength": 1, "maxLength": 240 },
+      "example": { "type": "string", "minLength": 1, "maxLength": 200 }
+    }
+  },
+  "card": "Fact card: the child answers the front aloud; an adult taps Right or Not yet.\nfront: cue or question (≤ 15 words), without the answer. back: the fact alone (≤ 25 words), in the book's words.\nThe \"example\" field: an optional short case from the lesson. One idea per card.",
+  "example": {"id": "f1", "skill": "S1", "type": "fact", "front": "ما هُوَ الماضي؟", "back": "الماضي زَمَنٌ مَضى وَاِنْتَهى.", "example": "أَمْسِ زُرْتُ جَدّي."}
+}

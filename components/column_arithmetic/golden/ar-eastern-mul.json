@@ -1,0 +1,16 @@
+{
+ "about": "× one digit without a carry, Eastern digits shown",
+ "seed": "e5c4",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "eastern",
+ "item": {
+  "id": "g3",
+  "skill": "S1",
+  "type": "column_arithmetic",
+  "op": "mul",
+  "digits": 2,
+  "carry": false,
+  "n": 2
+ }
+}

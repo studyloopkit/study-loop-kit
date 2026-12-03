@@ -1,0 +1,29 @@
+{
+  "name": "match",
+  "version": 1,
+  "aliases": ["matching", "match_pairs", "pairs", "connect", "link", "draw_lines", "relier", "associer"],
+  "answer": "selected",
+  "marking": "auto",
+  "verb": { "ar": "أَرْبِطُ بِسَهْمٍ", "fr": "je relie", "en": "I match" },
+  "schema": {
+    "type": "object",
+    "required": ["pairs"],
+    "properties": {
+      "prompt": { "type": "string", "minLength": 1, "maxLength": 160 },
+      "pairs": {
+        "type": "array", "minItems": 2, "maxItems": 20,
+        "items": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+        }
+      },
+      "show": { "type": "integer", "minimum": 2, "maximum": 8, "default": 4 },
+      "columns": {
+        "type": "array", "minItems": 2, "maxItems": 2,
+        "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+      }
+    }
+  },
+  "card": "Match pairs: the child links each text of the first column to its partner.\npairs: 5-12 pairs of short texts (≤ 8 words); a text in one pair only. Not {\"a\":\"b\"}, not \"a - b\".\ncolumns: optional titles [first, second]. Links need the lesson, not the look (\"un oiseau\" → \"des oiseaux\").",
+  "example": {"id": "m1", "skill": "S2", "type": "match", "pairs": [["الثَّوْرَة", "1954"], ["الاِسْتِقْلال", "1962"], ["يَوْمُ الشَّهيد", "18 فيفْري"]], "columns": ["الحَدَث", "التّاريخ"], "show": 2}
+}

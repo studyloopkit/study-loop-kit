@@ -1,0 +1,20 @@
+{
+ "name": "13-unreadable",
+ "about": "chat text without any JSON",
+ "input": "Sorry, I can't {do} that right now.",
+ "expect": {
+  "ok": false,
+  "accepted": [],
+  "rejected": [],
+  "rejected_errors": [],
+  "repairs": [],
+  "errors": [
+   [
+    "parse",
+    ""
+   ]
+  ],
+  "warnings": [],
+  "lesson_null": true
+ }
+}

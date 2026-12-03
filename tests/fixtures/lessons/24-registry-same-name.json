@@ -1,0 +1,77 @@
+{
+ "name": "24-registry-same-name",
+ "about": "two registry entries with the same component name: each item uses its own entry's schema",
+ "registry": {
+  "x": {
+   "name": "same",
+   "schema": {
+    "type": "object",
+    "required": [
+     "p"
+    ],
+    "properties": {
+     "p": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "y": {
+   "name": "same",
+   "schema": {
+    "type": "object"
+   }
+  }
+ },
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "dz/3ap/history/t1-d1",
+  "version": "1.0.0",
+  "title": "التاريخ",
+  "skills": [
+   {
+    "id": "S1",
+    "name": "أنواع الأحداث"
+   }
+  ],
+  "items": [
+   {
+    "id": "a1",
+    "skill": "S1",
+    "type": "y"
+   },
+   {
+    "id": "a2",
+    "skill": "S1",
+    "type": "x"
+   },
+   {
+    "id": "a3",
+    "skill": "S1",
+    "type": "y"
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "a1",
+   "a3"
+  ],
+  "rejected": [
+   "a2"
+  ],
+  "rejected_errors": [
+   [
+    [
+     "required",
+     "items[1].p"
+    ]
+   ]
+  ],
+  "repairs": [],
+  "errors": [],
+  "warnings": []
+ }
+}

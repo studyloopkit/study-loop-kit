@@ -1,0 +1,17 @@
+{
+ "about": "a range with fewer numbers than asked is refused",
+ "seed": "0000",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "refused": true,
+ "item": {
+  "id": "v4",
+  "skill": "S1",
+  "type": "place_value",
+  "min": 10,
+  "max": 11,
+  "task": "table",
+  "n": 5
+ }
+}

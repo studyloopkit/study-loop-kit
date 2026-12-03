@@ -1,0 +1,21 @@
+{
+ "name": "18-fence-note-before-lesson",
+ "about": "a small JSON snippet in a first code block does not hide the lesson in a later block",
+ "input": "Here is a note:\n```json\n{\"note\": 1}\n```\nand the lesson:\n```json\n{\n \"slk\": 1,\n \"kind\": \"lesson\",\n \"id\": \"dz/3ap/history/t1-d1\",\n \"version\": \"1.0.0\",\n \"title\": \"التاريخ\",\n \"skills\": [\n  {\n   \"id\": \"S1\",\n   \"name\": \"أنواع الأحداث\"\n  }\n ],\n \"items\": [\n  {\n   \"id\": \"a1\",\n   \"skill\": \"S1\",\n   \"type\": \"choice\",\n   \"question\": \"متى؟\",\n   \"options\": [\n    \"1954\",\n    \"1962\"\n   ],\n   \"answer\": 0\n  }\n ]\n}\n```\n",
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "a1"
+  ],
+  "rejected": [],
+  "rejected_errors": [],
+  "repairs": [
+   [
+    "unwrapped",
+    ""
+   ]
+  ],
+  "errors": [],
+  "warnings": []
+ }
+}

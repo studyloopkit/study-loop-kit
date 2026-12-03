@@ -1,0 +1,39 @@
+{
+  "name": "passage",
+  "version": 1,
+  "aliases": ["reading", "comprehension", "read_and_answer", "text_questions", "document", "sanad"],
+  "answer": "selected",
+  "marking": "auto",
+  "verb": { "ar": "أَقْرَأُ ثُمَّ أُجيبُ", "fr": "je lis puis je réponds", "en": "I read, then I answer" },
+  "schema": {
+    "type": "object",
+    "required": ["text", "questions"],
+    "properties": {
+      "text": { "type": "string", "minLength": 20, "maxLength": 2000 },
+      "questions": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "oneOf": [
+            { "type": "boolean" },
+            { "type": "string", "minLength": 1, "maxLength": 160 },
+            { "type": "number" },
+            { "type": "array", "minItems": 2, "maxItems": 5, "items": { "type": "string", "minLength": 1, "maxLength": 120 } }
+          ]
+        }
+      },
+      "find": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+        }
+      },
+      "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+      "prompt": { "type": "string", "minLength": 1, "maxLength": 160 }
+    }
+  },
+  "card": "Read, then answer: a short text and 1 to 6 questions on it, in one item.\ntext: ≤ 150 words; \\n = new paragraph. title: optional title or source. Answers are in the text; none gives another away.\nquestions: {\"question\": answer}; the answer's kind sets the question's kind: a text = a short typed answer (≤ 5 words),\n  others accepted in braces (in Arabic also without ال); true/false (no quotes) = a sentence about the text to judge;\n  a list of 2-5 texts = a choice, the FIRST is right (the app mixes them).\nfind: optional {\"instruction\":[\"word\",…]}: words to tap, copied from the text; list EVERY word that fits.",
+  "example": {"id": "p1", "skill": "S2", "type": "passage", "text": "اِنْدَلَعَتِ الثَّوْرَةُ لَيْلَةَ 1 نوفَمْبَر 1954. حَمَلَ المُجاهِدونَ السِّلاح.", "questions": {"مَتى اِنْدَلَعَتْ؟": ["1954", "1962"], "مَنْ حَمَلَ السِّلاح؟": "{المُجاهِدون|مجاهدون}", "اِنْدَلَعَتْ نَهارًا.": false}}
+}

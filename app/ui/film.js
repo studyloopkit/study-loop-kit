@@ -1,0 +1,1157 @@
+/* Study Loop Kit — the storyboard and the film, on screen (plan §9, §7.3; contract §8.7). DOM code over the pure
+ * SLK.film (app/core/film.js). The same code runs in three places:
+ *   - the static pages `python3 slk.py storyboard` and `slk.py video` write (window.SLK_FILM_PAGE holds the data;
+ *     they work from file://, in the hub's frame and copied anywhere);
+ *   - the app: a pasted or opened outline shows its storyboard, a narration (or a film file) makes a film, and the
+ *     lesson's row under Lessons gets a "Film" (or "Storyboard") button. Kept in localStorage "slk-films" on this
+ *     device only (not child data; not in backups: the assistant's text or film.json can be opened again).
+ *   - Stage 9 (contract §8.12): films made for the child next to the lesson film. "slk-films" = {v, lessons: {<id>:
+ *     {outline, narration?, t, seen, seenAt?, board?, scenes?}}, child: {<lessonId>: [{id, t, skills, outline,
+ *     narration, seen, seenAt?, request}]}} (newest first, 3 kept per lesson). Device only: not in backups, never
+ *     in a shared pack or a sync file.
+ *     SLK.filmUi.keepFilms(films, now?) -> n kept   the accepted films of a reply (SLK.exchange.apply's result.films:
+ *       [{lesson, for: "lesson"|"child", request|null, skills, outline, narration}]); the same film twice adds nothing
+ *     childFilms(lessonId) -> [film]   newest first
+ *     openChildFilm(lessonId, id, {back?}) · openFilm(lessonId, {back?})   the player; both mark the film seen
+ *       (seen: true, seenAt); back = the view the close button returns to (default "lessons")
+ *     A pasted bare {"kind": "film", "for": "child", outline, narration} is kept with the child's films; the lesson's
+ *     row gets "🎯 a film for your child" when one exists.
+ *
+ * SLK.filmUi.storyboard(el, {outline, lesson, title?}, {lang, key?, copy?(text) -> Promise<bool>, onState?(state)})
+ *   a still frame of every beat (t = 1), its intent, its estimated seconds and the total; per beat: earlier / later
+ *   (buttons), remove / put back, "too long", one short comment; Approve; "Copy for my assistant" copies
+ *   SLK.film.result(...) (a few lines). No model involved. The state is kept in localStorage (key) when it works.
+ * SLK.filmUi.player(el, {beats, lesson, title?, clips?, style?}, {lang, clip?(spoken, lang) -> Promise<{url, dur}|null>,
+ *   autoplay?}) -> {play, pause, seek(seconds), next, prev, state()}
+ *   beats = SLK.film.film(outline, narration). Each beat lasts as long as its narration clip (clips[id] = {src, dur},
+ *   or opts.clip), else the device voice reads it (the beat waits for the voice to finish), else its caption shows
+ *   for its reading time. Captions always on. Play / pause, previous / next beat. Light mode when frames are slow
+ *   (median frame over 42 ms, or prefers-reduced-motion, or ?light=1): no shadows or gradients, fewer redraws.
+ *   For an MP4 export (optional, tools/render_stream.mjs): window.__ready, __duration, __cues, __size, __seek(t).
+ */
+(function (root) {
+  "use strict";
+  var SLK = root.SLK = root.SLK || {};
+  var doc = root.document;
+  var FILMS = "slk-films";
+
+  var WORDS = {
+    ar: {
+      board: "لَوْحَةُ الفيلْم", board_line: "قَبْلَ كِتابَةِ الكَلام: اِحْذِفوا أَوْ رَتِّبوا المَشاهِد، ثُمَّ وافِقوا.",
+      beats: "{n} مَشاهِد", beat: "المَشْهَد {n}", earlier: "قَبْلُ", later: "بَعْدُ", remove: "حَذْف", restore: "إِرْجاع",
+      long: "طَويلٌ جِدًّا", note: "مُلاحَظَةٌ قَصيرَة (اِخْتِيارِيّ)", approve: "مُوافَقَة", approved: "تَمَّتِ المُوافَقَة",
+      full: "مِلْءُ الشّاشَة", exit_full: "خُروجٌ مِنْ مِلْءِ الشّاشَة", turn: "أُديرُ الهاتِفَ أَوْ أَلْمِسُ «مِلْءُ الشّاشَة» لِأَرى أَكْبَر.",
+      enlarge: "تَكْبيرُ الصّورَة", rough: "تَقْديرٌ تَقْريبِيّ: الطّولُ الحَقيقِيُّ يَتْبَعُ الكَلامَ المَكْتوب.",
+      copy: "نَسْخٌ لِمُساعِدي", copied: "نُسِخ ✓ أَلْصِقوهُ في المُحادَثَةِ مَعَ مُساعِدِكُم.", copy_fail: "اِنْسَخوا هذِهِ الأَسْطُرَ بِأَنْفُسِكُم:",
+      result: "لِمُساعِدِكُم", removed_tag: "مَحْذوف", none_kept: "لا مَشْهَدَ باقٍ.",
+      play: "أُشاهِد", pause: "أَتَوَقَّف", prev: "أَرْجِعُ مَشْهَدًا", next: "أَتَقَدَّمُ مَشْهَدًا", again: "أُشاهِدُ مِنْ جَديد",
+      v_clip: "صَوْتٌ مُسَجَّل", v_device: "صَوْتُ الجِهاز", v_read: "بِلا صَوْت: أَقْرَأُ النَّصّ",
+      film: "الفيلْم", storyboard: "لَوْحَةُ الفيلْم", close: "إِغْلاق", need_lesson: "أَضيفوا الدَّرْسَ أَوَّلًا، ثُمَّ أَلْصِقوا الفيلْمَ مَرَّةً أُخْرى.",
+      need_outline: "هذا كَلامُ الفيلْم، لكِنَّ لَوْحَتَهُ غَيْرُ مَوْجودَة. أَلْصِقوا لَوْحَةَ الفيلْمِ أَوَّلًا.",
+      problems: "في هذا النَّصِّ أَخْطاء. اِنْسَخوا طَلَبَ التَّصْحيحِ وَأَرْسِلوهُ إِلى مُساعِدِكُم.", copy_fix: "نَسْخُ طَلَبِ التَّصْحيح",
+      film_added: "الفيلْمُ جاهِز. تَجِدونَهُ في «الدُّروس».",
+      child_film: "فيلْمٌ خاصٌّ بِطِفْلِكُم", child_added: "الفيلْمُ الخاصُّ بِطِفْلِكُم جاهِز.",
+      ask_lesson_film: "اُطْلُبوا فيلْمَ الدَّرْس", film_asked: "الفيلْمُ مَطْلوب", film_asked_toast: "طُلِبَ الفيلْم ✓ أَرْسِلوا الطَّلَبَ مِنَ الرَّئيسِيَّة."
+    },
+    fr: {
+      board: "Storyboard du film", board_line: "Avant d’écrire le texte : retirez ou rangez les scènes, puis approuvez.",
+      beats: "{n} scènes", beat: "Scène {n}", earlier: "Plus tôt", later: "Plus tard", remove: "Retirer", restore: "Remettre",
+      long: "Trop long", note: "Un mot court (facultatif)", approve: "Approuver", approved: "Approuvé",
+      full: "Plein écran", exit_full: "Quitter le plein écran", turn: "Je tourne le téléphone ou je touche « Plein écran » pour voir en grand.",
+      enlarge: "Agrandir l’image", rough: "Estimation : la durée réelle dépend du texte écrit.",
+      copy: "Copier pour mon assistant", copied: "Copié ✓ Collez-le dans la conversation avec votre assistant.", copy_fail: "Copiez ces lignes vous-même :",
+      result: "Pour votre assistant", removed_tag: "retirée", none_kept: "Aucune scène gardée.",
+      play: "Je regarde", pause: "Je fais une pause", prev: "Je reviens d’une scène", next: "J’avance d’une scène", again: "Je regarde encore",
+      v_clip: "voix enregistrée", v_device: "voix de l’appareil", v_read: "sans voix : je lis le texte",
+      film: "Le film", storyboard: "Storyboard", close: "Fermer", need_lesson: "Ajoutez d’abord la leçon, puis collez de nouveau le film.",
+      need_outline: "C’est le texte d’un film dont le storyboard manque. Collez d’abord le storyboard.",
+      problems: "Ce texte a des erreurs. Copiez la demande de correction pour votre assistant.", copy_fix: "Copier la demande de correction",
+      film_added: "Le film est prêt. Il est dans « Leçons ».",
+      child_film: "Un film pour votre enfant", child_added: "Le film pour votre enfant est prêt.",
+      ask_lesson_film: "Demander le film de la leçon", film_asked: "Film demandé", film_asked_toast: "Film demandé ✓ Envoyez la demande depuis l’accueil."
+    },
+    en: {
+      board: "Film storyboard", board_line: "Before the film's words are written: remove or reorder the beats, then approve.",
+      beats: "{n} beats", beat: "Beat {n}", earlier: "Earlier", later: "Later", remove: "Remove", restore: "Put back",
+      long: "Too long", note: "A short comment (optional)", approve: "Approve", approved: "Approved",
+      full: "Full screen", exit_full: "Leave full screen", turn: "I turn the phone or tap “Full screen” to see it bigger.",
+      enlarge: "Enlarge the picture", rough: "An estimate: the real length follows the words written.",
+      copy: "Copy for my assistant", copied: "Copied ✓ Paste it in the chat with your assistant.", copy_fail: "Copy these lines yourself:",
+      result: "For your assistant", removed_tag: "removed", none_kept: "No beat kept.",
+      play: "I watch", pause: "I pause", prev: "I go back one beat", next: "I go on one beat", again: "I watch again",
+      v_clip: "recorded voice", v_device: "device voice", v_read: "no voice: I read the text",
+      film: "Film", storyboard: "Storyboard", close: "Close", need_lesson: "Add the lesson first, then paste the film again.",
+      need_outline: "This is the text of a film whose storyboard is missing. Paste the storyboard first.",
+      problems: "This text has mistakes. Copy the fix request for your assistant.", copy_fix: "Copy the fix request",
+      film_added: "The film is ready. It is under Lessons.",
+      child_film: "A film made for your child", child_added: "The film made for your child is ready.",
+      ask_lesson_film: "Ask for the lesson film", film_asked: "Film asked for", film_asked_toast: "Film asked for ✓ Send the request from Home."
+    }
+  };
+
+  function isObj(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
+  function lang2(l) { l = String(l || "").slice(0, 2).toLowerCase(); return WORDS[l] ? l : "en"; }
+  function T(lang, key, vars) {
+    var s = (WORDS[lang2(lang)] || WORDS.en)[key] || WORDS.en[key] || key;
+    return vars ? s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] !== undefined ? String(vars[k]) : m; }) : s;
+  }
+  function num(s) { return SLK.kit ? SLK.kit.digits(String(s), { digits: "western" }) : String(s); }
+  function el(tag, cls, text) {
+    var e = doc.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function button(label, cls, onClick, icon) {
+    var b = el("button", "fu-btn" + (cls ? " " + cls : ""));
+    b.type = "button";
+    if (icon) { var i = el("span", "fu-ico", icon); i.setAttribute("aria-hidden", "true"); b.appendChild(i); }
+    b.appendChild(el("span", "fu-lbl", label));
+    b.addEventListener("click", onClick);
+    return b;
+  }
+  function store(key, value) {
+    try {
+      if (value === undefined) { var s = root.localStorage.getItem(key); return s ? JSON.parse(s) : null; }
+      root.localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (e) { return value === undefined ? null : false; }
+  }
+
+  // ------------------------------------------------------------------ styles (the stage, the slides, the chrome)
+
+  var CHROME = [
+    ".fu-root{--fu-bg:#faf6ef;--fu-card:#fff;--fu-ink:#2b2620;--fu-muted:#6b6257;--fu-line:#ddd3c3;--fu-accent:#0b6e60;",
+    "--fu-soft:#dff1ec;--fu-ok:#17703c;--fu-bad:#a3370a;color:var(--fu-ink);font-family:\"Readex\",system-ui,-apple-system,\"Segoe UI\",\"Geeza Pro\",\"Noto Sans Arabic\",Tahoma,sans-serif;line-height:1.5}",
+    ".fu-root *{box-sizing:border-box}",
+    ".fu-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#faf6ef;border:1px solid var(--fu-line)}",
+    ".fu-frame>.slk-stage{position:absolute;top:0;left:0;transform-origin:0 0}",
+    ".fu-btn{min-height:44px;min-width:44px;border-radius:12px;border:1.5px solid var(--fu-line);background:var(--fu-card);color:var(--fu-ink);",
+    "font:inherit;font-size:15px;padding:6px 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}",
+    ".fu-btn:focus-visible{outline:3px solid var(--fu-accent);outline-offset:2px}",
+    ".fu-btn[disabled]{opacity:.4;cursor:default}",
+    ".fu-btn.fu-primary{background:var(--fu-accent);border-color:var(--fu-accent);color:#fff;font-weight:600}",
+    ".fu-btn[aria-pressed=true]{background:#fbf0dc;border-color:#b7791f;color:#8a5a12;font-weight:600}",
+    ".fu-ico{font-size:18px;line-height:1}",
+    "[dir=rtl] .fu-flip{display:inline-block;transform:scaleX(-1)}",
+    /* storyboard */
+    ".fu-board{max-width:1240px;margin:0 auto;padding:16px 16px 120px}",
+    ".fu-board h1{font-size:1.45em;margin:4px 0 2px;line-height:1.35;overflow-wrap:anywhere}",
+    ".fu-sum{font-weight:600;color:var(--fu-accent);margin:0}",
+    ".fu-hint{color:var(--fu-muted);margin:2px 0 14px}",
+    ".fu-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;list-style:none;margin:0;padding:0}",
+    ".fu-beat{background:var(--fu-card);border:1.5px solid var(--fu-line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}",
+    ".fu-beat.fu-off{background:#f1ece3}.fu-beat.fu-off .fu-frame{opacity:.35;filter:grayscale(1)}",
+    ".fu-strip{display:flex;gap:6px}.fu-strip>.fu-frame{flex:1 1 0;min-width:0}",
+    ".fu-beat.fu-long{border-color:#b7791f}",
+    ".fu-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--fu-muted)}",
+    ".fu-num{font-weight:700;color:var(--fu-accent);font-size:15px}",
+    ".fu-chip{border-radius:999px;padding:1px 10px;background:#f4efe6}",
+    ".fu-chip.fu-warn{background:#fbf0dc;color:#8a5a12}",
+    ".fu-chip.fu-fx{background:#e8eefb;color:#2a4a8a}",
+    ".fu-intent{margin:0;font-size:16px;overflow-wrap:anywhere}",
+    ".fu-acts{display:flex;flex-wrap:wrap;gap:6px}",
+    ".fu-acts .fu-btn{flex:1 1 auto;font-size:14px;padding:4px 8px}",
+    ".fu-note{width:100%;min-height:44px;border:1.5px solid var(--fu-line);border-radius:12px;padding:8px 10px;font:inherit;font-size:15px;background:#fff;color:var(--fu-ink)}",
+    ".fu-foot{position:fixed;inset-inline:0;bottom:0;background:rgba(250,246,239,.97);border-top:1px solid var(--fu-line);padding:10px 16px;",
+    "display:flex;gap:10px;justify-content:center;flex-wrap:wrap;z-index:5}",
+    ".fu-foot .fu-btn{flex:1 1 130px;max-width:320px;font-size:16px}",
+    ".fu-out{margin-top:16px;background:var(--fu-soft);border-radius:14px;padding:12px}",
+    ".fu-out h2{font-size:1.05em;margin:0 0 6px}",
+    ".fu-out p{margin:0 0 8px}",
+    ".fu-out:focus{outline:3px solid var(--fu-accent);outline-offset:2px}",
+    ".fu-toast{position:fixed;inset-inline:16px;bottom:84px;z-index:7;margin:0 auto;max-width:520px;background:#2b2620;color:#fff;border-radius:12px;padding:10px 14px;text-align:center;font-size:15px}",
+    ".fu-zoom{position:absolute;inset-block-start:6px;inset-inline-end:6px;z-index:2;min-height:44px;min-width:44px;border-radius:12px;border:0;background:rgba(43,38,32,.72);color:#fff;font-size:20px;cursor:pointer}",
+    ".fu-beat .fu-strip{position:relative}",
+    ".fu-big{position:fixed;inset:0;z-index:1100;background:rgba(20,18,15,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}",
+    ".fu-big .fu-frame{width:min(100%,calc((100vh - 90px) * 16 / 9));border:0}",
+    ".fu-rough{color:var(--fu-muted);font-size:13px;margin:0}",
+    ".fu-out textarea{width:100%;min-height:150px;border-radius:10px;border:1px solid var(--fu-line);padding:8px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;background:#fff;color:var(--fu-ink)}",
+    /* player */
+    ".fu-player{max-width:1280px;margin:0 auto;padding:12px 16px 20px;display:flex;flex-direction:column;gap:10px}",
+    ".fu-player h1{font-size:1.2em;margin:0;line-height:1.35;overflow-wrap:anywhere}",
+    ".fu-cap{min-height:3.2em;background:#2b2620;color:#fff;border-radius:12px;padding:8px 14px;font-size:clamp(16px,2.2vw,24px);line-height:1.45;text-align:center;overflow-wrap:anywhere}",
+    ".fu-bar{display:flex;align-items:center;justify-content:center;gap:8px}",
+    ".fu-bar .fu-btn{min-width:52px;font-size:16px;flex:none}",
+    ".fu-bar .fu-play{flex:0 1 220px;min-width:0}",
+    /* the title, the caption, the track, the bar and the voice line fit under 100vh with the stage (1280 × 800: no scroll) */
+    ".fu-player .fu-frame{width:min(100%,calc((100vh - 268px) * 16 / 9));min-width:min(100%,320px);margin:0 auto}",
+    ".fu-pos{font-weight:600;color:var(--fu-muted);min-width:4em;text-align:center}",
+    ".fu-track{height:8px;border-radius:4px;background:var(--fu-line);overflow:hidden}",
+    ".fu-track i{display:block;height:100%;background:var(--fu-accent);width:0}",
+    ".fu-voice{color:var(--fu-muted);font-size:14px;text-align:center;margin:0}",
+    ".fu-turn{color:var(--fu-muted);font-size:14px;text-align:center;margin:0}",
+    "@media (orientation:landscape),(min-width:700px){.fu-turn{display:none}}",
+    /* the caption never covers the stage: it is a band under it (the board's foot keeps its dates, cars and columns) */
+    ".fu-stagewrap{position:relative;display:flex;flex-direction:column;gap:6px}",
+    /* full screen: the whole screen for the stage, the caption band under it, the bar under that */
+    ".fu-player.fu-full{position:fixed;inset:0;z-index:1200;max-width:none;margin:0;padding:6px;background:#14120f;gap:4px;justify-content:center}",
+    ".fu-full h1,.fu-full .fu-voice,.fu-full .fu-turn,.fu-full .fu-gate{display:none}",
+    ".fu-full .fu-frame{width:min(100%,calc((100vh - 132px) * 16 / 9));min-width:0;border:0;margin:0 auto}",
+    ".fu-full .fu-stagewrap .fu-cap{min-height:0;height:58px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:clamp(16px,2.2vw,24px);line-height:1.3;padding:2px 12px}",
+    /* a phone on its side (and full screen there): the bar stands at the side, so the stage gets the most height and
+       the caption still has its own band under it */
+    "@media (orientation:landscape) and (max-height:560px){",
+    ".fu-player,.fu-player.fu-full{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;align-items:center;padding:4px 8px;gap:0 8px}",
+    ".fu-player h1,.fu-player .fu-voice,.fu-player .fu-turn,.fu-player .fu-track{display:none}",
+    ".fu-player .fu-gate{grid-column:1 / span 2}",
+    ".fu-stagewrap{grid-column:1;gap:4px;min-width:0}",
+    ".fu-player .fu-frame,.fu-full .fu-frame{width:min(100%,calc((100vh - 72px) * 16 / 9));min-width:0;margin:0 auto}",
+    ".fu-stagewrap .fu-cap,.fu-full .fu-stagewrap .fu-cap{min-height:0;height:56px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:16px;line-height:1.3;padding:2px 10px}",
+    ".fu-bar{grid-column:2;flex-direction:column;gap:6px}.fu-bar .fu-play{flex:none;min-width:52px;padding:4px}.fu-bar .fu-play .fu-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}",
+    ".fu-full .fu-bar .fu-btn{background:#2b2620;color:#fff;border-color:#4a4238}.fu-full .fu-pos{color:#ddd}",
+    ".fu-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
+    /* render mode (MP4 export): the stage on top, the caption under it, no buttons */
+    "body.fu-render{margin:0;overflow:hidden;background:#faf6ef}",
+    ".fu-render .fu-player{max-width:none;padding:0;gap:0;width:1920px;height:1080px}.fu-render .fu-stagewrap{gap:0}",
+    ".fu-render .fu-player>:not(.fu-stagewrap){display:none}",
+    ".fu-render .fu-player .fu-frame{width:1728px;min-width:0;margin:0 auto;border:0;border-radius:0}",
+    ".fu-render .fu-cap{height:108px;min-height:0;border-radius:0;font-size:36px;display:flex;align-items:center;justify-content:center}",
+    /* the app's overlay */
+    ".fu-over{position:fixed;inset:0;z-index:1000;background:#faf6ef;overflow:auto;-webkit-overflow-scrolling:touch}",
+    ".fu-top{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:#faf6ef;border-bottom:1px solid var(--fu-line)}",
+    ".fu-top strong{font-size:1.05em}",
+    ".fu-msg{max-width:640px;margin:24px auto;padding:0 16px}",
+    "body.slk-film-page{margin:0;background:#faf6ef}"
+  ].join("\n");
+
+  function css() {
+    var parts = [SLK.film.css, CHROME];
+    // the film's looks and effects (app/filmkit.js, generated from film/): the layers, each look's and effect's css
+    if (typeof SLK.film.stageCss === "string") parts.push(SLK.film.stageCss);
+    var looks = SLK.filmStyles || {}, fxs = SLK.filmfx || {};
+    Object.keys(looks).sort().forEach(function (n) { if (looks[n] && typeof looks[n].css === "string") parts.push(looks[n].css); });
+    Object.keys(fxs).sort().forEach(function (n) { if (fxs[n] && typeof fxs[n].css === "string") parts.push(fxs[n].css); });
+    var comps = SLK.components || {};
+    Object.keys(comps).sort().forEach(function (n) {
+      var c = comps[n];
+      if (!c) return;
+      if (c.slide && typeof c.slide.css === "string") parts.push(c.slide.css);
+      else if (typeof c.css === "string" && c.css) parts.push(c.css); // its paper view is the fallback slide
+    });
+    return parts.join("\n");
+  }
+  function injectCss() {
+    if (!doc || doc.getElementById("slk-film-css")) return;
+    var s = doc.createElement("style");
+    s.id = "slk-film-css";
+    s.textContent = css();
+    (doc.head || doc.documentElement).appendChild(s);
+  }
+
+  // a 16:9 frame whose 1280 × 720 stage is scaled to its width
+  function frameBox() {
+    var box = el("div", "fu-frame"), stage = el("div", "slk-stage");
+    box.appendChild(stage);
+    var fit = function () {
+      var w = box.clientWidth || 320;
+      stage.style.transform = "scale(" + (w / 1280) + ")";
+    };
+    box._fit = fit;
+    box._stage = stage;
+    return box;
+  }
+  // one frame in layers (SLK.film.compose): only a layer whose html, style or class changed is rewritten, so the
+  // look's background is not parsed again on every frame
+  var LAYERS = ["bg", "board", "band", "over"];
+  function paint(stage, c) {
+    if (!SLK.film.compose) return;
+    var L = stage._layers;
+    if (!L || stage._cls !== c.cls) {
+      stage.textContent = "";
+      var top = el("div", c.cls);
+      L = stage._layers = {};
+      LAYERS.forEach(function (k) { var d = el("div", "fs-" + k); L[k] = { el: d, html: "", style: "", cls: "fs-" + k }; top.appendChild(d); });
+      stage.appendChild(top);
+      stage._cls = c.cls;
+    }
+    LAYERS.forEach(function (k) {
+      var part = c[k] || { html: "", style: "", cls: "" }, S = L[k], cls = "fs-" + k + (part.cls ? " " + part.cls : ""), st = part.style || "";
+      if (S.cls !== cls) { S.el.className = cls; S.cls = cls; }
+      if (S.style !== st) { if (st) S.el.setAttribute("style", st); else S.el.removeAttribute("style"); S.style = st; }
+      if (S.html !== part.html) { S.el.innerHTML = part.html; S.html = part.html; }
+    });
+  }
+  // a still (t = 1) of a beat in the film's look, as HTML
+  function still(beat, lesson, ctx, title, style) {
+    if (!SLK.film.compose) return SLK.film.frame(beat, lesson, ctx, 1, title);
+    return SLK.film.stageHtml(SLK.film.compose(beat, lesson, ctx, 1, { title: title, style: style }));
+  }
+  // a still (t = 1) painted in layers, for a beat with its own scene: the scene's frame lives in the overlay layer
+  // (app/ui/creative.js), which a later repaint keeps
+  function stillInto(stage, beat, lesson, ctx, title, style) {
+    paint(stage, SLK.film.compose(beat, lesson, ctx, 1, { title: title, style: style }));
+    if (SLK.creativeUi) SLK.creativeUi.sync(stage, 1);
+  }
+  function effectLabel(name, lang) {
+    var k = SLK.film.kit ? SLK.film.kit().effects[name] : null;
+    return k && k.label ? (k.label[lang] || k.label.en) : "";
+  }
+
+  var boxes = [];
+  function watch(box) {
+    boxes.push(box);
+    if (root.ResizeObserver) { try { new root.ResizeObserver(function () { box._fit(); }).observe(box); } catch (e) { /* resize event below */ } }
+    box._fit();
+  }
+  if (root.addEventListener) root.addEventListener("resize", function () { boxes.forEach(function (b) { if (b.isConnected) b._fit(); }); });
+
+  function copyText(text, opts) {
+    if (opts && typeof opts.copy === "function") return Promise.resolve(opts.copy(text)).then(function (x) { return !!x; }, function () { return false; });
+    var old = function () {
+      try {
+        var ta = el("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        doc.body.appendChild(ta);
+        ta.select();
+        var ok = doc.execCommand && doc.execCommand("copy");
+        doc.body.removeChild(ta);
+        return !!ok;
+      } catch (e) { return false; }
+    };
+    var c = root.navigator && root.navigator.clipboard;
+    if (c && typeof c.writeText === "function") {
+      try { return c.writeText(text).then(function () { return true; }, function () { return old(); }); } catch (e) { /* old way */ }
+    }
+    return Promise.resolve(old());
+  }
+
+  // ------------------------------------------------------------------ the storyboard
+
+  function storyboard(host, data, opts) {
+    opts = opts || {};
+    injectCss();
+    var F = SLK.film, lesson = data.lesson || {}, o = data.outline, lang = lang2(opts.lang || lesson.lang);
+    var ctx = F.ctx(lesson), p = F.plan(o, lesson), byId = {};
+    p.beats.forEach(function (b) { byId[b.id] = b; });
+    var key = opts.key === undefined ? "slk-film-board:" + (o.lesson || "") + ":" + p.beats.map(function (b) { return b.id; }).join(",") : opts.key;
+    var saved = key ? store(key) : null;
+    // creative: null until the parent answers the creative question (true: allowed, false: the usual slides)
+    var st = { order: p.beats.map(function (b) { return b.id; }), removed: {}, long: {}, notes: {}, approved: false, creative: null };
+    if (isObj(opts.state)) saved = opts.state;
+    if (isObj(saved)) {
+      var ord = (Array.isArray(saved.order) ? saved.order : []).filter(function (id, i, a) { return byId[id] && a.indexOf(id) === i; });
+      st.order.forEach(function (id) { if (ord.indexOf(id) < 0) ord.push(id); });
+      st.order = ord;
+      ["removed", "long", "notes"].forEach(function (k) { if (isObj(saved[k])) Object.keys(saved[k]).forEach(function (id) { if (byId[id]) st[k][id] = saved[k][id]; }); });
+      st.approved = !!saved.approved;
+      st.creative = saved.creative === true ? true : saved.creative === false ? false : null;
+    }
+    var title = data.title || o.title || lesson.title || "";
+    var look = SLK.film.look ? SLK.film.look(o.style) : "clean", obeat = {}, wasCustom = {}, cnotes = {};
+    (Array.isArray(o.beats) ? o.beats : []).forEach(function (b) { if (isObj(b)) { obeat[b.id] = b; if (b.effect === "custom") wasCustom[b.id] = true; } });
+    // creative mode (contract §8.11): a beat's own scene is kept only in creative mode, with code that passes the checks,
+    // and in the app only once the parent said yes to this outline's scenes on this device (opts.scenes "ask": not yet)
+    var asking = SLK.creative && opts.scenes === "ask" && !!SLK.creative.fingerprint(Array.isArray(o.beats) ? o.beats : []);
+    if (SLK.creative) {
+      var prep = SLK.creative.prepare(o, Array.isArray(o.beats) ? o.beats : [], { run: !asking });
+      cnotes = prep.notes;
+      prep.beats.forEach(function (b) { if (isObj(b)) obeat[b.id] = b; });
+    }
+    // the closing beat with no items shows the recap (SLK.film.plan marks it)
+    p.beats.forEach(function (b) { if (b.recap && obeat[b.id]) obeat[b.id] = Object.assign({}, obeat[b.id], { recap: true }); });
+    var C = SLK.creativeUi && SLK.film.compose ? SLK.creativeUi : null;
+    var wrap = el("div", "fu-root fu-board fs-" + look + "-page");
+    wrap.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    wrap.setAttribute("lang", lang);
+    var h1 = el("h1", null, num(title));
+    h1.setAttribute("dir", "auto");
+    var sum = el("p", "fu-sum"), hint = el("p", "fu-hint", T(lang, "board_line")), rough = el("p", "fu-rough", T(lang, "rough"));
+    var list = el("ol", "fu-list"), out = el("section", "fu-out");
+    out.hidden = true;
+    out.tabIndex = -1;
+    wrap.appendChild(h1); wrap.appendChild(sum); wrap.appendChild(rough); wrap.appendChild(hint);
+    var cpanel = null;
+    function keptCustom() {
+      var k = 0, nums = [];
+      st.order.forEach(function (id) { if (!st.removed[id]) { k++; if (wasCustom[id]) nums.push(k); } });
+      return nums;
+    }
+    if (C && asking && typeof opts.onScenes === "function") {
+      // scene code another app or a paste brought in: nothing of it runs before the parent's yes
+      wrap.appendChild(C.gate(keptCustom(), lang, function (yes) { opts.onScenes(yes); }));
+    }
+    if (C && o.mode === "creative") {
+      // the parent allows the hand-made scenes (and sees what they cost) or keeps the usual slides; the copied lines
+      // say which beats; Approve waits for the answer
+      cpanel = C.panel(o, lang, keptCustom, function () { return st.creative; }, function (v) { st.creative = !!v; changed(); });
+      wrap.appendChild(cpanel);
+    }
+    wrap.appendChild(list); wrap.appendChild(out);
+    var foot = el("div", "fu-foot");
+    var approveBtn = button(T(lang, "approve"), "fu-primary fu-approve", function () { st.approved = true; changed(true); showOut(true); }, "✓");
+    var copyBtn = button(T(lang, "copy"), "fu-copy", function () { showOut(true); }, "⧉");
+    foot.appendChild(approveBtn); foot.appendChild(copyBtn);
+    wrap.appendChild(foot);
+    host.appendChild(wrap);
+
+    var cards = {};
+    function changed(keepApproval) {
+      if (!keepApproval) st.approved = false;
+      if (key) store(key, st);
+      if (typeof opts.onState === "function") { try { opts.onState(JSON.parse(JSON.stringify(st))); } catch (e) { /* ignore */ } }
+      draw();
+      if (!out.hidden) showOut(false);
+    }
+    function move(id, d) {
+      var i = st.order.indexOf(id), j = i + d;
+      if (j < 0 || j >= st.order.length) return;
+      st.order.splice(i, 1);
+      st.order.splice(j, 0, id);
+      changed();
+      var b = cards[id] && cards[id].querySelector(d < 0 ? ".fu-up" : ".fu-down");
+      if (b && !b.disabled) b.focus(); else if (cards[id]) { var other = cards[id].querySelector(d < 0 ? ".fu-down" : ".fu-up"); if (other) other.focus(); }
+    }
+    function card(b) {
+      var li = el("li", "fu-beat");
+      li.setAttribute("data-beat", b.id);
+      // the still frame (t = 1); a beat with several items shows each one's, side by side
+      // (a beat with its own scene: one still, the scene's)
+      var its = b.items.length > 1 && !(C && (obeat[b.id] || {}).effect === "custom") ? b.items : [null], strip = el("div", "fu-strip"), fb = null;
+      its.forEach(function (id) {
+        var one = frameBox();
+        var ob = obeat[b.id] || b;
+        if (C && ob.effect === "custom") { one._beat = ob; one._stage._still = function () { stillInto(one._stage, ob, lesson, ctx, title, look); }; one._stage._still(); }
+        else if (C && wasCustom[b.id] && (cnotes[b.id] === "no_code" || cnotes[b.id] === "ask")) {
+          // a scene not written yet (or waiting for the parent's yes): its intent on a card, not an empty frame
+          var ph = C.placeholder(b, lang, cnotes[b.id] === "ask"), cp = SLK.film.compose ? SLK.film.compose({ id: b.id, items: [] }, lesson, ctx, 1, { title: title, style: look }) : null;
+          if (cp) { cp.board = { html: ph, style: "", cls: "" }; cp.band = cp.over = null; one._stage.innerHTML = SLK.film.stageHtml(cp); } else one._stage.innerHTML = ph;
+        }
+        else one._stage.innerHTML = still(id ? { id: b.id, items: [id], effect: ob.effect, params: ob.params } : ob, lesson, ctx, title, look);
+        one.setAttribute("aria-hidden", "true");
+        strip.appendChild(one);
+        if (!fb) fb = one;
+        (li._boxes = li._boxes || []).push(one);
+      });
+      // a still is 1280 × 720 shrunk to a card: one tap opens it full width
+      var zoom = button(T(lang, "enlarge"), "fu-zoom", function () { enlarge(b); }, "⤢");
+      zoom.className = "fu-zoom";
+      zoom.querySelector(".fu-lbl").className = "fu-lbl fu-sr";
+      zoom.title = T(lang, "enlarge");
+      strip.appendChild(zoom);
+      var meta = el("div", "fu-meta"), n = el("span", "fu-num"), sec = el("span", "fu-chip fu-sec"), tag = el("span", "fu-chip fu-warn fu-tag");
+      meta.appendChild(n); meta.appendChild(sec); meta.appendChild(tag);
+      var fxName = obeat[b.id] && obeat[b.id].effect ? effectLabel(obeat[b.id].effect, lang) : "";
+      if (fxName) meta.appendChild(el("span", "fu-chip fu-fx", "✦ " + fxName));
+      if (C && wasCustom[b.id]) meta.appendChild(C.chip(obeat[b.id], cnotes[b.id], lang));
+      var intent = el("p", "fu-intent", num(b.intent));
+      intent.setAttribute("dir", "auto");
+      var acts = el("div", "fu-acts");
+      var up = button(T(lang, "earlier"), "fu-up", function () { move(b.id, -1); }, "▲");
+      var down = button(T(lang, "later"), "fu-down", function () { move(b.id, 1); }, "▼");
+      var lg = button(T(lang, "long"), "fu-longbtn", function () { if (st.long[b.id]) delete st.long[b.id]; else st.long[b.id] = true; changed(); }, "⏱");
+      var rm = button(T(lang, "remove"), "fu-rm", function () {
+        if (st.removed[b.id]) delete st.removed[b.id]; else st.removed[b.id] = true;
+        changed();
+        rm.focus();
+      }, "✕");
+      acts.appendChild(up); acts.appendChild(down); acts.appendChild(lg); acts.appendChild(rm);
+      var note = el("input", "fu-note");
+      note.type = "text";
+      note.maxLength = 140;
+      note.setAttribute("dir", "auto");
+      note.setAttribute("aria-label", T(lang, "note"));
+      note.placeholder = T(lang, "note");
+      note.value = typeof st.notes[b.id] === "string" ? st.notes[b.id] : "";
+      note.addEventListener("input", function () {
+        if (note.value.trim()) st.notes[b.id] = note.value; else delete st.notes[b.id];
+        st.approved = false;
+        if (key) store(key, st);
+        approveBtn.querySelector(".fu-lbl").textContent = T(lang, "approve");
+        if (!out.hidden) showOut(false);
+      });
+      li.appendChild(strip); li.appendChild(meta); li.appendChild(intent); li.appendChild(acts); li.appendChild(note);
+      li._parts = { n: n, sec: sec, tag: tag, up: up, down: down, lg: lg, rm: rm, box: fb };
+      cards[b.id] = li;
+      return li;
+    }
+    function draw() {
+      var kept = st.order.filter(function (id) { return !st.removed[id]; });
+      var total = kept.reduce(function (s, id) { return s + byId[id].seconds; }, 0);
+      sum.textContent = num(T(lang, "beats", { n: kept.length }) + " · " + F.minutes(total, lang));
+      var k = 0;
+      st.order.forEach(function (id, i) {
+        var li = cards[id] || card(byId[id]), P = li._parts, off = !!st.removed[id];
+        if (!off) k++;
+        if (list.children[i] !== li) list.insertBefore(li, list.children[i] || null); // keeps the order of st.order (a moved card reloads its scene)
+        li.className = "fu-beat" + (off ? " fu-off" : "") + (st.long[id] && !off ? " fu-long" : "");
+        P.n.textContent = off ? T(lang, "removed_tag") : num(T(lang, "beat", { n: k }));
+        P.sec.textContent = num("≈ " + F.minutes(byId[id].seconds, lang).replace(/^\S+\s/, ""));
+        P.tag.textContent = T(lang, "long");
+        P.tag.hidden = !st.long[id] || off;
+        // a removed beat keeps its place but cannot be moved: put it back first
+        P.up.disabled = off || i === 0;
+        P.down.disabled = off || i === st.order.length - 1;
+        P.lg.setAttribute("aria-pressed", st.long[id] ? "true" : "false");
+        P.lg.disabled = off;
+        P.rm.querySelector(".fu-lbl").textContent = T(lang, off ? "restore" : "remove");
+        P.rm.querySelector(".fu-ico").textContent = off ? "↺" : "✕";
+        P.up.setAttribute("aria-label", T(lang, "earlier") + " — " + T(lang, "beat", { n: i + 1 }));
+        P.down.setAttribute("aria-label", T(lang, "later") + " — " + T(lang, "beat", { n: i + 1 }));
+      });
+      approveBtn.querySelector(".fu-lbl").textContent = T(lang, st.approved ? "approved" : "approve");
+      // with special scenes kept, Approve waits for the parent's answer to the creative question
+      approveBtn.disabled = !kept.length || (!!cpanel && keptCustom().length > 0 && st.creative === null);
+      if (cpanel) cpanel._draw();
+      boxes.forEach(function (b) { if (b.isConnected) b._fit(); });
+    }
+    function showOut(doCopy) {
+      var text = F.result(o, lesson, st);
+      out.textContent = "";
+      out.hidden = false;
+      out.appendChild(el("h2", null, T(lang, "result")));
+      var line = el("p", "fu-line");
+      var ta = el("textarea");
+      ta.readOnly = true;
+      ta.value = text;
+      ta.setAttribute("aria-label", T(lang, "result"));
+      out.appendChild(line); out.appendChild(ta);
+      if (doCopy) {
+        copyText(text, opts).then(function (ok) {
+          line.textContent = T(lang, ok ? "copied" : "copy_fail");
+          // the answer box is far down the page: say it where the parent is, and bring the box into view
+          toast(T(lang, ok ? "copied" : "copy_fail"));
+          try { out.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { /* old browsers */ }
+          if (!ok) { ta.focus(); ta.select(); } else { try { out.focus({ preventScroll: true }); } catch (e) { /* old browsers */ } }
+        });
+      }
+    }
+    var toastEl = null, toastT = 0;
+    function toast(text) {
+      if (!toastEl) { toastEl = el("p", "fu-toast"); toastEl.setAttribute("role", "status"); wrap.appendChild(toastEl); }
+      toastEl.textContent = text;
+      toastEl.hidden = false;
+      clearTimeout(toastT);
+      toastT = setTimeout(function () { toastEl.hidden = true; }, 3500);
+    }
+    function enlarge(b) {
+      var ov = el("div", "fu-big"), fb = frameBox(), close = button(T(lang, "close"), "", function () { done(); }, "✕");
+      ov.setAttribute("role", "dialog");
+      ov.setAttribute("aria-label", T(lang, "enlarge"));
+      var own = C && (obeat[b.id] || b).effect === "custom";
+      if (!own) fb._stage.innerHTML = still(obeat[b.id] || b, lesson, ctx, title, look);
+      ov.appendChild(fb); ov.appendChild(close);
+      wrap.appendChild(ov);
+      if (own) stillInto(fb._stage, obeat[b.id], lesson, ctx, title, look);
+      fb._fit();
+      function key(e) { if (e.key === "Escape") done(); }
+      function done() { doc.removeEventListener("keydown", key); if (ov.parentNode) ov.parentNode.removeChild(ov); }
+      doc.addEventListener("keydown", key);
+      ov.addEventListener("click", function (e) { if (e.target === ov) done(); });
+      try { close.focus(); } catch (e) { /* old browsers */ }
+    }
+    p.beats.forEach(function (b) { card(b); });
+    draw();
+    // a scene that shows its first frame (or fails) redraws its stills: the board goes (or comes back)
+    if (C) C.onChange(function () {
+      Object.keys(cards).forEach(function (id) { (cards[id]._boxes || []).forEach(function (bx) { if (bx._stage._still && bx.isConnected) bx._stage._still(); }); });
+    });
+    p.beats.forEach(function (b) { cards[b.id]._boxes.forEach(watch); });
+    if (st.approved) showOut(false);
+    return { state: function () { return JSON.parse(JSON.stringify(st)); }, result: function () { return F.result(o, lesson, st); } };
+  }
+
+  // ------------------------------------------------------------------ the player
+
+  function deviceVoice(lang) {
+    var s = root.speechSynthesis;
+    if (!s || typeof root.SpeechSynthesisUtterance !== "function") return null;
+    var list = [];
+    try { list = s.getVoices() || []; } catch (e) { list = []; }
+    var want = String(lang).slice(0, 2).toLowerCase();
+    for (var i = 0; i < list.length; i++) if (String(list[i].lang || "").slice(0, 2).toLowerCase() === want) return list[i];
+    return null;
+  }
+
+  function player(host, data, opts) {
+    opts = opts || {};
+    injectCss();
+    var F = SLK.film, K = SLK.kit, lesson = data.lesson || {}, rawBeats = data.beats || [], beats = rawBeats;
+    // creative mode (contract §8.11): a beat's own scene only when the film is creative and its code passes the checks;
+    // opts.scenes "ask" (the app, for a film whose scenes the parent has not answered on this device): none runs
+    // before the parent's yes (the gate above the stage)
+    var asking = !!(SLK.creative && opts.scenes === "ask" && SLK.creative.fingerprint(rawBeats));
+    function prepBeats(run) { if (SLK.creative) beats = SLK.creative.prepare({ mode: data.mode }, rawBeats, { run: run }).beats; }
+    prepBeats(!asking);
+    var lang = lang2(opts.lang || lesson.lang), ctx = F.ctx(lesson), title = data.title || lesson.title || "";
+    var lessonLang = String(lesson.lang || "ar").slice(0, 2);
+    var clips = isObj(data.clips) ? data.clips : {};
+    var look = SLK.film.look ? SLK.film.look(data.style) : "clean";
+    var wrap = el("div", "fu-root fu-player fs-" + look + "-page");
+    wrap.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    wrap.setAttribute("lang", lang);
+    var h1 = el("h1", null, num(title));
+    h1.setAttribute("dir", "auto");
+    var box = frameBox(), cap = el("div", "fu-cap"), track = el("div", "fu-track"), fill = el("i");
+    cap.setAttribute("dir", ctx.dir);
+    cap.setAttribute("lang", ctx.lang);
+    cap.setAttribute("aria-live", "polite");
+    track.appendChild(fill);
+    track.setAttribute("aria-hidden", "true");
+    var bar = el("div", "fu-bar"), pos = el("span", "fu-pos"), voiceLine = el("p", "fu-voice");
+    pos.setAttribute("dir", "ltr"); // "3 / 9" reads the same in an Arabic page
+    var prevB = button(T(lang, "prev"), "fu-prev", function () { go(S.i - 1, true); }, "⏮");
+    var playB = button(T(lang, "play"), "fu-primary fu-play", function () { if (S.playing) pause(); else play(); }, "▶");
+    var nextB = button(T(lang, "next"), "fu-next", function () { go(S.i + 1, true); }, "⏭");
+    [prevB, nextB].forEach(function (b) { b.querySelector(".fu-ico").className = "fu-ico fu-flip"; b.querySelector(".fu-lbl").className = "fu-lbl fu-sr"; b.title = b.textContent; });
+    // full screen: the stage gets the whole screen (and the phone turns sideways where it may), the caption goes over it
+    var fullB = button(T(lang, "full"), "fu-fullbtn", function () { full(!wrap.classList.contains("fu-full")); }, "⛶");
+    fullB.querySelector(".fu-lbl").className = "fu-lbl fu-sr";
+    fullB.title = T(lang, "full");
+    bar.appendChild(prevB); bar.appendChild(playB); bar.appendChild(pos); bar.appendChild(nextB); bar.appendChild(fullB);
+    var stageWrap = el("div", "fu-stagewrap"), turn = el("p", "fu-turn", T(lang, "turn"));
+    stageWrap.appendChild(box); stageWrap.appendChild(cap);
+    wrap.appendChild(h1);
+    if (asking && SLK.creativeUi && SLK.creativeUi.gate) {
+      var nums = [];
+      rawBeats.forEach(function (b, i) { if (b && b.effect === "custom" && b.custom && typeof b.custom.js === "string") nums.push(i + 1); });
+      var gateEl = SLK.creativeUi.gate(nums, lang, function (yes) {
+        if (gateEl.parentNode) gateEl.parentNode.removeChild(gateEl);
+        if (typeof opts.onScenes === "function") { try { opts.onScenes(yes); } catch (e) { /* the choice is only kept */ } }
+        if (yes) { prepBeats(true); S.html = ""; if (S.ready) draw(); }
+      });
+      gateEl.classList.add("fu-gate");
+      wrap.appendChild(gateEl);
+    }
+    wrap.appendChild(stageWrap); wrap.appendChild(turn); wrap.appendChild(track); wrap.appendChild(bar); wrap.appendChild(voiceLine);
+    function full(on) {
+      wrap.classList.toggle("fu-full", on);
+      fullB.querySelector(".fu-lbl").textContent = T(lang, on ? "exit_full" : "full");
+      fullB.title = T(lang, on ? "exit_full" : "full");
+      fullB.setAttribute("aria-pressed", on ? "true" : "false");
+      try {
+        if (on && wrap.requestFullscreen && !doc.fullscreenElement) {
+          var pr = wrap.requestFullscreen();
+          if (pr && pr.then) pr.then(function () {
+            try { var o = root.screen && root.screen.orientation; if (o && o.lock) o.lock("landscape").catch(function () {}); } catch (e) { /* not on this device */ }
+          }, function () { /* the class alone still fills the window */ });
+        } else if (!on && doc.fullscreenElement && doc.exitFullscreen) doc.exitFullscreen();
+      } catch (e) { /* the class alone still fills the window */ }
+      setTimeout(function () { box._fit(); }, 60);
+      box._fit();
+    }
+    if (doc.addEventListener) doc.addEventListener("fullscreenchange", function () {
+      if (!doc.fullscreenElement && wrap.classList.contains("fu-full")) full(false);
+    });
+    host.appendChild(wrap);
+    watch(box);
+
+    var audio = doc.createElement("audio");
+    audio.preload = "auto";
+    var chunks = beats.map(function (b) { return F.captions(b.text); });
+    var spokenOf = beats.map(function (b) { return SLK.voice && SLK.voice.spoken ? SLK.voice.spoken(b.text, lessonLang) : b.text; });
+    var S = { i: 0, sec: 0, playing: false, last: 0, raf: 0, html: "", cap: "", modes: [], durs: [], tl: null, dts: [],
+      light: false, speaking: false, ended: false, hold: 0, ready: false, started: false };
+    var q = "";
+    try { q = String(root.location && root.location.search || ""); } catch (e) { q = ""; }
+    try { if (/[?&]light=1/.test(q) || (root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches)) setLight(); } catch (e) { /* no media queries */ }
+
+    function setLight() { S.light = true; wrap.classList.add("slk-light"); }
+    function modeOf(i) {
+      if (clips[beats[i].id] && clips[beats[i].id].src && clips[beats[i].id].dur > 0) return "clip";
+      return deviceVoice(lessonLang) ? "device" : "read";
+    }
+    function durOf(i, mode) {
+      if (mode === "clip") return clips[beats[i].id].dur + 0.9;
+      return F.readSeconds(beats[i].text);
+    }
+    function build() {
+      S.modes = beats.map(function (b, i) { return modeOf(i); });
+      S.durs = beats.map(function (b, i) { return durOf(i, S.modes[i]); });
+      S.tl = F.timeline(S.durs);
+      root.__duration = Math.round(S.tl.total * 1000) / 1000;
+      root.__cues = beats.map(function (b, i) {
+        return { id: b.id, start: S.tl.starts[i], end: S.tl.starts[i] + S.tl.durations[i], text: b.text,
+          clip: S.modes[i] === "clip" ? clips[b.id].src : null };
+      });
+    }
+    function draw() {
+      if (!beats.length) return;
+      var i = S.i, d = S.tl.durations[i], sec = S.sec;
+      if (S.light && S.playing) sec = Math.floor(sec * 5) / 5;
+      // before the first Play the first beat stands as a poster (its still at t = 1), never an empty frame
+      var t = S.started ? Math.min(1, sec / d) : 1;
+      if (F.compose) {
+        // the look and the beat's effect, in layers; the background follows the film's own clock
+        paint(box._stage, F.compose(beats[i], lesson, ctx, t, { title: title, style: look, light: S.light, time: S.tl.starts[i] + Math.min(sec, d), index: i }));
+        if (SLK.creativeUi) SLK.creativeUi.sync(box._stage, t);
+      } else {
+        var html = F.frame(beats[i], lesson, ctx, t, title);
+        if (html !== S.html) { box._stage.innerHTML = html; S.html = html; }
+      }
+      var c = K.digits(F.captionAt(chunks[i], t), ctx);
+      if (c !== S.cap) { cap.textContent = c; S.cap = c; }
+      fill.style.width = (((S.tl.starts[i] + Math.min(S.sec, d)) / S.tl.total) * 100).toFixed(2) + "%";
+      pos.textContent = num((i + 1) + " / " + beats.length);
+      prevB.disabled = i === 0;
+      nextB.disabled = i === beats.length - 1;
+      voiceLine.textContent = T(lang, S.modes[i] === "clip" ? "v_clip" : S.modes[i] === "device" ? "v_device" : "v_read");
+    }
+    function stopVoice() {
+      try { audio.pause(); } catch (e) { /* ignore */ }
+      if (root.speechSynthesis && S.speaking) { try { root.speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
+      S.speaking = false;
+      clearTimeout(S.hold);
+    }
+    function startVoice() {
+      var i = S.i, mode = S.modes[i], my = ++S.token;
+      if (mode === "clip") {
+        var lead = Math.max(0, 0.3 - S.sec);
+        S.hold = setTimeout(function () {
+          if (my !== S.token || !S.playing) return;
+          try {
+            if (audio.getAttribute("src") !== clips[beats[i].id].src) audio.src = clips[beats[i].id].src;
+            audio.currentTime = Math.max(0, S.sec - 0.3);
+            var pr = audio.play();
+            if (pr && pr.catch) pr.catch(function () { if (my === S.token) fallback(i); });
+          } catch (e) { fallback(i); }
+        }, lead * 1000);
+      } else if (mode === "device") {
+        speak(i, my);
+      }
+    }
+    function fallback(i) {
+      // the clip could not play (missing file, sound blocked): the device voice, else the caption alone
+      S.modes[i] = deviceVoice(lessonLang) ? "device" : "read";
+      draw();
+      if (S.modes[i] === "device" && S.playing) speak(i, S.token);
+    }
+    function speak(i, my) {
+      var v = deviceVoice(lessonLang);
+      if (!v) { S.modes[i] = "read"; return; }
+      try {
+        var u = new root.SpeechSynthesisUtterance(spokenOf[i]);
+        u.lang = v.lang; u.voice = v; u.rate = 0.92;
+        S.speaking = true;
+        u.onend = u.onerror = function () { if (my === S.token) S.speaking = false; };
+        root.speechSynthesis.cancel();
+        root.speechSynthesis.speak(u);
+      } catch (e) { S.speaking = false; S.modes[i] = "read"; }
+    }
+    function frameTick(ts) {
+      if (!S.playing) return;
+      var dt = S.last ? ts - S.last : 16;
+      S.last = ts;
+      if (dt > 0 && dt < 1000 && !S.light) {
+        S.dts.push(dt);
+        if (S.dts.length > 40) S.dts.shift();
+        if (S.dts.length >= 40) {
+          var sorted = S.dts.slice().sort(function (a, b) { return a - b; });
+          if (sorted[20] > 42) setLight();
+        }
+      }
+      S.sec += Math.min(dt, 250) / 1000;
+      var d = S.tl.durations[S.i];
+      if (S.sec >= d) {
+        // the device voice may need longer than the estimate: hold the last frame while it speaks (8 s at most)
+        if (S.modes[S.i] === "device" && S.speaking && S.sec < d + 8) { S.sec = Math.max(S.sec, d); draw(); S.raf = root.requestAnimationFrame(frameTick); return; }
+        if (S.i >= beats.length - 1) { S.sec = d; draw(); end(); return; }
+        stopVoice();
+        S.i++; S.sec = 0; S.html = "";
+        startVoice();
+      }
+      draw();
+      S.raf = root.requestAnimationFrame(frameTick);
+    }
+    function setPlayLabel() {
+      playB.querySelector(".fu-lbl").textContent = T(lang, S.playing ? "pause" : S.ended ? "again" : "play");
+      playB.querySelector(".fu-ico").textContent = S.playing ? "⏸" : S.ended ? "↺" : "▶";
+    }
+    function play() {
+      if (!beats.length || !S.ready) return;
+      if (S.ended) { S.i = 0; S.sec = 0; S.ended = false; }
+      S.playing = true; S.last = 0; S.started = true; S.html = "";
+      if (S.modes[S.i] === "device") S.sec = 0; // the device voice cannot resume mid-sentence: the beat starts again
+      setPlayLabel();
+      startVoice();
+      S.raf = root.requestAnimationFrame(frameTick);
+    }
+    function pause() {
+      S.playing = false;
+      S.token++;
+      stopVoice();
+      if (S.raf) root.cancelAnimationFrame(S.raf);
+      setPlayLabel();
+      draw();
+    }
+    function end() {
+      S.playing = false; S.ended = true; S.token++;
+      stopVoice();
+      setPlayLabel();
+    }
+    function go(i, keepPlaying) {
+      if (!S.ready || i < 0 || i >= beats.length) return; // before the clips and voices are known there is no timeline
+      var was = S.playing;
+      S.token++;
+      stopVoice();
+      S.i = i; S.sec = 0; S.ended = false; S.html = ""; S.started = true;
+      draw();
+      if (was && keepPlaying) startVoice();
+      setPlayLabel();
+    }
+    function seek(sec) {
+      if (!S.tl) return;
+      S.started = true;
+      var a = F.at(S.tl, sec);
+      S.i = a.index; S.sec = a.t * S.tl.durations[a.index];
+      draw();
+    }
+    S.token = 0;
+    if (SLK.creativeUi) SLK.creativeUi.onChange(function () { if (S.ready && !S.playing && wrap.isConnected) draw(); });
+    wrap.addEventListener("keydown", function (e) {
+      if (e.target && /^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName) && e.key === " ") return;
+      var rtl = lang === "ar";
+      if (e.key === " ") { e.preventDefault(); if (S.playing) pause(); else play(); }
+      else if (e.key === "ArrowRight") go(S.i + (rtl ? -1 : 1), true);
+      else if (e.key === "ArrowLeft") go(S.i + (rtl ? 1 : -1), true);
+    });
+    wrap.tabIndex = -1;
+
+    function ready() {
+      build();
+      draw();
+      setPlayLabel();
+      S.ready = true;
+      // the MP4 export (tools/render_stream.mjs): a seek draws one frame, nothing plays
+      root.__size = { width: 1920, height: 1080 };
+      root.__seek = function (sec) {
+        if (doc.body && !doc.body.classList.contains("fu-render")) { doc.body.classList.add("fu-render"); setLight(); wrap.classList.remove("slk-light"); box._fit(); }
+        if (S.playing) pause();
+        seek(sec);
+        box._fit();
+        // a scene draws in its own frame: the export waits until it shows this time
+        return SLK.creativeUi ? SLK.creativeUi.settled() : undefined;
+      };
+      root.__ready = true;
+      if (opts.autoplay) play();
+    }
+    // clips the app keeps (opts.clip) are looked up first; then the device's voices may still be loading
+    var waits = [];
+    if (typeof opts.clip === "function") {
+      beats.forEach(function (b, i) {
+        if (clips[b.id]) return;
+        waits.push(Promise.resolve(opts.clip(spokenOf[i], lessonLang)).then(function (c) { if (c && c.url && c.dur > 0) clips[b.id] = { src: c.url, dur: c.dur }; }, function () { /* no clip */ }));
+      });
+    }
+    var voicesReady = new Promise(function (res) {
+      var s = root.speechSynthesis;
+      if (!s) return res();
+      try { if ((s.getVoices() || []).length) return res(); } catch (e) { return res(); }
+      var done = false, fin = function () { if (!done) { done = true; res(); } };
+      try { s.addEventListener("voiceschanged", fin); } catch (e) { /* old browsers */ }
+      setTimeout(fin, 700);
+    });
+    waits.push(voicesReady);
+    Promise.all(waits).then(ready, ready);
+    return { play: play, pause: pause, seek: function (s) { seek(s); }, next: function () { go(S.i + 1, true); }, prev: function () { go(S.i - 1, true); },
+      state: function () { return { i: S.i, sec: S.sec, playing: S.playing, light: S.light, modes: S.modes.slice(), durations: S.durs.slice(), total: S.tl ? S.tl.total : 0, ready: S.ready }; } };
+  }
+
+  // ------------------------------------------------------------------ the static pages
+
+  function pageBoot() {
+    var P = root.SLK_FILM_PAGE;
+    if (!isObj(P) || !doc) return;
+    var mount = doc.getElementById("slk-film-root") || doc.body;
+    var q = "";
+    try { q = String(root.location.search || ""); } catch (e) { q = ""; }
+    var m = /[?&]lang=(ar|fr|en)\b/.exec(q), lang = m ? m[1] : P.lang;
+    if (P.page === "storyboard") {
+      SLK.filmUi.board = storyboard(mount, { outline: P.outline, lesson: P.lesson, title: P.title }, { lang: lang });
+    } else {
+      var beats = SLK.film.film(P.outline, P.narration);
+      SLK.filmUi.film = player(mount, { beats: beats, lesson: P.lesson, title: P.title, clips: P.clips || {}, style: P.outline && P.outline.style,
+        mode: P.outline && P.outline.mode },
+        { lang: lang, autoplay: /[?&]play=1\b/.test(q) });
+    }
+  }
+
+  // ------------------------------------------------------------------ in the app (hooks of app/ui/screens.js)
+
+  function films() {
+    var v = store(FILMS);
+    if (!isObj(v) || !isObj(v.lessons)) v = { v: 1, lessons: {} };
+    if (!isObj(v.child)) v.child = {};
+    return v;
+  }
+  function saveFilms(v) { return store(FILMS, v); }
+
+  function overlay(titleText, lang, backView) {
+    injectCss();
+    var over = el("div", "fu-root fu-over");
+    over.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    over.setAttribute("role", "dialog");
+    over.setAttribute("aria-modal", "true");
+    var top = el("div", "fu-top"), h = el("strong", null, titleText);
+    var close = button(T(lang, "close"), "fu-close", function () { shut(); }, "✕");
+    top.appendChild(h); top.appendChild(close);
+    over.appendChild(top);
+    var body = el("div", "fu-body");
+    over.appendChild(body);
+    var api = null;
+    function shut(back) {
+      if (api && api.pause) try { api.pause(); } catch (e) { /* ignore */ }
+      doc.removeEventListener("keydown", onKey);
+      root.removeEventListener("popstate", onBack);
+      if (!over.parentNode) return;
+      over.parentNode.removeChild(over);
+      if (back !== true && SLK.app && typeof SLK.app.go === "function") try { SLK.app.go(backView || "lessons"); } catch (e) { /* ignore */ }
+    }
+    function onKey(e) { if (e.key === "Escape") shut(); }
+    // the phone's back button (the app goes back to Home): the film closes with it
+    function onBack() { shut(true); }
+    doc.addEventListener("keydown", onKey);
+    root.addEventListener("popstate", onBack);
+    doc.body.appendChild(over);
+    close.focus();
+    return { body: body, set: function (a) { api = a; }, close: shut, el: over };
+  }
+
+  function appLang() { return SLK.app && typeof SLK.app.lang === "function" ? lang2(SLK.app.lang()) : "ar"; }
+  function appCopy(text) { return SLK.native && typeof SLK.native.copyText === "function" ? SLK.native.copyText(text) : copyText(text); }
+
+  // a clip the app keeps for this spoken text (Settings → Voice, or a lesson file's clips): {url, dur} or null
+  var assetStore = null;
+  function appClip(spoken, lang) {
+    if (!SLK.assets || !SLK.voice) return Promise.resolve(null);
+    if (!assetStore) {
+      var f = null;
+      try { f = root.indexedDB || null; } catch (e) { f = null; }
+      assetStore = SLK.assets.open(f ? SLK.assets.idb(f) : null);
+    }
+    return assetStore.ready.then(function (A) {
+      var hit = A.list("clip/").filter(function (x) { return x.meta && x.meta.text === spoken && x.meta.lang === lang; })[0];
+      if (!hit) return null;
+      return A.get(hit.name).then(function (x) {
+        if (!x || !root.URL || !root.Blob) return null;
+        var w = SLK.voice.readWav(x.bytes);
+        if (!w || !w.ok || !(w.duration > 0)) return null;
+        return { url: root.URL.createObjectURL(new root.Blob([x.bytes], { type: "audio/wav" })), dur: w.duration };
+      });
+    }, function () { return null; });
+  }
+
+  function openBoard(lessonId) {
+    var st = SLK.app.store(), lesson = st.lessons.get(lessonId), entry = films().lessons[lessonId], lang = appLang();
+    if (!lesson || !entry || !entry.outline) return;
+    var ov = overlay(T(lang, "storyboard"), lang);
+    ov.set(storyboard(ov.body, { outline: entry.outline, lesson: lesson }, { lang: lang, copy: appCopy, key: null, state: entry.board,
+      scenes: scenesFor(entry.outline.beats, entry), onScenes: function (yes) { keepScenes(lessonId, yes); if (yes) { ov.close(true); openBoard(lessonId); } },
+      onState: function (s) { var all = films(); if (all.lessons[lessonId]) { all.lessons[lessonId].board = s; saveFilms(all); } } }));
+  }
+
+  function openFilm(lessonId, o) {
+    var st = SLK.app.store(), lesson = st.lessons.get(lessonId), all = films(), entry = all.lessons[lessonId], lang = appLang();
+    if (!lesson || !entry || !entry.outline || !entry.narration) return;
+    if (!entry.seen) { entry.seen = true; entry.seenAt = isoNow(); saveFilms(all); }
+    var ov = overlay(T(lang, "film"), lang, o && o.back);
+    var beats = SLK.film.film(entry.outline, entry.narration);
+    ov.set(player(ov.body, { beats: beats, lesson: lesson, title: entry.outline.title, style: entry.outline.style, mode: entry.outline.mode },
+      { lang: lang, clip: appClip, scenes: scenesFor(entry.outline.beats, entry), onScenes: function (yes) { keepScenes(lessonId, yes); } }));
+  }
+
+  // the parent's answer about a film's hand-made scenes, kept on this device for exactly that scene code: a film
+  // pasted or shared by another app never runs its scenes before it (contract §8.11)
+  function scenesFor(beats, entry) {
+    var fp = SLK.creative ? SLK.creative.fingerprint(beats) : "";
+    if (!fp) return "on";
+    return entry && entry.scenes === fp ? "on" : "ask";
+  }
+  function keepScenes(lessonId, yes) {
+    var all = films(), e = all.lessons[lessonId];
+    if (!e || !e.outline) return;
+    var fp = SLK.creative ? SLK.creative.fingerprint(e.outline.beats) : "";
+    if (yes && fp) e.scenes = fp; else delete e.scenes;
+    saveFilms(all);
+  }
+
+  function problemsBox(res, lang) {
+    var ov = overlay(T(lang, "storyboard"), lang), box = el("div", "fu-msg");
+    var lines = [];
+    res.errors.forEach(function (e) { lines.push("- " + (e.path || "(text)") + ": expected " + e.expected + "; got " + e.got + ". " + e.fix); });
+    res.rejected.forEach(function (r) { r.errors.forEach(function (e) { lines.push("- " + (r.id || "#" + (r.index + 1)) + " " + e.path + ": expected " + e.expected + "; got " + e.got + ". " + e.fix); }); });
+    var text = "The film text the app could not use. Please send it again, corrected, as one JSON block:\n" + lines.join("\n");
+    box.appendChild(el("p", null, T(lang, "problems")));
+    var out = el("p", "fu-line");
+    box.appendChild(button(T(lang, "copy_fix"), "fu-primary", function () { appCopy(text).then(function (ok) { out.textContent = ok ? T(lang, "copied") : text; }); }));
+    box.appendChild(out);
+    ov.body.appendChild(box);
+    return true;
+  }
+
+  function say(text) { if (SLK.app && typeof SLK.app.toast === "function") SLK.app.toast(text); }
+
+  // "Paste the answer" / a file: an outline, a narration or a film file ({"kind":"film","outline","narration"})
+  function take(value) {
+    if (!isObj(value) || typeof value.kind !== "string" || !SLK.app || typeof SLK.app.store !== "function") return false;
+    var kind = value.kind.trim().toLowerCase();
+    if (kind !== "outline" && kind !== "narration" && kind !== "film") return false;
+    var F = SLK.film, st = SLK.app.store(), lang = appLang(), all = films();
+    if (kind === "narration") {
+      var ref = typeof value.outline === "string" ? value.outline : null, id = null;
+      Object.keys(all.lessons).forEach(function (k) { if (!id && F.outlineId(all.lessons[k].outline) === ref) id = k; });
+      if (!id) { say(T(lang, "need_outline")); return true; }
+      var rn = F.narration(value, { outline: all.lessons[id].outline });
+      if (!rn.ok) return problemsBox(rn, lang);
+      all.lessons[id].narration = rn.narration;
+      saveFilms(all);
+      say(T(lang, "film_added"));
+      openFilm(id);
+      return true;
+    }
+    var o = kind === "film" ? value.outline : value;
+    // Stage 9: a whole film (not creative, or one for the child) goes through the exchange like a reply's film
+    // (screens.js filmReply): it answers its request, the same paste twice adds nothing, another app's is confirmed
+    if (kind === "film" && isObj(o) && isObj(value.narration) && typeof SLK.app.take === "function") {
+      var who = String(value["for"] || "").trim().toLowerCase(), bs = Array.isArray(o.beats) ? o.beats : [];
+      var creative = o.mode === "creative" || bs.some(function (b) { return isObj(b) && (b.effect === "custom" || b.custom !== undefined); });
+      if (who === "child" || !creative) { SLK.app.take(JSON.stringify(Object.assign({ slk: 1 }, value))); return true; }
+    }
+    var lid = isObj(o) && typeof o.lesson === "string" ? o.lesson : null, lesson = lid ? st.lessons.get(lid) : null;
+    if (!lesson) { say(T(lang, "need_lesson")); return true; }
+    var ro = F.outline(o, { lesson: lesson });
+    if (!ro.ok) return problemsBox(ro, lang);
+    var entry = { outline: ro.outline, t: Date.now(), seen: false };
+    if (kind === "film") {
+      var rf = F.narration(value.narration, { outline: ro.outline });
+      if (!rf.ok) return problemsBox(rf, lang);
+      entry.narration = rf.narration;
+      if (String(value["for"] || "").trim().toLowerCase() === "child") {
+        var lim = childLimits(ro.outline);
+        if (lim.length) return problemsBox({ errors: lim, rejected: [] }, lang);
+        var kept = keepFilms([{ lesson: lid, "for": "child", request: typeof value.request === "string" ? value.request : null,
+          skills: skillsOf(ro.outline, lesson), outline: ro.outline, narration: rf.narration }]);
+        var newest = childFilms(lid)[0];
+        say(T(lang, "child_added"));
+        if (newest && (kept || !newest.seen)) openChildFilm(lid, newest.id);
+        return true;
+      }
+    }
+    all.lessons[lid] = entry;
+    saveFilms(all);
+    if (entry.narration) { say(T(lang, "film_added")); openFilm(lid); } else openBoard(lid);
+    return true;
+  }
+
+  // the lesson's row under Lessons: "Film" when a film exists, else "Storyboard" while only its outline does; with
+  // neither, "Ask for the lesson film" (the request the assistant answers, Stage 9), or "asked" while it is open
+  function lessonButton(lesson) {
+    var e = lesson && films().lessons[lesson.id];
+    var lang = appLang();
+    if ((!e || !e.outline) && lesson && lesson.id && SLK.app && typeof SLK.app.store === "function" && !lesson.demo &&
+      !(SLK.demoLesson && SLK.demoLesson.id === lesson.id)) {
+      var st = SLK.app.store();
+      var open = st.requests.list().some(function (q) { return isObj(q) && q.kind === "film" && q.lesson === lesson.id; });
+      if (open) return { label: "🎬 " + T(lang, "film_asked"), cls: "btn-film", disabled: true };
+      return { label: "🎬 " + T(lang, "ask_lesson_film"), cls: "btn-film", onClick: function () {
+        st.requests.add({ kind: "film", lesson: lesson.id, t: isoNow() });
+        say(T(lang, "film_asked_toast"));
+        if (SLK.app.go) SLK.app.go("lessons");
+      } };
+    }
+    if (!e || !e.outline) return null;
+    if (e.narration) return { label: "🎬 " + T(lang, "film"), cls: "btn-film", onClick: function () { openFilm(lesson.id); } };
+    return { label: T(lang, "storyboard"), cls: "btn-film", onClick: function () { openBoard(lesson.id); } };
+  }
+
+  // ------------------------------------------------------------------ films made for the child (Stage 9, §8.12)
+
+  var KEEP_CHILD = 3;
+  function isoNow(ms) { var d = new Date(typeof ms === "number" ? ms : Date.now()); return d.toISOString().replace(/\.\d{3}Z$/, "Z"); }
+  function hashOf(s) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul ? Math.imul(h, 0x01000193) >>> 0 : (h * 0x01000193) >>> 0; }
+    return ("0000000" + h.toString(36)).slice(-7);
+  }
+  function filmId(f) { return "cf-" + hashOf(JSON.stringify([f.outline, f.narration])); }
+  // the skills a film shows: its beats' items, through the lesson
+  function skillsOf(outline, lesson) {
+    var bySkill = Object.create(null), out = [];
+    (lesson && Array.isArray(lesson.items) ? lesson.items : []).forEach(function (it) { if (isObj(it) && typeof it.id === "string") bySkill[it.id] = it.skill; });
+    (outline && Array.isArray(outline.beats) ? outline.beats : []).forEach(function (b) {
+      (isObj(b) && Array.isArray(b.items) ? b.items : []).forEach(function (id) {
+        var s = bySkill[String(id).split("#")[0]];
+        if (typeof s === "string" && out.indexOf(s) < 0) out.push(s);
+      });
+    });
+    return out.slice(0, 3);
+  }
+  // a film for the child is short and plain: at most 6 beats, no creative mode, no hand-made scenes (those need the
+  // parent's yes on their own path, §8.11). The lines are for the assistant (English, like every fix request).
+  function childLimits(outline) {
+    var out = [], beats = outline && Array.isArray(outline.beats) ? outline.beats : [];
+    if (beats.length > 6) out.push({ path: "outline.beats", expected: "at most 6 beats for a child's film", got: String(beats.length), fix: "Keep 3-5 beats." });
+    if (outline && outline.mode === "creative") out.push({ path: "outline.mode", expected: "no creative mode in a child's film", got: "creative", fix: "Remove \"mode\"." });
+    beats.forEach(function (b, i) {
+      if (isObj(b) && b.effect === "custom") out.push({ path: "outline.beats[" + i + "].effect", expected: "a named effect", got: "custom", fix: "Use a listed effect or none." });
+    });
+    return out;
+  }
+
+  function keepFilms(list, now) {
+    if (!Array.isArray(list) || !list.length) return 0;
+    var all = films(), n = 0, at = isoNow(now);
+    list.forEach(function (f) {
+      if (!isObj(f) || !isObj(f.outline) || !isObj(f.narration)) return;
+      var lid = typeof f.lesson === "string" && f.lesson ? f.lesson : typeof f.outline.lesson === "string" ? f.outline.lesson : "";
+      if (!lid) return;
+      var who = String(f["for"] || "").toLowerCase();
+      if (who === "child") {
+        var id = filmId(f), arr = Array.isArray(all.child[lid]) ? all.child[lid].filter(isObj) : [];
+        if (arr.some(function (x) { return x.id === id; })) return; // the same reply twice
+        arr.unshift({ id: id, t: at, skills: (Array.isArray(f.skills) ? f.skills : []).filter(function (s) { return typeof s === "string"; }).slice(0, 6),
+          outline: f.outline, narration: f.narration, seen: false, request: typeof f.request === "string" && f.request ? f.request : null });
+        all.child[lid] = arr.slice(0, KEEP_CHILD);
+        n++;
+      } else if (who === "lesson") {
+        var old = all.lessons[lid];
+        if (isObj(old) && JSON.stringify([old.outline, old.narration]) === JSON.stringify([f.outline, f.narration])) return;
+        all.lessons[lid] = { outline: f.outline, narration: f.narration, t: Date.parse(at), seen: false };
+        n++;
+      }
+    });
+    if (n) saveFilms(all);
+    return n;
+  }
+
+  function childFilms(lessonId) {
+    var c = films().child[lessonId];
+    return Array.isArray(c) ? c.filter(function (f) { return isObj(f) && typeof f.id === "string" && isObj(f.outline) && isObj(f.narration); }) : [];
+  }
+
+  function openChildFilm(lessonId, id, o) {
+    var st = SLK.app.store(), lesson = st.lessons.get(lessonId), all = films(), lang = appLang();
+    var arr = Array.isArray(all.child[lessonId]) ? all.child[lessonId] : [];
+    var f = arr.filter(function (x) { return isObj(x) && x.id === id; })[0];
+    if (!lesson || !f || !isObj(f.outline) || !isObj(f.narration)) return false;
+    if (!f.seen) { f.seen = true; f.seenAt = isoNow(); saveFilms(all); }
+    var ov = overlay(T(lang, "child_film"), lang, o && o.back);
+    var beats = SLK.film.film(f.outline, f.narration);
+    // never a creative film here (refused when kept): its scenes are not run
+    ov.set(player(ov.body, { beats: beats, lesson: lesson, title: f.outline.title, style: f.outline.style },
+      { lang: lang, clip: appClip, scenes: "ask" }));
+    return true;
+  }
+
+  // the lesson's row: "🎯 a film for your child" (the newest one) when one exists
+  function childButton(lesson) {
+    var list = lesson && lesson.id ? childFilms(lesson.id) : [];
+    if (!list.length) return null;
+    var id = list[0].id;
+    return { label: "🎯 " + T(appLang(), "child_film"), cls: "btn-film btn-child-film", onClick: function () { openChildFilm(lesson.id, id); } };
+  }
+
+  SLK.filmUi = { storyboard: storyboard, player: player, css: css, paint: paint, still: still, words: WORDS, take: take, lessonButton: lessonButton,
+    films: films, openFilm: openFilm, openBoard: openBoard, keepFilms: keepFilms, childFilms: childFilms, openChildFilm: openChildFilm,
+    childButton: childButton, childLimits: childLimits, skillsOf: skillsOf };
+
+  if (!doc) return;
+  if (root.SLK_FILM_PAGE) {
+    if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", pageBoot); else pageBoot();
+  } else if (SLK.screens) {
+    if (Array.isArray(SLK.screens.take)) SLK.screens.take.push(take); else SLK.screens.take = [take];
+    if (Array.isArray(SLK.screens.lessonButtons)) SLK.screens.lessonButtons.push(lessonButton, childButton); else SLK.screens.lessonButtons = [lessonButton, childButton];
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);

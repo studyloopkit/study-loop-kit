@@ -1,0 +1,20 @@
+{
+ "about": "a choice whose options are all the same is left out (dropped); with nothing left to answer the sheet shows only the text, play refuses it (the shell skips it, records nothing) and the app's loader check rejects the item",
+ "refused": true,
+ "seed": "z0z0",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "p9",
+  "skill": "S1",
+  "type": "passage",
+  "text": "يَبْدَأُ العامُ الدِّراسِيُّ في شَهْرِ سِبْتَمْبَر.",
+  "questions": {
+   "مَتى يَبْدَأُ العامُ الدِّراسِيّ؟": [
+    "سِبْتَمْبَر",
+    "سِبْتَمْبَر"
+   ]
+  }
+ }
+}

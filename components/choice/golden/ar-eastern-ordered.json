@@ -1,0 +1,29 @@
+{
+ "about": "Eastern digits, shuffle false keeps the written order, the answer written without vowel marks still finds its option, a picture option prints its text (no picture without the shell's assetUrl)",
+ "seed": "e4st",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "eastern",
+ "item": {
+  "id": "m4",
+  "skill": "S1",
+  "type": "choice",
+  "question": "كَمْ يَوْمًا في الأُسْبوع؟",
+  "options": [
+   "5 أَيّام",
+   "6 أَيّام",
+   {
+    "text": "7 أَيّام",
+    "image": "assets/week.png",
+    "alt": "رُزْنامَةُ أُسْبوع"
+   },
+   "8 أَيّام",
+   "10 أَيّام"
+  ],
+  "answer": [
+   "7 ايام"
+  ],
+  "show": 4,
+  "shuffle": false
+ }
+}

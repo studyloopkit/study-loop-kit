@@ -1,0 +1,27 @@
+{
+ "id": "v3#fr01",
+ "skill": "S1",
+ "type": "truefalse",
+ "show": 4,
+ "rewrite": false,
+ "statements": [
+  {
+   "text": "Les plantes ont besoin de lumière.",
+   "answer": true
+  },
+  {
+   "text": "La Terre tourne autour du Soleil.",
+   "answer": true
+  },
+  {
+   "text": "Le Soleil tourne autour de la Terre.",
+   "answer": false,
+   "fix": "La Terre tourne autour du Soleil."
+  },
+  {
+   "text": "Les poissons respirent dans l’air.",
+   "answer": false
+  }
+ ],
+ "item": "v3"
+}

@@ -1,0 +1,2 @@
+{"about": "past -> present with strict: true (hamza forms count: يَقْرَأُ, not يقرا)", "seed": "q9z1", "lang": "ar", "dir": "rtl", "digits": "western",
+ "item": {"id": "t3", "skill": "S2", "type": "transform", "from": "الماضي", "to": "المُضارِع", "strict": true, "show": 4, "pairs": [["قَرَأَ", "يَقْرَأُ"], ["سَأَلَ", "يَسْأَلُ"], ["كَتَبَ", "يَكْتُبُ"], ["أَكَلَ", "يَأْكُلُ"]]}}

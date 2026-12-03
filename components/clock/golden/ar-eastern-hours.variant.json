@@ -1,0 +1,21 @@
+{
+ "id": "h3#e5c4",
+ "skill": "S2",
+ "type": "clock",
+ "level": "hours",
+ "task": "read",
+ "n": 2,
+ "step": 60,
+ "qs": [
+  {
+   "h": 10,
+   "m": 0
+  },
+  {
+   "h": 12,
+   "m": 0
+  }
+ ],
+ "response": "produced",
+ "item": "h3"
+}

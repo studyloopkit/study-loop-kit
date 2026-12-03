@@ -1,0 +1,20 @@
+{
+ "about": "a lesson pasted where an outline was expected",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "dz/3ap/history/t1-d1",
+  "items": []
+ },
+ "expect": {
+  "ok": false,
+  "accepted": [],
+  "rejected": [],
+  "errors": [
+   "kind"
+  ],
+  "warnings": 0
+ }
+}

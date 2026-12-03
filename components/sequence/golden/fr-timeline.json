@@ -1,0 +1,23 @@
+{
+ "about": "French time line, left to right (oldest on the left, arrow to the right), lesson ends; the key numbers each place with the lesson's digits, not a list marker (bug fixed in review)",
+ "seed": "tl02",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "q4",
+  "skill": "S1",
+  "type": "sequence",
+  "prompt": "Je range ces moments de ma vie du plus ancien au plus récent.",
+  "steps": [
+   "Je suis né(e).",
+   "Je fais mes premiers pas.",
+   "J’entre à l’école maternelle.",
+   "J’apprends à lire au CP.",
+   "J’entre au CE2."
+  ],
+  "show": 4,
+  "timeline": true,
+  "ends": ["il y a longtemps", "aujourd’hui"]
+ }
+}

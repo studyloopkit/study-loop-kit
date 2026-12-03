@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "<span class=\"fx-typewriter-h\">الحَدَثُ</span> <span class=\"fx-typewriter-h\">وَالمَكانُ</span> <span class=\"fx-typewriter-h\">وَالزَّمان</span>",
+   "cls": "fx-typewriter",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<span class=\"fx-typewriter-a\"><span class=\"fx-typewriter-in\" style=\"clip-path:inset(-20% 0 -20% 80%)\">الحَدَثُ</span><i class=\"fx-typewriter-c fx-typewriter-ca\" aria-hidden=\"true\" style=\"left:80%\"></i></span> <span class=\"fx-typewriter-h\">وَالمَكانُ</span> <span class=\"fx-typewriter-h\">وَالزَّمان</span>",
+   "cls": "fx-typewriter",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ<i class=\"fx-typewriter-c\" aria-hidden=\"true\"></i> <span class=\"fx-typewriter-h\">وَالمَكانُ</span> <span class=\"fx-typewriter-h\">وَالزَّمان</span>",
+   "cls": "fx-typewriter",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ <span class=\"fx-typewriter-a\"><span class=\"fx-typewriter-in\" style=\"clip-path:inset(-20% 0 -20% 85.71%)\">وَالمَكانُ</span><i class=\"fx-typewriter-c fx-typewriter-ca\" aria-hidden=\"true\" style=\"left:85.71%\"></i></span> <span class=\"fx-typewriter-h\">وَالزَّمان</span>",
+   "cls": "fx-typewriter",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ <span class=\"fx-typewriter-a\"><span class=\"fx-typewriter-in\" style=\"clip-path:inset(-20% 0 -20% 85.71%)\">وَالمَكانُ</span><i class=\"fx-typewriter-c fx-typewriter-ca\" aria-hidden=\"true\" style=\"left:85.71%\"></i></span> <span class=\"fx-typewriter-h\">وَالزَّمان</span>",
+   "cls": "fx-typewriter",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ <span class=\"fx-typewriter-a\"><span class=\"fx-typewriter-in\" style=\"clip-path:inset(-20% 0 -20% 28.57%)\">وَالمَكانُ</span><i class=\"fx-typewriter-c fx-typewriter-ca\" aria-hidden=\"true\" style=\"left:28.57%\"></i></span> <span class=\"fx-typewriter-h\">وَالزَّمان</span>",
+   "cls": "fx-typewriter",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ <span class=\"fx-typewriter-a\"><span class=\"fx-typewriter-in\" style=\"clip-path:inset(-20% 0 -20% 57.14%)\">وَالزَّمان</span><i class=\"fx-typewriter-c fx-typewriter-ca\" aria-hidden=\"true\" style=\"left:57.14%\"></i></span>",
+   "cls": "fx-typewriter",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ وَالزَّمان",
+   "cls": "fx-typewriter",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ وَالزَّمان",
+   "cls": "fx-typewriter",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ وَالزَّمان",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

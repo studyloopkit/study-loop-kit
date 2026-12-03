@@ -1,0 +1,13 @@
+{
+ "about": "the title card in the notebook look, ar",
+ "lesson": "film/gallery/sample-ar.lesson.json",
+ "beat": {
+  "id": "t",
+  "items": []
+ },
+ "t": 1,
+ "times": [
+  0,
+  2.5
+ ]
+}

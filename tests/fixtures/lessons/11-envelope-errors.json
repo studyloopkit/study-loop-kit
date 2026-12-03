@@ -1,0 +1,118 @@
+{
+ "name": "11-envelope-errors",
+ "about": "lesson-level problems are listed; the lesson still loads; unknown keys are dropped",
+ "input": {
+  "slk": 1,
+  "id": "History/3AP",
+  "version": "1.0",
+  "lang": "ar",
+  "dir": "rtl",
+  "digits": "western",
+  "curriculum": "dz-primary",
+  "grade": "3ap",
+  "subject": "history",
+  "unit": "t1-d1",
+  "license": "CC-BY-SA-4.0",
+  "authors": [
+   "Study Loop Kit"
+  ],
+  "reviewed_by_teacher": false,
+  "extends": null,
+  "skills": [
+   {
+    "id": "S1",
+    "name": "أنواع الأحداث",
+    "pages": "8-9",
+    "traps": [
+     "الخلط بين الشخصيّ والعائليّ"
+    ]
+   },
+   {
+    "id": "S1",
+    "name": "مكرّر"
+   },
+   {
+    "id": "S2"
+   },
+   {
+    "id": "S3",
+    "name": "الزمان",
+    "pages": 12
+   }
+  ],
+  "items": [
+   {
+    "id": "a1",
+    "skill": "S1",
+    "type": "classify",
+    "prompt": "أُصَنِّفُ الأحداث",
+    "groups": {
+     "شخصيّ": [
+      "يوم دخولي المدرسة",
+      "عيد ميلادي"
+     ],
+     "وطنيّ": [
+      "أوّل نوفمبر",
+      "5 جويلية"
+     ]
+    }
+   },
+   {
+    "id": "a3",
+    "skill": "S3",
+    "type": "cloze",
+    "text": "الزمان: من {الماضي} إلى {الحاضر}"
+   }
+  ],
+  "theme": {
+   "colour": "blue"
+  },
+  "notes": "draft"
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "a1",
+   "a3"
+  ],
+  "rejected": [],
+  "rejected_errors": [],
+  "repairs": [
+   [
+    "dropped_key",
+    "theme"
+   ],
+   [
+    "dropped_key",
+    "notes"
+   ],
+   [
+    "default",
+    "kind"
+   ]
+  ],
+  "errors": [
+   [
+    "required",
+    "title"
+   ],
+   [
+    "pattern",
+    "id"
+   ],
+   [
+    "pattern",
+    "version"
+   ],
+   [
+    "unique",
+    "skills[1].id"
+   ],
+   [
+    "required",
+    "skills[2].name"
+   ]
+  ],
+  "warnings": []
+ }
+}

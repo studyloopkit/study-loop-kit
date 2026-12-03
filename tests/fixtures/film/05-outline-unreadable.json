@@ -1,0 +1,15 @@
+{
+ "about": "text without any JSON object",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": "beat one: the title; beat two: the kinds of events",
+ "expect": {
+  "ok": false,
+  "accepted": [],
+  "rejected": [],
+  "errors": [
+   "unreadable"
+  ],
+  "warnings": 0
+ }
+}

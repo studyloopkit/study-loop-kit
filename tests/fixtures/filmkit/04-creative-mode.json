@@ -1,0 +1,54 @@
+{
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "about": "creative mode: \"mode\": \"creative\" kept (case and spaces repaired); custom beats and their scene objects pass through",
+ "input": {
+  "slk": 1,
+  "kind": "outline",
+  "lesson": "dz/3ap/history/t1-d1",
+  "style": "museum",
+  "mode": " Creative ",
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "x",
+    "items": []
+   },
+   {
+    "id": "b2",
+    "intent": "x",
+    "items": [
+     "b5"
+    ],
+    "effect": "custom"
+   },
+   {
+    "id": "b3",
+    "intent": "x",
+    "items": [
+     "c6",
+     "c7"
+    ],
+    "effect": "custom",
+    "custom": {
+     "scene": "clock",
+     "data": {
+      "years": [
+       1945,
+       2025
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1",
+   "b2",
+   "b3"
+  ],
+  "warnings": 0
+ }
+}

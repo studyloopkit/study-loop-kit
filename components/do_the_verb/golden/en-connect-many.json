@@ -1,0 +1,32 @@
+{
+ "about": "English: join two words to the same partner (several left texts may share one right text)",
+ "seed": "c3d4",
+ "lang": "en",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "v6",
+  "skill": "S1",
+  "type": "do_the_verb",
+  "verb": "join",
+  "prompt": "I join each animal to the way it moves.",
+  "pairs": [
+   [
+    "a fish",
+    "it swims"
+   ],
+   [
+    "a shark",
+    "it swims"
+   ],
+   [
+    "an eagle",
+    "it flies"
+   ],
+   [
+    "a snake",
+    "it crawls"
+   ]
+  ]
+ }
+}

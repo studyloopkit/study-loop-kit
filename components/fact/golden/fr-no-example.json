@@ -1,0 +1,8 @@
+{
+  "about": "French, left to right, no example (the key shows the back only)",
+  "seed": "x9q1",
+  "lang": "fr", "dir": "ltr", "digits": "western",
+  "item": { "id": "f9", "skill": "S2", "type": "fact",
+    "front": "Qu’est-ce qu’un verbe ?",
+    "back": "Un verbe est un mot qui dit ce que l’on fait." }
+}

@@ -1,0 +1,2 @@
+{"about": "English with hide_capital: false (a sentence starts with a name): capitals stay; 'I' keeps its capital anyway", "seed": "z0y9", "lang": "en", "dir": "ltr", "digits": "western",
+ "item": {"id": "w3", "skill": "S2", "type": "word_order", "hide_capital": false, "sentences": ["Algiers is the capital of Algeria."]}}

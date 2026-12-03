@@ -1,0 +1,78 @@
+{
+  "about": "Lessons (versions kept), settings (child) and requests. {'$lesson': [version, title?]} = a small lesson x/1/h/u1. Notation: see session.json.",
+  "cases": [
+    {
+      "name": "lesson versions are kept; the last one added is current; removing a lesson keeps the history",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "events.add", "args": [{"$ev": ["e-0001", "2026-12-09T17:00:00Z", "S1", "a1", "choice", 1, "none"]}]},
+        {"do": "lessons.add", "args": [{"$lesson": ["1.0.0"]}], "expect": {"ok": true, "id": "x/1/h/u1", "version": "1.0.0", "added": true}},
+        {"do": "lessons.add", "args": [{"$lesson": ["1.1.0"]}], "expect": {"ok": true, "version": "1.1.0", "added": false}},
+        {"do": "lessons.get", "args": ["x/1/h/u1"], "path": "version", "expect": "1.1.0"},
+        {"do": "lessons.get", "args": ["x/1/h/u1", "1.0.0"], "path": "version", "expect": "1.0.0"},
+        {"do": "lessons.list", "expect": [{"id": "x/1/h/u1", "version": "1.1.0", "added": "2026-12-10T17:00:00Z", "versions": ["1.0.0", "1.1.0"]}]},
+        {"do": "lessons.remove", "args": ["x/1/h/u1", "1.1.0"], "expect": {"ok": true, "removed": true}},
+        {"do": "lessons.get", "args": ["x/1/h/u1"], "path": "version", "expect": "1.0.0"},
+        {"do": "lessons.remove", "args": ["x/1/h/u1"], "expect": {"ok": true, "removed": true}},
+        {"do": "lessons.list", "expect": []},
+        {"do": "lessons.get", "args": ["x/1/h/u1"], "expect": null},
+        {"do": "events.list", "len": 1},
+        {"do": "raw", "absent": ["slk.lesson.x/1/h/u1"]}
+      ]
+    },
+    {
+      "name": "the same version added again replaces its text; at most 5 versions are kept",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "lessons.add", "args": [{"$lesson": ["1.0.0", "A"]}]},
+        {"do": "lessons.add", "args": [{"$lesson": ["1.0.0", "B"]}]},
+        {"do": "lessons.list", "expect": [{"title": "B", "versions": ["1.0.0"]}]},
+        {"do": "lessons.add", "args": [{"$lesson": ["1.1.0"]}]},
+        {"do": "lessons.add", "args": [{"$lesson": ["1.2.0"]}]},
+        {"do": "lessons.add", "args": [{"$lesson": ["1.3.0"]}]},
+        {"do": "lessons.add", "args": [{"$lesson": ["1.4.0"]}]},
+        {"do": "lessons.add", "args": [{"$lesson": ["1.5.0"]}]},
+        {"do": "lessons.list", "path": "0.versions", "expect": ["1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0"]},
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:30:00Z"},
+        {"do": "lessons.all", "len": 1},
+        {"do": "lessons.all", "path": "0.version", "expect": "1.5.0"}
+      ]
+    },
+    {
+      "name": "what is not a lesson is refused",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "lessons.add", "args": ["x"], "expect": {"ok": false, "error": "not_a_lesson"}},
+        {"do": "lessons.list", "expect": []}
+      ]
+    },
+    {
+      "name": "child settings: bad values are refused and named, good ones kept across visits",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "settings.get", "expect": {"child": {"gender": null, "lang": null, "exam_date": null}}},
+        {"do": "settings.set", "args": [{"child": {"gender": "x", "lang": "ar", "exam_date": "2026-13-40"}}],
+          "expect": {"ok": false, "errors": [{"path": "child.gender"}, {"path": "child.exam_date"}], "settings": {"child": {"gender": null, "lang": "ar", "exam_date": null}}}},
+        {"do": "settings.set", "args": [{"child": {"gender": "f", "exam_date": "2026-12-14"}}], "expect": {"ok": true, "errors": []}},
+        {"do": "open", "tz": 60, "now": "2026-12-11T17:00:00Z"},
+        {"do": "settings.get", "expect": {"child": {"gender": "f", "lang": "ar", "exam_date": "2026-12-14"}}},
+        {"do": "settings.set", "args": [{"child": {"exam_date": null}}], "expect": {"ok": true}},
+        {"do": "state", "path": "profile", "expect": {"exam_date": null}}
+      ]
+    },
+    {
+      "name": "requests waiting for the assistant: added once, removed when answered",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "requests.add", "args": [{"id": "r-0001", "kind": "reteach", "lesson": "x/1/h/u1", "skill": "S1"}], "expect": {"ok": true, "added": true}},
+        {"do": "requests.add", "args": [{"id": "r-0001", "kind": "reteach", "lesson": "x/1/h/u1", "skill": "S1"}], "expect": {"ok": true, "added": false}},
+        {"do": "requests.add", "args": [{"kind": "items", "lesson": "x/1/h/u1", "skill": "S2", "count": 5}], "expect": {"ok": true, "added": true}},
+        {"do": "requests.list", "len": 2},
+        {"do": "requests.list", "path": "0", "expect": {"id": "r-0001", "t": "2026-12-10T17:00:00Z"}},
+        {"do": "requests.remove", "args": ["r-0001"], "expect": {"ok": true, "removed": true}},
+        {"do": "requests.remove", "args": ["r-0001"], "expect": {"ok": true, "removed": false}},
+        {"do": "requests.list", "len": 1}
+      ]
+    }
+  ]
+}

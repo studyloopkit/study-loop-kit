@@ -1,0 +1,19 @@
+{
+  "name": "clock",
+  "version": 1,
+  "aliases": ["clocks", "time", "telling_time", "read_the_clock", "lire_l_heure", "horloge", "analog_clock"],
+  "answer": "produced",
+  "marking": "auto",
+  "verb": { "ar": "أَقْرَأُ السّاعَة", "fr": "je lis l’heure", "en": "I tell the time" },
+  "schema": {
+    "type": "object",
+    "properties": {
+      "level": { "type": "string", "enum": ["hours", "half", "quarter", "five"], "default": "hours" },
+      "task": { "type": "string", "enum": ["read", "set", "mix"], "default": "read" },
+      "n": { "type": "integer", "minimum": 1, "maximum": 6, "default": 3 },
+      "prompt": { "type": "string", "minLength": 1, "maxLength": 160 }
+    }
+  },
+  "card": "Clocks made by the app: write only the level (read or set the time).\nThe app draws new numbers each time and computes every answer: never write numbers, questions or answers.\nlevel: hours (3:00) · half (adds 3:30) · quarter (adds 3:15, 3:45) · five (any 5 minutes, 3:25). Start with hours.\ntask: read = the child reads an analogue clock and writes the hour and minutes · set = the child moves the hands\n  to a written time (on paper: draws them) · mix = either. n: how many clocks (1-6).\n12-hour dials: 3:00 and 15:00 are both right.",
+  "example": {"id": "h1", "skill": "S1", "type": "clock", "level": "half", "task": "read", "n": 3, "prompt": "أَقْرَأُ السّاعَة."}
+}

@@ -1,0 +1,19 @@
+{
+ "about": "number (أُرَقِّمُ) steps in a lesson with Eastern digits: empty boxes on the sheet, ١ ٢ ٣ … in the key",
+ "seed": "b2c4",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "eastern",
+ "item": {
+  "id": "v4",
+  "skill": "S1",
+  "type": "do_the_verb",
+  "verb": "أُرَقِّمُ",
+  "steps": [
+   "أَسْتَيْقِظُ",
+   "أَغْسِلُ وَجْهي",
+   "أَفْطِرُ",
+   "أَذْهَبُ إِلى المَدْرَسَة"
+  ]
+ }
+}

@@ -1,0 +1,85 @@
+{
+  "about": "Backup reminder (E2), snapshot and restore (E3), merge of two devices (E4). Notation: see session.json.",
+  "cases": [
+    {
+      "id": "E4", "name": "two phones with different events: after opening each other's file both sets are present, no duplicates",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "events.add", "args": [[{"$ev": ["e-0001", "2026-12-09T17:00:00Z", "S1", "a1", "choice", 1, "none"]},
+          {"$ev": ["e-0002", "2026-12-09T17:01:00Z", "S1", "a3", "cloze", 0, "none"]}]]},
+        {"do": "snapshot", "save": "fromA"},
+        {"store": "B", "do": "open", "tz": 60, "now": "2026-12-10T18:00:00Z"},
+        {"store": "B", "do": "events.add", "args": [[{"$ev": ["e-0002", "2026-12-09T17:01:00Z", "S1", "a3", "cloze", 0, "none"]},
+          {"$ev": ["e-0003", "2026-12-10T08:00:00Z", "S2", "b1", "choice", 1, "none"]}]]},
+        {"store": "B", "do": "restore", "args": [{"$saved": "fromA"}], "expect": {"ok": true, "events": {"added": 1, "duplicates": 1, "invalid": []}}},
+        {"store": "B", "do": "events.list", "len": 3},
+        {"store": "B", "do": "restore", "args": [{"$saved": "fromA"}], "expect": {"ok": true, "events": {"added": 0, "duplicates": 2}}},
+        {"store": "B", "do": "events.list", "len": 3},
+        {"store": "B", "do": "snapshot", "save": "fromB"},
+        {"do": "restore", "args": [{"$saved": "fromB"}], "expect": {"events": {"added": 1, "duplicates": 2}}},
+        {"do": "events.list", "len": 3}
+      ]
+    },
+    {
+      "id": "E3", "name": "a fresh install restores the whole history: lessons, child, events, requests",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "lessons.add", "args": [{"id": "x/1/h/u1", "version": "1.0.0", "title": "T", "skills": [{"id": "S1"}], "items": [{"id": "a1", "skill": "S1", "type": "choice"}]}]},
+        {"do": "settings.set", "args": [{"child": {"gender": "f", "exam_date": "2026-12-14"}}]},
+        {"do": "events.add", "args": [{"$ev": ["e-0001", "2026-12-09T17:00:00Z", "S1", "a1", "choice", 1, "none"]}]},
+        {"do": "requests.add", "args": [{"id": "r-0001", "kind": "reteach", "lesson": "x/1/h/u1", "skill": "S1"}]},
+        {"do": "backup.done"},
+        {"do": "snapshot", "save": "file", "expect": {"slk": 1, "kind": "snapshot", "v": 2, "created": "2026-12-10T17:00:00Z", "backup": {"last": "2026-12-10T17:00:00Z"}}},
+        {"store": "B", "do": "open", "tz": 60, "now": "2026-12-12T09:00:00Z"},
+        {"store": "B", "do": "restore", "args": [{"$saved": "file"}],
+          "expect": {"ok": true, "lessons": 1, "requests": 1, "sheets": 0, "settings": ["gender", "exam_date"], "events": {"added": 1}}},
+        {"store": "B", "do": "settings.get", "expect": {"child": {"gender": "f", "lang": null, "exam_date": "2026-12-14"}}},
+        {"store": "B", "do": "lessons.list", "expect": [{"id": "x/1/h/u1", "version": "1.0.0", "versions": ["1.0.0"]}]},
+        {"store": "B", "do": "state", "expect": {"profile": {"exam_date": "2026-12-14"}, "pending": {"requests": [{"id": "r-0001"}]}}},
+        {"store": "B", "do": "backup.last", "expect": "2026-12-10T17:00:00Z"}
+      ]
+    },
+    {
+      "id": "E3", "name": "restoring keeps this device's own settings and newer lesson version",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "settings.set", "args": [{"child": {"gender": "f", "lang": "ar", "exam_date": "2026-12-14"}}]},
+        {"do": "lessons.add", "args": [{"id": "x/1/h/u1", "version": "1.0.0", "title": "old", "skills": [], "items": []}]},
+        {"do": "snapshot", "save": "file"},
+        {"store": "B", "do": "open", "tz": 60, "now": "2026-12-11T09:00:00Z"},
+        {"store": "B", "do": "settings.set", "args": [{"child": {"gender": "m"}}]},
+        {"store": "B", "do": "lessons.add", "args": [{"id": "x/1/h/u1", "version": "1.2.0", "title": "new", "skills": [], "items": []}]},
+        {"store": "B", "do": "restore", "args": [{"$saved": "file"}], "expect": {"ok": true, "settings": ["lang", "exam_date"], "lessons": 1}},
+        {"store": "B", "do": "settings.get", "expect": {"child": {"gender": "m", "lang": "ar", "exam_date": "2026-12-14"}}},
+        {"store": "B", "do": "lessons.get", "args": ["x/1/h/u1"], "path": "title", "expect": "new"},
+        {"store": "B", "do": "lessons.list", "path": "0.versions", "expect": ["1.2.0", "1.0.0"]}
+      ]
+    },
+    {
+      "name": "a file that is not a snapshot is refused without changing anything",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "restore", "args": ["this is not a file"], "expect": {"ok": false, "error": "unreadable"}},
+        {"do": "restore", "args": [{"slk": 1, "kind": "lesson"}], "expect": {"ok": false, "error": "not_a_snapshot"}},
+        {"do": "restore", "args": ["{\"slk\": 1, \"kind\": \"snapshot\", \"events\": [{\"id\": \"broken\"}]}"],
+          "expect": {"ok": true, "events": {"added": 0, "invalid": [{"index": 0, "id": "broken"}]}}},
+        {"do": "events.list", "len": 0}
+      ]
+    },
+    {
+      "id": "E2", "name": "Save a backup appears after 14 days without one, and not before",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "backup.due", "expect": false},
+        {"do": "events.add", "args": [{"$ev": ["e-0001", "2026-12-10T17:01:00Z", "S1", "a1", "choice", 1, "none"]}]},
+        {"do": "backup.due", "args": ["2026-12-24T16:59:00Z"], "expect": false},
+        {"do": "backup.due", "args": ["2026-12-24T17:00:00Z"], "expect": true},
+        {"do": "backup.done", "args": ["2026-12-24T18:00:00Z"], "expect": {"ok": true}},
+        {"do": "backup.last", "expect": "2026-12-24T18:00:00Z"},
+        {"do": "backup.due", "args": ["2026-12-30T00:00:00Z"], "expect": false},
+        {"do": "backup.due", "args": ["2027-01-07T18:00:00Z"], "expect": true},
+        {"do": "backup.due", "args": ["2026-12-30T00:00:00Z", 3], "expect": true}
+      ]
+    }
+  ]
+}

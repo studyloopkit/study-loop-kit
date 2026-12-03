@@ -1,0 +1,34 @@
+{
+ "id": "m4#e4st",
+ "skill": "S1",
+ "type": "choice",
+ "question": "كَمْ يَوْمًا في الأُسْبوع؟",
+ "show": 4,
+ "shuffle": false,
+ "options": [
+  {
+   "text": "5 أَيّام",
+   "right": false
+  },
+  {
+   "text": "6 أَيّام",
+   "right": false
+  },
+  {
+   "text": "7 أَيّام",
+   "image": "assets/week.png",
+   "alt": "رُزْنامَةُ أُسْبوع",
+   "right": true
+  },
+  {
+   "text": "8 أَيّام",
+   "right": false
+  }
+ ],
+ "answer": [
+  "7 أَيّام"
+ ],
+ "multi": false,
+ "drawn": true,
+ "item": "m4"
+}

@@ -1,0 +1,188 @@
+{
+ "about": "errorKind(status, text): key | daily | minute | busy | model | offline | region | other (a 429 is daily only when its text names the day); retryDelay(text) in seconds; batches(lines, {batch, chars}) groups.",
+ "errors": [
+  {
+   "status": 0,
+   "text": "",
+   "kind": "offline",
+   "retryDelay": null
+  },
+  {
+   "status": 400,
+   "text": "{\"error\":{\"code\":400,\"message\":\"API key not valid. Please pass a valid API key.\",\"status\":\"INVALID_ARGUMENT\",\"details\":[{\"reason\":\"API_KEY_INVALID\"}]}}",
+   "kind": "key",
+   "retryDelay": null
+  },
+  {
+   "status": 400,
+   "text": "{\"error\":{\"message\":\"Developer instruction is not enabled for models/gemini-3.8-flash-tts\"}}",
+   "kind": "other",
+   "retryDelay": null
+  },
+  {
+   "status": 403,
+   "text": "PERMISSION_DENIED",
+   "kind": "key",
+   "retryDelay": null
+  },
+  {
+   "status": 404,
+   "text": "models/x is not found",
+   "kind": "model",
+   "retryDelay": null
+  },
+  {
+   "status": 429,
+   "text": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota. Quota exceeded for metric: generativelanguage.googleapis.com/generate_requests_per_model_per_day, limit: 10\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"37s\"}]}}",
+   "kind": "daily",
+   "retryDelay": 37
+  },
+  {
+   "status": 429,
+   "text": "{\"error\":{\"message\":\"Quota exceeded for quota metric GenerateRequestsPerMinutePerProjectPerModel. Please retry in 12.5s.\"}}",
+   "kind": "minute",
+   "retryDelay": 13
+  },
+  {
+   "status": 429,
+   "text": "RESOURCE_EXHAUSTED",
+   "kind": "minute",
+   "retryDelay": null
+  },
+  {
+   "status": 500,
+   "text": "internal",
+   "kind": "busy",
+   "retryDelay": null
+  },
+  {
+   "status": 503,
+   "text": "The model is overloaded",
+   "kind": "busy",
+   "retryDelay": null
+  },
+  {
+   "status": 418,
+   "text": "teapot",
+   "kind": "other",
+   "retryDelay": null
+  },
+  {
+   "status": 429,
+   "text": "{\"error\":{\"code\":429,\"message\":\"Resource has been exhausted (e.g. check quota).\",\"status\":\"RESOURCE_EXHAUSTED\"}}",
+   "kind": "minute",
+   "retryDelay": null
+  },
+  {
+   "status": 400,
+   "text": "{\"error\":{\"code\":400,\"message\":\"User location is not supported for the API use.\",\"status\":\"FAILED_PRECONDITION\"}}",
+   "kind": "region",
+   "retryDelay": null
+  }
+ ],
+ "batch_lines": [
+  {
+   "spoken": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "lang": "ar"
+  },
+  {
+   "spoken": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "lang": "ar"
+  },
+  {
+   "spoken": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "lang": "ar"
+  },
+  {
+   "spoken": "d",
+   "lang": "ar"
+  },
+  {
+   "spoken": "e",
+   "lang": "fr"
+  },
+  {
+   "spoken": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "lang": "fr"
+  },
+  {
+   "spoken": "g",
+   "lang": "fr"
+  },
+  {
+   "spoken": "h",
+   "lang": "fr"
+  },
+  {
+   "spoken": "i",
+   "lang": "fr"
+  },
+  {
+   "spoken": "j",
+   "lang": "fr"
+  },
+  {
+   "spoken": "k",
+   "lang": "fr"
+  }
+ ],
+ "batches": [
+  {
+   "opts": {},
+   "sizes": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "c",
+     "d"
+    ],
+    [
+     "e"
+    ],
+    [
+     "f"
+    ],
+    [
+     "g",
+     "h",
+     "i",
+     "j",
+     "k"
+    ]
+   ]
+  },
+  {
+   "opts": {
+    "batch": 2,
+    "chars": 1000
+   },
+   "sizes": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "c",
+     "d"
+    ],
+    [
+     "e",
+     "f"
+    ],
+    [
+     "g",
+     "h"
+    ],
+    [
+     "i",
+     "j"
+    ],
+    [
+     "k"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,387 @@
+{
+ "curricula": [
+  {
+   "country": "dz",
+   "grades": [
+    {
+     "id": "3ap",
+     "subjects": [
+      {
+       "id": "arabic",
+       "title": {
+        "ar": "اللُّغَةُ العَرَبِيَّة",
+        "en": "Arabic",
+        "fr": "Arabe"
+       },
+       "units": [
+        {
+         "id": "t1-u1",
+         "term": 1,
+         "title": "الأَخَوان"
+        },
+        {
+         "id": "t1-u2",
+         "term": 1,
+         "title": "الوَعْدُ هُوَ الوَعْد"
+        },
+        {
+         "id": "t1-u3",
+         "term": 1,
+         "title": "الفَراشَةُ وَالنَّمْلَة"
+        },
+        {
+         "id": "t1-u4",
+         "term": 1,
+         "title": "العيد"
+        },
+        {
+         "id": "t1-u5",
+         "term": 1,
+         "title": "خِتانُ زُهَيْر"
+        },
+        {
+         "id": "t1-u6",
+         "term": 1,
+         "title": "التّاجِرُ وَالشَّهْرُ العَظيم"
+        },
+        {
+         "id": "t1-u7",
+         "term": 1,
+         "title": "خِدْمَةُ الأَرْض"
+        },
+        {
+         "id": "t1-u8",
+         "term": 1,
+         "title": "عُمَر ياسِف"
+        },
+        {
+         "id": "t1-u9",
+         "term": 1,
+         "title": "مِنْ أَجْلِكِ يا جَزائِر"
+        }
+       ]
+      },
+      {
+       "id": "mathematics",
+       "title": {
+        "ar": "الرِّياضِيّات",
+        "en": "Mathematics",
+        "fr": "Mathématiques"
+       },
+       "units": [
+        {
+         "id": "b1",
+         "term": null,
+         "title": "الدُّروسُ 1–9: الأَعْدادُ إِلى 999، الجَمْعُ وَالطَّرْحُ، الأَطْوالُ وَالمَرْصوفَة"
+        },
+        {
+         "id": "b2",
+         "term": null,
+         "title": "الدُّروسُ 10–18: الأَعْدادُ إِلى 1000، الجَمْعُ بِالاحْتِفاظِ وَالطَّرْح"
+        },
+        {
+         "id": "b3",
+         "term": null,
+         "title": "الدُّروسُ 19–28: الأَطْوالُ وَالكُتَل، الأَعْدادُ إِلى 9 999"
+        },
+        {
+         "id": "b4",
+         "term": null,
+         "title": "الدُّروسُ 29–36: الأَعْدادُ إِلى 9 999، وَحَداتُ الطّول، الطَّرْحُ بِالإِضافَة"
+        },
+        {
+         "id": "b5",
+         "term": null,
+         "title": "الدُّروسُ 37–46: الضَّرْبُ وَجَداوِلُهُ، وَحَداتُ الكُتَل"
+        },
+        {
+         "id": "b6",
+         "term": null,
+         "title": "الدُّروسُ 47–58: السَّعات، الأَعْدادُ إِلى 99 999، المُدَد"
+        },
+        {
+         "id": "b7",
+         "term": null,
+         "title": "الدُّروسُ 59–67: الضَّرْبُ، الأَشْكالُ المَأْلوفَةُ، الحاسِبَة"
+        },
+        {
+         "id": "b8",
+         "term": null,
+         "title": "الدُّروسُ 68–76: القِسْمَةُ، المُدَدُ، الأَشْكالُ المُرَكَّبَة"
+        }
+       ]
+      },
+      {
+       "id": "islamic",
+       "title": {
+        "ar": "التَّرْبِيَةُ الإِسْلامِيَّة",
+        "en": "Islamic studies",
+        "fr": "Éducation islamique"
+       },
+       "units": [
+        {
+         "id": "t1-arkan",
+         "term": 1,
+         "title": "أَرْكانُ الإِسْلامِ وَالإيمان"
+        },
+        {
+         "id": "t1-iman",
+         "term": 1,
+         "title": "الإيمانُ بِاللهِ وَبِالمَلائِكَة"
+        },
+        {
+         "id": "t1-quran",
+         "term": 1,
+         "title": "فَضْلُ تَعَلُّمِ القُرْآنِ وَتَعْليمِه"
+        },
+        {
+         "id": "t1-adhan",
+         "term": 1,
+         "title": "الأَذانُ وَالإِقامَة"
+        },
+        {
+         "id": "t1-walidain",
+         "term": 1,
+         "title": "الإِحْسانُ إِلى الوالِدَيْن"
+        },
+        {
+         "id": "t1-takathur",
+         "term": 1,
+         "title": "سورَةُ التَّكاثُر"
+        }
+       ]
+      },
+      {
+       "id": "civic",
+       "title": {
+        "ar": "التَّرْبِيَةُ المَدَنِيَّة",
+        "en": "Civic education",
+        "fr": "Éducation civique"
+       },
+       "units": []
+      },
+      {
+       "id": "science",
+       "title": {
+        "ar": "التَّرْبِيَةُ العِلْمِيَّةُ وَالتِّكْنولوجِيَّة",
+        "en": "Science and technology",
+        "fr": "Sciences et technologie"
+       },
+       "units": [
+        {
+         "id": "m1-u1",
+         "term": 1,
+         "title": "التَّغْذِيَةُ وَالصِّحَّةُ الغِذائِيَّة"
+        },
+        {
+         "id": "m1-u2",
+         "term": 1,
+         "title": "نَشاطُ القَلْبِ وَدَوَرانُ الدَّم"
+        },
+        {
+         "id": "m2-u1",
+         "term": 1,
+         "title": "التَّنَقُّلُ عِنْدَ الحَيَوانات"
+        }
+       ]
+      },
+      {
+       "id": "history",
+       "title": {
+        "ar": "التّاريخ",
+        "en": "History",
+        "fr": "Histoire"
+       },
+       "units": [
+        {
+         "id": "t1-d1",
+         "term": 1,
+         "title": "أَدَواتُ وَمَفاهيمُ المادَّة: الحَدَثُ وَالمَكانُ وَالزَّمانُ، الخَطُّ الزَّمَنِيّ"
+        },
+        {
+         "id": "d2",
+         "term": null,
+         "title": "التّاريخُ العامّ"
+        },
+        {
+         "id": "d3",
+         "term": null,
+         "title": "التّاريخُ الوَطَنِيّ"
+        }
+       ]
+      },
+      {
+       "id": "geography",
+       "title": {
+        "ar": "الجُغْرافِيا",
+        "en": "Geography",
+        "fr": "Géographie"
+       },
+       "units": []
+      },
+      {
+       "id": "french",
+       "title": {
+        "ar": "اللُّغَةُ الفَرَنْسِيَّة",
+        "en": "French",
+        "fr": "Français"
+       },
+       "units": []
+      }
+     ],
+     "title": {
+      "ar": "السَّنَةُ الثّالِثَةُ ابْتِدائي",
+      "en": "Year 3 primary",
+      "fr": "3e année primaire"
+     }
+    }
+   ],
+   "id": "dz-primary",
+   "title": {
+    "ar": "الجَزائِر — التَّعْليمُ الابْتِدائِيّ",
+    "en": "Algeria — primary school",
+    "fr": "Algérie — école primaire"
+   }
+  }
+ ],
+ "kind": "index",
+ "packs": [
+  {
+   "assets": 0,
+   "bytes": 18723,
+   "curriculum": "dz-primary",
+   "grade": "3ap",
+   "id": "dz/3ap/arabic/t1-u5",
+   "items": 33,
+   "lang": "ar",
+   "license": "CC-BY-SA-4.0",
+   "link": false,
+   "path": "dz/3ap/arabic/t1-u5/lesson.json",
+   "reviewed_by_teacher": false,
+   "skills": 4,
+   "subject": "arabic",
+   "title": "اللُّغَةُ العَرَبِيَّةُ — التّاءُ المَرْبوطَةُ وَالتّاءُ المَفْتوحَة",
+   "types": {
+    "choice": 10,
+    "classify": 2,
+    "cloze": 9,
+    "fact": 8,
+    "passage": 1,
+    "truefalse": 3
+   },
+   "unit": "t1-u5",
+   "unit_title": "خِتانُ زُهَيْر",
+   "version": "1.1.1"
+  },
+  {
+   "assets": 0,
+   "bytes": 21990,
+   "curriculum": "dz-primary",
+   "grade": "3ap",
+   "id": "dz/3ap/history/t1-d1",
+   "items": 36,
+   "lang": "ar",
+   "license": "CC-BY-SA-4.0",
+   "link": false,
+   "path": "dz/3ap/history/t1-d1/lesson.json",
+   "reviewed_by_teacher": false,
+   "skills": 4,
+   "subject": "history",
+   "title": "التّاريخ — الحَدَثُ وَالمَكانُ وَالزَّمان",
+   "types": {
+    "choice": 7,
+    "classify": 3,
+    "cloze": 5,
+    "fact": 8,
+    "match": 3,
+    "passage": 2,
+    "sequence": 5,
+    "truefalse": 3
+   },
+   "unit": "t1-d1",
+   "unit_title": "أَدَواتُ وَمَفاهيمُ المادَّة: الحَدَثُ وَالمَكانُ وَالزَّمانُ، الخَطُّ الزَّمَنِيّ",
+   "version": "1.0.1"
+  },
+  {
+   "assets": 0,
+   "bytes": 16802,
+   "curriculum": "dz-primary",
+   "grade": "3ap",
+   "id": "dz/3ap/islamic/t1-walidain",
+   "items": 27,
+   "lang": "ar",
+   "license": "CC-BY-SA-4.0",
+   "link": false,
+   "path": "dz/3ap/islamic/t1-walidain/lesson.json",
+   "reviewed_by_teacher": false,
+   "skills": 4,
+   "subject": "islamic",
+   "title": "التَّرْبِيَةُ الإِسْلامِيَّةُ — الإِحْسانُ إِلى الوالِدَيْن",
+   "types": {
+    "choice": 5,
+    "classify": 1,
+    "cloze": 6,
+    "fact": 10,
+    "match": 2,
+    "passage": 1,
+    "truefalse": 2
+   },
+   "unit": "t1-walidain",
+   "unit_title": "الإِحْسانُ إِلى الوالِدَيْن",
+   "version": "1.1.0"
+  },
+  {
+   "assets": 0,
+   "bytes": 4233,
+   "curriculum": "dz-primary",
+   "grade": "3ap",
+   "id": "dz/3ap/mathematics/b2",
+   "items": 14,
+   "lang": "ar",
+   "license": "CC-BY-SA-4.0",
+   "link": true,
+   "path": "dz/3ap/mathematics/b2/lesson.json",
+   "reviewed_by_teacher": false,
+   "skills": 4,
+   "subject": "mathematics",
+   "title": "الرِّياضِيّات — الأَعْدادُ إِلى 1000، الجَمْعُ بِالاحْتِفاظِ وَالطَّرْح",
+   "types": {
+    "column_arithmetic": 4,
+    "number_line": 6,
+    "place_value": 4
+   },
+   "unit": "b2",
+   "unit_title": "الدُّروسُ 10–18: الأَعْدادُ إِلى 1000، الجَمْعُ بِالاحْتِفاظِ وَالطَّرْح",
+   "version": "1.0.0"
+  },
+  {
+   "assets": 0,
+   "bytes": 17770,
+   "curriculum": "dz-primary",
+   "grade": "3ap",
+   "id": "dz/3ap/science/m1-u1",
+   "items": 25,
+   "lang": "ar",
+   "license": "CC-BY-SA-4.0",
+   "link": false,
+   "path": "dz/3ap/science/m1-u1/lesson.json",
+   "reviewed_by_teacher": false,
+   "skills": 4,
+   "subject": "science",
+   "title": "التَّرْبِيَةُ العِلْمِيَّةُ — التَّغْذِيَةُ وَالصِّحَّةُ الغِذائِيَّة",
+   "types": {
+    "choice": 5,
+    "classify": 4,
+    "cloze": 6,
+    "fact": 5,
+    "match": 1,
+    "passage": 1,
+    "truefalse": 3
+   },
+   "unit": "m1-u1",
+   "unit_title": "التَّغْذِيَةُ وَالصِّحَّةُ الغِذائِيَّة",
+   "version": "1.1.0"
+  }
+ ],
+ "slk": 1
+}

@@ -1,0 +1,12 @@
+{
+ "about": "RegExp and \\u escapes in names are refused",
+ "custom": {
+  "js": "function scene(t, el) {\n  var r = new RegExp('(a+)+$');\n  \\u006cocation.href = 'x';\n  return '';\n}"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "forbidden"
+  ]
+ }
+}

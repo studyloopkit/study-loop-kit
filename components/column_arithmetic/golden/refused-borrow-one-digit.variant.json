@@ -1,0 +1,14 @@
+{
+ "id": "g5#0000",
+ "skill": "S1",
+ "type": "column_arithmetic",
+ "op": "sub",
+ "digits": 1,
+ "borrow": true,
+ "carry": "any",
+ "remainder": false,
+ "n": 4,
+ "qs": [],
+ "problem": "a subtraction with a borrow needs \"digits\": 2 or more",
+ "item": "g5"
+}

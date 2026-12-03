@@ -1,0 +1,44 @@
+{
+ "about": "French, left to right, 5 pairs, column titles",
+ "seed": "fr01",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "m3",
+  "skill": "S1",
+  "type": "match",
+  "prompt": "Je relie chaque animal à son petit.",
+  "pairs": [
+   [
+    "la vache",
+    "le veau"
+   ],
+   [
+    "la poule",
+    "le poussin"
+   ],
+   [
+    "la chèvre",
+    "le chevreau"
+   ],
+   [
+    "la jument",
+    "le poulain"
+   ],
+   [
+    "la brebis",
+    "l’agneau"
+   ],
+   [
+    "la chatte",
+    "le chaton"
+   ]
+  ],
+  "columns": [
+   "L’animal",
+   "Son petit"
+  ],
+  "show": 5
+ }
+}

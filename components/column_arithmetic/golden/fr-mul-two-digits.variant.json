@@ -1,0 +1,40 @@
+{
+ "id": "k7#mul2",
+ "skill": "S1",
+ "type": "column_arithmetic",
+ "op": "mul",
+ "digits": 2,
+ "by": 2,
+ "n": 2,
+ "carry": "any",
+ "remainder": false,
+ "qs": [
+  {
+   "op": "mul",
+   "a": 66,
+   "b": 28,
+   "r": 1848,
+   "carries": [
+    4,
+    0
+   ],
+   "width": 4,
+   "p1": 528,
+   "p2": 1320
+  },
+  {
+   "op": "mul",
+   "a": 11,
+   "b": 82,
+   "r": 902,
+   "carries": [
+    0,
+    0
+   ],
+   "width": 4,
+   "p1": 22,
+   "p2": 880
+  }
+ ],
+ "item": "k7"
+}

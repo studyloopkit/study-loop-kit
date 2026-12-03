@@ -1,0 +1,150 @@
+{
+  "about": "SLK.store over a storage object: fresh, missing, refusing, corrupted, full, and migration from Stage 2's 'slk.events.v1'. 'storage' is the initial content (text kept as is, anything else JSON-encoded) or null for no storage; 'storageOpts': {quota: bytes | 'used' (the initial content + 30), throwAll}. Notation: see session.json.",
+  "cases": [
+    {
+      "name": "a fresh storage: the schema version and install time are written",
+      "storage": {},
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "kind", "expect": "local"},
+        {"do": "raw", "expect": {"slk.meta": {"v": 2, "created": "2026-12-10T17:00:00Z", "finished": 0}}},
+        {"do": "problems", "expect": []}
+      ]
+    },
+    {
+      "name": "no storage at all: memory, everything works for this visit",
+      "storage": null,
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "kind", "expect": "memory"},
+        {"do": "events.add", "args": [[{"$ev": ["e-0001", "2026-12-10T17:01:00Z", "S1", "a1", "choice", 1, "none"]}]], "expect": {"ok": true, "added": 1}},
+        {"do": "events.list", "len": 1},
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:05:00Z"},
+        {"do": "events.list", "len": 0}
+      ]
+    },
+    {
+      "name": "a storage that refuses every call (blocked site data): memory",
+      "storage": {}, "storageOpts": {"throwAll": true},
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "kind", "expect": "memory"},
+        {"do": "session.start", "args": [{"$plan": 2}], "expect": {"ok": true}},
+        {"do": "session.left", "expect": 2}
+      ]
+    },
+    {
+      "name": "corrupted events: the text is kept aside, reported, and the app goes on",
+      "storage": {"slk.meta": {"v": 2, "created": "2026-12-01T00:00:00Z", "finished": 0}, "slk.events": "[{\"id\": \"e-0001\", "},
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "problems", "expect": ["corrupt"]},
+        {"do": "raw", "expect": {"slk.broken.events": "[{\"id\": \"e-0001\", "}},
+        {"do": "events.list", "len": 0},
+        {"do": "events.add", "args": [{"$ev": ["e-0002", "2026-12-10T17:01:00Z", "S1", "a1", "choice", 1, "none"]}], "expect": {"ok": true, "added": 1}},
+        {"do": "raw", "expect": {"slk.events": [{"id": "e-0002"}]}}
+      ]
+    },
+    {
+      "name": "a session key with the wrong shape: no session, the text kept aside",
+      "storage": {"slk.meta": {"v": 2, "created": "2026-12-01T00:00:00Z", "finished": 0}, "slk.session": [1, 2]},
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "session.current", "expect": null},
+        {"do": "problems", "expect": ["corrupt"]},
+        {"do": "raw", "expect": {"slk.broken.session": [1, 2]}}
+      ]
+    },
+    {
+      "name": "stored events that fail the event check move to the quarantine",
+      "storage": {"slk.meta": {"v": 2, "created": "2026-12-01T00:00:00Z", "finished": 0},
+        "slk.events": [{"$ev": ["e-0001", "2026-12-09T17:01:00Z", "S1", "a1", "choice", 1, "none"]}, {"id": "x", "score": "lots"}]},
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "problems", "expect": ["invalid_events"]},
+        {"do": "events.list", "len": 1},
+        {"do": "raw", "expect": {"slk.quarantine": [{"id": "x", "score": "lots"}], "slk.events": [{"id": "e-0001"}]}}
+      ]
+    },
+    {
+      "name": "corrupted and no room to keep a copy: both problems are reported, never silent",
+      "storage": {"slk.events": "not json at all"}, "storageOpts": {"quota": "used"},
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "problems", "expect": ["quota", "corrupt_lost"]},
+        {"do": "raw", "expect": {"slk.events": "not json at all"}, "absent": ["slk.broken.events"]}
+      ]
+    },
+    {
+      "name": "data written by a newer app is reported",
+      "storage": {"slk.meta": {"v": 3, "created": "2026-12-01T00:00:00Z", "finished": 0}},
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "problems", "expect": ["newer_version"]}
+      ]
+    },
+    {
+      "name": "storage full when saving an answer: ok false with 'quota', the answer kept, written by flush",
+      "storage": {}, "storageOpts": {"quota": 200},
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "events.add", "args": [[{"$ev": ["e-0001", "2026-12-10T17:01:00Z", "S1", "a1", "choice", 1, "none"]}]], "expect": {"ok": false, "error": "quota", "added": 1}},
+        {"do": "events.list", "len": 1},
+        {"do": "problems", "expect": ["quota"]},
+        {"do": "flush", "expect": {"ok": false, "unsaved": ["slk.events"]}},
+        {"do": "quota", "bytes": null},
+        {"do": "flush", "expect": {"ok": true, "unsaved": []}},
+        {"do": "raw", "expect": {"slk.events": [{"id": "e-0001"}]}}
+      ]
+    },
+    {
+      "name": "migration from Stage 2: slk.events.v1 merged once, bad entries kept in the quarantine, old key removed",
+      "storage": {"slk.events.v1": [
+        {"$ev": ["e-0001", "2026-12-09T17:01:00Z", "S1", "a1", "choice", 1, "none"]},
+        {"$ev": ["e-0002", "2026-12-09T17:02:00Z", "S1", "a3", "cloze", 0, "none"]},
+        {"$ev": ["e-0001", "2026-12-09T17:01:00Z", "S1", "a1", "choice", 1, "none"]},
+        {"id": "bad"}]},
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "events.list", "len": 2},
+        {"do": "raw", "expect": {"slk.meta": {"v": 2, "migrated": {"from": "slk.events.v1", "events": 2}}, "slk.quarantine": [{"id": "bad"}]},
+          "absent": ["slk.events.v1"]},
+        {"do": "problems", "expect": ["invalid_events"]},
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:05:00Z"},
+        {"do": "events.list", "len": 2}
+      ]
+    },
+    {
+      "name": "migration when the new key already exists (the old sink still wrote): merged without duplicates",
+      "storage": {"slk.meta": {"v": 2, "created": "2026-12-01T00:00:00Z", "finished": 0},
+        "slk.events": [{"$ev": ["e-0001", "2026-12-09T17:01:00Z", "S1", "a1", "choice", 1, "none"]}],
+        "slk.events.v1": [{"$ev": ["e-0001", "2026-12-09T17:01:00Z", "S1", "a1", "choice", 1, "none"]},
+          {"$ev": ["e-0003", "2026-12-10T10:00:00Z", "S1", "a2", "classify", 1, "none"]}]},
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "events.list", "len": 2},
+        {"do": "raw", "expect": {"slk.meta": {"migrated": {"events": 1}}}, "absent": ["slk.events.v1"]}
+      ]
+    },
+    {
+      "name": "migration of an unreadable old key: kept aside and reported",
+      "storage": {"slk.events.v1": "oops"},
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "problems", "expect": ["corrupt"]},
+        {"do": "raw", "expect": {"slk.broken.events.v1": "oops"}, "absent": ["slk.events.v1"]}
+      ]
+    },
+    {
+      "name": "migration with a full storage: the old key stays until the merge can be saved",
+      "storage": {"slk.events.v1": [{"$ev": ["e-0001", "2026-12-09T17:01:00Z", "S1", "a1", "choice", 1, "none"]}]},
+      "storageOpts": {"quota": "used"},
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "problems", "expect": ["quota", "quota"]},
+        {"do": "events.list", "len": 1},
+        {"do": "raw", "expect": {"slk.events.v1": [{"id": "e-0001"}]}}
+      ]
+    }
+  ]
+}

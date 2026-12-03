@@ -1,0 +1,33 @@
+{
+ "about": "French, left to right, bank false: no word box, every name written from memory (show 6 asks all 4)",
+ "seed": "fr4b",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "g2",
+  "skill": "S1",
+  "type": "label_image",
+  "image": "assets/plant.png",
+  "alt": "une plante avec sa fleur, ses feuilles, sa tige et ses racines",
+  "labels": {
+   "la fleur": [
+    50,
+    14
+   ],
+   "la feuille": [
+    69,
+    46
+   ],
+   "la tige": [
+    50,
+    64
+   ],
+   "les racines": [
+    50,
+    91
+   ]
+  },
+  "bank": false
+ }
+}

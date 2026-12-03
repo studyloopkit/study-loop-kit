@@ -1,0 +1,12 @@
+{
+  "name": "museum",
+  "version": 1,
+  "label": { "ar": "مَتْحَف", "fr": "Musée", "en": "Museum" },
+  "about": "A calm, light gallery for history: a warm wall, a soft spotlight from above, the board in a thin frame, cards like museum labels.",
+  "about_ar": "قاعَةُ مَتْحَفٍ هادِئَةٌ لِلتّاريخ: جِدارٌ دافِئ، ضَوْءٌ ناعِمٌ مِنْ فَوْق، اللَّوْحَةُ في إِطارٍ رَقيق، وَبِطاقاتٌ كَلافِتاتِ المَتْحَف.",
+  "about_fr": "Une salle de musée calme pour l’histoire : mur chaud, lumière douce d’en haut, tableau dans un cadre fin, fiches comme des cartels.",
+  "palette": { "bg": "#ece5d8", "ink": "#2a2522", "accent": "#8c3b2a", "muted": "#6e6358", "card": "#fbf8f1" },
+  "fonts": ["Readex", "Georgia", "Noto Naskh Arabic"],
+  "caption": { "position": "below", "size": "m" },
+  "frame": "A warm plaster wall lit by one spotlight from the ceiling (a cone of light with slow dust), a thin dark frame with a cream mat, a picture rail line above."
+}

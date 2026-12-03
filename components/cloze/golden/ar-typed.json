@@ -1,0 +1,13 @@
+{
+ "about": "Arabic, no bank: typed; three blanks, one with two accepted answers; every blank hidden",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "a3",
+  "skill": "S1",
+  "type": "cloze",
+  "text": "الزَّمانُ يَمْتَدُّ مِنَ {الماضي|الماضِي} إِلى {الحاضِر} ثُمَّ إِلى {المُسْتَقْبَل}."
+ }
+}

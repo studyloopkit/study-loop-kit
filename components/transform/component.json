@@ -1,0 +1,28 @@
+{
+  "name": "transform",
+  "version": 1,
+  "aliases": ["transformation", "transform_table", "change_form", "word_transform", "rewrite_form", "transformer"],
+  "answer": "produced",
+  "marking": "auto",
+  "verb": { "ar": "أُحَوِّلُ", "fr": "je transforme", "en": "I change" },
+  "schema": {
+    "type": "object",
+    "required": ["from", "to", "pairs"],
+    "properties": {
+      "prompt": { "type": "string", "minLength": 1, "maxLength": 160 },
+      "from": { "type": "string", "minLength": 1, "maxLength": 60 },
+      "to": { "type": "string", "minLength": 1, "maxLength": 60 },
+      "pairs": {
+        "type": "array", "minItems": 2, "maxItems": 16,
+        "items": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+        }
+      },
+      "show": { "type": "integer", "minimum": 1, "maximum": 10, "default": 4 },
+      "strict": { "type": "boolean" }
+    }
+  },
+  "card": "Transform: one named rule; for each base word or short phrase the child writes the result.\nfrom / to: the two forms in the book's words: \"المُفْرَد\" / \"المُثَنّى\", \"masculin\" / \"féminin\", \"présent\" / \"passé composé\".\npairs: [[\"base\", \"result\"], …], 2-16 pairs, one rule for all; base ≤ 8 words. Other right results: \"{أ|ب}\".\nshow: pairs drawn per screen (default 4). A base is never already its result.\nVowel marks and capitals are forgiven. By default ة≠ه, ى≠ي and French accents count (مُعَلِّمَه ≠ مُعَلِّمَة, mange ≠ mangé).\nstrict: true = hamza forms count too (a hamza or tense lesson). strict: false = forgive all of them, like a cloze.\nPut no answer in from, to or prompt.",
+  "example": {"id": "t1", "skill": "S1", "type": "transform", "from": "المُذَكَّر", "to": "المُؤَنَّث", "pairs": [["مُعَلِّم", "مُعَلِّمَة"], ["تِلْميذ", "تِلْميذَة"], ["طَبيب", "طَبيبَة"], ["فَلّاح", "فَلّاحَة"], ["خَبّاز", "خَبّازَة"]]}
+}

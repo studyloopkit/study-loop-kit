@@ -1,0 +1,13 @@
+{
+ "about": "markup in strings: script, event handlers, javascript:, a web address",
+ "custom": {
+  "js": "function scene(t, el) { return '<img src=x onerror=\"go()\">' + '<script>' + 'javascript:alert(1)' + 'http://example.com/a.png'; }"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "markup",
+   "network"
+  ]
+ }
+}

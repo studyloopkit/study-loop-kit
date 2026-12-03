@@ -1,0 +1,31 @@
+{
+ "about": "no outline given and none named: an error; beats are read as written",
+ "kind": "narration",
+ "outline": null,
+ "input": {
+  "slk": 1,
+  "kind": "narration",
+  "beats": [
+   {
+    "id": "x1",
+    "text": "a"
+   },
+   {
+    "id": "x2",
+    "text": "b"
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "x1",
+   "x2"
+  ],
+  "rejected": [],
+  "errors": [
+   "required"
+  ],
+  "warnings": 0
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "about": "read three arrows on 300-400 by tens, Arabic page, line left to right",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "l1",
+  "skill": "S2",
+  "type": "number_line",
+  "min": 300,
+  "max": 400,
+  "step": 10,
+  "task": "read",
+  "n": 3
+ }
+}

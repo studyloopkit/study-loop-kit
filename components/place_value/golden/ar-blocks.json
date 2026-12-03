@@ -1,0 +1,16 @@
+{
+ "about": "blocks counted into the table (hundreds, tens, units), Arabic",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "v1",
+  "skill": "S1",
+  "type": "place_value",
+  "min": 100,
+  "max": 999,
+  "task": "blocks",
+  "n": 2
+ }
+}

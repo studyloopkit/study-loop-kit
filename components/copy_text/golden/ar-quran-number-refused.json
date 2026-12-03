@@ -1,0 +1,15 @@
+{
+ "about": "Arabic Quran text with a verse number written in: refused (the loader would turn ١ into 1; verse numbers are left out, one verse per line)",
+ "refused": true,
+ "seed": "n0mb",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "t4",
+  "skill": "S1",
+  "type": "copy_text",
+  "text": "قُلْ هُوَ اللَّهُ أَحَدٌ ١",
+  "quran": true
+ }
+}

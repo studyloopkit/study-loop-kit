@@ -1,0 +1,12 @@
+{
+ "about": "no code yet",
+ "custom": {
+  "scene": "b6"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "no_code"
+  ]
+ }
+}

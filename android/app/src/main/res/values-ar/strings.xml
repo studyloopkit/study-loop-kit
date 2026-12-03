@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">حَلْقَةُ المُراجَعَة</string>
+    <string name="open_label">اِفْتَحْ في حَلْقَةِ المُراجَعَة</string>
+    <string name="save_as">اِحْفَظْ في…</string>
+    <string name="share_with">أَرْسِلْ عَبْرَ…</string>
+</resources>

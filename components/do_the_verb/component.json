@@ -1,0 +1,140 @@
+{
+  "name": "do_the_verb",
+  "version": 1,
+  "aliases": [
+    "instruction",
+    "consigne",
+    "follow_the_instruction",
+    "verb_drill",
+    "do_verb"
+  ],
+  "answer": "action",
+  "marking": "auto",
+  "verb": {
+    "ar": "أُنَفِّذُ التَّعْليمَة",
+    "fr": "je fais ce que dit la consigne",
+    "en": "I do what the instruction says"
+  },
+  "schema": {
+    "type": "object",
+    "required": [
+      "verb"
+    ],
+    "properties": {
+      "verb": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 40
+      },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "words": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 12,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "answer": {
+        "type": [
+          "string",
+          "array"
+        ],
+        "minLength": 1,
+        "maxLength": 80,
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "text": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 400
+      },
+      "pairs": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 8,
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      },
+      "steps": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 10,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "show": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 8
+      }
+    }
+  },
+  "checks": [
+    {
+      "rule": "item_ref",
+      "field": "from",
+      "types": [
+        "choice",
+        "truefalse",
+        "classify",
+        "match",
+        "sequence"
+      ],
+      "fix": "Set \"from\" to the id of a choice, truefalse, classify, match or sequence item of this lesson, or write the words inline instead."
+    },
+    {
+      "rule": "has_blank",
+      "field": "text",
+      "fix": "Put each word to mark in braces inside the text, for example \"... {ذَهَبَ} ...\"."
+    },
+    {
+      "rule": "one_of",
+      "field": "answer",
+      "in": "words",
+      "fix": "Copy each word to mark exactly from \"words\"."
+    }
+  ],
+  "card": "Do the verb: the child does exactly what the teacher's verb says (circle, underline, cross out, colour, extract, join, number).\nWhen: a skill right only when read aloud, or the wrong action on a sheet (circled what had to be crossed out): the instruction is the barrier.\nCheapest, no new words: {…,\"verb\":\"أَشْطُبُ\",\"from\":\"b3\"}; from = the id of an item of THIS lesson whose type fits the verb, else use inline.\nverb ← from type: circle, underline, cross_out, colour, extract ← choice, truefalse, classify; connect ← match, truefalse, classify; number ← sequence.\nverb, as on the sheet (any other is refused): أُحيطُ/أَحِطْ · أَضَعُ خَطًّا تَحْتَ/ضَعْ خَطًّا تَحْتَ/سَطِّرْ · أَشْطُبُ/اُشْطُبْ · أُلَوِّنُ/لَوِّنْ · أَسْتَخْرِجُ/اِسْتَخْرِجْ ·\nأَرْبِطُ/صِلْ (بِسَهْمٍ) · أُرَقِّمُ/رَقِّمْ; J’entoure/Entoure, souligne, barre, colorie, relève, relie, numérote; circle, underline, cross out, colour, extract, join, number.\nOr inline, no from: prompt (the teacher's instruction, verb first, no answer) + words (3-10) + answer (the ones to mark, copied exactly);\nor prompt + text with the words to mark in {braces}; or pairs [[a,b],…] for connect; or steps (3-10) in the right order for number.\nshow: how many to draw (2-8). Never from and inline words in one item.",
+  "example": {
+    "id": "v1",
+    "skill": "S1",
+    "type": "do_the_verb",
+    "verb": "أَشْطُبُ",
+    "prompt": "أَشْطُبُ الحَدَثَ الَّذي لَيْسَ وَطَنِيًّا.",
+    "words": [
+      "عيدُ الاِسْتِقْلال",
+      "1 نوفَمْبَر",
+      "عيدُ ميلادي"
+    ],
+    "answer": "عيدُ ميلادي"
+  }
+}

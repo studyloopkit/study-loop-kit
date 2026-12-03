@@ -1,0 +1,16 @@
+{
+ "about": "former une somme avec pièces et billets, French",
+ "seed": "0000",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "d2",
+  "skill": "S2",
+  "type": "money",
+  "currency": "dzd",
+  "task": "make",
+  "max": 3000,
+  "n": 2
+ }
+}

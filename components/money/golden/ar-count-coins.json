@@ -1,0 +1,17 @@
+{
+ "about": "count Algerian coins (from the dz profile), Arabic",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "d1",
+  "skill": "S2",
+  "type": "money",
+  "currency": "DZD",
+  "task": "count",
+  "max": 300,
+  "notes": false,
+  "n": 3
+ }
+}

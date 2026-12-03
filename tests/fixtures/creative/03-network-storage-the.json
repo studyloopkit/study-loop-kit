@@ -1,0 +1,12 @@
+{
+ "about": "network, storage, the page around it, timers, clock, randomness",
+ "custom": {
+  "js": "function scene(t, el) {\n fetch('x'); localStorage.a = 1;\n parent.x = top.y; window.z = self;\n setTimeout(f, 1); var d = Date.now();\n return Math.random() + eval('1') + new Function('a');\n}"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "forbidden"
+  ]
+ }
+}

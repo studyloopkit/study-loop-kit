@@ -1,0 +1,9 @@
+{
+  "about": "French find words after an elision: «est» is found in «C’est» and «est», «école» in «l’école» (before the fix: dropped or only partly found); the key shows «les enfants|Les enfants» once",
+  "seed": "e1f3",
+  "lang": "fr", "dir": "ltr", "digits": "western",
+  "item": { "id": "q6", "skill": "S1", "type": "passage",
+    "text": "C’est lundi. Le chemin de l’école est court. Les enfants arrivent tôt.",
+    "questions": { "Qui arrive tôt ?": "{les enfants|Les enfants}" },
+    "find": { "Je souligne le verbe être.": ["est"], "Je souligne le mot école.": ["école"] } }
+}

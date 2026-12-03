@@ -1,0 +1,12 @@
+{
+ "note": "Lines the paste text of a read request must carry (tests/photos.test.mjs and tests/test_photos.py). Gate sheet, cold reply 2026-12-02: an assistant with no kit left a blank answer (nothing ticked) waiting as if it could not be read, wrote the answer's note in English with field names, and spoke to the parent as a mother.",
+ "lang": "ar",
+ "must_include": [
+  "one per item you can read on the photos (an empty answer too: score 0)",
+  "An answer left empty (nothing written, no box ticked) can be read: its event has score 0.",
+  "An answer you cannot read (a scribble, cut off, too dark): no event; name its number in this answer's note.",
+  "Never guess an answer you cannot read.",
+  "The parent sees its note too: write it as point 7 says.",
+  "in Arabic, plain words, speaking to the parent in the plural (no field names; only what the photos or the progress show)."
+ ]
+}

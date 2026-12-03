@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8+: the app's icon (app/icons/icon-512.png, copied to mipmap-xxxhdpi/ic_launcher_art.png by slk apk) on
+     its own green, inset so the phone's mask shape never cuts the arrow -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/slk_green" />
+    <foreground>
+        <inset android:drawable="@mipmap/ic_launcher_art" android:inset="16%" />
+    </foreground>
+</adaptive-icon>

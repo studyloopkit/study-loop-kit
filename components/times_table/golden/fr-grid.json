@@ -1,0 +1,21 @@
+{
+ "about": "une grille des tables 6 à 9 jusqu'à 5, avec 6 cases vides",
+ "seed": "0000",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "t2",
+  "skill": "S2",
+  "type": "times_table",
+  "tables": [
+   9,
+   6,
+   7,
+   8
+  ],
+  "task": "grid",
+  "upto": 5,
+  "n": 6
+ }
+}

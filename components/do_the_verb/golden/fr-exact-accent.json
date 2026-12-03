@@ -1,0 +1,20 @@
+{
+ "about": "options that differ only by an accent are different words: only «à» is to circle, never «a»",
+ "seed": "e3a4",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "v11",
+  "skill": "S1",
+  "type": "do_the_verb",
+  "verb": "Entoure",
+  "prompt": "Entoure le bon mot : Il va … Paris.",
+  "words": [
+   "à",
+   "a",
+   "as"
+  ],
+  "answer": "à"
+ }
+}

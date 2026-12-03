@@ -1,0 +1,35 @@
+{ "about": "merge = union by id, first copy kept, sorted by time then id; make = canonical field order and defaults",
+  "merge": [
+  { "name": "two phones with overlapping logs (E4)",
+    "lists": [
+      [ {"id": "e-000000000003", "t": "2026-12-03T10:00:00Z", "skill": "S1", "score": 1, "max": 1},
+        {"id": "e-000000000001", "t": "2026-12-01T10:00:00Z", "skill": "S1", "score": 0, "max": 1} ],
+      [ {"id": "e-000000000001", "t": "2026-12-01T10:00:00Z", "skill": "S1", "score": 0, "max": 1},
+        {"id": "e-000000000002", "t": "2026-12-02T10:00:00Z", "skill": "S2", "score": 1, "max": 1} ] ],
+    "ids": ["e-000000000001", "e-000000000002", "e-000000000003"] },
+  { "name": "same id with different content: the first copy is kept",
+    "lists": [
+      [ {"id": "e-000000000001", "t": "2026-12-01T10:00:00Z", "skill": "S1", "score": 0, "max": 1} ],
+      [ {"id": "e-000000000001", "t": "2026-12-01T10:00:00Z", "skill": "S1", "score": 1, "max": 1} ] ],
+    "ids": ["e-000000000001"], "scores": [0] },
+  { "name": "same time ordered by id; unreadable times last; non-objects dropped",
+    "lists": [
+      [ {"id": "e-00000000000b", "t": "2026-12-01T10:00:00Z"}, {"id": "e-00000000000z", "t": "soon"}, "junk", null,
+        {"id": "e-00000000000a", "t": "2026-12-01T11:00:00+01:00"} ] ],
+    "ids": ["e-00000000000a", "e-00000000000b", "e-00000000000z"] },
+  {"name": "same-time ids sort as UTF-16 code units, as in JavaScript", "lists": [[{"id": "e-！", "t": "2026-12-01T10:00:00Z", "skill": "S1", "score": 1, "max": 1}, {"id": "e-😀", "t": "2026-12-01T10:00:00Z", "skill": "S1", "score": 0, "max": 1}]], "ids": ["e-😀", "e-！"]}
+  ],
+  "make": [
+  { "name": "defaults and field order", "fields": {"skill": "S3", "item": "a3#k7f2", "lesson": "dz/3ap/history/t1-d1", "score": 1, "max": 1,
+      "component": "cloze", "response": "produced", "where": "app", "by": "auto", "id": "e-k7f2a9x0b1c3"},
+    "now": "2026-12-03T18:40:00.500Z",
+    "event": {"id": "e-k7f2a9x0b1c3", "t": "2026-12-03T18:40:00Z", "lesson": "dz/3ap/history/t1-d1", "skill": "S3", "item": "a3#k7f2",
+      "component": "cloze", "score": 1, "max": 1, "support": "unknown", "response": "produced", "where": "app", "by": "auto", "status": "final"},
+    "keys": ["id", "t", "lesson", "skill", "item", "component", "score", "max", "support", "response", "where", "by", "status"] },
+  { "name": "extra fields are kept after the known ones", "fields": {"zz": 1, "skill": "S1", "id": "e-aaaaaaaaaaaa", "t": "2026-12-01T10:00:00Z",
+      "support": "none", "replaces": "e-bbbbbbbbbbbb"},
+    "now": "2026-12-03T18:40:00Z",
+    "event": {"id": "e-aaaaaaaaaaaa", "t": "2026-12-01T10:00:00Z", "skill": "S1", "support": "none", "status": "final", "replaces": "e-bbbbbbbbbbbb", "zz": 1},
+    "keys": ["id", "t", "skill", "support", "status", "replaces", "zz"] }
+  ]
+}

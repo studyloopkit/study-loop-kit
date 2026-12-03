@@ -1,0 +1,239 @@
+{
+  "slk": 1,
+  "kind": "curriculum",
+  "id": "dz-primary",
+  "country": "dz",
+  "title": { "ar": "الجَزائِر — التَّعْليمُ الابْتِدائِيّ", "fr": "Algérie — école primaire", "en": "Algeria — primary school" },
+  "lang": "ar",
+  "dir": "rtl",
+  "digits": "western",
+  "number_words": "ar",
+  "timeline_dir": "rtl",
+  "marking_scale": 20,
+  "currency": { "code": "DZD", "name": { "ar": "الدّينارُ الجَزائِرِيّ", "fr": "dinar algérien", "en": "Algerian dinar" },
+    "symbol": { "ar": "دج", "fr": "DA", "en": "DA" }, "coins": [5, 10, 20, 50, 100, 200], "notes": [200, 500, 1000, 2000],
+    "note": "The coins and notes in daily use (Bank of Algeria). Pictures of money are drawn as plain shapes with the value, never copies of real coins or notes." },
+  "instruction_verbs": [
+    { "verb": "أُكْمِلُ", "action": "complete" },
+    { "verb": "أُحيطُ", "action": "circle" },
+    { "verb": "أَرْبِطُ", "action": "connect" },
+    { "verb": "أُرَتِّبُ", "action": "order" },
+    { "verb": "أُصَنِّفُ", "action": "classify" },
+    { "verb": "أَسْتَخْرِجُ", "action": "extract" },
+    { "verb": "أُرَقِّمُ", "action": "number" },
+    { "verb": "أَضَعُ خَطًّا تَحْتَ", "action": "underline" },
+    { "verb": "أَشْطُبُ", "action": "cross_out" },
+    { "verb": "أُلَوِّنُ", "action": "colour" }
+  ],
+  "sources": {
+    "teacher-t1": "A Year-3 teacher's list of the term-1 exam lessons (school year 2026-2027), photographed by a parent. It names Islamic studies, science and history; it has no Arabic part.",
+    "exams-t1": "Photos of real term-1 exam sheets of Year 3 collected by a parent (Arabic, history, science, Islamic studies).",
+    "teacher-notes-ar": "An Arabic teacher's eight course notes for term 1 (grammar and spelling rules), photographed by a parent."
+  },
+  "notes": "Units are listed only where a book page or a teacher's list confirms them. A subject with \"units\": [] is a school subject of Year 3 whose book was not read yet: add its units from the book's table of contents, with pages. Unit ids never change once a lesson uses them.",
+  "grades": {
+    "3ap": {
+      "title": { "ar": "السَّنَةُ الثّالِثَةُ ابْتِدائي", "fr": "3e année primaire", "en": "Year 3 primary" },
+      "subjects": {
+        "arabic": {
+          "title": { "ar": "اللُّغَةُ العَرَبِيَّة", "fr": "Arabe", "en": "Arabic" },
+          "marking_scale": 10,
+          "books": [
+            { "id": "book", "title": "كتاب اللغة العربية — السنة الثالثة من التعليم الابتدائي (الجيل الثاني)", "publisher": "ONPS" }
+          ],
+          "note": "Term 1 = المقاطع 1–3 (book pp. 9–58), confirmed by the term-1 exam sheets; the grammar of each unit follows the book's own pages (the book's index swaps the أساليب of units 2 and 3). The teacher's list has no Arabic part; the Arabic teacher's notes give the rules' wording. Terms 2 and 3 are not listed yet.",
+          "units": [
+            { "id": "t1-u1", "title": "الأَخَوان", "term": 1, "group": "المَقْطَعُ 1 — القِيَمُ الإِنْسانِيَّة", "pages": "9-12", "source": ["book", "exams-t1"],
+              "topics": ["ألفاظ التقدير", "الاسم", "علامات الوقف"] },
+            { "id": "t1-u2", "title": "الوَعْدُ هُوَ الوَعْد", "term": 1, "group": "المَقْطَعُ 1 — القِيَمُ الإِنْسانِيَّة", "pages": "13-16", "source": ["book", "exams-t1"],
+              "topics": ["حروف الربط", "الفعل", "المذكر والمؤنث"] },
+            { "id": "t1-u3", "title": "الفَراشَةُ وَالنَّمْلَة", "term": 1, "group": "المَقْطَعُ 1 — القِيَمُ الإِنْسانِيَّة", "pages": "17-20", "source": ["book", "exams-t1"],
+              "topics": ["الاستدراك بلكن", "الحرف", "التاء المربوطة"] },
+            { "id": "t1-u4", "title": "العيد", "term": 1, "group": "المَقْطَعُ 2 — الحَياةُ الاجْتِماعِيَّة", "pages": "26-29", "source": ["book", "exams-t1"],
+              "topics": ["مؤشرات زمنية", "جمع المذكر السالم", "سـ – سوف"] },
+            { "id": "t1-u5", "title": "خِتانُ زُهَيْر", "term": 1, "group": "المَقْطَعُ 2 — الحَياةُ الاجْتِماعِيَّة", "pages": "30-33", "source": ["book", "exams-t1"],
+              "topics": ["ظروف المكان", "جمع المؤنث السالم", "التاء المفتوحة في الأسماء"] },
+            { "id": "t1-u6", "title": "التّاجِرُ وَالشَّهْرُ العَظيم", "term": 1, "group": "المَقْطَعُ 2 — الحَياةُ الاجْتِماعِيَّة", "pages": "34-37", "source": ["book", "exams-t1"],
+              "topics": ["الأسماء الموصولة", "جمع التكسير", "اسم الفاعل"] },
+            { "id": "t1-u7", "title": "خِدْمَةُ الأَرْض", "term": 1, "group": "المَقْطَعُ 3 — الهُوِيَّةُ الوَطَنِيَّة", "pages": "43-46", "source": ["book", "exams-t1"],
+              "topics": ["الاستثناء", "الفعل الماضي", "التنوين بالفتح"] },
+            { "id": "t1-u8", "title": "عُمَر ياسِف", "term": 1, "group": "المَقْطَعُ 3 — الهُوِيَّةُ الوَطَنِيَّة", "pages": "47-50", "source": ["book", "exams-t1"],
+              "topics": ["مؤشرات زمنية", "الفعل المضارع", "اسم المفعول"] },
+            { "id": "t1-u9", "title": "مِنْ أَجْلِكِ يا جَزائِر", "term": 1, "group": "المَقْطَعُ 3 — الهُوِيَّةُ الوَطَنِيَّة", "pages": "51-54", "source": ["book", "exams-t1"],
+              "topics": ["الجهات", "فعل الأمر", "التنوين بالضم والكسر"] }
+          ]
+        },
+        "mathematics": {
+          "title": { "ar": "الرِّياضِيّات", "fr": "Mathématiques", "en": "Mathematics" },
+          "books": [
+            { "id": "book", "title": "الرياضيات — السنة الثالثة من التعليم الابتدائي", "publisher": "ONPS", "edition": "2017-2018" }
+          ],
+          "note": "Units are the book's eight blocks, from its table of contents (book pp. 4-7): 76 one-page lessons; each block ends with أجند معارفي / حصيلة / معالجة (and some with منهجية حل مشكلات), counted in the unit's pages. The book groups the blocks in four الوضعية الانطلاقية; which term teaches each block is not confirmed, so term is null. Lessons give the book's lesson number and page.",
+          "units": [
+            {"id": "b1", "title": "الدُّروسُ 1–9: الأَعْدادُ إِلى 999، الجَمْعُ وَالطَّرْحُ، الأَطْوالُ وَالمَرْصوفَة", "term": null, "group": "الوَضْعِيَّةُ الانْطِلاقِيَّةُ 1", "pages": "12-23", "source": ["book"],
+              "lessons": [
+                {"n": 1, "title": "الأعداد من 0 إلى 99", "pages": "12"},
+                {"n": 2, "title": "الجمع والطرح (1)", "pages": "13"},
+                {"n": 3, "title": "مقارنة أطوال", "pages": "14"},
+                {"n": 4, "title": "التنقل على مرصوفة", "pages": "15"},
+                {"n": 5, "title": "الأعداد من 0 إلى 999 (1)", "pages": "16"},
+                {"n": 6, "title": "الجمع والطرح (2)", "pages": "17"},
+                {"n": 7, "title": "التجميع بالعشرات والمئات (1)", "pages": "18"},
+                {"n": 8, "title": "الجمع والطرح (3)", "pages": "19"},
+                {"n": 9, "title": "نقل شكل على مرصوفة", "pages": "20"}
+              ] },
+            {"id": "b2", "title": "الدُّروسُ 10–18: الأَعْدادُ إِلى 1000، الجَمْعُ بِالاحْتِفاظِ وَالطَّرْح", "term": null, "group": "الوَضْعِيَّةُ الانْطِلاقِيَّةُ 1", "pages": "24-37", "source": ["book"],
+              "lessons": [
+                {"n": 10, "title": "الأعداد من 0 إلى 999 (2)", "pages": "24"},
+                {"n": 11, "title": "تمثيلات بيانية ومخططات", "pages": "25"},
+                {"n": 12, "title": "مقارنة سعات", "pages": "26"},
+                {"n": 13, "title": "الجمع بالاحتفاظ", "pages": "27"},
+                {"n": 14, "title": "الأعداد من 0 إلى 999 (3)", "pages": "28"},
+                {"n": 15, "title": "العدد 1000", "pages": "29"},
+                {"n": 16, "title": "الاستقامية", "pages": "30"},
+                {"n": 17, "title": "التجميع بالعشرات والمئات (2)", "pages": "31"},
+                {"n": 18, "title": "الطرح دون احتفاظ", "pages": "32"}
+              ] },
+            {"id": "b3", "title": "الدُّروسُ 19–28: الأَطْوالُ وَالكُتَل، الأَعْدادُ إِلى 9 999", "term": null, "group": "الوَضْعِيَّةُ الانْطِلاقِيَّةُ 2", "pages": "40-52", "source": ["book"],
+              "lessons": [
+                {"n": 19, "title": "قياس أطوال", "pages": "40"},
+                {"n": 20, "title": "علاقات حسابية بين الأعداد (1)", "pages": "41"},
+                {"n": 21, "title": "منتصف قطعة مستقيم", "pages": "42"},
+                {"n": 22, "title": "مشكلات جمعية وطرحية", "pages": "43"},
+                {"n": 23, "title": "مقارنة كتل", "pages": "44"},
+                {"n": 24, "title": "الزاوية القائمة", "pages": "45"},
+                {"n": 25, "title": "قياس كتل", "pages": "46"},
+                {"n": 26, "title": "الأعداد من 0 إلى 9 999 (1)", "pages": "47"},
+                {"n": 27, "title": "مستقيمات متوازية ومستقيمات متعامدة", "pages": "48"},
+                {"n": 28, "title": "الأعداد من 0 إلى 9 999 (2)", "pages": "49"}
+              ] },
+            {"id": "b4", "title": "الدُّروسُ 29–36: الأَعْدادُ إِلى 9 999، وَحَداتُ الطّول، الطَّرْحُ بِالإِضافَة", "term": null, "group": "الوَضْعِيَّةُ الانْطِلاقِيَّةُ 2", "pages": "53-65", "source": ["book"],
+              "lessons": [
+                {"n": 29, "title": "الأعداد من 0 إلى 9 999 (3)", "pages": "53"},
+                {"n": 30, "title": "متتالية الأعداد إلى 9 999", "pages": "54"},
+                {"n": 31, "title": "محور تناظر شكل", "pages": "55"},
+                {"n": 32, "title": "وحدات قياس الطول", "pages": "56"},
+                {"n": 33, "title": "علاقات حسابية بين الأعداد (2)", "pages": "57"},
+                {"n": 34, "title": "الجمع والطرح", "pages": "58"},
+                {"n": 35, "title": "الطرح بالإضافة", "pages": "59"},
+                {"n": 36, "title": "الإنشاء بالتناظر", "pages": "60"}
+              ] },
+            {"id": "b5", "title": "الدُّروسُ 37–46: الضَّرْبُ وَجَداوِلُهُ، وَحَداتُ الكُتَل", "term": null, "group": "الوَضْعِيَّةُ الانْطِلاقِيَّةُ 3", "pages": "68-80", "source": ["book"],
+              "lessons": [
+                {"n": 37, "title": "الضرب (1)", "pages": "68"},
+                {"n": 38, "title": "الحساب بتمعن", "pages": "69"},
+                {"n": 39, "title": "حل مشكلات (1)", "pages": "70"},
+                {"n": 40, "title": "جداول الضرب (1)", "pages": "71"},
+                {"n": 41, "title": "وحدات قياس الكتل", "pages": "72"},
+                {"n": 42, "title": "جداول الضرب (2)", "pages": "73"},
+                {"n": 43, "title": "الضرب (2)", "pages": "74"},
+                {"n": 44, "title": "الضرب في 10، 100، 1000", "pages": "75"},
+                {"n": 45, "title": "المجسمات", "pages": "76"},
+                {"n": 46, "title": "الضرب وخاصية التوزيع", "pages": "77"}
+              ] },
+            {"id": "b6", "title": "الدُّروسُ 47–58: السَّعات، الأَعْدادُ إِلى 99 999، المُدَد", "term": null, "group": "الوَضْعِيَّةُ الانْطِلاقِيَّةُ 3", "pages": "81-97", "source": ["book"],
+              "lessons": [
+                {"n": 47, "title": "مشكلات جمعية وضربية", "pages": "81"},
+                {"n": 48, "title": "قياس سعات", "pages": "82"},
+                {"n": 49, "title": "العدد 10 000", "pages": "83"},
+                {"n": 50, "title": "المكعب ومتوازي المستطيلات (1)", "pages": "84"},
+                {"n": 51, "title": "المكعب ومتوازي المستطيلات (2)", "pages": "85"},
+                {"n": 52, "title": "الأعداد إلى 99 999 (1)", "pages": "86"},
+                {"n": 53, "title": "الأعداد إلى 99 999 (2)", "pages": "87"},
+                {"n": 54, "title": "الدائرة", "pages": "88"},
+                {"n": 55, "title": "حل مشكلات (2)", "pages": "89"},
+                {"n": 56, "title": "الأعداد إلى 99 999 (3)", "pages": "90"},
+                {"n": 57, "title": "متتالية الأعداد إلى 99 999", "pages": "91"},
+                {"n": 58, "title": "قياس مدد (1)", "pages": "92"}
+              ] },
+            {"id": "b7", "title": "الدُّروسُ 59–67: الضَّرْبُ، الأَشْكالُ المَأْلوفَةُ، الحاسِبَة", "term": null, "group": "الوَضْعِيَّةُ الانْطِلاقِيَّةُ 4", "pages": "100-111", "source": ["book"],
+              "lessons": [
+                {"n": 59, "title": "علاقات حسابية بين الأعداد (3)", "pages": "100"},
+                {"n": 60, "title": "الأشكال المستوية والمضلعات", "pages": "101"},
+                {"n": 61, "title": "الضرب في مضاعفات 10، 100", "pages": "102"},
+                {"n": 62, "title": "الحاسبة (1)", "pages": "103"},
+                {"n": 63, "title": "حل مشكلات (3)", "pages": "104"},
+                {"n": 64, "title": "الأشكال المألوفة (1)", "pages": "105"},
+                {"n": 65, "title": "الأشكال المألوفة (2)", "pages": "106"},
+                {"n": 66, "title": "الضرب (3)", "pages": "107"},
+                {"n": 67, "title": "تنظيم وإنجاز حساب", "pages": "108"}
+              ] },
+            {"id": "b8", "title": "الدُّروسُ 68–76: القِسْمَةُ، المُدَدُ، الأَشْكالُ المُرَكَّبَة", "term": null, "group": "الوَضْعِيَّةُ الانْطِلاقِيَّةُ 4", "pages": "112-126", "source": ["book"],
+              "lessons": [
+                {"n": 68, "title": "الأشكال المركبة (1)", "pages": "112"},
+                {"n": 69, "title": "قياس مدد (2)", "pages": "113"},
+                {"n": 70, "title": "القسمة: التجميع", "pages": "114"},
+                {"n": 71, "title": "القسمة: التوزيع", "pages": "115"},
+                {"n": 72, "title": "حل مشكلات (4)", "pages": "116"},
+                {"n": 73, "title": "الأشكال المركبة (2)", "pages": "117"},
+                {"n": 74, "title": "الحاسبة (2)", "pages": "118"},
+                {"n": 75, "title": "الأشكال المركبة (3)", "pages": "119"},
+                {"n": 76, "title": "مشكلات حسابية", "pages": "120"}
+              ] }
+          ]
+        },
+        "islamic": {
+          "title": { "ar": "التَّرْبِيَةُ الإِسْلامِيَّة", "fr": "Éducation islamique", "en": "Islamic studies" },
+          "books": [
+            { "id": "book", "title": "السلسلة الحديثة في التربية الإسلامية — السنة الثالثة من التعليم الابتدائي", "publisher": "ONPS", "edition": "2005 (print 2012-2013)" }
+          ],
+          "note": "Term-1 units are the teacher's list, in the book's page order. The book read is the 2005 edition: «أركان الإيمان» and «الإيمان بالملائكة» have no lesson in it (only definitions on pp. 16-17 and 60-61). Sura recitations follow the book's text. Terms 2 and 3 are not listed yet.",
+          "units": [
+            { "id": "t1-arkan", "title": "أَرْكانُ الإِسْلامِ وَالإيمان", "term": 1, "pages": "6-7", "source": ["teacher-t1", "book"] },
+            { "id": "t1-iman", "title": "الإيمانُ بِاللهِ وَبِالمَلائِكَة", "term": 1, "pages": "8-9, 16-17", "source": ["teacher-t1", "book"] },
+            { "id": "t1-quran", "title": "فَضْلُ تَعَلُّمِ القُرْآنِ وَتَعْليمِه", "term": 1, "pages": "10-11", "source": ["teacher-t1", "book"] },
+            { "id": "t1-adhan", "title": "الأَذانُ وَالإِقامَة", "term": 1, "pages": "42-43", "source": ["teacher-t1", "book"] },
+            { "id": "t1-walidain", "title": "الإِحْسانُ إِلى الوالِدَيْن", "term": 1, "pages": "48-49", "source": ["teacher-t1", "book"] },
+            { "id": "t1-takathur", "title": "سورَةُ التَّكاثُر", "term": 1, "pages": "73", "source": ["teacher-t1", "book"],
+              "note": "The teacher's list says it is written from memory." }
+          ]
+        },
+        "civic": {
+          "title": { "ar": "التَّرْبِيَةُ المَدَنِيَّة", "fr": "Éducation civique", "en": "Civic education" },
+          "books": [],
+          "note": "Not confirmed yet: no book or teacher's list was read for this subject.",
+          "units": []
+        },
+        "science": {
+          "title": { "ar": "التَّرْبِيَةُ العِلْمِيَّةُ وَالتِّكْنولوجِيَّة", "fr": "Sciences et technologie", "en": "Science and technology" },
+          "books": [
+            { "id": "book", "title": "التربية العلمية والتكنولوجية — السنة الثالثة من التعليم الابتدائي (الجيل الثاني)", "publisher": "ONPS" }
+          ],
+          "note": "Units are the book's own units (book p. 9: field 1 has units 1 and 2; p. 25: field 2). Term 1 = the six lessons of the teacher's list, book pp. 12-33, listed under their unit. Later units of the book are not listed yet.",
+          "units": [
+            { "id": "m1-u1", "title": "التَّغْذِيَةُ وَالصِّحَّةُ الغِذائِيَّة", "term": 1, "group": "المَيْدانُ 1 — الإِنْسانُ وَالصِّحَّة", "pages": "10-15", "source": ["teacher-t1", "book"],
+              "lessons": [ { "title": "أَغْذِيَتي مُتَنَوِّعَة", "pages": "12-13" }, { "title": "سوءُ التَّغْذِيَة", "pages": "14-15" } ] },
+            { "id": "m1-u2", "title": "نَشاطُ القَلْبِ وَدَوَرانُ الدَّم", "term": 1, "group": "المَيْدانُ 1 — الإِنْسانُ وَالصِّحَّة", "pages": "16-23", "source": ["teacher-t1", "book"],
+              "lessons": [ { "title": "النَّبْضُ وَدَقّاتُ القَلْب", "pages": "18-19" }, { "title": "تَكَيُّفُ نَشاطِ القَلْبِ مَعَ الجُهْدِ العَضَلِيّ", "pages": "20-23" } ] },
+            { "id": "m2-u1", "title": "التَّنَقُّلُ عِنْدَ الحَيَوانات", "term": 1, "group": "المَيْدانُ 2 — الإِنْسانُ وَالمُحيط", "pages": "26-33", "source": ["teacher-t1", "book"],
+              "lessons": [ { "title": "أَنْماطُ التَّنَقُّلِ عِنْدَ الحَيَوان", "pages": "28-31" }, { "title": "سَطْحُ ارْتِكازِ الحَيَوانِ عَلى الأَرْض", "pages": "32-33" } ] }
+          ]
+        },
+        "history": {
+          "title": { "ar": "التّاريخ", "fr": "Histoire", "en": "History" },
+          "books": [
+            { "id": "book", "title": "كتابي في التاريخ — السنة الثالثة من التعليم الابتدائي", "publisher": "ONPS", "edition": "2026-2027" }
+          ],
+          "note": "The book has three domains (book p. 3, «كلمة المؤلفين»). Term 1 = domain 1 (book pp. 8-19), confirmed by the teacher's list; the terms of domains 2 and 3 are not confirmed.",
+          "units": [
+            { "id": "t1-d1", "title": "أَدَواتُ وَمَفاهيمُ المادَّة: الحَدَثُ وَالمَكانُ وَالزَّمانُ، الخَطُّ الزَّمَنِيّ", "term": 1, "group": "المَيْدانُ الأَوَّل", "pages": "8-19", "source": ["teacher-t1", "book", "exams-t1"] },
+            { "id": "d2", "title": "التّاريخُ العامّ", "term": null, "group": "المَيْدانُ الثّاني", "pages": null, "source": ["book"] },
+            { "id": "d3", "title": "التّاريخُ الوَطَنِيّ", "term": null, "group": "المَيْدانُ الثّالِث", "pages": null, "source": ["book"] }
+          ]
+        },
+        "geography": {
+          "title": { "ar": "الجُغْرافِيا", "fr": "Géographie", "en": "Geography" },
+          "books": [],
+          "note": "Not confirmed yet: no book or teacher's list was read for this subject.",
+          "units": []
+        },
+        "french": {
+          "title": { "ar": "اللُّغَةُ الفَرَنْسِيَّة", "fr": "Français", "en": "French" },
+          "books": [],
+          "note": "Not confirmed yet: no book or teacher's list was read for this subject.",
+          "units": []
+        }
+      }
+    }
+  }
+}

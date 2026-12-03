@@ -1,0 +1,84 @@
+/* passage — bundled into app/components.js as a string; the shells add it to the page once.
+   Paper: the text in a box, numbered sub-questions, lines and boxes (A4). Play: .ps-play (phone first, 360 px). */
+
+.c-passage .ps-q { margin: 0 0 .4em; font-weight: 700; }
+.c-passage .ps-text { border: .35mm solid #3d362c; border-radius: 2mm; padding: 2mm 3.5mm; margin: 0 0 2.5mm; line-height: 1.75; }
+.c-passage .ps-text p { margin: 0 0 .3em; }
+.c-passage .ps-text p:last-child { margin-bottom: 0; }
+.c-passage .ps-title { font-weight: 700; text-align: center; }
+.c-passage .ps-subs { list-style: none; margin: 0; padding: 0; }
+.c-passage .ps-sub { display: flex; align-items: flex-start; gap: 2mm; margin: 0 0 2mm; }
+.c-passage .ps-n { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 1.5em; height: 1.5em;
+  border-radius: 50%; border: .3mm solid #3d362c; font-size: .8em; font-weight: 700; line-height: 1; }
+.c-passage .ps-sb { flex: 1; min-width: 0; }
+.c-passage .ps-ask { margin: 0; }
+.c-passage .ps-where { font-size: .85em; color: var(--muted, #5b5348); }
+.c-passage .ps-line { display: block; height: 7mm; border-bottom: .3mm dotted #3d362c; }
+.c-passage .ps-opts { display: flex; flex-wrap: wrap; gap: 1mm 6mm; margin-top: 1mm; }
+.c-passage .ps-opts > span { display: inline-flex; align-items: center; gap: 1.5mm; }
+.c-passage .ps-bx { display: inline-block; flex: none; width: 4.5mm; height: 4.5mm; border: .35mm solid #3d362c; border-radius: 1mm; }
+.ps-key p { margin: 0 0 .3em; }
+.ps-key .ps-n { margin-inline-end: 1mm; }
+
+/* ---- play */
+.ps-play { display: flex; flex-direction: column; gap: 12px; }
+.ps-play .ps-q { font-size: 1.1em; margin: 0; font-family: var(--ui, sans-serif); }
+.ps-play .ps-text { border: 0; border-radius: 14px; padding: 12px 14px; margin: 0; background: var(--soft, #f4efe6);
+  font-size: 1.12em; line-height: 1.8; }
+.ps-play .ps-subs { display: flex; flex-direction: column; gap: 14px; }
+.ps-play .ps-sub { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px 10px; margin: 0;
+  padding: 10px; border-radius: 14px; border: 2px solid transparent; }
+/* on a phone the answers use the whole width: the number and the question share the first row only */
+.ps-play .ps-sb { display: contents; }
+.ps-play .ps-sb > * { grid-column: 1 / -1; }
+.ps-play .ps-sb > .ps-ask { grid-column: 2; align-self: center; }
+.ps-play .ps-n { width: 30px; height: 30px; min-width: 30px; border: 0; background: var(--accent-soft, #dff1ec);
+  color: var(--accent, #0d7a6b); font-size: .9em; font-family: var(--ui, sans-serif); }
+.ps-play .ps-ask { font-weight: 700; margin: 0; }
+.ps-play .ps-sub.ps-empty { border-color: var(--mid, #b7791f); background: #fdf6e7; }
+.ps-play .ps-sub.ps-almost { border-color: var(--mid, #b7791f); background: #fdf6e7; }
+.ps-play .ps-sub.ps-ok { border-color: var(--ok, #1f8a4c); }
+.ps-play .ps-sub.ps-bad { border-color: var(--bad, #c2410c); }
+.ps-play .ps-sub.ps-ok > .ps-n { background: var(--ok, #1f8a4c); color: #fff; }
+.ps-play .ps-sub.ps-bad > .ps-n { background: var(--bad, #c2410c); color: #fff; }
+
+.ps-play .ps-opts { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.ps-play .ps-opts.ps-tf { flex-direction: row; }
+.ps-play .ps-tf .ps-opt { flex: 1; text-align: center; }
+.ps-opt { -webkit-tap-highlight-color: transparent; font: inherit; line-height: 1.35; min-height: 46px; padding: 8px 14px;
+  border-radius: 12px; border: 2px solid var(--line, #d8cfbf); background: var(--card, #fff); color: var(--ink, #2b2620);
+  cursor: pointer; touch-action: manipulation; text-align: start; overflow-wrap: anywhere; }
+.ps-opt:focus-visible, .ps-w:focus-visible, .ps-in:focus-visible { outline: 3px solid var(--accent, #0d7a6b); outline-offset: 2px; }
+.ps-opt.ps-on { border-color: var(--accent, #0d7a6b); background: var(--accent-soft, #dff1ec); font-weight: 700; }
+.ps-opt.ps-right { border-color: var(--ok, #1f8a4c); background: var(--ok-soft, #e3f4e8); }
+.ps-opt.ps-right::after { content: " ✓"; color: var(--ok, #1f8a4c); font-weight: 700; }
+.ps-opt.ps-wrong { border-color: var(--bad, #c2410c); background: var(--bad-soft, #fdeadf); }
+.ps-opt.ps-wrong::after { content: " ✗"; color: var(--bad, #c2410c); font-weight: 700; }
+.ps-opt:disabled, .ps-w:disabled { cursor: default; opacity: 1; color: var(--ink, #2b2620); }
+
+.ps-in { width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line, #d8cfbf);
+  background: var(--card, #fff); color: var(--ink, #2b2620); font: inherit; font-size: 1.05em; }
+.ps-in:focus { border-color: var(--accent, #0d7a6b); outline: none; }
+.ps-almost .ps-in { border-color: var(--mid, #b7791f); }
+.ps-ok .ps-in { border-color: var(--ok, #1f8a4c); background: var(--ok-soft, #e3f4e8); }
+.ps-bad .ps-in { border-color: var(--bad, #c2410c); background: var(--bad-soft, #fdeadf); text-decoration: line-through; }
+.ps-fix { margin: 6px 0 0; font-weight: 700; color: var(--ok, #1f8a4c); }
+.ps-fix::before { content: "→ "; }
+[dir="rtl"] .ps-fix::before { content: "← "; }
+
+.ps-how { margin: 0; font-size: .86em; color: var(--muted, #5b5348); font-family: var(--ui, sans-serif); }
+.ps-words { padding: 8px 10px; border-radius: 12px; border: 2px dashed var(--line, #d8cfbf); background: var(--card, #fff); }
+.ps-wline { margin: 0; line-height: 1.5; }
+.ps-w { -webkit-tap-highlight-color: transparent; font: inherit; font-size: 1.05em; line-height: 1.5; padding: 3px 4px; min-height: 44px; min-width: 44px; margin: 1px 0;
+  border: 0; border-radius: 6px; background: none; color: var(--ink, #2b2620); cursor: pointer; touch-action: manipulation;
+  border-bottom: 3px solid transparent; }
+.ps-w.ps-on { border-bottom-color: var(--accent, #0d7a6b); background: var(--accent-soft, #dff1ec); }
+.ps-w.ps-hit { border-bottom-color: var(--ok, #1f8a4c); background: var(--ok-soft, #e3f4e8); }
+.ps-w.ps-miss { border-bottom: 3px dashed var(--ok, #1f8a4c); }
+.ps-w.ps-extra { border-bottom-color: var(--bad, #c2410c); background: var(--bad-soft, #fdeadf); text-decoration: line-through; }
+
+.ps-note { margin: 0; min-height: 0; font-weight: 700; }
+.ps-note:empty { display: none; }
+.ps-note.ps-warn { color: var(--mid, #b7791f); }
+.ps-check { -webkit-tap-highlight-color: transparent; touch-action: manipulation; font: inherit; font-weight: 700; min-height: 48px; border-radius: 14px; border: 0; padding: 10px 18px;
+  background: var(--accent, #0d7a6b); color: #fff; cursor: pointer; font-family: var(--ui, sans-serif); }

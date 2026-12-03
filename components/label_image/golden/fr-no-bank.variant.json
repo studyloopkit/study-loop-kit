@@ -1,0 +1,65 @@
+{
+ "id": "g2#fr4b",
+ "skill": "S1",
+ "type": "label_image",
+ "image": "assets/plant.png",
+ "alt": "une plante avec sa fleur, ses feuilles, sa tige et ses racines",
+ "labels": {
+  "la fleur": [
+   50,
+   14
+  ],
+  "la feuille": [
+   69,
+   46
+  ],
+  "la tige": [
+   50,
+   64
+  ],
+  "les racines": [
+   50,
+   91
+  ]
+ },
+ "bank": false,
+ "show": 6,
+ "spots": [
+  {
+   "n": 1,
+   "text": "la fleur",
+   "x": 50,
+   "y": 14,
+   "ask": true
+  },
+  {
+   "n": 2,
+   "text": "la feuille",
+   "x": 69,
+   "y": 46,
+   "ask": true
+  },
+  {
+   "n": 3,
+   "text": "la tige",
+   "x": 50,
+   "y": 64,
+   "ask": true
+  },
+  {
+   "n": 4,
+   "text": "les racines",
+   "x": 50,
+   "y": 91,
+   "ask": true
+  }
+ ],
+ "tiles": [
+  "la feuille",
+  "la tige",
+  "la fleur",
+  "les racines"
+ ],
+ "drawn": true,
+ "item": "g2"
+}

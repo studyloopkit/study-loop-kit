@@ -1,0 +1,15 @@
+{
+ "id": "w4#k7f2",
+ "skill": "S1",
+ "type": "word_order",
+ "sentences": [
+  "الشَّمْسُ ساطِعَةٌ.",
+  "يَذْهَبُ التِّلْميذُ إِلى المَدْرَسَةِ. | يَذْهَبُ الوَلَدُ إِلى المَدْرَسَةِ."
+ ],
+ "show": 1,
+ "hide_capital": true,
+ "lines": [],
+ "drawn": true,
+ "problem": "sentence 1 has fewer than 3 words to put in order; sentence 2: the order after | («يَذْهَبُ الوَلَدُ إِلى المَدْرَسَةِ.») does not use the same words",
+ "item": "w4"
+}

@@ -1,0 +1,75 @@
+{
+  "about": "Photographed sheets waiting for the assistant (C5) and pending re-teach requests (rule 9, D6). Notation: see first.json.",
+  "cases": [
+    {
+      "id": "C5", "name": "photographed items are waiting: that skill is held, others are scheduled normally",
+      "why": "S1 has a waiting event (photo, not marked) from yesterday: held, not trained and not in ask. S2 concept (b3 wrong alone): fact b4, then not cloze, easiest: b1 choice. New S3: c1. Round 2: b2 match.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [
+        ["2026-12-08T17:00:00Z", "S1", "a3", "cloze", 0, "none"],
+        ["2026-12-08T17:00:00Z", "S2", "b3", "cloze", 0, "none"],
+        ["2026-12-09T17:00:00Z", "S1", "a1", "choice", 0, "unknown", {"status": "waiting", "where": "paper", "by": "assistant"}]],
+      "expect": {"items": ["u1 b4 train concept", "u1 b1 train concept", "u1 c1 new new", "u1 b2 train concept"],
+        "reasons": ["gap", "new_skill", "waiting_marks"], "minutes": 5, "ask": [{"kind": "reteach", "lesson": "x/1/h/u1", "skill": "S2"}]}
+    },
+    {
+      "id": "C5", "name": "a photo nobody marked for 7 days no longer holds the skill",
+      "why": "Same events, now 7 days and 30 minutes after the photo. S1 and S2 are both concept, 3 x 4 x 8 days = 96: skill order. S1: a4, a5 (truefalse, easiest not cloze); S2: b4, b1; new S3: c1; round 2: S1 a1, S2 b2. Last answer 12-08: back_after_break.",
+      "lessons": ["u1"], "now": "2026-12-16T17:30:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [
+        ["2026-12-08T17:00:00Z", "S1", "a3", "cloze", 0, "none"],
+        ["2026-12-08T17:00:00Z", "S2", "b3", "cloze", 0, "none"],
+        ["2026-12-09T17:00:00Z", "S1", "a1", "choice", 0, "unknown", {"status": "waiting", "where": "paper", "by": "assistant"}]],
+      "expect": {"items": ["u1 a4 train concept", "u1 a5 train concept", "u1 b4 train concept", "u1 b1 train concept",
+        "u1 c1 new new", "u1 a1 train concept", "u1 b2 train concept"],
+        "reasons": ["back_after_break", "gap", "new_skill"], "minutes": 9,
+        "ask": [{"kind": "reteach", "lesson": "x/1/h/u1", "skill": "S1"}, {"kind": "reteach", "lesson": "x/1/h/u1", "skill": "S2"}]}
+    },
+    {
+      "id": "C5", "name": "once the photo is marked the skill is scheduled again",
+      "why": "The assistant marked the photographed a1#k000 right (final, alone) this morning: S1's last alone answer is right -> barrier null -> second format: a3 cloze (produced). New S2: b3. Rounds: a2, a5.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [
+        ["2026-12-08T17:00:00Z", "S1", "a3", "cloze", 0, "none"],
+        ["2026-12-09T17:00:00Z", "S1", "a1", "choice", 0, "unknown", {"status": "waiting", "where": "paper", "by": "assistant"}],
+        ["2026-12-10T09:00:00Z", "S1", "a1", "choice", 1, "none", {"where": "paper", "by": "assistant"}]],
+      "expect": {"items": ["u1 a3 check second_format", "u1 b3 new new", "u1 a2 check second_format", "u1 a5 check second_format"],
+        "reasons": ["second_format", "new_skill"]}
+    },
+    {
+      "id": "D6", "name": "a re-teach request unanswered for 5 days: fact card, then the easiest format",
+      "why": "S2 concept with a reteach request from 12-05 10:00 (5 days 7 hours ago): fact b4, easiest b1 choice. New S1: a3. Round 2: next easiest b2 match. The request is pending, so S2 is not in ask. Last answer 12-04: back_after_break.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-04T10:00:00Z", "S2", "b3", "cloze", 0, "none"], ["2026-12-04T10:05:00Z", "S2", "b1", "choice", 0, "hint"]],
+      "requests": [{"id": "r-0001", "kind": "reteach", "lesson": "x/1/h/u1", "skill": "S2", "t": "2026-12-05T10:00:00Z"}],
+      "expect": {"items": ["u1 b4 reteach reteach", "u1 b1 reteach reteach", "u1 a3 new new", "u1 b2 reteach reteach"],
+        "reasons": ["back_after_break", "reteach_waiting", "reteach_late", "new_skill"], "minutes": 5, "ask": []}
+    },
+    {
+      "id": "D6", "name": "a younger re-teach request: practised the same way, not late",
+      "why": "Same, answers on 12-08 and the request on 12-08: fewer than 5 days, fewer than 3 days since the last answer.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-08T10:00:00Z", "S2", "b3", "cloze", 0, "none"], ["2026-12-08T10:05:00Z", "S2", "b1", "choice", 0, "hint"]],
+      "requests": [{"id": "r-0001", "kind": "reteach", "lesson": "x/1/h/u1", "skill": "S2", "created": "2026-12-08T11:00:00Z"}],
+      "expect": {"items": ["u1 b4 reteach reteach", "u1 b1 reteach reteach", "u1 a3 new new", "u1 b2 reteach reteach"],
+        "reasons": ["reteach_waiting", "new_skill"], "ask": []}
+    },
+    {
+      "name": "a re-teach request on a skill that became secure is ignored",
+      "why": "S2 secure (b3 right alone 12-09), due 12-10 00:00Z: a normal due check b2. The old request neither trains it nor makes reteach_late.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-09T10:00:00Z", "S2", "b3", "cloze", 1, "none"]],
+      "requests": [{"id": "r-0001", "kind": "reteach", "lesson": "x/1/h/u1", "skill": "S2", "t": "2026-12-01T10:00:00Z"}],
+      "expect": {"items": ["u1 b2 check due", "u1 a3 new new"], "reasons": ["due", "new_skill"], "minutes": 3}
+    },
+    {
+      "name": "other request kinds do not change the session",
+      "why": "An 'items' request for S1 and a reteach for another lesson: S1 is just new -> a3.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-09T10:00:00Z", "S2", "b3", "cloze", 1, "none"]],
+      "requests": [{"id": "r-0001", "kind": "items", "lesson": "x/1/h/u1", "skill": "S1", "t": "2026-12-01T10:00:00Z"},
+        {"id": "r-0002", "kind": "reteach", "lesson": "x/9/h/other", "skill": "S1", "t": "2026-12-01T10:00:00Z"}],
+      "expect": {"items": ["u1 b2 check due", "u1 a3 new new"], "reasons": ["due", "new_skill"]}
+    }
+  ]
+}

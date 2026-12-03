@@ -1,0 +1,112 @@
+{
+ "name": "09-duplicate-ids",
+ "about": "a repeated item id: the first keeps it, the later one is rejected with a free suggestion",
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "dz/3ap/history/t1-d1",
+  "version": "1.0.0",
+  "title": "التاريخ — الحدث والمكان والزمان",
+  "lang": "ar",
+  "dir": "rtl",
+  "digits": "western",
+  "curriculum": "dz-primary",
+  "grade": "3ap",
+  "subject": "history",
+  "unit": "t1-d1",
+  "license": "CC-BY-SA-4.0",
+  "authors": [
+   "Study Loop Kit"
+  ],
+  "reviewed_by_teacher": false,
+  "extends": null,
+  "skills": [
+   {
+    "id": "S1",
+    "name": "أنواع الأحداث",
+    "pages": "8-9",
+    "traps": [
+     "الخلط بين الشخصيّ والعائليّ"
+    ]
+   },
+   {
+    "id": "S2",
+    "name": "أحداث وطنية",
+    "pages": "10"
+   },
+   {
+    "id": "S3",
+    "name": "الزمان",
+    "pages": "11-12",
+    "teacher_wording": "أُرَتِّبُ الأحداث من الماضي إلى الحاضر"
+   }
+  ],
+  "items": [
+   {
+    "id": "a1",
+    "skill": "S1",
+    "type": "classify",
+    "prompt": "أُصَنِّفُ الأحداث",
+    "groups": {
+     "شخصيّ": [
+      "يوم دخولي المدرسة",
+      "عيد ميلادي"
+     ],
+     "وطنيّ": [
+      "أوّل نوفمبر",
+      "5 جويلية"
+     ]
+    }
+   },
+   {
+    "id": "a2",
+    "skill": "S2",
+    "type": "choice",
+    "question": "متى اندلعت الثورة التحريرية؟",
+    "options": [
+     "1954",
+     "1962",
+     "1830"
+    ],
+    "answer": 0
+   },
+   {
+    "id": "a1",
+    "skill": "S3",
+    "type": "cloze",
+    "text": "الزمان: من {الماضي} إلى {الحاضر}"
+   },
+   {
+    "id": "a1-2",
+    "skill": "S3",
+    "type": "cloze",
+    "text": "الزمان: من {الماضي} إلى {الحاضر}"
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "a1",
+   "a2",
+   "a1-2"
+  ],
+  "rejected": [
+   "a1"
+  ],
+  "rejected_errors": [
+   [
+    [
+     "unique",
+     "items[2].id"
+    ]
+   ]
+  ],
+  "repairs": [],
+  "errors": [],
+  "warnings": [],
+  "fix_request_contains": [
+   "for example \"a1-3\""
+  ]
+ }
+}

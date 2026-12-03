@@ -1,0 +1,15 @@
+{
+ "about": "from names an item that is not in the lesson: both loaders refuse it (item_ref)",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "refused": true,
+ "item": {
+  "id": "v8",
+  "skill": "S1",
+  "type": "do_the_verb",
+  "verb": "أُحيطُ",
+  "from": "a3"
+ }
+}

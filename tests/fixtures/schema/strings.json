@@ -1,0 +1,16 @@
+{ "about": "minLength, maxLength (code points), pattern (search, not anchored), bad patterns",
+  "cases": [
+  { "name": "empty text", "schema": {"type": "string", "minLength": 1}, "value": "", "valid": false, "errors": [["minLength", ""]],
+    "first_error": {"path": "", "rule": "minLength", "expected": "at least 1 character", "got": "0 characters", "fix": "Fill in the value; it must not be empty."} },
+  { "name": "length counts code points, not UTF-16 units", "schema": {"type": "string", "maxLength": 2}, "value": "😀😀", "valid": true, "errors": [] },
+  { "name": "too long", "schema": {"type": "string", "maxLength": 3}, "value": "abcd", "valid": false, "errors": [["maxLength", ""]] },
+  { "name": "Arabic text shorter than minLength", "schema": {"type": "string", "minLength": 2}, "value": "أ", "valid": false, "errors": [["minLength", ""]] },
+  { "name": "pattern matches", "schema": {"type": "string", "pattern": "^S[0-9]+$"}, "value": "S12", "valid": true, "errors": [] },
+  { "name": "pattern fails", "schema": {"type": "string", "pattern": "^S[0-9]+$"}, "value": "s1", "valid": false, "errors": [["pattern", ""]],
+    "first_error": {"path": "", "rule": "pattern", "expected": "text matching the pattern ^S[0-9]+$", "got": "the text \"s1\"", "fix": "Rewrite the value so it matches ^S[0-9]+$."} },
+  { "name": "pattern is a search, not anchored", "schema": {"type": "string", "pattern": "\\{[^{}]+\\}"}, "value": "الزمان: من {الماضي}", "valid": true, "errors": [] },
+  { "name": "no blank in a cloze text", "schema": {"type": "string", "pattern": "\\{[^{}]+\\}"}, "value": "الزمان: من الماضي", "valid": false, "errors": [["pattern", ""]] },
+  { "name": "an invalid pattern is reported, not thrown", "schema": {"type": "string", "pattern": "(["}, "value": "x", "valid": false, "errors": [["pattern", ""]] },
+  { "name": "long text is cut in messages", "schema": {"type": "integer"}, "value": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz", "valid": false, "errors": [["type", ""]],
+    "first_error": {"path": "", "rule": "type", "expected": "a whole number", "got": "the text \"abcdefghijklmnopqrstuvwxyzabcdefghijklmn…\"", "fix": "Change the value to a whole number."} }
+]}

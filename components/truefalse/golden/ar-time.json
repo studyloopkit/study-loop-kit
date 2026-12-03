@@ -1,0 +1,23 @@
+{
+ "about": "the card example, Arabic, right to left, 3 sentences (both kinds), one correction",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "v1",
+  "skill": "S1",
+  "type": "truefalse",
+  "true": [
+   "الماضي هو ما حَدَثَ قَبْلَ اليَوْم"
+  ],
+  "false": [
+   [
+    "الغَدُ مِنَ الماضي",
+    "الغَدُ مِنَ المُسْتَقْبَل"
+   ],
+   "الأَمْسُ مِنَ المُسْتَقْبَل"
+  ],
+  "show": 3
+ }
+}

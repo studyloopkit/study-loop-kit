@@ -1,0 +1,29 @@
+{
+ "id": "t5#k7f2",
+ "skill": "S1",
+ "type": "transform",
+ "from": "المُفْرَد",
+ "to": "الجَمْع",
+ "pairs": [
+  [
+   "قَلَم",
+   "أَقْلام"
+  ],
+  [
+   "كِتاب",
+   "كِتابٌ"
+  ]
+ ],
+ "show": 4,
+ "rows": [
+  {
+   "base": "قَلَم",
+   "alts": [
+    "أَقْلام"
+   ]
+  }
+ ],
+ "drawn": true,
+ "problem": "pair 2 («كِتاب») is already its own result: write a base that the rule changes",
+ "item": "t5"
+}

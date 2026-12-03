@@ -1,0 +1,15 @@
+{
+ "about": "French, left to right, bank: true (tiles are the answers only), accents false",
+ "seed": "x9q1",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "f1",
+  "skill": "S1",
+  "type": "cloze",
+  "text": "Le {chat} dort sur le {canapé}. Il {rêve} de souris.",
+  "bank": true,
+  "accents": false
+ }
+}

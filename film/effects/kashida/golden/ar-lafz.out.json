@@ -1,0 +1,27 @@
+{
+ "p": [
+  0,
+  0.5,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "أَمَرَ <span class=\"fx-kashida-w\">اللهُ</span> بِالصِّدْق",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "أَمَرَ <span class=\"fx-kashida-w fx-kashida-on\">اللهُ<i class=\"fx-kashida-streak\" aria-hidden=\"true\" style=\"opacity:0.962;transform:scaleX(0.996)\"></i></span> بِالصِّدْق",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "أَمَرَ <span class=\"fx-kashida-w fx-kashida-on\">اللهُ</span> بِالصِّدْق",
+   "cls": "fx-kashida",
+   "bg": ""
+  }
+ ]
+}

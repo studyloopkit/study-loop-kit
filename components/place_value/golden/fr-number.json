@@ -1,0 +1,16 @@
+{
+ "about": "écrire le nombre à partir de « 4 unités, 2 dizaines et 3 centaines »",
+ "seed": "e5c4",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "v3",
+  "skill": "S1",
+  "type": "place_value",
+  "min": 10,
+  "max": 999,
+  "task": "number",
+  "n": 2
+ }
+}

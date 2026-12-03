@@ -1,0 +1,15 @@
+{
+ "about": "Arabic definition of two lines with a prompt of the lesson's own; Western digits are kept as written",
+ "seed": "d3f1",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "t1",
+  "skill": "S1",
+  "type": "copy_text",
+  "prompt": "أَنْقُلُ التَّعْريفَ ثُمَّ أَحْفَظُه.",
+  "title": "تَعْريفُ الماضي",
+  "text": "الماضي زَمَنٌ مَضى وَانْتَهى.\nاِسْتَقَلَّتِ الجَزائِرُ سَنَةَ 1962."
+ }
+}

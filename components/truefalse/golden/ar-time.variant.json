@@ -1,0 +1,23 @@
+{
+ "id": "v1#k7f2",
+ "skill": "S1",
+ "type": "truefalse",
+ "show": 3,
+ "rewrite": false,
+ "statements": [
+  {
+   "text": "الأَمْسُ مِنَ المُسْتَقْبَل",
+   "answer": false
+  },
+  {
+   "text": "الماضي هو ما حَدَثَ قَبْلَ اليَوْم",
+   "answer": true
+  },
+  {
+   "text": "الغَدُ مِنَ الماضي",
+   "answer": false,
+   "fix": "الغَدُ مِنَ المُسْتَقْبَل"
+  }
+ ],
+ "item": "v1"
+}

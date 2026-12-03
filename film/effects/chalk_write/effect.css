@@ -1,0 +1,6 @@
+.fx-chalk_write-h{visibility:hidden}
+.fx-chalk_write-w{position:relative;display:inline-block}
+.fx-chalk_write-o{display:inline-block;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:.035em var(--fx-chalk,currentColor);text-shadow:none}
+.fx-chalk_write-f{position:absolute;left:0;top:0;right:0;bottom:0;white-space:nowrap}
+.fx-chalk_write-tip{position:absolute;top:30%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.85) 35%,rgba(255,255,255,0) 70%);box-shadow:0 0 18px 6px rgba(255,250,230,.55)}
+.fx-chalk_write-dust{position:absolute;left:4px;top:4px;width:4px;height:4px;border-radius:50%;background:var(--fx-chalk,#fff)}

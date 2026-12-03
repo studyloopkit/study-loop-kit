@@ -1,0 +1,18 @@
+{
+ "id": "p9#z0z0",
+ "skill": "S1",
+ "type": "passage",
+ "text": "يَبْدَأُ العامُ الدِّراسِيُّ في شَهْرِ سِبْتَمْبَر.",
+ "questions": {
+  "مَتى يَبْدَأُ العامُ الدِّراسِيّ؟": [
+   "سِبْتَمْبَر",
+   "سِبْتَمْبَر"
+  ]
+ },
+ "qs": [],
+ "dropped": [
+  "مَتى يَبْدَأُ العامُ الدِّراسِيّ؟"
+ ],
+ "problem": "no question is left to ask: a choice needs 2 different options, and words to find must be in the text",
+ "item": "p9"
+}

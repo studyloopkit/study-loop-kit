@@ -1,0 +1,19 @@
+{
+  "name": "typewriter",
+  "version": 1,
+  "kind": "entrance",
+  "target": "text",
+  "window": [0.0, 0.42],
+  "heavy": false,
+  "label": { "ar": "آلَةٌ كاتِبَة", "fr": "Machine à écrire", "en": "Typewriter" },
+  "about": "The heading appears in reading order, letter by letter, with a caret; an Arabic word is uncovered whole, so its letters stay joined.",
+  "about_ar": "يَظْهَرُ العُنْوانُ بِتَرْتيبِ القِراءَة، حَرْفًا حَرْفًا مَعَ مُؤَشِّر؛ وَالكَلِمَةُ العَرَبِيَّةُ تَظْهَرُ كامِلَةً فَتَبْقى حُروفُها مُتَّصِلَة.",
+  "about_fr": "Le titre apparaît dans l’ordre de lecture, lettre après lettre avec un curseur ; un mot arabe apparaît entier, lettres jointes.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "text": { "type": "string", "maxLength": 60, "default": "" },
+      "caret": { "type": "boolean", "default": true }
+    }
+  }
+}

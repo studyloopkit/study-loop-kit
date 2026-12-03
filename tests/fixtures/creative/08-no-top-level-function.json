@@ -1,0 +1,12 @@
+{
+ "about": "no top-level function scene",
+ "custom": {
+  "js": "var scene = function (t, el) { return ''; };"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "no_scene"
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "about": "underline in a sentence: the {braced} words are the ones to underline, every other word can be tapped too",
+ "seed": "m3p1",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "v2",
+  "skill": "S1",
+  "type": "do_the_verb",
+  "verb": "أَضَعُ خَطًّا تَحْتَ",
+  "prompt": "أَضَعُ خَطًّا تَحْتَ الأَفْعال.",
+  "text": "{ذَهَبَ} أَحْمَدُ إِلى المَدْرَسَةِ، ثُمَّ {قَرَأَ} الدَّرْسَ."
+ }
+}

@@ -1,0 +1,3 @@
+.fx-kashida-w{position:relative;display:inline-block;white-space:nowrap}
+.fx-kashida-on{color:var(--fs-accent,#0b6e60);background-image:linear-gradient(100deg,currentColor 0%,currentColor 42%,var(--fx-sheen,#fff6d0) 50%,currentColor 58%,currentColor 100%);background-size:260% 100%;background-position:-40% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
+.fx-kashida-streak{position:absolute;inset-inline:4%;bottom:.08em;height:5px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--fx-sheen,#fff6d0) 30%,#fff 50%,var(--fx-sheen,#fff6d0) 70%,transparent);box-shadow:0 0 14px 2px var(--fs-accent,#0b6e60)}

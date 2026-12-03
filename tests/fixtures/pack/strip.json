@@ -1,0 +1,64 @@
+{
+ "about": "H2: what Share sends: the lesson without child-data keys at any depth (pack.withoutChildData / without_child_data)",
+ "cases": [
+  {
+   "name": "item and top-level child keys are dropped",
+   "input": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Time",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday.",
+      "student_name": "التلميذ(ة)",
+      "Pupil": {
+       "x": 1
+      }
+     }
+    ],
+    "child": {
+     "gender": "f"
+    },
+    "events": [
+     {
+      "id": "e-1"
+     }
+    ]
+   },
+   "expect": {
+    "slk": 1,
+    "kind": "lesson",
+    "id": "xx/1/test/u1",
+    "version": "1.0.0",
+    "title": "Time",
+    "lang": "en",
+    "skills": [
+     {
+      "id": "S1",
+      "name": "Past"
+     }
+    ],
+    "items": [
+     {
+      "id": "a1",
+      "skill": "S1",
+      "type": "cloze",
+      "text": "Yesterday {was} Monday."
+     }
+    ]
+   }
+  }
+ ]
+}

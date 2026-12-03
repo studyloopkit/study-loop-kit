@@ -1,0 +1,31 @@
+{
+ "id": "v3#e5c4",
+ "skill": "S1",
+ "type": "place_value",
+ "min": 10,
+ "max": 999,
+ "task": "number",
+ "n": 2,
+ "places": 3,
+ "qs": [
+  {
+   "x": 924,
+   "task": "number",
+   "digits": [
+    4,
+    2,
+    9
+   ]
+  },
+  {
+   "x": 743,
+   "task": "number",
+   "digits": [
+    3,
+    4,
+    7
+   ]
+  }
+ ],
+ "item": "v3"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "copy_text",
+  "version": 1,
+  "aliases": [
+    "copy",
+    "copying",
+    "trace",
+    "tracing",
+    "memorise",
+    "memorize",
+    "recite_write",
+    "recopier",
+    "copie",
+    "memorisation",
+    "mémorisation"
+  ],
+  "answer": "produced",
+  "marking": "by_hand",
+  "verb": {
+    "ar": "أَنْقُلُ",
+    "fr": "je recopie",
+    "en": "I copy"
+  },
+  "schema": {
+    "type": "object",
+    "required": [
+      "text"
+    ],
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 600
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "quran": {
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
+  "card": "Copy to memorise: a sura, poem or definition, written with less help each time.\nThe app moves from trace → copy → first letters → alone as the child succeeds; an adult marks the writing.\ntext: the exact words to learn, 60 words / 8 lines at most (≤ 600 characters; cut a longer text into items); \\n = new line (one verse or line per line).\ntitle: optional name or source (\"سورة الإخلاص\", the poet). Fully vowelled text when the book has it.\nquran: true for Quran text: copy it exactly from a reliable mushaf text, never retyped from memory or changed;\nno verse numbers or ornaments (۝١): one verse per line instead.",
+  "example": {
+    "id": "t1",
+    "skill": "S1",
+    "type": "copy_text",
+    "title": "تَعْريفُ الماضي",
+    "text": "الماضي زَمَنٌ مَضى وَانْتَهى.\nنَعْرِفُهُ مِنَ الذِّكْرَياتِ وَالآثار."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "about": "SLK.compare.blanks(text): cloze text split into [{text} | {blank: [alternatives]}] (contract §7).",
+  "cases": [
+    {"name": "two blanks", "text": "الزمان: من {الماضي} إلى {الحاضر}", "expect": [{"text": "الزمان: من "}, {"blank": ["الماضي"]}, {"text": " إلى "}, {"blank": ["الحاضر"]}]},
+    {"name": "alternatives trimmed, empty ones dropped", "text": "{ الماضي | ماضٍ || }.", "expect": [{"blank": ["الماضي", "ماضٍ"]}, {"text": "."}]},
+    {"name": "alternatives with spaces inside", "text": "{أول نوفمبر|1 نوفمبر} 1954", "expect": [{"blank": ["أول نوفمبر", "1 نوفمبر"]}, {"text": " 1954"}]},
+    {"name": "escaped braces stay literal", "text": "a \\{b\\} {c}", "expect": [{"text": "a {b} "}, {"blank": ["c"]}]},
+    {"name": "escaped pipe inside a blank", "text": "{a\\|b|c}", "expect": [{"blank": ["a|b", "c"]}]},
+    {"name": "unclosed brace is literal", "text": "a {b c", "expect": [{"text": "a {b c"}]},
+    {"name": "brace opened twice: the first is literal", "text": "{a {b}", "expect": [{"text": "{a "}, {"blank": ["b"]}]},
+    {"name": "empty braces are literal", "text": "x {} y {|} z", "expect": [{"text": "x {} y {|} z"}]},
+    {"name": "lone closing brace is literal", "text": "a } b", "expect": [{"text": "a } b"}]},
+    {"name": "no blanks", "text": "plain", "expect": [{"text": "plain"}]},
+    {"name": "empty text", "text": "", "expect": []},
+    {"name": "not a text", "text": 5, "expect": []}
+  ]
+}

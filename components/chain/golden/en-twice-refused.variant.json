@@ -1,0 +1,21 @@
+{
+ "id": "h3#tw1c",
+ "skill": "S1",
+ "type": "chain",
+ "steps": [
+  "grass",
+  "rabbit",
+  "Grass",
+  "fox"
+ ],
+ "first": true,
+ "show": 6,
+ "cards": [
+  "rabbit",
+  "fox",
+  "Grass"
+ ],
+ "drawn": true,
+ "problem": "two steps are the same (\"Grass\"): each step must appear once",
+ "item": "h3"
+}

@@ -1,0 +1,10 @@
+{
+ "about": "not an object",
+ "custom": "function scene(){}",
+ "expect": {
+  "ok": false,
+  "codes": [
+   "shape"
+  ]
+ }
+}

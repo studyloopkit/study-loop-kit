@@ -1,0 +1,20 @@
+{
+  "name": "boxed",
+  "version": 1,
+  "kind": "emphasis",
+  "target": "text",
+  "window": [0.25, 0.6],
+  "heavy": false,
+  "label": { "ar": "إِطارٌ بِاليَد", "fr": "Encadré à la main", "en": "Hand-drawn box" },
+  "about": "A hand-drawn box is drawn around the key word, in two quick passes like a teacher's marker; the word lifts a little.",
+  "about_ar": "يُرْسَمُ إِطارٌ بِاليَدِ حَوْلَ الكَلِمَةِ المُهِمَّة، كَقَلَمِ المُعَلِّم، وَتَرْتَفِعُ الكَلِمَةُ قَليلًا.",
+  "about_fr": "Un cadre dessiné à la main entoure le mot clé, comme le feutre de la maîtresse ; le mot se soulève un peu.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "word": { "type": "string", "maxLength": 40, "default": "" },
+      "text": { "type": "string", "maxLength": 60, "default": "" },
+      "color": { "type": "string", "enum": ["accent", "red", "blue", "yellow"], "default": "red" }
+    }
+  }
+}

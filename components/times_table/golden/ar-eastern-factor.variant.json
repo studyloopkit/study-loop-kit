@@ -1,0 +1,40 @@
+{
+ "id": "t3#e5c4",
+ "skill": "S2",
+ "type": "times_table",
+ "tables": [
+  3
+ ],
+ "missing": "factor",
+ "n": 4,
+ "task": "sprint",
+ "upto": 10,
+ "timer": false,
+ "qs": [
+  {
+   "a": 3,
+   "b": 9,
+   "p": 27,
+   "hide": "b"
+  },
+  {
+   "a": 3,
+   "b": 5,
+   "p": 15,
+   "hide": "b"
+  },
+  {
+   "a": 3,
+   "b": 2,
+   "p": 6,
+   "hide": "b"
+  },
+  {
+   "a": 3,
+   "b": 3,
+   "p": 9,
+   "hide": "b"
+  }
+ ],
+ "item": "t3"
+}

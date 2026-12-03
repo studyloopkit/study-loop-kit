@@ -1,0 +1,552 @@
+{
+ "about": "the portable pattern subset: JavaScript meanings of \\d \\w \\s \\b . $ in both languages, and patterns outside the subset rejected the same way",
+ "cases": [
+  {
+   "name": "\\d is ASCII 0-9 only (Eastern digits do not match, as in JavaScript)",
+   "schema": {
+    "type": "string",
+    "pattern": "^\\d+$"
+   },
+   "value": "١٢٣",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "\\d matches 0-9",
+   "schema": {
+    "type": "string",
+    "pattern": "^\\d+$"
+   },
+   "value": "123",
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": "\\w is ASCII only (Arabic letters do not match)",
+   "schema": {
+    "type": "string",
+    "pattern": "^\\w+$"
+   },
+   "value": "كلمة",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "\\w matches A-Z a-z 0-9 _",
+   "schema": {
+    "type": "string",
+    "pattern": "^\\w+$"
+   },
+   "value": "ab_C9",
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": "\\b uses ASCII word characters (never true around Arabic)",
+   "schema": {
+    "type": "string",
+    "pattern": "\\bكلمة\\b"
+   },
+   "value": "كلمة",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "\\b finds a whole ASCII word",
+   "schema": {
+    "type": "string",
+    "pattern": "\\bcat\\b"
+   },
+   "value": "a cat!",
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": "\\b rejects a word inside another",
+   "schema": {
+    "type": "string",
+    "pattern": "\\bcat\\b"
+   },
+   "value": "concat",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "\\B inside a word",
+   "schema": {
+    "type": "string",
+    "pattern": "o\\Bn"
+   },
+   "value": "pond",
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": "$ does not match before a final newline",
+   "schema": {
+    "type": "string",
+    "pattern": "^abc$"
+   },
+   "value": "abc\n",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "^ and $ are the whole text, not lines",
+   "schema": {
+    "type": "string",
+    "pattern": "^b$"
+   },
+   "value": "a\nb",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "\\s is the JavaScript set: U+001C is not white space",
+   "schema": {
+    "type": "string",
+    "pattern": "^[^\\s#]+$"
+   },
+   "value": "a\u001cb",
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": "\\s is the JavaScript set: U+0085 is not white space",
+   "schema": {
+    "type": "string",
+    "pattern": "^[^\\s#]+$"
+   },
+   "value": "ab",
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": "\\s is the JavaScript set: U+FEFF is white space",
+   "schema": {
+    "type": "string",
+    "pattern": "^[^\\s#]+$"
+   },
+   "value": "a﻿b",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "\\s is the JavaScript set: no-break space U+00A0",
+   "schema": {
+    "type": "string",
+    "pattern": "^\\S+$"
+   },
+   "value": "a b",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "\\s matches U+3000 outside a class",
+   "schema": {
+    "type": "string",
+    "pattern": "a\\sb"
+   },
+   "value": "a　b",
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": ". does not match a carriage return",
+   "schema": {
+    "type": "string",
+    "pattern": "^.$"
+   },
+   "value": "\r",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": ". matches an astral character as one",
+   "schema": {
+    "type": "string",
+    "pattern": "^.$"
+   },
+   "value": "😀",
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": "class escapes and a final dash",
+   "schema": {
+    "type": "string",
+    "pattern": "^[\\d-]+$"
+   },
+   "value": "12-3",
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": "escaped dash inside a class",
+   "schema": {
+    "type": "string",
+    "pattern": "^[a\\-z]$"
+   },
+   "value": "-",
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": "quantifiers, groups, look-ahead and alternation",
+   "schema": {
+    "type": "string",
+    "pattern": "^(?:ab){2}(?=c)c(?!d)|x{1,3}?$"
+   },
+   "value": "ababc",
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": "\\u escapes",
+   "schema": {
+    "type": "string",
+    "pattern": "^\\u0627+$"
+   },
+   "value": "اا",
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": "not portable: \\p{…}",
+   "schema": {
+    "type": "string",
+    "pattern": "^\\p{L}+$"
+   },
+   "value": "a",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ],
+   "first_error": {
+    "path": "",
+    "rule": "pattern",
+    "expected": "text matching the pattern ^\\p{L}+$",
+    "got": "the text \"a\"",
+    "fix": "The schema pattern ^\\p{L}+$ is not a valid portable regular expression; fix the component (no \\p{…}, named groups, back-references, look-behind or flags; see schema.js)."
+   }
+  },
+  {
+   "name": "not portable: a JavaScript named group",
+   "schema": {
+    "type": "string",
+    "pattern": "(?<x>a)"
+   },
+   "value": "a",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: a Python named group",
+   "schema": {
+    "type": "string",
+    "pattern": "(?P<x>a)"
+   },
+   "value": "a",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: an inline flag",
+   "schema": {
+    "type": "string",
+    "pattern": "(?i)abc"
+   },
+   "value": "abc",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: \\Z",
+   "schema": {
+    "type": "string",
+    "pattern": "^a\\Z"
+   },
+   "value": "a",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: a class starting with ]",
+   "schema": {
+    "type": "string",
+    "pattern": "[]a]"
+   },
+   "value": "a",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: [^]",
+   "schema": {
+    "type": "string",
+    "pattern": "^[^]$"
+   },
+   "value": "a",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: {,n}",
+   "schema": {
+    "type": "string",
+    "pattern": "a{,3}"
+   },
+   "value": "a",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: {n,m} out of order",
+   "schema": {
+    "type": "string",
+    "pattern": "a{2,1}"
+   },
+   "value": "aa",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: a back-reference",
+   "schema": {
+    "type": "string",
+    "pattern": "(a)\\1"
+   },
+   "value": "aa",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: look-behind",
+   "schema": {
+    "type": "string",
+    "pattern": "(?<=a)b"
+   },
+   "value": "ab",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: \\u{…}",
+   "schema": {
+    "type": "string",
+    "pattern": "\\u{41}"
+   },
+   "value": "A",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: a lone {",
+   "schema": {
+    "type": "string",
+    "pattern": "a{"
+   },
+   "value": "a{",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: a lone }",
+   "schema": {
+    "type": "string",
+    "pattern": "a}"
+   },
+   "value": "a}",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: an unknown escape",
+   "schema": {
+    "type": "string",
+    "pattern": "\\a"
+   },
+   "value": "a",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: \\D inside a class",
+   "schema": {
+    "type": "string",
+    "pattern": "[\\D]"
+   },
+   "value": "a",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: a class escape as a range end",
+   "schema": {
+    "type": "string",
+    "pattern": "[a-\\d]"
+   },
+   "value": "a",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: a quantified look-ahead",
+   "schema": {
+    "type": "string",
+    "pattern": "(?=a)*a"
+   },
+   "value": "a",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "not portable: a double quantifier",
+   "schema": {
+    "type": "string",
+    "pattern": "a**"
+   },
+   "value": "a",
+   "valid": false,
+   "errors": [
+    [
+     "pattern",
+     ""
+    ]
+   ]
+  }
+ ]
+}

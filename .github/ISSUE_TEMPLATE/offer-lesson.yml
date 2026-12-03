@@ -1,0 +1,69 @@
+name: إهداء درس · Proposer une leçon · Offer a lesson
+description: مشاركة ملف درس مع عائلات أخرى (بلا git) · Partager une leçon · Share a lesson file with other families (no git needed).
+title: "Lesson: "
+labels: ["lesson"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **شكرًا.** ملأ التطبيق ما يعرفه. أرفقوا ملف الدرس في الخانة الأولى: اضغطوا عليها ثم «Paste, drop, or click to add files» واختاروا الملف المحفوظ (في «التنزيلات»).
+        لا ترفقوا أبدًا إجابات طفل أو صوره أو علاماته أو اسمه، ولا صفحات كتاب مصوّرة ولا أوراق امتحان منسوخة.
+
+        **Merci.** Touchez la première case, puis « Paste, drop, or click to add files », et choisissez le fichier enregistré.
+        **Thank you.** Tap the first box, then “Paste, drop, or click to add files”, and choose the saved file.
+        Never attach a child's answers, photos, marks, name or school papers. No scanned book pages or copied exam
+        sheets: questions in your own words, with the book pages cited.
+  - type: textarea
+    id: lesson
+    attributes:
+      label: ملف الدرس · Le fichier de la leçon · The lesson file
+      description: الملف الذي حفظه التطبيق (….lesson.json، أو ….zip مع الصور) · The file the app saved (….lesson.json, or ….zip with pictures).
+      placeholder: اضغطوا هنا لإرفاق الملف · Tap here to attach the file
+    validations:
+      required: true
+  - type: input
+    id: lesson_id
+    attributes:
+      label: رمز الدرس (يملؤه التطبيق) · Lesson id
+      description: country/grade/subject/unit, e.g. dz/3ap/history/t1-d1
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: الإصدار (يملؤه التطبيق) · Version
+      placeholder: 1.0.0
+  - type: input
+    id: lesson_title
+    attributes:
+      label: العنوان · Titre · Title
+  - type: input
+    id: subject
+    attributes:
+      label: المادة (يملؤها التطبيق) · Matière · Subject
+      placeholder: history
+    validations:
+      required: true
+  - type: input
+    id: grade
+    attributes:
+      label: القسم (يملؤه التطبيق) · Classe · Grade
+      placeholder: 3ap
+    validations:
+      required: true
+  - type: input
+    id: unit
+    attributes:
+      label: وحدة الكتاب (يملؤها التطبيق) · Unité · Unit of the book
+      description: كما في صفحة الدروس الناقصة · As the coverage board lists it (curricula/<profile>.json), with the book pages.
+    validations:
+      required: true
+  - type: checkboxes
+    id: agree
+    attributes:
+      label: قبل الإرسال · Avant d’envoyer · Before you send
+      options:
+        - label: أوافق على نشر الدرس برخصة CC BY-SA 4.0 · I agree to share this lesson under the CC BY-SA 4.0 licence (others may copy and adapt it, with credit).
+          required: true
+        - label: لا يحمل الدرس أي معلومة عن طفل، ولا صفحات كتاب مصوّرة · The lesson holds no child data (no name, answers, marks, photos) and no scanned book pages or copied exam sheets.
+          required: true

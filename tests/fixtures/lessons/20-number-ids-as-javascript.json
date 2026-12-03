@@ -1,0 +1,62 @@
+{
+ "name": "20-number-ids-as-javascript",
+ "about": "number ids become the text JavaScript's String(n) gives (0.00001, a big integer)",
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "dz/3ap/history/t1-d1",
+  "version": "1.0.0",
+  "title": "التاريخ",
+  "skills": [
+   {
+    "id": "S1",
+    "name": "أنواع الأحداث"
+   }
+  ],
+  "items": [
+   {
+    "id": 1e-05,
+    "skill": "S1",
+    "type": "choice",
+    "question": "متى؟",
+    "options": [
+     "1954",
+     "1962"
+    ],
+    "answer": 0
+   },
+   {
+    "id": 123456789012345678901,
+    "skill": "S1",
+    "type": "choice",
+    "question": "متى؟",
+    "options": [
+     "1954",
+     "1962"
+    ],
+    "answer": 0
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "0.00001",
+   "123456789012345680000"
+  ],
+  "rejected": [],
+  "rejected_errors": [],
+  "repairs": [
+   [
+    "id_text",
+    "items[0].id"
+   ],
+   [
+    "id_text",
+    "items[1].id"
+   ]
+  ],
+  "errors": [],
+  "warnings": []
+ }
+}

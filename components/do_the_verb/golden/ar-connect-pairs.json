@@ -1,0 +1,27 @@
+{
+ "about": "connect (أَرْبِطُ) inline pairs: two columns with dots, the second mixed; no prompt needed, the app writes the instruction",
+ "seed": "q9z0",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "v3",
+  "skill": "S1",
+  "type": "do_the_verb",
+  "verb": "أَرْبِطُ",
+  "pairs": [
+   [
+    "الثَّوْرَة",
+    "1954"
+   ],
+   [
+    "الاِسْتِقْلال",
+    "1962"
+   ],
+   [
+    "يَوْمُ الشَّهيد",
+    "18 فيفْري"
+   ]
+  ]
+ }
+}

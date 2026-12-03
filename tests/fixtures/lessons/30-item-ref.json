@@ -1,0 +1,39 @@
+{
+ "name": "30-item-ref",
+ "about": "component.json check item_ref: the field names another item of the same lesson, of a listed type (after aliases); a missing id, the item itself, a wrong type and a non-text value are refused",
+ "registry": {
+  "pick": {
+   "name": "pick",
+   "aliases": ["multiple"],
+   "schema": {"type": "object", "required": ["question"], "properties": {"question": {"type": "string"}}}
+  },
+  "drill": {
+   "name": "drill",
+   "schema": {"type": "object", "required": ["verb"], "properties": {"verb": {"type": "string"}, "from": {"type": "string"}}},
+   "checks": [{"rule": "item_ref", "field": "from", "types": ["pick"]}]
+  },
+  "free": {
+   "name": "free",
+   "schema": {"type": "object", "properties": {"from": {"type": ["string", "integer"]}}},
+   "checks": [{"rule": "item_ref", "field": "from", "fix": "Name an item of this lesson."}]
+  }
+ },
+ "input": {
+  "slk": 1, "kind": "lesson", "id": "xx/1/test/u1", "version": "1.0.0", "title": "item_ref", "lang": "ar", "dir": "rtl",
+  "skills": [{"id": "S1", "name": "s1"}],
+  "items": [
+   {"id": "p1", "skill": "S1", "type": "pick", "question": "متى؟"},
+   {"id": "d1", "skill": "S1", "type": "drill", "verb": "circle", "from": "p1"},
+   {"id": "d2", "skill": "S1", "type": "drill", "verb": "circle", "from": "p9"},
+   {"id": "d3", "skill": "S1", "type": "drill", "verb": "circle", "from": "d3"},
+   {"id": "d4", "skill": "S1", "type": "drill", "verb": "circle", "from": "d1"},
+   {"id": "d5", "skill": "S1", "type": "drill", "verb": "circle", "from": "p2"},
+   {"id": "d6", "skill": "S1", "type": "drill", "verb": "circle"},
+   {"id": "f1", "skill": "S1", "type": "free", "from": "d1"},
+   {"id": "f2", "skill": "S1", "type": "free", "from": 3},
+   {"id": "f3", "skill": "S1", "type": "free", "from": "f3"},
+   {"id": "p2", "skill": "S1", "type": "Multiple", "question": "أين؟"}
+  ]
+ },
+ "expect": {"ok": true, "accepted": ["p1", "d1", "d5", "d6", "f1", "f2", "p2"], "rejected": ["d2", "d3", "d4", "f3"], "rejected_errors": [[["item_ref", "items[2].from"]], [["item_ref", "items[3].from"]], [["item_ref", "items[4].from"]], [["item_ref", "items[9].from"]]], "repairs": [["alias", "items[10].type"]], "errors": [], "warnings": [], "items": {}, "fix_request_contains": ["got the text \"p9\"", "whose type is pick", "Name an item of this lesson."]}
+}

@@ -1,0 +1,2 @@
+{"about": "animal groups, typed: the child writes each cell; other right words in {a|b}; all 3 rows shown", "seed": "p4q5", "lang": "fr", "dir": "ltr", "digits": "western",
+ "item": {"id": "k2", "skill": "S1", "type": "compare", "typed": true, "show": 3, "prompt": "Je compare les mammifères et les oiseaux.", "things": ["les mammifères", "les oiseaux"], "rows": [["le corps est couvert de", "{poils|poil}", "{plumes|plume}"], ["les petits naissent", "{vivants|du ventre}", "{dans un œuf|d'un œuf}"], ["ils se déplacent surtout en", "marchant", "volant"]]}}

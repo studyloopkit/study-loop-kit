@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- a lesson file or the exchange file handed to the share sheet; emptied of files older than a day -->
+    <cache-path name="share" path="share/" />
+    <!-- the camera's photo for <input type=file capture> (SlkChromeClient): inside the app, deleted once the page
+         kept its smaller copy, and at every start (never the shared Pictures/ folder) -->
+    <cache-path name="capture" path="capture/" />
+</paths>

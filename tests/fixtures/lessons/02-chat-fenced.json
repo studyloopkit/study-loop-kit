@@ -1,0 +1,23 @@
+{
+ "name": "02-chat-fenced",
+ "about": "the lesson inside chat text, after a non-JSON code block",
+ "input": "Here is the lesson. First save it:\n```bash\npython3 slk.py check lesson.json\n```\nThe file:\n```json\n{\n  \"slk\": 1,\n  \"kind\": \"lesson\",\n  \"id\": \"dz/3ap/history/t1-d1\",\n  \"version\": \"1.0.0\",\n  \"title\": \"التاريخ — الحدث والمكان والزمان\",\n  \"lang\": \"ar\",\n  \"dir\": \"rtl\",\n  \"digits\": \"western\",\n  \"curriculum\": \"dz-primary\",\n  \"grade\": \"3ap\",\n  \"subject\": \"history\",\n  \"unit\": \"t1-d1\",\n  \"license\": \"CC-BY-SA-4.0\",\n  \"authors\": [\n    \"Study Loop Kit\"\n  ],\n  \"reviewed_by_teacher\": false,\n  \"extends\": null,\n  \"skills\": [\n    {\n      \"id\": \"S1\",\n      \"name\": \"أنواع الأحداث\",\n      \"pages\": \"8-9\",\n      \"traps\": [\n        \"الخلط بين الشخصيّ والعائليّ\"\n      ]\n    },\n    {\n      \"id\": \"S2\",\n      \"name\": \"أحداث وطنية\",\n      \"pages\": \"10\"\n    },\n    {\n      \"id\": \"S3\",\n      \"name\": \"الزمان\",\n      \"pages\": \"11-12\",\n      \"teacher_wording\": \"أُرَتِّبُ الأحداث من الماضي إلى الحاضر\"\n    }\n  ],\n  \"items\": [\n    {\n      \"id\": \"a1\",\n      \"skill\": \"S1\",\n      \"type\": \"classify\",\n      \"prompt\": \"أُصَنِّفُ الأحداث\",\n      \"groups\": {\n        \"شخصيّ\": [\n          \"يوم دخولي المدرسة\",\n          \"عيد ميلادي\"\n        ],\n        \"وطنيّ\": [\n          \"أوّل نوفمبر\",\n          \"5 جويلية\"\n        ]\n      }\n    },\n    {\n      \"id\": \"a2\",\n      \"skill\": \"S2\",\n      \"type\": \"choice\",\n      \"question\": \"متى اندلعت الثورة التحريرية؟\",\n      \"options\": [\n        \"1954\",\n        \"1962\",\n        \"1830\"\n      ],\n      \"answer\": 0\n    },\n    {\n      \"id\": \"a3\",\n      \"skill\": \"S3\",\n      \"type\": \"cloze\",\n      \"text\": \"الزمان: من {الماضي} إلى {الحاضر}\"\n    }\n  ]\n}\n```\nTell me if you want more items.",
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "a1",
+   "a2",
+   "a3"
+  ],
+  "rejected": [],
+  "rejected_errors": [],
+  "repairs": [
+   [
+    "unwrapped",
+    ""
+   ]
+  ],
+  "errors": [],
+  "warnings": []
+ }
+}

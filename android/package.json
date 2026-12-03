@@ -1,0 +1,9 @@
+{
+  "name": "study-loop-android",
+  "private": true,
+  "description": "Maintainers only: the Capacitor Android library the Study Loop app is built with (python3 slk.py apk). The kit itself needs no npm.",
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/android": "6.2.2"
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "about": "Arabic text with a title and a goal of 50 words a minute: big text, the four boxes, the goal; the key gives the word count and the formula",
+ "seed": "r3ad",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "r1",
+  "skill": "S2",
+  "type": "read_aloud",
+  "title": "عيدُ الاِسْتِقْلال",
+  "text": "في الخامِسِ مِنْ جويلِيَةَ نَحْتَفِلُ بِعيدِ الاِسْتِقْلال. نَرْفَعُ العَلَمَ في المَدْرَسَةِ وَنُنْشِدُ النَّشيدَ الوَطَنِيَّ مَعَ أَصْدِقائِنا.\nفي المَساءِ نَزورُ جَدّي، فَيَحْكي لَنا عَنْ أَيّامِ الثَّوْرَة. نَجْلِسُ حَوْلَهُ وَنَسْتَمِعُ إِلَيْهِ بِاهْتِمامٍ، ثُمَّ نَشْكُرُهُ وَنَعودُ إِلى البَيْتِ فَرِحين.",
+  "wpm": 50
+ }
+}

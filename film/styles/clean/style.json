@@ -1,0 +1,12 @@
+{
+  "name": "clean",
+  "version": 1,
+  "label": { "ar": "بَسيط", "fr": "Sobre", "en": "Clean" },
+  "about": "The app's own look: warm paper, teal headings, white cards with soft shadows. The default.",
+  "about_ar": "شَكْلُ التَّطْبيقِ نَفْسِه: وَرَقٌ دافِئ، عَناوينُ خَضْراءُ مُزْرَقَّة، وَبِطاقاتٌ بَيْضاءُ بِظِلٍّ خَفيف. هُوَ الشَّكْلُ المُعْتاد.",
+  "about_fr": "L’allure de l’application : papier chaud, titres vert-bleu, fiches blanches à l’ombre douce. C’est l’allure par défaut.",
+  "palette": { "bg": "#faf6ef", "ink": "#2b2620", "accent": "#0b6e60", "muted": "#6b6257", "card": "#ffffff" },
+  "fonts": ["Readex", "Baloo"],
+  "caption": { "position": "below", "size": "m" },
+  "frame": "No frame: the stage is a sheet of warm paper with two soft light pools (teal top corner, sand bottom corner) and a faint grain."
+}

@@ -1,0 +1,113 @@
+{
+ "id": "d1#k7f2",
+ "skill": "S2",
+ "type": "money",
+ "currency": "DZD",
+ "task": "count",
+ "max": 300,
+ "notes": false,
+ "n": 3,
+ "qs": [
+  {
+   "pieces": [
+    {
+     "v": 200,
+     "kind": "coin"
+    },
+    {
+     "v": 10,
+     "kind": "coin"
+    }
+   ],
+   "total": 210
+  },
+  {
+   "pieces": [
+    {
+     "v": 200,
+     "kind": "coin"
+    },
+    {
+     "v": 20,
+     "kind": "coin"
+    },
+    {
+     "v": 20,
+     "kind": "coin"
+    },
+    {
+     "v": 10,
+     "kind": "coin"
+    },
+    {
+     "v": 10,
+     "kind": "coin"
+    },
+    {
+     "v": 5,
+     "kind": "coin"
+    }
+   ],
+   "total": 265
+  },
+  {
+   "pieces": [
+    {
+     "v": 200,
+     "kind": "coin"
+    },
+    {
+     "v": 20,
+     "kind": "coin"
+    },
+    {
+     "v": 20,
+     "kind": "coin"
+    },
+    {
+     "v": 10,
+     "kind": "coin"
+    },
+    {
+     "v": 5,
+     "kind": "coin"
+    }
+   ],
+   "total": 255
+  }
+ ],
+ "bank": [
+  {
+   "v": 5,
+   "kind": "coin"
+  },
+  {
+   "v": 10,
+   "kind": "coin"
+  },
+  {
+   "v": 20,
+   "kind": "coin"
+  },
+  {
+   "v": 50,
+   "kind": "coin"
+  },
+  {
+   "v": 100,
+   "kind": "coin"
+  },
+  {
+   "v": 200,
+   "kind": "coin"
+  }
+ ],
+ "response": "produced",
+ "code": "DZD",
+ "symbol": {
+  "ar": "دج",
+  "fr": "DA",
+  "en": "DA"
+ },
+ "item": "d1"
+}

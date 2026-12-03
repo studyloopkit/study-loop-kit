@@ -1,0 +1,638 @@
+{
+ "about": "barrier rules in order: reading, writing, recall, concept; writing only when nothing but a written answer failed alone (a fact card said aloud after a wrong choice is concept)",
+ "cases": [
+  {
+   "name": "right only after read-aloud: reading",
+   "now": "2026-12-06T12:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-000000000001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 0,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000002",
+     "t": "2026-12-01T10:05:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a2#k2",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "read_aloud",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "gap",
+     "barrier": "reading",
+     "next_due": null,
+     "last_alone": "2026-12-01T10:00:00Z",
+     "attempts": 2,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "right only when answering orally: writing",
+   "now": "2026-12-06T12:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-000000000001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 0,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000002",
+     "t": "2026-12-01T10:05:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a2#k2",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "oral_only",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "gap",
+     "barrier": "writing",
+     "next_due": null,
+     "last_alone": "2026-12-01T10:00:00Z",
+     "attempts": 2,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "a wrong chosen answer, then a right fact card said aloud: concept, not writing (the child was never asked to write)",
+   "now": "2026-12-06T12:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-000000000001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "choice",
+     "score": 0,
+     "max": 1,
+     "support": "none",
+     "response": "selected",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000002",
+     "t": "2026-12-02T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a2#k2",
+     "component": "fact",
+     "score": 1,
+     "max": 1,
+     "support": "oral_only",
+     "response": "produced",
+     "where": "app",
+     "by": "parent_tap",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "gap",
+     "barrier": "concept",
+     "next_due": null,
+     "last_alone": "2026-12-01T10:00:00Z",
+     "attempts": 2,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "only a right fact card said aloud, no alone answer yet: writing (it has not been written yet)",
+   "now": "2026-12-06T12:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-000000000001",
+     "t": "2026-12-02T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "fact",
+     "score": 1,
+     "max": 1,
+     "support": "oral_only",
+     "response": "produced",
+     "where": "app",
+     "by": "parent_tap",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "gap",
+     "barrier": "writing",
+     "next_due": null,
+     "last_alone": null,
+     "attempts": 1,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "a wrong written answer and a wrong chosen one, then right aloud: concept (choosing failed too)",
+   "now": "2026-12-06T12:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-000000000001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 0,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000002",
+     "t": "2026-12-01T10:05:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a2#k2",
+     "component": "choice",
+     "score": 0,
+     "max": 1,
+     "support": "none",
+     "response": "selected",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000003",
+     "t": "2026-12-02T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a3#k3",
+     "component": "fact",
+     "score": 1,
+     "max": 1,
+     "support": "oral_only",
+     "response": "produced",
+     "where": "app",
+     "by": "parent_tap",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "gap",
+     "barrier": "concept",
+     "next_due": null,
+     "last_alone": "2026-12-01T10:05:00Z",
+     "attempts": 3,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "reading comes before writing",
+   "now": "2026-12-06T12:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-000000000001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 0,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000002",
+     "t": "2026-12-01T10:05:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a2#k2",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "oral_only",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000003",
+     "t": "2026-12-01T10:06:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a3#k3",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "read_aloud",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "gap",
+     "barrier": "reading",
+     "next_due": null,
+     "last_alone": "2026-12-01T10:00:00Z",
+     "attempts": 3,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "right when choosing, wrong when writing: recall",
+   "now": "2026-12-06T12:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-000000000001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "choice",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "selected",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000002",
+     "t": "2026-12-01T10:10:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a2#k2",
+     "component": "cloze",
+     "score": 0,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "gap",
+     "barrier": "recall",
+     "next_due": null,
+     "last_alone": "2026-12-01T10:10:00Z",
+     "attempts": 2,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "a right alone answer rules out reading: recall wins",
+   "now": "2026-12-06T12:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-000000000001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "choice",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "selected",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000002",
+     "t": "2026-12-01T10:10:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a2#k2",
+     "component": "cloze",
+     "score": 0,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000003",
+     "t": "2026-12-01T10:12:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a3#k3",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "read_aloud",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "gap",
+     "barrier": "recall",
+     "next_due": null,
+     "last_alone": "2026-12-01T10:10:00Z",
+     "attempts": 3,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "wrong even with help: concept",
+   "now": "2026-12-06T12:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-000000000001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 0,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000002",
+     "t": "2026-12-01T10:05:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a2#k2",
+     "component": "cloze",
+     "score": 0,
+     "max": 1,
+     "support": "hint",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000003",
+     "t": "2026-12-01T10:06:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a3#k3",
+     "component": "cloze",
+     "score": 0,
+     "max": 1,
+     "support": "read_aloud",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "gap",
+     "barrier": "concept",
+     "next_due": null,
+     "last_alone": "2026-12-01T10:00:00Z",
+     "attempts": 3,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "right with a hint only: concept",
+   "now": "2026-12-06T12:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-000000000001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 0,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000002",
+     "t": "2026-12-01T10:05:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a2#k2",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "hint",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "gap",
+     "barrier": "concept",
+     "next_due": null,
+     "last_alone": "2026-12-01T10:00:00Z",
+     "attempts": 2,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "only help, all right with read-aloud, never alone: reading",
+   "now": "2026-12-06T12:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-000000000001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "read_aloud",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "gap",
+     "barrier": "reading",
+     "next_due": null,
+     "last_alone": null,
+     "attempts": 1,
+     "secure_since": null
+    }
+   }
+  },
+  {
+   "name": "last alone answer right but not enough to promote: barrier null",
+   "now": "2026-12-06T12:00:00Z",
+   "skills": [
+    "S1"
+   ],
+   "events": [
+    {
+     "id": "e-000000000001",
+     "t": "2026-12-01T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a1#k1",
+     "component": "cloze",
+     "score": 0,
+     "max": 1,
+     "support": "none",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000002",
+     "t": "2026-12-01T10:05:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a2#k2",
+     "component": "cloze",
+     "score": 1,
+     "max": 1,
+     "support": "read_aloud",
+     "response": "produced",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    },
+    {
+     "id": "e-000000000003",
+     "t": "2026-12-02T10:00:00Z",
+     "lesson": "dz/3ap/history/t1-d1",
+     "skill": "S1",
+     "item": "a3#k3",
+     "component": "choice",
+     "score": 1,
+     "max": 1,
+     "support": "none",
+     "response": "selected",
+     "where": "app",
+     "by": "auto",
+     "status": "final"
+    }
+   ],
+   "expect": {
+    "S1": {
+     "state": "gap",
+     "barrier": null,
+     "next_due": null,
+     "last_alone": "2026-12-02T10:00:00Z",
+     "attempts": 3,
+     "secure_since": null
+    }
+   }
+  }
+ ]
+}

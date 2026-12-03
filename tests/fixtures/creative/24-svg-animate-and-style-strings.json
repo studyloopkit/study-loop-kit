@@ -1,0 +1,14 @@
+{
+ "about": "SVG <animate> in html, an animation in a js string, element.animate()",
+ "custom": {
+  "js": "function scene(t, el) {\n  el.firstChild.animate([{opacity: 0}], 1000);\n  return '<i style=\"animation-name: x\">a</i>';\n}",
+  "html": "<svg><circle r=\"4\"><animate attributeName=\"r\" to=\"9\" dur=\"1s\"/></circle></svg>"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "forbidden",
+   "moves_after_1"
+  ]
+ }
+}

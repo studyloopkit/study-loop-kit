@@ -1,0 +1,29 @@
+{
+ "id": "w3#z0y9",
+ "skill": "S2",
+ "type": "word_order",
+ "hide_capital": false,
+ "sentences": [
+  "Algiers is the capital of Algeria."
+ ],
+ "show": 1,
+ "lines": [
+  {
+   "sentence": "Algiers is the capital of Algeria.",
+   "also": [],
+   "tiles": [
+    "Algiers",
+    "capital",
+    "is",
+    "Algeria",
+    "the",
+    "of"
+   ],
+   "end": ".",
+   "dir": "ltr",
+   "cap": false
+  }
+ ],
+ "drawn": true,
+ "item": "w3"
+}

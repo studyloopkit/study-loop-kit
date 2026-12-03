@@ -1,0 +1,102 @@
+{
+  "about": "Printed or shown sheets waiting for marks and the marking card (C1-C3, C5). {'$sheet': n} = sheet 'p-test' of lesson x/1/h/u1 with n items i1#k000..: odd items choice (selected), even items cloze (produced). Notation: see session.json; 'count' counts the objects of a list result that match 'where'.",
+  "cases": [
+    {
+      "id": "C1", "name": "a 19-item sheet shown yesterday is waiting for marks today",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-09T18:00:00Z"},
+        {"do": "sheets.add", "args": [{"$sheet": 19}], "expect": {"ok": true, "sheet": {"id": "p-test", "status": "waiting", "pos": 0, "created": "2026-12-09T18:00:00Z"}}},
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "sheets.waiting", "len": 1},
+        {"do": "sheets.add", "args": [{"$sheet": 19}], "expect": {"ok": true, "existed": true}},
+        {"do": "sheets.list", "len": 1}
+      ]
+    },
+    {
+      "id": "C2", "name": "3 taps then 'The rest are right': 3 wrong and 16 right, all alone, from the parent",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "sheets.add", "args": [{"$sheet": 19}]},
+        {"do": "sheets.mark", "args": ["p-test", 2, {"score": 0}], "expect": {"ok": true, "pos": 0, "marked": 1}},
+        {"do": "sheets.mark", "args": ["p-test", 7, {"score": 0}], "expect": {"marked": 2}},
+        {"do": "sheets.mark", "args": ["p-test", 11, {"score": 0}], "expect": {"marked": 3}},
+        {"do": "sheets.finish", "args": ["p-test", "2026-12-10T17:10:00Z", {"rest": "right"}], "expect": {"ok": true, "added": 19, "invalid": []}},
+        {"do": "events.list", "len": 19},
+        {"do": "events.list", "count": {"score": 0}, "expect": 3},
+        {"do": "events.list", "count": {"score": 1, "support": "none"}, "expect": 16},
+        {"do": "events.list", "count": {"where": "paper", "by": "parent_tap", "status": "final", "lesson": "x/1/h/u1"}, "expect": 19},
+        {"do": "events.list", "count": {"response": "produced", "component": "cloze"}, "expect": 9},
+        {"do": "sheets.waiting", "len": 0},
+        {"do": "sheets.get", "args": ["p-test"], "expect": {"status": "marked", "marked": "2026-12-10T17:10:00Z", "pos": 19}},
+        {"do": "sheets.finish", "args": ["p-test", "2026-12-10T17:20:00Z", {"rest": "right"}], "expect": {"ok": true, "added": 0, "already": true}},
+        {"do": "events.list", "len": 19}
+      ]
+    },
+    {
+      "id": "C3", "name": "9 of 19 marked, the app closed: the card reopens at item 10 with the 9 marks",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "sheets.add", "args": [{"$sheet": 19}]},
+        {"do": "sheets.mark", "args": ["p-test", 0, {"score": 1}]},
+        {"do": "sheets.mark", "args": ["p-test", 1, {"score": 1}]},
+        {"do": "sheets.mark", "args": ["p-test", 2, {"score": 0}]},
+        {"do": "sheets.mark", "args": ["p-test", 3, {"score": 1}]},
+        {"do": "sheets.mark", "args": ["p-test", 4, {"score": 1}]},
+        {"do": "sheets.mark", "args": ["p-test", 5, {"score": 0.5}]},
+        {"do": "sheets.mark", "args": ["p-test", 6, {"score": 1}]},
+        {"do": "sheets.mark", "args": ["p-test", 7, {"score": 1, "support": "read_aloud"}]},
+        {"do": "sheets.mark", "args": ["p-test", 8, {"score": 1}], "expect": {"ok": true, "pos": 9, "marked": 9}},
+        {"do": "open", "tz": 60, "now": "2026-12-10T19:00:00Z"},
+        {"do": "sheets.get", "args": ["p-test"], "path": "pos", "expect": 9},
+        {"do": "sheets.get", "args": ["p-test"], "path": "marks", "count": {}, "expect": 9},
+        {"do": "sheets.get", "args": ["p-test"], "path": "marks.7", "expect": {"score": 1, "max": 1, "support": "read_aloud"}},
+        {"do": "sheets.waiting", "len": 1}
+      ]
+    },
+    {
+      "name": "the 'with help' chip and half marks reach the events; a mark can be cleared",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "sheets.add", "args": [{"$sheet": 4}]},
+        {"do": "sheets.mark", "args": ["p-test", 0, {"score": 1, "support": "read_aloud"}]},
+        {"do": "sheets.mark", "args": ["p-test", 1, {"score": 0.5}]},
+        {"do": "sheets.mark", "args": ["p-test", 2, {"score": 0}]},
+        {"do": "sheets.mark", "args": ["p-test", 2, null], "expect": {"ok": true, "pos": 2, "marked": 2}},
+        {"do": "sheets.mark", "args": ["p-test", 3, {"score": 7, "support": "magic"}]},
+        {"do": "sheets.get", "args": ["p-test"], "path": "marks.3", "expect": {"score": 1, "max": 1, "support": "none"}},
+        {"do": "sheets.finish", "args": ["p-test", null, {"rest": "right"}], "expect": {"ok": true, "added": 4}},
+        {"do": "events.list", "count": {"support": "read_aloud"}, "expect": 1},
+        {"do": "events.list", "count": {"score": 0.5}, "expect": 1},
+        {"do": "events.list", "count": {"score": 1, "support": "none"}, "expect": 2}
+      ]
+    },
+    {
+      "name": "finishing with items not marked (and no 'rest are right') records nothing",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "sheets.add", "args": [{"$sheet": 3}]},
+        {"do": "sheets.mark", "args": ["p-test", 0, {"score": 0}]},
+        {"do": "sheets.finish", "args": ["p-test"], "expect": {"ok": false, "error": "unmarked", "unmarked": [1, 2], "added": 0}},
+        {"do": "events.list", "len": 0},
+        {"do": "sheets.mark", "args": ["nope", 0, {"score": 0}], "expect": {"ok": false, "error": "no_such_sheet"}},
+        {"do": "sheets.mark", "args": ["p-test", 5, {"score": 0}], "expect": {"ok": false, "error": "no_such_item"}}
+      ]
+    },
+    {
+      "id": "C5", "name": "photos sent instead: every item becomes a waiting event (taps made before are dropped: the assistant marks the whole sheet) and the sheet leaves the marks card",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "sheets.add", "args": [{"$sheet": 4}]},
+        {"do": "sheets.mark", "args": ["p-test", 0, {"score": 1}]},
+        {"do": "sheets.photographed", "args": ["p-test"], "expect": {"ok": true}},
+        {"do": "events.list", "count": {"status": "waiting", "where": "paper", "by": "school_paper", "support": "unknown"}, "expect": 4},
+        {"do": "sheets.get", "args": ["p-test"], "path": "pos", "expect": 0},
+        {"do": "sheets.get", "args": ["p-test"], "path": "status", "expect": "photos"},
+        {"do": "sheets.waiting", "len": 0},
+        {"do": "sheets.remove", "args": ["p-test"], "expect": {"ok": true, "removed": true}},
+        {"do": "sheets.list", "len": 0},
+        {"do": "events.list", "len": 4}
+      ]
+    }
+  ]
+}

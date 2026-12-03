@@ -1,0 +1,15 @@
+{
+ "about": "Arabic, Quran text (quran: true), one verse per line: shown exactly as written in the grey trace model and in the key, never changed",
+ "seed": "q1kh",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "eastern",
+ "item": {
+  "id": "t2",
+  "skill": "S1",
+  "type": "copy_text",
+  "title": "سورَةُ الإِخْلاص",
+  "text": "قُلْ هُوَ اللَّهُ أَحَدٌ\nاللَّهُ الصَّمَدُ\nلَمْ يَلِدْ وَلَمْ يُولَدْ\nوَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
+  "quran": true
+ }
+}

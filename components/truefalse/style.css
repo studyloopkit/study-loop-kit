@@ -1,0 +1,52 @@
+/* truefalse — bundled into app/components.js as a string; the shells add it to the page once.
+   Paper: .tf-grid (A4 sheet). Play: .tf-play (phone first, 360 px). Colours come from app.css tokens. */
+
+.c-truefalse .tf-q { margin: 0 0 .3em; font-weight: 700; }
+.c-truefalse .tf-how { margin: 0 0 .5em; font-size: .86em; color: var(--muted, #5b5348); }
+
+/* ---- paper */
+.tf-grid { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.tf-grid th, .tf-grid td { border: .3mm solid #3d362c; padding: 1.8mm 2mm; text-align: center; vertical-align: middle; line-height: 1.35; }
+.tf-grid th { background: #f1ece2; font-weight: 700; font-size: .92em; width: 15%; }
+.tf-grid .tf-s { text-align: start; width: 70%; }
+.tf-grid .tf-b i { display: inline-block; width: 5mm; height: 5mm; border: .35mm solid #3d362c; border-radius: 1mm; vertical-align: middle; }
+.tf-grid.tf-rw tr:not(.tf-wr) td { border-bottom-style: dotted; border-bottom-color: #b9ae9c; }
+.tf-grid .tf-wr td { padding: 8mm 2mm 1.6mm; border-top: 0; }
+.tf-line { display: block; height: 0; border-bottom: .3mm dotted #3d362c; }
+.tf-key ul { list-style: none; margin: 0; padding: 0; }
+.tf-key li { margin: 0 0 .2em; }
+.tf-key li b { display: inline-block; min-width: 3.2em; }
+.tf-kfix { color: #5b5348; }
+
+/* ---- play */
+.tf-play { display: flex; flex-direction: column; gap: 10px; }
+.tf-play .tf-q { font-size: 1.15em; }
+.tf-play .tf-how { margin: 0; }
+.tf-row { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 14px;
+  border: 2px solid var(--line, #d8cfbf); background: var(--card, #fff); }
+.tf-text { margin: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.tf-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tf-btn { -webkit-tap-highlight-color: transparent; font: inherit; font-weight: 700; min-height: 46px; padding: 6px 10px; border-radius: 12px;
+  border: 2px solid var(--line, #d8cfbf); background: var(--soft, #f4efe6); color: var(--ink, #2b2620); cursor: pointer; touch-action: manipulation; }
+.tf-btn:focus-visible, .tf-input:focus-visible { outline: 3px solid var(--accent, #0d7a6b); outline-offset: 2px; }
+.tf-btn.tf-on { border-color: var(--accent, #0d7a6b); background: var(--accent, #0d7a6b); color: #fff; }
+.tf-btn:disabled { cursor: default; opacity: 1; }
+.tf-done .tf-btn:not(.tf-on):not(.tf-right) { opacity: .55; }
+.tf-done .tf-btn.tf-right:not(.tf-on) { border-color: var(--ok, #1f8a4c); border-style: dashed; background: var(--ok-soft, #e3f4e8); color: var(--ok, #1f8a4c); }
+.tf-row.tf-ok { border-color: var(--ok, #1f8a4c); background: var(--ok-soft, #e3f4e8); }
+.tf-row.tf-ok .tf-btn.tf-on { background: var(--ok, #1f8a4c); border-color: var(--ok, #1f8a4c); }
+.tf-row.tf-bad { border-color: var(--bad, #c2410c); background: var(--bad-soft, #fdeadf); }
+.tf-row.tf-bad .tf-btn.tf-on { background: var(--bad, #c2410c); border-color: var(--bad, #c2410c); }
+.tf-mark { position: absolute; inset-inline-end: 8px; top: 6px; font-weight: 700; font-size: 1.1em; }
+.tf-ok .tf-mark { color: var(--ok, #1f8a4c); }
+.tf-bad .tf-mark { color: var(--bad, #c2410c); }
+.tf-done .tf-text { padding-inline-end: 22px; }
+.tf-input { font: inherit; font-size: max(16px, 1em); min-height: 44px; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--line, #d8cfbf);
+  background: var(--card, #fff); color: var(--ink, #2b2620); width: 100%; box-sizing: border-box; }
+.tf-fix { margin: 0; font-size: .92em; color: var(--ink, #2b2620); }
+.tf-fixl { font-weight: 700; color: var(--ok, #1f8a4c); }
+.tf-check { font: inherit; font-weight: 700; min-height: 48px; border-radius: 14px; border: 0; padding: 10px 18px;
+  background: var(--accent, #0d7a6b); color: #fff; cursor: pointer; }
+.tf-check:disabled { background: var(--line, #d8cfbf); color: var(--muted, #5b5348); cursor: default; }
+/* the write-on line stays on the same page as its sentence (the paper shell cuts long tables between rows) */
+.tf-grid tr.tf-wr { break-before: avoid; page-break-before: avoid; }

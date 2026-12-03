@@ -1,0 +1,2 @@
+{"about": "refused: a sentence of two words, and an 'other order' that uses other words", "seed": "k7f2", "lang": "ar", "dir": "rtl", "digits": "western", "refused": true,
+ "item": {"id": "w4", "skill": "S1", "type": "word_order", "sentences": ["الشَّمْسُ ساطِعَةٌ.", "يَذْهَبُ التِّلْميذُ إِلى المَدْرَسَةِ. | يَذْهَبُ الوَلَدُ إِلى المَدْرَسَةِ."]}}

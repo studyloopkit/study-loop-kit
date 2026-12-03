@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Study Loop Kit — the Android app (docs/ANDROID.md). The study app runs in a WebView from its own copy
+     (assets/public, copied by `python3 slk.py apk`); one local plugin (SlkNativePlugin) saves, shares, reads the
+     clipboard and receives files and lesson links from other apps. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The only permission: the read-aloud voice service, the shared lessons' list, the release notice and the
+         same-Wi-Fi exchange need the network. No camera permission: photos come through the system's file chooser
+         (an <input type=file accept=image/* capture>), which needs none. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Android 11+: the WebView's "take a photo" asks for the camera app by intent -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
+    <!-- The child's answers live in the app's WebView storage: never copied to a cloud backup or another phone by
+         Android (contract C7). "Save a backup" is the parent's way to keep or move them. -->
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:theme="@style/SlkTheme">
+
+        <activity
+            android:name="org.studyloopkit.shell.MainActivity"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|density|layoutDirection"
+            android:label="@string/app_name"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/SlkTheme"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- "Open with": a lesson (.slkpack, lesson.json), the assistant's answer (.json, .slksync) or a backup.
+                 Files manager and chat apps give .slkpack/.slksync as application/octet-stream or zip. -->
+            <intent-filter android:label="@string/open_label">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+
+            <!-- "Share to": the same files, or the assistant's answer as text (Paste the answer without the clipboard) -->
+            <intent-filter android:label="@string/open_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+
+            <!-- Lesson links (#lesson=, #open=) on the published site (app/config.js "pages"; slk apk fills the host
+                 and path, "pages.invalid" while there is none). Not verified (autoVerify false): Android opens them
+                 in the browser until the parent allows "Open supported links" in the app's settings; a verified link
+                 needs .well-known/assetlinks.json on the site (docs/ANDROID.md). -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="${slkLinkHost}" android:pathPrefix="${slkLinkPath}" />
+            </intent-filter>
+        </activity>
+
+        <!-- Files the app shares (cache/share/) and the camera's photo for the file chooser (cache/capture/, kept
+             inside the app and deleted once read: SlkChromeClient) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

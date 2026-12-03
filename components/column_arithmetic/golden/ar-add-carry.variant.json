@@ -1,0 +1,49 @@
+{
+ "id": "g1#k7f2",
+ "skill": "S1",
+ "type": "column_arithmetic",
+ "op": "add",
+ "digits": 3,
+ "carry": true,
+ "n": 3,
+ "remainder": false,
+ "qs": [
+  {
+   "op": "add",
+   "a": 551,
+   "b": 96,
+   "r": 647,
+   "carries": [
+    0,
+    1,
+    0
+   ],
+   "width": 4
+  },
+  {
+   "op": "add",
+   "a": 237,
+   "b": 504,
+   "r": 741,
+   "carries": [
+    1,
+    0,
+    0
+   ],
+   "width": 4
+  },
+  {
+   "op": "add",
+   "a": 104,
+   "b": 119,
+   "r": 223,
+   "carries": [
+    1,
+    0,
+    0
+   ],
+   "width": 4
+  }
+ ],
+ "item": "g1"
+}

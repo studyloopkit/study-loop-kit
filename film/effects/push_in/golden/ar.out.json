@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:78% 16%;transform:scale(1)",
+   "html": "",
+   "cls": "",
+   "bg": "transform:scale(1) translate(0px,0px);filter:blur(0px) brightness(1)"
+  },
+  {
+   "style": "transform-origin:78% 16%;transform:scale(1.0028)",
+   "html": "",
+   "cls": "",
+   "bg": "transform:scale(1.0017) translate(-0.17px,-0.25px);filter:blur(0.1px) brightness(0.997)"
+  },
+  {
+   "style": "transform-origin:78% 16%;transform:scale(1.0049)",
+   "html": "",
+   "cls": "",
+   "bg": "transform:scale(1.003) translate(-0.3px,-0.43px);filter:blur(0.17px) brightness(0.995)"
+  },
+  {
+   "style": "transform-origin:78% 16%;transform:scale(1.0054)",
+   "html": "",
+   "cls": "",
+   "bg": "transform:scale(1.0033) translate(-0.33px,-0.48px);filter:blur(0.19px) brightness(0.994)"
+  },
+  {
+   "style": "transform-origin:78% 16%;transform:scale(1.0225)",
+   "html": "",
+   "cls": "",
+   "bg": "transform:scale(1.0139) translate(-1.4px,-2px);filter:blur(0.8px) brightness(0.975)"
+  },
+  {
+   "style": "transform-origin:78% 16%;transform:scale(1.0422)",
+   "html": "",
+   "cls": "",
+   "bg": "transform:scale(1.026) translate(-2.63px,-3.75px);filter:blur(1.5px) brightness(0.953)"
+  },
+  {
+   "style": "transform-origin:78% 16%;transform:scale(1.0448)",
+   "html": "",
+   "cls": "",
+   "bg": "transform:scale(1.0276) translate(-2.79px,-3.98px);filter:blur(1.59px) brightness(0.95)"
+  },
+  {
+   "style": "transform-origin:78% 16%;transform:scale(1.045)",
+   "html": "",
+   "cls": "",
+   "bg": "transform:scale(1.0277) translate(-2.8px,-4px);filter:blur(1.6px) brightness(0.95)"
+  },
+  {
+   "style": "transform-origin:78% 16%;transform:scale(1.045)",
+   "html": "",
+   "cls": "",
+   "bg": "transform:scale(1.0278) translate(-2.8px,-4px);filter:blur(1.6px) brightness(0.95)"
+  }
+ ]
+}

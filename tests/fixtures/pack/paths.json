@@ -1,0 +1,150 @@
+{
+ "about": "Path rules for files inside a lesson or sync file (contract section 8). null = safe and expected; unsafe:* refuses the whole file; unexpected/dir skip the entry.",
+ "cases": [
+  {
+   "path": "lesson.json",
+   "kind": "lesson",
+   "expect": null
+  },
+  {
+   "path": "assets/clock.png",
+   "kind": "lesson",
+   "expect": null
+  },
+  {
+   "path": "assets/sub/dir/voice.MP3",
+   "kind": "lesson",
+   "expect": null
+  },
+  {
+   "path": "assets/x.svg",
+   "kind": "lesson",
+   "expect": "unexpected"
+  },
+  {
+   "path": "assets/x.html",
+   "kind": "lesson",
+   "expect": "unexpected"
+  },
+  {
+   "path": "README.md",
+   "kind": "lesson",
+   "expect": "unexpected"
+  },
+  {
+   "path": "assets/",
+   "kind": "lesson",
+   "expect": "dir"
+  },
+  {
+   "path": "",
+   "kind": "lesson",
+   "expect": "unsafe:empty"
+  },
+  {
+   "path": "/lesson.json",
+   "kind": "lesson",
+   "expect": "unsafe:absolute"
+  },
+  {
+   "path": "c:/x.png",
+   "kind": "lesson",
+   "expect": "unsafe:absolute"
+  },
+  {
+   "path": "assets\\x.png",
+   "kind": "lesson",
+   "expect": "unsafe:backslash"
+  },
+  {
+   "path": "assets/../lesson.json",
+   "kind": "lesson",
+   "expect": "unsafe:dot_segment"
+  },
+  {
+   "path": "./lesson.json",
+   "kind": "lesson",
+   "expect": "unsafe:dot_segment"
+  },
+  {
+   "path": "assets//x.png",
+   "kind": "lesson",
+   "expect": "unsafe:dot_segment"
+  },
+  {
+   "path": "assets/x\u0000.png",
+   "kind": "lesson",
+   "expect": "unsafe:control"
+  },
+  {
+   "path": "assets/x\n.png",
+   "kind": "lesson",
+   "expect": "unsafe:control"
+  },
+  {
+   "path": "assets/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
+   "kind": "lesson",
+   "expect": "unsafe:too_long"
+  },
+  {
+   "path": "assets/صورة.png",
+   "kind": "lesson",
+   "expect": null
+  },
+  {
+   "path": "sync.json",
+   "kind": "sync",
+   "expect": null
+  },
+  {
+   "path": "photos/p1.JPG",
+   "kind": "sync",
+   "expect": null
+  },
+  {
+   "path": "photos/deep/p1.jpg",
+   "kind": "sync",
+   "expect": "unexpected"
+  },
+  {
+   "path": "lesson.json",
+   "kind": "sync",
+   "expect": "unexpected"
+  },
+  {
+   "path": "assets/a:b.png",
+   "kind": "lesson",
+   "expect": "unsafe:reserved"
+  },
+  {
+   "path": "assets/CON.png",
+   "kind": "lesson",
+   "expect": "unsafe:reserved"
+  },
+  {
+   "path": "assets/lpt1",
+   "kind": "lesson",
+   "expect": "unsafe:reserved"
+  },
+  {
+   "path": "assets/x.png.",
+   "kind": "lesson",
+   "expect": "unsafe:reserved"
+  },
+  {
+   "path": "assets/x .png",
+   "kind": "lesson",
+   "expect": null
+  },
+  {
+   "path": "assets/a?.png",
+   "kind": "lesson",
+   "expect": "unsafe:reserved"
+  },
+  {
+   "path": "assets/console.png",
+   "kind": "lesson",
+   "expect": null
+  }
+ ]
+}

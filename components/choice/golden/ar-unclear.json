@@ -1,0 +1,20 @@
+{
+ "about": "Arabic: the answer is written without vowel marks and fits two options (كَتَبَ, كُتِبَ): the sheet prints, the key says the question needs fixing (play refuses it) instead of guessing",
+ "refused": true,
+ "seed": "v0w1",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "g2",
+  "skill": "S1",
+  "type": "choice",
+  "question": "أَيُّ فِعْلٍ مَبْنِيٌّ لِلْمَجْهول؟",
+  "options": [
+   "كَتَبَ",
+   "كُتِبَ",
+   "يَكْتُبُ"
+  ],
+  "answer": "كتب"
+ }
+}

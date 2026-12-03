@@ -1,0 +1,27 @@
+{
+ "p": [
+  0,
+  0.5,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "<div class=\"fx-page_turn\"><i class=\"fx-page_turn-cast fx-page_turn-r\" style=\"width:1280px;opacity:0\"></i><div class=\"fx-page_turn-sheet\" style=\"transform-origin:100% 50%;transform:rotateY(0deg)\"><i class=\"fx-page_turn-shade fx-page_turn-r\" style=\"opacity:0.05\"></i><i class=\"fx-page_turn-curl fx-page_turn-r\"></i></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fs-fade\" style=\"opacity:0.5\"><div class=\"fx-page_turn\"><i class=\"fx-page_turn-cast fx-page_turn-r\" style=\"width:1280px;opacity:0\"></i><div class=\"fx-page_turn-sheet\" style=\"transform-origin:100% 50%;transform:rotateY(0deg)\"><i class=\"fx-page_turn-shade fx-page_turn-r\" style=\"opacity:0.05\"></i><i class=\"fx-page_turn-curl fx-page_turn-r\"></i></div></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

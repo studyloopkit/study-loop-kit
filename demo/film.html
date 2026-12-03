@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>Study Loop demo film</title>
+<!-- The Study Loop Kit demo film: one 1920 x 1080 page for three languages (?lang=ar|fr|en). Every pixel is a pure
+     function of time: window.__seek(t). Timings come from each language's voice (.work/<lang>/film-data.js, written by
+     demo/build_data.py); the pictures are real app screens and real film frames (demo/capture/). Rendered by
+     tools/render_stream.mjs. Nothing here is published: the MP4s are. -->
+<style>
+@font-face{font-family:"Readex";src:url("../assets/fonts/readex-arabic-400.woff2") format("woff2");font-weight:400;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Readex";src:url("../assets/fonts/readex-arabic-600.woff2") format("woff2");font-weight:600;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Readex";src:url("../assets/fonts/readex-arabic-700.woff2") format("woff2");font-weight:700;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Readex";src:url("../assets/fonts/readex-latin-400.woff2") format("woff2");font-weight:400;unicode-range:U+0000-024F,U+2000-206F,U+20AC,U+2190-21FF}
+@font-face{font-family:"Readex";src:url("../assets/fonts/readex-latin-600.woff2") format("woff2");font-weight:600;unicode-range:U+0000-024F,U+2000-206F,U+20AC,U+2190-21FF}
+@font-face{font-family:"Readex";src:url("../assets/fonts/readex-latin-700.woff2") format("woff2");font-weight:700;unicode-range:U+0000-024F,U+2000-206F,U+20AC,U+2190-21FF}
+@font-face{font-family:"JBMono";src:url("../assets/fonts/jbmono-500.woff2") format("woff2");font-weight:400 500}
+@font-face{font-family:"JBMono";src:url("../assets/fonts/jbmono-700.woff2") format("woff2");font-weight:700}
+:root{--bg:#f7f4ee;--paper:#fffdf9;--ink:#1f2522;--muted:#59625d;--line:#e2dccf;--brand:#0b6e60;--brand-2:#095b50;--soft:#e4f1ed;--warm:#fbefe0;--accent:#9a5214;--good:#1f8a5a;--bad:#c0392b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);overflow:hidden}
+body{width:1920px;height:1080px;font-family:"Readex",system-ui,sans-serif;color:var(--ink)}
+#film{position:relative;width:1920px;height:1080px;overflow:hidden;background:
+  radial-gradient(1200px 700px at 50% -10%,#fffaf1 0%,rgba(255,250,241,0) 70%),
+  radial-gradient(1600px 900px at 50% 120%,#efe7da 0%,rgba(239,231,218,0) 70%),var(--bg)}
+#grain{position:absolute;inset:0;opacity:.35;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .33  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(60,45,25,.13) 100%)}
+.abs{position:absolute;left:0;top:0;transform-origin:50% 50%;backface-visibility:hidden}
+.c{translate:-50% -50%}
+/* phone */
+.phone{width:394px;height:830px;border-radius:54px;background:linear-gradient(145deg,#2a302d,#0f1311 60%);padding:10px;
+  box-shadow:0 2px 3px rgba(0,0,0,.25),0 40px 80px -30px rgba(40,30,15,.55),0 18px 30px -18px rgba(40,30,15,.4),inset 0 0 0 1.5px rgba(255,255,255,.08)}
+.phone .scr{position:relative;width:374px;height:810px;border-radius:44px;overflow:hidden;background:#f7f4ee}
+.phone .scr img{position:absolute;left:0;top:0;width:374px;height:auto}
+.phone .notch{position:absolute;left:50%;top:22px;width:96px;height:26px;margin-left:-48px;border-radius:14px;background:#0d100f;z-index:5}
+.phone .glare{position:absolute;inset:0;border-radius:44px;background:linear-gradient(115deg,rgba(255,255,255,.16),rgba(255,255,255,0) 38%);pointer-events:none;z-index:6}
+/* cards and chips */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:26px;box-shadow:0 1px 2px rgba(31,37,34,.06),0 24px 50px -22px rgba(31,37,34,.35)}
+.chip{display:inline-flex;align-items:center;gap:14px;padding:14px 26px;border-radius:999px;background:var(--paper);border:1px solid var(--line);
+  font-weight:700;font-size:34px;line-height:1.2;white-space:nowrap;box-shadow:0 14px 34px -16px rgba(31,37,34,.35)}
+.pill{display:inline-flex;align-items:center;gap:16px;padding:10px 30px 10px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line);
+  font-weight:700;font-size:40px;line-height:1.25;white-space:nowrap;box-shadow:0 10px 26px -14px rgba(31,37,34,.35)}
+[dir=rtl] .pill{padding:10px 12px 10px 30px}
+.pill b{width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:30px}
+.pill.ai b{background:var(--accent)}
+/* ring */
+#ring{width:1920px;height:1080px;pointer-events:none}
+#ring svg{position:absolute;left:0;top:0;overflow:visible}
+.st{position:absolute;left:0;top:0;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.st b{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;
+  background:var(--paper);color:var(--brand);border:3px solid var(--brand);box-shadow:0 0 0 8px var(--bg)}
+.st span{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:8px 18px;font-weight:700;font-size:32px;line-height:1.3;
+  box-shadow:0 8px 22px -12px rgba(0,0,0,.3);max-width:250px;white-space:normal}
+.st.ai span{background:var(--warm)}
+/* book */
+.book{width:980px;height:640px;display:flex;border-radius:10px;filter:drop-shadow(0 40px 40px rgba(60,40,20,.28))}
+.pg{position:relative;flex:1;background:linear-gradient(90deg,#fffdf7,#fbf6ea);padding:54px 56px;overflow:hidden}
+.pg.l{border-radius:10px 0 0 10px;background:linear-gradient(90deg,#fbf6ea,#fffdf7 12%,#f6efe0)}
+.pg.r{border-radius:0 10px 10px 0;background:linear-gradient(90deg,#efe6d3,#fffdf7 10%,#fbf6ea)}
+.pg h3{margin:0 0 18px;font-size:34px;color:var(--brand);line-height:1.35}
+.pg p{margin:0 0 16px;font-size:22px;line-height:1.75;color:#38403c}
+.pg .num{position:absolute;bottom:22px;font-size:18px;color:#8c8578;left:50%;translate:-50% 0}
+.pg .tl{position:relative;height:110px;margin-top:30px}
+.pg .tl i{position:absolute;top:44px;left:0;right:0;height:4px;background:#c9a77a;border-radius:2px}
+.pg .tl s{position:absolute;top:34px;width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--accent)}
+.pg .tl em{position:absolute;top:70px;font-style:normal;font-weight:700;font-size:20px;color:#5a4a33;translate:-50% 0}
+.pg .ex{font-size:21px;line-height:1.7;color:#38403c;margin:0 0 12px}
+.pg .ex b{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;font-size:18px;margin-inline-end:10px}
+.pg .box{height:40px;border:2px dashed #cdbf9f;border-radius:10px;margin:8px 0 18px}
+/* chat (the parent's own assistant: any chatbot) */
+.chat{width:560px;height:640px;padding:26px 26px 30px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.chat .hd{display:flex;align-items:center;gap:14px;font-weight:700;font-size:28px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.chat .hd i{width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#f4c27a,#e39a52);display:inline-flex;align-items:center;justify-content:center}
+.bub{max-width:88%;padding:16px 20px;border-radius:24px;font-size:24px;line-height:1.5;opacity:0}
+.bub.me{align-self:flex-end;background:var(--soft);border-end-end-radius:8px}
+.bub.ai{align-self:flex-start;background:#f3efe7;border-end-start-radius:8px}
+.bub img{display:block;width:250px;height:auto;border-radius:14px}
+.bub .thumbs{display:flex;gap:10px}
+.dots{display:flex;gap:8px;padding:6px 4px}
+.dots i{width:12px;height:12px;border-radius:50%;background:#9aa39e}
+.file{display:flex;align-items:center;gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:10px;font-weight:700;font-size:22px}
+.file svg{flex:none}
+.file code{font:500 20px "JBMono",monospace;color:var(--brand);direction:ltr}
+/* screens (films) */
+.screen{width:1280px;height:720px;border-radius:22px;overflow:hidden;background:#111;padding:0;
+  box-shadow:0 2px 4px rgba(0,0,0,.2),0 60px 120px -40px rgba(40,30,15,.6),0 0 0 10px #1b201d}
+.screen img{display:block;width:1280px;height:720px;object-fit:cover}
+.tag{display:inline-flex;align-items:center;gap:12px;padding:10px 20px;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;font-size:26px;white-space:nowrap;box-shadow:0 12px 30px -14px rgba(11,110,96,.7)}
+.tag.ai{background:var(--accent)}
+/* paper sheet */
+.sheet{width:760px;height:574px;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2),0 40px 60px -26px rgba(60,40,20,.45)}
+.sheet img{position:absolute;left:0;top:0;width:760px;height:auto}
+.sheet .mk{clip-path:inset(0 0 100% 0)}
+/* camera UI inside a phone */
+.cam{position:absolute;inset:0;background:#0d0f0e}
+.cam img{position:absolute;left:-60px;top:110px;width:494px;height:auto}
+.cam .br{position:absolute;left:34px;right:34px;top:150px;bottom:190px;border:3px solid rgba(255,255,255,.85);border-radius:14px;
+  -webkit-mask:linear-gradient(#000 0 0) top left/60px 60px no-repeat,linear-gradient(#000 0 0) top right/60px 60px no-repeat,linear-gradient(#000 0 0) bottom left/60px 60px no-repeat,linear-gradient(#000 0 0) bottom right/60px 60px no-repeat}
+.cam .sh{position:absolute;left:50%;bottom:52px;width:88px;height:88px;margin-left:-44px;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.25)}
+.cam .fl{position:absolute;inset:0;background:#fff;opacity:0}
+/* the module wall */
+#wall{width:1920px;height:1080px;perspective:1500px}
+#wall .plane{position:absolute;left:50%;top:50%;width:1640px;height:820px;margin:-410px 0 0 -820px;transform-style:preserve-3d}
+.tile{position:absolute;width:300px;height:182px;border-radius:18px;background:var(--paper);border:1px solid var(--line);overflow:hidden;
+  box-shadow:0 18px 36px -20px rgba(31,37,34,.45)}
+.tile img{display:block;width:300px;height:150px;object-fit:cover}
+.tile span{display:block;padding:0 14px;font-weight:700;font-size:20px;line-height:32px;color:var(--brand);text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.hot{border:3px solid var(--brand)}
+.tile.soft img{filter:blur(2.4px) saturate(.9)} /* fr/en: the module pictures are Arabic; their words are not meant to be read */
+.big23{padding:26px 44px 30px;font-weight:700;font-size:230px;line-height:1;color:var(--brand);letter-spacing:-.02em;font-family:"Readex"}
+.big23 small{display:block;font-size:46px;color:var(--ink);letter-spacing:0;margin-top:6px}
+/* facts */
+.fact{width:780px;display:flex;align-items:center;gap:26px;padding:28px 34px;font-weight:700;font-size:36px;line-height:1.3}
+.fact span{text-wrap:balance}
+.fact i{flex:none;width:84px;height:84px;border-radius:24px;background:var(--soft);color:var(--brand);display:flex;align-items:center;justify-content:center}
+/* loop cards */
+.lc{display:flex;align-items:center;gap:18px;padding:18px 26px;font-weight:700;font-size:30px;white-space:nowrap}
+.lc i{flex:none;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:32px}
+.lc.ok i{background:var(--good)} .lc.no i{background:var(--bad)}
+.lc small{display:block;font-weight:400;font-size:30px;color:var(--muted)}
+.cal{display:flex;gap:10px;margin-top:4px}
+.cal u{text-decoration:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:var(--muted);background:#fff}
+.cal u.on{background:var(--good);color:#fff;border-color:var(--good)}
+.badge{display:inline-flex;padding:10px 24px;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:32px;box-shadow:0 14px 30px -14px rgba(154,82,20,.7)}
+/* headline */
+.hl{width:760px}
+.hl .k{font-weight:700;font-size:56px;line-height:1.25;color:var(--brand);margin-bottom:22px}
+.hl h1{margin:0;font-size:74px;line-height:1.22;letter-spacing:-.01em}
+[dir=rtl] .hl h1{letter-spacing:0;line-height:1.4}
+/* end card */
+.end{width:1200px;text-align:center}
+.end h2{margin:0;font-size:84px;line-height:1.15}
+.end .sub{font-size:34px;color:var(--muted);margin-top:4px}
+.end .chips{display:flex;justify-content:center;gap:18px;margin-top:24px}
+.end .chips span{padding:10px 26px;border-radius:999px;background:var(--soft);color:var(--brand);font-weight:700;font-size:32px}
+.url{display:inline-block;margin-top:26px;padding:16px 40px;border-radius:999px;background:var(--brand);color:#fff;font:700 48px "JBMono",monospace;direction:ltr;box-shadow:0 18px 40px -16px rgba(11,110,96,.7)}
+.ptr{width:120px;height:120px;border-radius:50%;border:5px solid var(--brand);opacity:0}
+.hub{padding:0;overflow:hidden;border-radius:30px;width:560px}
+.hub img{display:block;width:560px;height:auto}
+.photo{padding:14px;background:#fff;border-radius:14px;box-shadow:0 2px 3px rgba(0,0,0,.18),0 30px 50px -24px rgba(40,30,15,.5)}
+.fly{width:180px;border-radius:12px;box-shadow:0 18px 30px -14px rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+<div id="film">
+  <div id="grain"></div>
+</div>
+<div id="vig" style="position:absolute;inset:0"></div>
+<script src="../tools/motion.js"></script>
+<script>
+(function () {
+  var q = /[?&]lang=(ar|fr|en)/.exec(location.search) || /film-(ar|fr|en)\.html$/.exec(location.pathname), L = q ? q[1] : "ar";
+  window.__LANG = L;
+  document.write('<script src=".work/' + L + '/film-data.js"><\/script>');
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var D = window.DEMO, LANG = D.lang, RTL = LANG === "ar";
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = RTL ? "rtl" : "ltr";
+  var CAP = ".work/cap/" + LANG + "/", FR = ".work/frames/" + LANG + "/";
+  var W = 1920, H = 1080;
+
+  // ------------------------------------------------------------------ words (front page wording for the stations)
+  var TX = {
+    ar: {
+      stations: ["مصادر الدرس", "فيديو الدرس", "اختبار تشخيصيّ", "تصوير الحلول إلى الذكاء الاصطناعي", "فيديو مخصّص وتمارين", "والحلقة تستمرّ"],
+      kick: "10 دقائق في اليوم", h1: "حلقةٌ تُعيد كلّ درس حتّى يرسخ.",
+      bookTitle: "الحَدَثُ وَالمَكانُ وَالزَّمان", bookP: ["الحَدَثُ شَيْءٌ وَقَعَ في حَياتي وَبَقِيَ في ذاكِرَتي.", "لِلْأَحْداثِ أَنْواع: شَخْصِيّ، عائِلِيّ، وَطَنِيّ وَدينِيّ."],
+      years: ["1945", "1954", "1962"], exH: "أَتَدَرَّب", ex: ["أُصَنِّفُ الأَحْداثَ حَسَبَ نَوْعِها.", "أُرَتِّبُ الأَحْداثَ عَلى الخَطِّ الزَّمَنِيّ."], page: ["16", "17"],
+      assistant: "مساعدكم الذكيّ", anyBot: "أيّ محادثة ذكاء اصطناعيّ", me1: "صفحتان من الكتاب",
+      ready: function (s, q) { return "الدرس جاهز: " + s + (s > 10 ? " مهارة" : " مهارات") + "، " + q + (q > 10 ? " سؤالًا" : " أسئلة"); },
+      me2: "صور حلول الورقة", back: "فيلم خاصّ بطفلكم + تمرينان جديدان", film: "فيلم الدرس", child: "فيلم خاصّ بطفلكم",
+      mods: [["السّاعة", "clock"], ["النّقود", "money"], ["الطّرح العموديّ", "column_arithmetic"], ["التّصنيف", "classify"], ["القراءة بصوت عالٍ", "read_aloud"]],
+      wall: { chain: "السّلسلة", choice: "الاختيار", cloze: "الإكمال", compare: "المقارنة", copy_text: "النّقل", do_the_verb: "تنفيذ التّعليمة",
+        fact: "التّذكّر", label_image: "التّسمية", match: "الرّبط", measure: "القياس", number_line: "الشّريط العدديّ", passage: "القراءة والفهم",
+        place_value: "تفكيك العدد", sequence: "التّرتيب", times_table: "جدول الضّرب", transform: "التّحويل", truefalse: "صحيح أم خطأ", word_order: "ترتيب الكلمات" },
+      kinds: "نوعًا من التمارين", sent: "أُرسلت إلى مساعدكم",
+      okCard: ["أتقنه", "مراجعة بعد أيام"], noCard: ["لم يتقنه بعد", "يعود في جولة جديدة"], round: "الجولة 2",
+      facts: ["بلا حساب ولا إعلانات", "لا ذكاء اصطناعيّ داخل التطبيق", "النتائج على جهازكم، وأنتم تختارون ما ترسلون"],
+      name: "حلقة المراجعة", sub: "Study Loop", chips: ["مجّاني", "مفتوح المصدر"], plus: "", fresh: "تمرينان جديدان"
+    },
+    fr: {
+      stations: ["Les sources de la leçon", "Le film de la leçon", "Un test diagnostique", "Les réponses photographiées pour l’IA", "Un film pour l’enfant + exercices", "La boucle continue"],
+      kick: "10 minutes par jour", h1: "Une boucle qui ramène chaque leçon jusqu’à ce qu’elle soit bien ancrée.",
+      bookTitle: "Les repères du temps", bookP: ["Une frise du temps est une ligne.", "On y range les événements, du plus ancien au plus récent."],
+      years: ["1450", "1789", "1969"], exH: "Je m’entraîne", ex: ["Je range les événements sur la frise.", "Je classe les événements."], page: ["16", "17"],
+      assistant: "Votre assistant IA", anyBot: "n’importe quel chat IA", me1: "Deux pages du livre",
+      ready: function (s, q) { return "Leçon prête : " + s + " notions, " + q + " questions"; },
+      me2: "Photos de la fiche", back: "Un film pour votre enfant + 2 nouveaux exercices", film: "Le film de la leçon", child: "Un film pour votre enfant",
+      mods: [["L’horloge", "clock"], ["La monnaie", "money"], ["La soustraction posée", "column_arithmetic"], ["Le classement", "classify"], ["La lecture à voix haute", "read_aloud"]],
+      wall: { chain: "La chaîne", choice: "Le choix", cloze: "Le texte à trous", compare: "La comparaison", copy_text: "La copie", do_the_verb: "La consigne",
+        fact: "Les faits à retenir", label_image: "La légende", match: "Relier", measure: "La mesure", number_line: "La droite graduée", passage: "Lire et répondre",
+        place_value: "La décomposition", sequence: "Ranger dans l’ordre", times_table: "Les tables", transform: "La transformation", truefalse: "Vrai ou faux", word_order: "L’ordre des mots" },
+      kinds: "types d’exercices", sent: "Envoyé à votre assistant",
+      okCard: ["Maîtrisé", "révision dans quelques jours"], noCard: ["Pas encore", "revient dans un nouveau tour"], round: "Tour 2",
+      facts: ["Sans compte ni publicité", "Pas d’IA dans l’application", "Résultats gardés sur l’appareil ; vous choisissez ce que vous envoyez"],
+      name: "Study Loop", sub: "la boucle de révision", chips: ["Gratuit", "Open source"], plus: "+2", fresh: "nouveaux exercices"
+    },
+    en: {
+      stations: ["The lesson sources", "The lesson film", "A diagnostic test", "Photos of the answers to AI", "A film for your child + practice", "The loop goes on"],
+      kick: "10 minutes a day", h1: "A loop that brings every lesson back until it sticks.",
+      bookTitle: "Markers of time", bookP: ["A timeline is a line.", "We put events on it in order, from the oldest to the newest."],
+      years: ["1450", "1804", "1969"], exH: "Practice", ex: ["I put the events on the timeline.", "I sort the events."], page: ["16", "17"],
+      assistant: "Your AI assistant", anyBot: "any AI chat", me1: "Two pages of the book",
+      ready: function (s, q) { return "Lesson ready: " + s + " skills, " + q + " questions"; },
+      me2: "Photos of the sheet", back: "A film for your child + 2 new exercises", film: "The lesson film", child: "A film for your child",
+      mods: [["Clock", "clock"], ["Money", "money"], ["Column subtraction", "column_arithmetic"], ["Sorting", "classify"], ["Reading aloud", "read_aloud"]],
+      wall: { chain: "Chains", choice: "Multiple choice", cloze: "Fill the gap", compare: "Comparing", copy_text: "Copying", do_the_verb: "Instructions",
+        fact: "Facts to remember", label_image: "Labelling", match: "Matching", measure: "Measuring", number_line: "Number line", passage: "Read and answer",
+        place_value: "Place value", sequence: "Putting in order", times_table: "Times tables", transform: "Changing", truefalse: "True or false", word_order: "Word order" },
+      kinds: "kinds of exercises", sent: "Sent to your assistant",
+      okCard: ["Mastered", "review days later"], noCard: ["Not yet", "back in a new round"], round: "Round 2",
+      facts: ["No account, no ads", "No AI inside the app", "Results kept on your device; you choose what to send"],
+      name: "Study Loop", sub: "free study app for parents", chips: ["Free", "Open source"], plus: "+2", fresh: "new exercises"
+    }
+  }[LANG];
+  var ALL_MODS = ["clock", "money", "column_arithmetic", "classify", "read_aloud", "chain", "choice", "cloze", "compare", "copy_text", "do_the_verb", "fact",
+    "label_image", "match", "measure", "number_line", "passage", "place_value", "sequence", "times_table", "transform", "truefalse", "word_order"];
+
+  // ------------------------------------------------------------------ helpers
+  var film = document.getElementById("film");
+  // the scene sits on a stage the camera can push into; the loop ring and its chapter pills are a HUD above it
+  var root = document.createElement("div"); root.id = "stage";
+  root.style.cssText = "position:absolute;inset:0;transform-origin:50% 50%;z-index:1";
+  film.appendChild(root);
+  function el(tag, cls, html, parent) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    (parent || root).appendChild(n);
+    return n;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var X = function (x) { return RTL ? W - x : x; };
+  var clamp = M.clamp, lerp = M.lerp;
+  var ease = function (u) { u = clamp(u); return u * u * (3 - 2 * u); };
+  var S = function (i) { return D.lines[i - 1].t; };
+  var E = function (i) { var l = D.lines[i - 1]; return l.t + l.dur; };
+  var C = function (k) { return D.cues[k]; };
+  var END = D.end;
+  var URL_SHOWN = D.url || "studyloopkit.org"; // the one address on the end card (same in every language)
+  var NSK = (D.skills || []).length, SKY = NSK > 3 ? 120 : 150, SKY0 = 540 - (NSK - 1) * SKY / 2;
+  // a pose track: keys [[t, {x, y, s, rx, ry, rz, o, b, z}, spring]]; x is written for LTR and mirrored for Arabic
+  var PK = ["x", "y", "s", "rx", "ry", "rz", "o", "b", "z"];
+  function pose(p0, keys, dflt) {
+    var base = { x: 960, y: 540, s: 1, rx: 0, ry: 0, rz: 0, o: 1, b: 0, z: 0 };
+    function vec(p, prev) { return PK.map(function (k, i) { return p[k] != null ? p[k] : (prev ? prev[i] : base[k]); }); }
+    var v0 = vec(p0), prev = v0, ks = [];
+    keys.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (k) { var v = vec(k[1], prev); ks.push([k[0], v, k[2] || dflt || "smooth"]); prev = v; });
+    return M.track(v0, ks);
+  }
+  function put(node, v, anchor) {
+    var x = RTL ? W - v[0] : v[0], ry = RTL ? -v[4] : v[4], rz = RTL ? -v[5] : v[5];
+    var o = clamp(v[6]);
+    node.style.display = o < 0.003 ? "none" : "";
+    if (o < 0.003) return;
+    node.style.left = x.toFixed(1) + "px";
+    node.style.top = v[1].toFixed(1) + "px";
+    var an = anchor || ["-50%", "-50%"];
+    node.style.transform = "translate(" + an[0] + "," + an[1] + ") perspective(1800px) translateZ(" + v[8].toFixed(1) + "px) rotateX(" + v[3].toFixed(2) + "deg) rotateY(" + ry.toFixed(2) +
+      "deg) rotateZ(" + rz.toFixed(2) + "deg) scale(" + Math.max(0.001, v[2]).toFixed(4) + ")";
+    node.style.opacity = o.toFixed(3);
+    node.style.filter = v[7] > 0.05 ? "blur(" + v[7].toFixed(2) + "px)" : "none";
+  }
+  function fade(t, a, b, fi, fo) { // 0..1 presence with smooth edges
+    fi = fi == null ? 0.35 : fi; fo = fo == null ? 0.35 : fo;
+    return Math.min(ease((t - a) / fi), 1 - ease((t - b) / fo));
+  }
+
+  // ------------------------------------------------------------------ beat boundaries (from the voice)
+  var B = [0, S(2) - 0.3, S(3) - 0.25, S(4) - 0.1, S(5) - 0.3, S(6) - 0.3, S(7) - 0.3, S(8) - 0.3, S(9) - 0.3, END];
+  // beat k (1..9) runs B[k-1] .. B[k]
+
+  // ------------------------------------------------------------------ the loop ring (the front page hero's ring: the spine)
+  var ringBox = el("div", "abs", "", film); ringBox.id = "ring";
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(NS, "svg"); svg.setAttribute("width", W); svg.setAttribute("height", H); ringBox.appendChild(svg);
+  var circ = document.createElementNS(NS, "circle"); circ.setAttribute("fill", "none"); circ.setAttribute("stroke", "#0b6e60"); circ.setAttribute("stroke-linecap", "round"); svg.appendChild(circ);
+  var arc = document.createElementNS(NS, "circle"); arc.setAttribute("fill", "none"); arc.setAttribute("stroke", "#0b6e60"); arc.setAttribute("stroke-linecap", "round"); svg.appendChild(arc);
+  var chevs = [];
+  for (var i = 0; i < 6; i++) { var p = document.createElementNS(NS, "path"); p.setAttribute("d", "M-1.6 -2.4L1.4 0L-1.6 2.4"); p.setAttribute("fill", "none"); p.setAttribute("stroke", "#0b6e60"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round"); svg.appendChild(p); chevs.push(p); }
+  var dot = document.createElementNS(NS, "circle"); dot.setAttribute("fill", "#f4c27a"); dot.setAttribute("stroke", "#fff"); svg.appendChild(dot);
+  var stations = TX.stations.map(function (name, k) {
+    var s = el("div", "st" + (k === 3 || k === 4 ? " ai" : ""), "<b>" + (k + 1) + "</b><span>" + esc(name) + "</span>", ringBox);
+    return s;
+  });
+  var hubBox = el("div", "abs", "", root); // the ring's hub content is placed by each beat
+
+  // ring geometry by time: [cx, cy, r, labels]
+  var RBIG1 = [1270, 540, 300, 0], RCORNER = [138, 132, 74, 0], RMID = [960, 520, 340, 1], REND = [960, 300, 200, 0];
+  var ringG = M.track(RBIG1, [
+    [B[1] - 0.2, RCORNER, "slow"],
+    [B[6] - 0.1, RMID, "slow"],
+    [B[7] - 0.1, RCORNER, "slow"],
+    [S(9) + 0.7, REND, "slow"]
+  ]);
+  var activeOf = function (t) { // which station is lit (0 = none), and whether all are done
+    for (var k = 9; k >= 1; k--) if (t >= B[k - 1]) return k === 1 ? 0 : k <= 7 ? k - 1 : 7;
+    return 0;
+  };
+  var ringDraw = function (t) { return ease((t - (C("loop@l1") - 0.25)) / 1.3); };
+  // the travelling dot: an angle that springs to each station; a full turn on the loop beat
+  var dotA = M.track(0, [[B[1], 0, "slow"], [B[2], 60, "slow"], [B[3], 120, "slow"], [B[4], 180, "slow"], [B[5], 240, "slow"], [B[6], 300, "slow"],
+    [C("mastered@l7") - 0.2, 360 + 300, "cinematic"], [C("not@l7") + 0.2, 360 + 240, "slow"], [B[7], 360 + 360, "slow"], [B[8], 720, "slow"]]);
+
+  function drawRing(t) {
+    var g = ringG(t), cx = RTL ? W - g[0] : g[0], cy = g[1], r = g[2], lab = clamp(g[3]);
+    var big = clamp((r - 74) / (300 - 74));
+    ringBox.style.zIndex = big < 0.12 ? 3 : 0; // in the corner the ring is HUD (above the scene); big, the scene's centre is inside it
+    var on = t < B[1] ? ringDraw(t) : 1;
+    var endO = t > B[8] ? 1 : 1;
+    var sw = lerp(3, 4.4, big);
+    circ.setAttribute("cx", cx); circ.setAttribute("cy", cy); circ.setAttribute("r", r);
+    circ.setAttribute("stroke-width", sw); circ.setAttribute("stroke-dasharray", (sw * 2.4) + " " + (sw * 1.8)); circ.setAttribute("opacity", (0.55 * on).toFixed(3));
+    // the drawing arc while the ring forms (clockwise from the top; anticlockwise in Arabic)
+    var C2 = 2 * Math.PI * r;
+    arc.setAttribute("cx", cx); arc.setAttribute("cy", cy); arc.setAttribute("r", r); arc.setAttribute("stroke-width", sw * 1.1);
+    arc.setAttribute("stroke-dasharray", (C2 * on) + " " + C2);
+    arc.setAttribute("transform", (RTL ? "translate(" + (2 * cx) + " 0) scale(-1 1) " : "") + "rotate(-90 " + cx + " " + cy + ")");
+    arc.setAttribute("opacity", (on < 1 ? 0.9 : 0.9 * (1 - ease((t - C("loop@l1") - 1.4) / 0.6))).toFixed(3));
+    var act = activeOf(t);
+    for (var k = 0; k < 6; k++) {
+      var a = (-90 + k * 60) * Math.PI / 180, sx = RTL ? -1 : 1;
+      var px = cx + sx * r * Math.cos(a), py = cy + r * Math.sin(a);
+      var ca = (-90 + k * 60 + 30) * Math.PI / 180;
+      chevs[k].setAttribute("transform", "translate(" + (cx + sx * r * Math.cos(ca)).toFixed(1) + " " + (cy + r * Math.sin(ca)).toFixed(1) + ") rotate(" + (sx * (k * 60 + 30) + (RTL ? 180 : 0)) + ") scale(" + lerp(3.2, 5.2, big) + ")");
+      chevs[k].setAttribute("stroke-width", 1.1); chevs[k].setAttribute("opacity", (on > (k + 0.5) / 6 ? 0.9 : 0).toString());
+      var st = stations[k], appear = t < B[1] ? ease((on - k / 6) * 6) : 1;
+      var isAct = act === k + 1, done = act === 7 || (act > k + 1), lit = isAct || done;
+      var s = lerp(0.62, 1, big) * (isAct ? 1.12 : 1) * lerp(0.4, 1, appear);
+      st.style.left = px.toFixed(1) + "px"; st.style.top = py.toFixed(1) + "px";
+      st.style.transform = "scale(" + s.toFixed(3) + ")";
+      st.style.opacity = appear.toFixed(3);
+      var b = st.firstChild, ai = k === 3 || k === 4, col = ai ? "#9a5214" : "#0b6e60";
+      b.style.background = lit ? col : "#fffdf9"; b.style.color = lit ? "#fff" : col; b.style.borderColor = col;
+      b.style.boxShadow = "0 0 0 8px #f7f4ee" + (isAct ? ",0 0 0 16px " + (ai ? "rgba(154,82,20,.18)" : "rgba(11,110,96,.18)") : "");
+      var sp = st.lastChild, lo = lab * appear, dx = Math.cos(a) * sx, dy = Math.sin(a);
+      sp.style.opacity = lo.toFixed(3); sp.style.display = lo < 0.01 ? "none" : "block";
+      sp.style.position = "absolute"; sp.style.whiteSpace = "nowrap"; sp.style.maxWidth = "none";
+      if (Math.abs(dy) > 0.9) { sp.style.left = "50%"; sp.style.top = dy < 0 ? "auto" : "78px"; sp.style.bottom = dy < 0 ? "78px" : "auto"; sp.style.translate = "-50% 0"; }
+      else { sp.style.top = "50%"; sp.style.bottom = "auto"; sp.style.left = dx > 0 ? "84px" : "auto"; sp.style.right = dx > 0 ? "auto" : "84px"; sp.style.translate = "0 -50%";
+        sp.style.whiteSpace = "normal"; sp.style.width = "max-content"; sp.style.maxWidth = "420px"; sp.style.textWrap = "balance"; sp.style.textAlign = (dx > 0) !== RTL ? "left" : "right"; }
+    }
+    var da = (dotA(t) + Math.max(0, t - S(9) - 1.2) * 36 - 90) * Math.PI / 180, sx2 = RTL ? -1 : 1;
+    dot.setAttribute("cx", (cx + sx2 * r * Math.cos(da)).toFixed(1)); dot.setAttribute("cy", (cy + r * Math.sin(da)).toFixed(1));
+    dot.setAttribute("r", lerp(8, 14, big)); dot.setAttribute("stroke-width", 3);
+    dot.setAttribute("opacity", (t < B[1] ? ease((t - C("loop@l1") - 1.2) / 0.4) : 1).toFixed(3));
+    return { cx: cx, cy: cy, r: r, big: big };
+  }
+
+  // chapter pill next to the corner ring
+  var pills = TX.stations.map(function (name, k) {
+    var p = el("div", "abs pill" + (k === 3 || k === 4 ? " ai" : ""), "<b>" + (k + 1) + "</b>" + esc(name), film);
+    p.style.zIndex = 4;
+    return p;
+  });
+
+  // ------------------------------------------------------------------ beat 1: the book page + headline
+  var bookHTML = '<div class="pg l" dir="' + (RTL ? "rtl" : "ltr") + '"><h3>' + esc(TX.bookTitle) + '</h3><p>' + esc(TX.bookP[0]) + '</p><p>' + esc(TX.bookP[1]) + '</p>' +
+    '<div class="tl"><i></i>' + TX.years.map(function (y, k) { var pos = 12 + k * 38; return '<s style="' + (RTL ? "right" : "left") + ':' + pos + '%"></s><em style="' + (RTL ? "right" : "left") + ':calc(' + pos + '% + 12px);translate:' + (RTL ? "50%" : "-50%") + ' 0">' + y + '</em>'; }).join("") + '</div>' +
+    '<span class="num">' + TX.page[RTL ? 1 : 0] + '</span></div>' +
+    '<div class="pg r" dir="' + (RTL ? "rtl" : "ltr") + '"><h3>' + esc(TX.exH) + '</h3>' + TX.ex.map(function (e, k) { return '<p class="ex"><b>' + (k + 1) + '</b>' + esc(e) + '</p><div class="box"></div>'; }).join("") +
+    '<p class="ex"><b>3</b>' + esc(TX.bookP[0]) + '</p><div class="box"></div><span class="num">' + TX.page[RTL ? 0 : 1] + '</span></div>';
+  var book = el("div", "abs book", bookHTML);
+  if (RTL) book.style.flexDirection = "row-reverse";
+  var hl = el("div", "abs hl", '<div class="k">' + esc(TX.kick) + '</div><h1>' + esc(TX.h1) + '</h1>');
+  hl.style.textAlign = RTL ? "right" : "left";
+  var PH = C("photo@l2");
+  var bookP = pose({ x: 1330, y: 560, s: 0.66, rx: 30, o: 0, b: 6 }, [
+    [0.1, { s: 0.8, rx: 20, o: 1, b: 0 }, "slow"],
+    [C("loop@l1") - 0.3, { x: 1270, y: 540, s: 0.37, rx: 18 }, "slow"],
+    [B[1] - 0.25, { x: 700, y: 560, s: 0.78, rx: 18, rz: -2 }, "slow"],
+    // the photo is taken: the book stays, receding behind the chat it was sent to (a second plane), then leaves
+    [PH + 0.45, { x: 560, y: 600, s: 0.6, rx: 14, rz: -5, o: 0.6, b: 3, z: -220 }, "slow"],
+    [C("minutes@l2") - 0.4, { x: 420, s: 0.5, o: 0, b: 8, z: -400 }, "smooth"]
+  ]);
+  var hlP = pose({ x: 560, y: 470, s: 1, o: 0, b: 8 }, [[0.35, { o: 1, b: 0 }, "slow"], [B[1] - 0.45, { x: 480, o: 0, b: 8 }, "smooth"]]);
+  var h1Line = hl.querySelector("h1");
+  var frameB = el("div", "abs", '<div style="position:absolute;inset:0;border:5px solid #fff;border-radius:18px;-webkit-mask:linear-gradient(#000 0 0) top left/90px 90px no-repeat,linear-gradient(#000 0 0) top right/90px 90px no-repeat,linear-gradient(#000 0 0) bottom left/90px 90px no-repeat,linear-gradient(#000 0 0) bottom right/90px 90px no-repeat;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))"></div>');
+  frameB.style.width = "860px"; frameB.style.height = "580px";
+  var flashB = el("div", "abs", ""); flashB.style.cssText += ";width:880px;height:600px;background:#fff;border-radius:18px";
+
+  // ------------------------------------------------------------------ the parent's assistant (any AI chat)
+  var spark = '<svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z" fill="#fff"/></svg>';
+  var fileIc = '<svg width="34" height="40" viewBox="0 0 34 40"><path d="M4 2h18l8 8v28H4z" fill="#e4f1ed" stroke="#0b6e60" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 2v8h8" fill="none" stroke="#0b6e60" stroke-width="2.5"/></svg>';
+  var filmIc = '<svg width="40" height="34" viewBox="0 0 40 34"><rect x="2" y="2" width="36" height="30" rx="6" fill="#fbefe0" stroke="#9a5214" stroke-width="2.5"/><path d="M16 11v12l10-6z" fill="#9a5214"/></svg>';
+  var chat = el("div", "abs card chat", '<div class="hd"><i>' + spark + '</i><div>' + esc(TX.assistant) + '<div style="font-weight:400;font-size:20px;color:#59625d">' + esc(TX.anyBot) + '</div></div></div>');
+  chat.setAttribute("dir", RTL ? "rtl" : "ltr");
+  var b1 = el("div", "bub me", '<div class="thumbs"><div class="mini" style="width:250px;height:163px;overflow:hidden;border-radius:12px;position:relative"></div></div><div style="margin-top:8px">' + esc(TX.me1) + '</div>', chat);
+  var mini = book.cloneNode(true); mini.className = "book"; mini.style.cssText = "position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(0.255);filter:none" + (RTL ? ";flex-direction:row-reverse" : "");
+  b1.querySelector(".mini").appendChild(mini);
+  var dots1 = el("div", "bub ai", '<div class="dots"><i></i><i></i><i></i></div>', chat);
+  var b2 = el("div", "bub ai", esc(TX.ready(NSK, D.nItems || 0)) + '<div class="file">' + fileIc + '<code>lesson.json</code></div>', chat);
+  var b3 = el("div", "bub me", '<img src="' + CAP + 'photo.jpg" style="width:170px"><div style="margin-top:8px">' + esc(TX.me2) + '</div>', chat);
+  var dots2 = el("div", "bub ai", '<div class="dots"><i></i><i></i><i></i></div>', chat);
+  var b4 = el("div", "bub ai", '<div class="file">' + filmIc + '<span>' + esc(TX.back) + '</span></div>', chat);
+  [b1, dots1, b2, b3, dots2, b4].forEach(function (b) { b.style.display = "none"; });
+  var CHAT_S = 1.15, B1_AT = PH + 0.8;
+  var chatP = pose({ x: 1440, y: 580, s: 1.05, ry: -14, o: 0, b: 8 }, [
+    [PH + 0.1, { o: 1, b: 0, s: CHAT_S }, "smooth"],
+    [C("minutes@l2") - 0.35, { x: 560, s: 1.08, ry: 12 }, "slow"],
+    [B[2] + 0.1, { x: 420, s: 0.8, o: 0, b: 8 }, "smooth"],
+    [C("send@l5") - 0.6, { x: 560, s: 1.0, ry: 12, o: 1, b: 0 }, "smooth"],
+    [C("mistake@l6") - 0.35, { x: 420, s: 0.7, o: 0, b: 10, z: -200 }, "smooth"]
+  ]);
+  // the photo of the two pages: a shared element from the book to the chat's first bubble
+  var photoFly = el("div", "abs photo", "");
+  var pbook = book.cloneNode(true); pbook.className = "book"; pbook.style.cssText = "position:relative;filter:none" + (RTL ? ";flex-direction:row-reverse" : "");
+  photoFly.appendChild(pbook);
+  // where b1's picture sits when the chat has landed (LTR numbers; put() mirrors them): chat centre + its offset, scaled
+  var B1X = 1440 + 109 * CHAT_S, B1Y = 580 - 111 * CHAT_S, B1S = 0.255 * CHAT_S;
+  function chatState(t) {
+    // which bubbles show (a chat keeps its history: the newest at the bottom)
+    var show = [];
+    if (t < B[4]) {
+      if (t > B1_AT) show.push([b1, B1_AT]);
+      var d1 = Math.max(B1_AT + 0.45, C("assistant@l2"));
+      if (t > d1 && t < C("minutes@l2") - 0.1) show.push([dots1, d1]);
+      if (t > C("minutes@l2") - 0.1) show.push([b2, C("minutes@l2") - 0.1]);
+    } else {
+      if (t > C("send@l5") + 0.35) show.push([b3, C("send@l5") + 0.35]);
+      if (t > C("send@l5") + 1.0 && t < C("film@l6") - 0.3) show.push([dots2, C("send@l5") + 1.0]);
+      if (t > C("film@l6") - 0.3) show.push([b4, C("film@l6") - 0.3]);
+    }
+    [b1, dots1, b2, b3, dots2, b4].forEach(function (b) { b.style.display = "none"; });
+    show.forEach(function (s) {
+      var b = s[0], u = clamp((t - s[1]) / 0.35);
+      b.style.display = "block"; b.style.opacity = ease(u).toFixed(3);
+      b.style.transform = "translateY(" + ((1 - ease(u)) * 18).toFixed(1) + "px)";
+      if (b === dots1 || b === dots2) [].forEach.call(b.querySelectorAll("i"), function (d, k) { d.style.opacity = (0.35 + 0.65 * (0.5 + 0.5 * Math.sin((t - s[1]) * 7 - k * 0.9))).toFixed(2); });
+    });
+  }
+
+  // ------------------------------------------------------------------ phones
+  function phone(src) {
+    var p = el("div", "abs phone", '<div class="scr"></div><div class="notch"></div>');
+    var scr = p.firstChild;
+    el("div", "glare", "", scr);
+    p.imgs = {};
+    (Array.isArray(src) ? src : [src]).forEach(function (s) { var im = el("img", "", null, scr); im.src = CAP + s + ".png"; im.style.opacity = 0; p.imgs[s] = im; scr.insertBefore(im, scr.firstChild); });
+    p.showOnly = function (map) { Object.keys(p.imgs).forEach(function (k) { var o = map[k] || 0; p.imgs[k].style.opacity = o.toFixed(3); p.imgs[k].style.visibility = o > 0.003 ? "visible" : "hidden"; }); };
+    return p;
+  }
+  var main = phone(["home-new", "home-test", "photos", "child-card", "round2", "progress"]);
+  // the main phone's poses through the film
+  var T4 = [S(4) + 0.1, C("clock@l4") - 0.12, C("money@l4") - 0.12, C("column@l4") - 0.12, C("classify@l4") - 0.12, C("read@l4") - 0.12];
+  var mainP = pose({ x: 1360, y: 1500, s: 1, ry: -12, o: 0 }, [
+    [C("minutes@l2") + 0.05, { y: 545, o: 1 }, "slow"],
+    [B[2] + 0.05, { x: 1560, y: 560, s: 0.62, o: 0, b: 8, z: -300 }, "smooth"],
+    [B[3] + 0.05, { x: 980, y: 545, s: 1.12, ry: -6, o: 1, b: 0, z: 0 }, "slow"],
+    [C("question@l4") - 0.35, { x: 1120, s: 1, ry: -10 }, "slow"],
+    [B[4] - 0.1, { o: 0 }, "smooth"],
+    [C("photo@l5") + 0.55, { x: 1360, y: 545, s: 1, ry: -10, o: 1, b: 0, z: 0 }, "smooth"],
+    [C("mistake@l6") - 0.35, { x: 1640, s: 0.66, o: 0, b: 8, z: -300 }, "smooth"],
+    // the loop beat: the phone recedes; the ring's hub shows the round-2 loop strip, enlarged
+    [B[6] - 0.05, { x: 960, y: 520, s: 0.45, ry: 0, o: 0, b: 8, z: -300 }, "smooth"],
+    [B[7] - 0.05, { x: 1330, y: 545, s: 1, ry: -10, o: 1, b: 0, z: 0 }, "slow"],
+    [S(9) + 0.5, { x: 1500, s: 0.7, o: 0, b: 10, z: -300 }, "smooth"]
+  ]);
+  function mainScreen(t) {
+    var m = {};
+    var seq = [["home-new", -1], ["home-test", B[2] + 0.6], ["photos", C("photo@l5") + 0.5], ["child-card", C("film@l6") - 0.3], ["round2", B[6] - 0.1], ["progress", B[7]]];
+    for (var k = 0; k < seq.length; k++) {
+      var a = seq[k][1], b2_ = k + 1 < seq.length ? seq[k + 1][1] : 999;
+      var o = Math.min(clamp((t - a) / 0.3), 1 - clamp((t - b2_) / 0.3));
+      if (k === 0) o = 1 - clamp((t - b2_) / 0.3);
+      if (o > 0) m[seq[k][0]] = o;
+    }
+    main.showOnly(m);
+  }
+  // the five named modules: a deck of phones; each new one comes to the front, the others recede
+  var modPh = ["q-clock", "q-money", "q-column", "q-classify", "q-read"].map(function (s) { var p = phone([s]); p.showOnly(((p.o = {}), (p.o[s] = 1), p.o)); return p; });
+  var skillC = (D.skills || []).map(function (nm, k) {
+    var c = el("div", "abs card lc ok", '<i style="background:#0b6e60;font-size:26px">' + (k + 1) + '</i><div>' + esc(nm) + '<small>→ 1 question</small></div>');
+    c.setAttribute("dir", RTL ? "rtl" : "ltr"); if (RTL) c.querySelector("small").textContent = "← سؤال واحد"; else if (LANG === "fr") c.querySelector("small").textContent = "→ 1 question";
+    return c;
+  });
+  var modChip = TX.mods.map(function (m) { return el("div", "abs chip", '<span>' + esc(m[0]) + '</span>'); });
+  function deck(t) {
+    // depth of phone j (0 = main home phone, 1..5 modules): how many came after it
+    var n = 6, out = [];
+    for (var j = 0; j < n; j++) {
+      var arrive = j === 0 ? 1 : M.step(t - T4[j], "smooth");
+      var d = 0;
+      for (var k = j + 1; k < n; k++) d += M.step(t - T4[k], "smooth");
+      out.push({ arrive: arrive, d: d });
+    }
+    return out;
+  }
+  var wallOut = function (t) { return M.step(t - (C("n23@l4") - 0.35), "slow"); };
+
+  // ------------------------------------------------------------------ the module wall (23)
+  var wall = el("div", "abs", "", root); wall.id = "wall";
+  var plane = el("div", "plane", "", wall);
+  // tile labels: the chips' words for the five named modules, plain localized names for the others (no code names)
+  var wallName = {};
+  TX.mods.forEach(function (m) { wallName[m[1]] = m[0]; });
+  var tiles = ALL_MODS.map(function (name, k) {
+    var label = wallName[name] || TX.wall[name];
+    if (!label) throw new Error("no wall label for " + name);
+    var tl = el("div", "tile" + (k < 5 ? " hot" : "") + (RTL ? "" : " soft"), '<img src="../assets/home/modules/' + name + '.webp"><span>' + esc(label) + '</span>', plane);
+    return tl;
+  });
+  var big23 = el("div", "abs big23 card", '23<small>' + esc(TX.kinds) + '</small>');
+  big23.style.textAlign = RTL ? "right" : "left";
+
+  // ------------------------------------------------------------------ films on a screen (real frames from the kit's film stage)
+  var scr = el("div", "abs screen", '<img>');
+  var scrImg = scr.firstChild;
+  var scrTag = el("div", "abs tag", "");
+  var lessonF = D.frames.lesson, childF = D.frames.child;
+  var screenP = pose({ x: 960, y: 540, s: 0.6, o: 0, b: 10, z: -200 }, [
+    [B[2] - 0.15, { s: 1, o: 1, b: 0, z: 0, ry: 0 }, "slow"],
+    [B[3] + 0.05, { s: 0.6, o: 0, b: 10, z: -400 }, "smooth"],
+    [C("mistake@l6") - 0.55, { x: 900, s: 1, o: 1, b: 0, z: 0 }, "slow"],
+    [C("practice@l6") - 0.1, { x: 700, s: 0.66, o: 0, b: 10, z: -400 }, "smooth"]
+  ]);
+  // a film segment at its own speed (frames.json fps), from t0 (fromEnd: timed so its last frame lands at t0)
+  function segAt(F, seg, t, t0, fromEnd) {
+    var k = Math.floor((t - t0) * F.fps + 1e-6);
+    if (fromEnd) k = seg.n - 1 + k;
+    return seg.first + Math.max(0, Math.min(seg.n - 1, k));
+  }
+  function frameAt(t) {
+    t = Math.round(t * 30) / 30; // every subframe of an output frame shows the same film frame (no cross-blends)
+    // the lesson film across beat 3: its title, then the last seconds of the timeline beat (the train with its labels)
+    if (t < B[3] + 0.6) {
+      var tt = B[2] + 1.2, k = t < tt ? segAt(lessonF, lessonF.segs[0], t, B[2] - 0.4) : segAt(lessonF, lessonF.segs[1], t, B[3] + 0.2, true);
+      return { src: FR + "lesson/f" + String(k).padStart(4, "0") + ".jpg", tag: "", ai: false };
+    }
+    // the child's film: its own wrong answer (boxed), then the same question answered the right way
+    var c1 = C("right@l6") - 0.1, c2 = C("practice@l6") - 0.1, sg = childF.segs;
+    var k2 = t < c1 ? segAt(childF, sg[0], t, C("mistake@l6") - 0.35) : segAt(childF, sg[1], t, c2, true);
+    return { src: FR + "child/f" + String(k2).padStart(4, "0") + ".jpg", tag: TX.child, ai: true };
+  }
+
+  // ------------------------------------------------------------------ beat 5: the printed sheet, the pen, the photo
+  var sheet = el("div", "abs sheet", '<img src="' + CAP + 'sheet.png"><img class="mk" src="' + CAP + 'sheet-marked.png">');
+  var sheetMk = sheet.lastChild;
+  var sheetP = pose({ x: 820, y: 620, s: 0.7, rx: 30, rz: -3, o: 0, b: 8, z: 200 }, [
+    [B[4] - 0.35, { s: 1.02, rx: 26, rz: -3, o: 1, b: 0, z: 0 }, "slow"],
+    [C("photo@l5") + 0.55, { x: 640, s: 0.8, rx: 30, o: 0, b: 8, z: -200 }, "smooth"]
+  ]);
+  var cam = phone([]);
+  cam.firstChild.insertAdjacentHTML("afterbegin", '<div class="cam"><img src="' + CAP + 'photo.jpg"><div class="br"></div><div class="sh"></div><div class="fl"></div></div>');
+  var camFl = cam.querySelector(".fl");
+  var camP = pose({ x: 860, y: 1500, s: 0.9, rx: 0, o: 1 }, [
+    [C("photo@l5") - 0.55, { y: 650 }, "smooth"],
+    [C("photo@l5") + 0.55, { x: 1360, y: 545, s: 1, ry: -10 }, "smooth"],
+    [C("photo@l5") + 0.75, { o: 0 }, "fast"]
+  ]);
+  var flyPhoto = el("img", "abs fly"); flyPhoto.src = CAP + "photo.jpg";
+  var sentTag = el("div", "abs tag ai", esc(TX.sent));
+  var ptr = el("div", "abs ptr");
+
+  // ------------------------------------------------------------------ beat 6: new practice chip
+  var pcard = el("div", "abs card hub", '<img src="' + CAP + 'q-practice-card.png">');
+  root.insertBefore(pcard, scr); // under the film screen it takes over from
+  var freshChip = el("div", "abs chip", (TX.plus ? '<span style="color:#0b6e60" dir="ltr">' + TX.plus + '</span>' : "") + '<span>' + esc(TX.fresh) + '</span>');
+
+  // ------------------------------------------------------------------ beat 7: what was mastered / what was not
+  var okC = el("div", "abs card lc ok", '<i>✓</i><div>' + esc(TX.okCard[0]) + '<small>' + esc(TX.okCard[1]) + '</small><div class="cal"><u>1</u><u>2</u><u>3</u><u class="on">7</u></div></div>');
+  var noC = el("div", "abs card lc no", '<i>✗</i><div>' + esc(TX.noCard[0]) + '<small>' + esc(TX.noCard[1]) + '</small></div>');
+  var roundB = el("div", "abs badge", esc(TX.round));
+  var hub = el("div", "abs card hub", '<img src="' + CAP + 'strip2.png">');
+  [okC, noC].forEach(function (c) { c.setAttribute("dir", RTL ? "rtl" : "ltr"); });
+  // the Arabic calendar reads right to left; the digits stay Western
+
+  // ------------------------------------------------------------------ beat 8: trust
+  var ICONS = [
+    '<svg width="46" height="46" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    '<svg width="46" height="46" viewBox="0 0 24 24"><path d="M12 3l2 5.5L19.5 10 14 12l-2 5.5L10 12 4.5 10 10 8.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 20L20 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    '<svg width="46" height="46" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'];
+  var facts = TX.facts.map(function (f, k) { var c = el("div", "abs card fact", '<i>' + ICONS[k] + '</i><span>' + esc(f) + '</span>'); c.setAttribute("dir", RTL ? "rtl" : "ltr"); return c; });
+  var factT = [C("account@l8") - 0.15, C("ai@l8") - 0.15, C("results@l8") - 0.15];
+
+  // ------------------------------------------------------------------ beat 9: end card
+  var logo = el("div", "abs", '<svg width="190" height="190" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#0b6e60"/><path d="M28.5 14.5a10 10 0 1 0 1.4 8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M29.6 8.8l-.6 6.4-6.3-1.1" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="20.5" r="3" fill="#f4c27a"/></svg>');
+  logo.firstChild.style.filter = "drop-shadow(0 24px 30px rgba(11,110,96,.35))";
+  var endC = el("div", "abs end", '<h2>' + esc(TX.name) + '</h2><div class="sub">' + esc(TX.sub) + '</div><div class="chips">' + TX.chips.map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("") + '</div><div class="url">' + esc(URL_SHOWN) + '</div>');
+
+  // ------------------------------------------------------------------ seek
+  var lastSrc = "";
+  // the camera: a slow 2-3 % push into the holds (deterministic: eased in over the hold, eased back during the next move)
+  function hold(t, a, b, back) {
+    var u = ease((t - a) / Math.max(0.1, b - a));
+    return back === false ? u : u * (1 - ease((t - b) / 0.6));
+  }
+  function camK(t) {
+    return 1 + 0.025 * hold(t, PH + 0.7, C("minutes@l2") - 0.35) + 0.025 * hold(t, C("send@l5") + 0.6, B[5] + 0.1)
+      + 0.025 * hold(t, B[7] + 0.3, S(9) + 0.5) + 0.03 * hold(t, S(9) + 0.7, END, false);
+  }
+  function seek(t) {
+    t = clamp(t, 0, END);
+    var pending = null;
+    root.style.transform = "scale(" + camK(t).toFixed(5) + ")";
+    var R = drawRing(t);
+    // chapter pill beside the corner ring
+    var act = activeOf(t), corner = 1 - R.big;
+    pills.forEach(function (p, k) {
+      var o = act === k + 1 ? corner * fade(t, B[k + 1], B[k + 2], 0.35, 0.25) : 0;
+      put(p, [RTL ? W - (R.cx - R.r - 26) : R.cx + R.r + 26, R.cy, 1, 0, 0, 0, o, (1 - o) * 4, 0], [RTL ? "-100%" : "0", "-50%"]);
+    });
+    // beat 1
+    var bp = bookP(t); put(book, bp);
+    var hp = hlP(t); put(hl, hp);
+    var ph = C("photo@l2"), fo = fade(t, ph - 0.45, ph + 0.35, 0.25, 0.25);
+    put(frameB, [bp[0], bp[1], lerp(1.08, 1, ease((t - ph + 0.45) / 0.3)), 0, 0, 0, fo, 0, 0]);
+    var fl0 = t - (ph + 0.05); put(flashB, [bp[0], bp[1], 1, bp[3], 0, bp[5], fl0 > 0 && fl0 < 0.6 ? 0.9 * Math.exp(-fl0 * 8) : 0, 0, 0]);
+    // the photo flies from the page into the chat's first bubble
+    var fu = ease((t - (PH + 0.12)) / 0.7), cp = chatP(t);
+    var pfo = t < PH + 0.1 ? 0 : t < B1_AT ? 1 : 1 - clamp((t - B1_AT) / 0.2);
+    put(photoFly, [lerp(bp[0], B1X, fu), lerp(bp[1], B1Y, fu) - Math.sin(fu * Math.PI) * 60, lerp(bp[2], B1S, fu), lerp(bp[3], 0, fu), lerp(0, cp[4], fu), lerp(bp[5], 0, fu), pfo, 0, 0]);
+    var h1o = ease((t - C("loop@l1") + 0.1) / 0.5);
+    h1Line.style.opacity = h1o.toFixed(3); h1Line.style.transform = "translateY(" + ((1 - h1o) * 24).toFixed(1) + "px)";
+    // chat
+    put(chat, chatP(t)); chatState(t);
+    // phones
+    put(main, mainP(t)); mainScreen(t);
+    var dk = deck(t), wo = wallOut(t), inB4 = t > B[3] - 0.5 && t < B[4] + 0.5;
+    // the home phone joins the deck as its back card
+    if (inB4) {
+      var v = mainP(t), d0 = dk[0].d;
+      put(main, [1120 - d0 * 175 - wo * 300, 545 + d0 * 6, (1 - d0 * 0.11) * (1 - wo * 0.4), 0, -10 - d0 * 2, 0, v[6] * clamp(1 - d0 / 3.2) * (1 - wo), d0 * 1.6 + wo * 8, -wo * 300]);
+    }
+    modPh.forEach(function (p, j) {
+      var s = dk[j + 1], d = s.d, a = s.arrive;
+      if (!inB4 || a < 0.002) { p.style.display = "none"; modChip[j].style.display = "none"; return; }
+      var o = a * clamp(1 - d / 3.2) * (1 - wo);
+      put(p, [1120 - d * 175 + (1 - a) * 260 - wo * 300, 545 + d * 6 + (1 - a) * 40, (1 - d * 0.11) * lerp(0.9, 1, a) * (1 - wo * 0.4), 0, -10 - d * 2, 0, o, d * 1.6 + (1 - a) * 6 + wo * 8, -wo * 300]);
+      var co = a * clamp(1 - d * 1.6) * (1 - wo);
+      put(modChip[j], [1824, 300, lerp(0.92, 1, a), 0, 0, 0, co, (1 - co) * 6, 0], [RTL ? "0" : "-100%", "-50%"]);
+    });
+    skillC.forEach(function (c, k) {
+      var u = M.step(t - (C("question@l4") + k * 0.25), "smooth"), out = M.step(t - (C("clock@l4") - 0.3), "smooth");
+      put(c, [560, SKY0 + k * SKY, lerp(0.92, 1, u) * (1 - out * 0.15), 0, 8, 0, u * (1 - out), (1 - u) * 6 + out * 8, -out * 200]);
+    });
+    // the wall
+    var wIn = M.step(t - (C("n23@l4") - 0.4), "slow"), wOut = M.step(t - (B[4] - 0.35), "smooth");
+    var wo2 = wIn * (1 - wOut);
+    wall.style.display = wo2 > 0.003 ? "" : "none";
+    if (wo2 > 0.003) {
+      wall.style.opacity = wo2.toFixed(3);
+      var recede = (t - C("n23@l4")) * 60; // a slow, steady push back while it shows
+      plane.style.transform = "translateX(" + (RTL ? -240 : 240) + "px) translateZ(" + (lerp(500, -150, wIn) - recede - wOut * 500).toFixed(1) + "px) rotateY(" + (RTL ? 18 : -18) + "deg) rotateX(6deg)";
+      tiles.forEach(function (tl, k) {
+        var col = k % 6, row = Math.floor(k / 6), u = M.step(t - (C("n23@l4") - 0.4) - (k % 6 + row) * 0.035, "smooth");
+        var x = col * 330 + (row % 2 ? 40 : 0), y = row * 205;
+        if (RTL) x = 1640 - 300 - x;
+        tl.style.transform = "translate3d(" + x + "px," + (y + (1 - u) * 60) + "px," + ((1 - u) * 300) + "px)";
+        tl.style.opacity = u.toFixed(3);
+      });
+    }
+    put(big23, [300, 500, lerp(0.8, 1, wIn), 0, 0, 0, wo2, (1 - wo2) * 8, 0]);
+    // the screen with real films
+    var sv = screenP(t); put(scr, sv);
+    if (sv[6] > 0.003) {
+      var f = frameAt(t);
+      scrTag.innerHTML = esc(f.tag); scrTag.className = "abs tag" + (f.ai ? " ai" : "");
+      put(scrTag, [sv[0] + 640 * sv[2] - 20, sv[1] - 360 * sv[2] - 22, 1, 0, 0, 0, f.tag ? sv[6] : 0, sv[7], 0], [RTL ? "0" : "-100%", "-100%"]);
+      // a new film frame: wait for it to decode, but only after the whole frame is set (no early return)
+      if (f.src !== lastSrc) { lastSrc = f.src; scrImg.src = f.src; pending = scrImg.decode().catch(function () {}); }
+    } else scrTag.style.display = "none";
+    // beat 5
+    put(sheet, sheetP(t));
+    var pen = clamp((t - (C("paper@l5") - 0.1)) / Math.max(0.8, C("photo@l5") - C("paper@l5") - 0.5));
+    sheetMk.style.clipPath = "inset(0 0 " + ((1 - pen) * 100).toFixed(2) + "% 0)";
+    var cv = camP(t); cv[6] = t < C("photo@l5") - 1 || t > C("photo@l5") + 0.9 ? 0 : cv[6]; put(cam, cv);
+    var fl = t - (C("photo@l5") + 0.05); camFl.style.opacity = (fl > 0 && fl < 0.5 ? Math.exp(-fl * 9) : 0).toFixed(3);
+    // send: the photo flies from the phone to the chat
+    var s0 = C("send@l5"), fu = clamp((t - s0) / 0.7);
+    var pfx = lerp(1360, 560, ease(fu)), pfy = lerp(700, 520, ease(fu)) - Math.sin(fu * Math.PI) * 140;
+    put(flyPhoto, [pfx, pfy, lerp(1, 0.6, fu), 0, 0, lerp(-6, 4, fu), fu > 0 && fu < 1 ? Math.min(1, fu * 6, (1 - fu) * 6) : 0, 0, 0]);
+    put(ptr, [1360, 545 + 362, lerp(0.6, 1.6, clamp((t - s0 + 0.15) / 0.6)), 0, 0, 0, t > s0 - 0.15 && t < s0 + 0.5 ? 1 - clamp((t - s0 + 0.15) / 0.6) : 0, 0, 0]);
+    put(sentTag, [560, 890, 1, 0, 0, 0, fade(t, s0 + 0.5, B[5] - 0.2, 0.3, 0.3), 0, 0]);
+    // beat 6: the new practice
+    var pk = M.step(t - (C("practice@l6") - 0.5), "slow") * (1 - M.step(t - (B[6] - 0.15), "smooth"));
+    put(pcard, [1240, 560, lerp(0.85, 1, pk) * 1.15, 0, -8, 0, pk, (1 - pk) * 6, (pk - 1) * 200]);
+    put(freshChip, [560, 560, 1, 0, 0, 0, fade(t, C("practice@l6") + 0.1, B[6] - 0.15, 0.3, 0.3), 0, 0]);
+    // beat 7
+    var okIn = M.step(t - (C("mastered@l7") - 0.1), "smooth"), noIn = M.step(t - (C("not@l7") - 0.1), "smooth"), b7o = 1 - M.step(t - (B[7] - 0.1), "smooth");
+    put(okC, [lerp(960, 300, okIn), lerp(520, 860, okIn), lerp(0.5, 1, okIn), 0, 8, 0, okIn * b7o * (t < B[7] + 0.4 ? 1 : 0), (1 - okIn) * 6, 0]);
+    // the card that was not mastered: beside the ring, while the ring's dot rides back to step 5
+    put(noC, [1640, 860, lerp(0.6, 1, noIn), 0, -8, 0, noIn * b7o * (t < B[7] + 0.4 ? 1 : 0), (1 - noIn) * 6, 0]);
+    var hb = M.step(t - (B[6] + 0.1), "slow") * (1 - M.step(t - (B[7] - 0.15), "smooth"));
+    put(hub, [R.cx * (RTL ? -1 : 1) + (RTL ? W : 0), R.cy, lerp(0.8, 1, hb) * (520 / 560), 0, 0, 0, hb, (1 - hb) * 6, 0]);
+    var rb = M.step(t - (C("round@l7") - 0.1), "fast");
+    put(roundB, [1640, 755, lerp(0.6, 1, rb) * (1 + 0.06 * Math.exp(-(t - C("round@l7")) * 4) * (t > C("round@l7") ? 1 : 0)), 0, 0, 0, rb * b7o, (1 - rb) * 6, 0]);
+    // beat 8
+    facts.forEach(function (c, k) {
+      var u = M.step(t - factT[k], "smooth"), out = M.step(t - (S(9) + 0.5), "smooth");
+      put(c, [600, 330 + k * 200, lerp(0.92, 1, u) * (1 - out * 0.2), 0, 8, 0, u * (1 - out), (1 - u) * 6 + out * 8, -out * 200]);
+    });
+    // beat 9
+    var e1 = M.step(t - (S(9) + 0.6), "slow"), e2 = M.step(t - (S(9) + 0.85), "slow"), e3 = M.step(t - (C("try@l9") - 0.2), "smooth");
+    put(logo, [960, 300, 0.8 * lerp(0.5, 1, e1) * (1 + 0.015 * Math.sin((t - B[8]) * 2)), 0, 0, 0, e1, (1 - e1) * 8, 0]);
+    put(endC, [960, 760, lerp(0.95, 1, e2), 0, 0, 0, e2, (1 - e2) * 8, 0]);
+    var url = endC.querySelector(".url");
+    url.style.transform = "scale(" + (1 + 0.06 * e3 * Math.exp(-Math.max(0, t - C("try@l9")) * 2.5)).toFixed(4) + ")";
+    return pending;
+  }
+
+  // ------------------------------------------------------------------ the export contract (tools/render_stream.mjs)
+  window.__size = { width: W, height: H };
+  window.__duration = END;
+  window.__cues = D.lines.map(function (l) { return { id: l.id, start: l.t, end: l.t + l.dur, text: l.text }; });
+  window.__seek = function (t) { var r = seek(t); return r && r.then ? r.then(function () { return true; }) : true; };
+  var imgs = [].slice.call(document.querySelectorAll("img")).filter(function (i) { return i.getAttribute("src"); });
+  Promise.all([document.fonts.ready].concat(imgs.map(function (i) { return i.decode().catch(function () { console.warn("missing " + i.src); }); })))
+    .then(function () { return window.__seek(0); })
+    .then(function () { window.__ready = true; });
+})();
+</script>
+</body>
+</html>

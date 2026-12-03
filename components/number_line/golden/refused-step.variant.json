@@ -1,0 +1,14 @@
+{
+ "id": "l4#0000",
+ "skill": "S2",
+ "type": "number_line",
+ "min": 0,
+ "max": 100,
+ "step": 30,
+ "task": "read",
+ "n": 3,
+ "qs": [],
+ "response": "produced",
+ "problem": "(max − min) ÷ step must be a whole number: 100 ÷ 30 is not",
+ "item": "l4"
+}

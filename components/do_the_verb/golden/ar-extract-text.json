@@ -1,0 +1,15 @@
+{
+ "about": "extract from an Arabic sentence: it runs right to left, and the sheet gives lines to write the words picked out",
+ "seed": "x7r2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "v10",
+  "skill": "S1",
+  "type": "do_the_verb",
+  "verb": "اِسْتَخْرِجْ",
+  "prompt": "اِسْتَخْرِجْ مِنَ الجُمْلَةِ الأَفْعال.",
+  "text": "{قَرَأَ} التِّلْميذُ الدَّرْسَ ثُمَّ {كَتَبَ} الواجِبَ."
+ }
+}

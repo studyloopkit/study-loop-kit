@@ -1,0 +1,9 @@
+{
+  "about": "French with an example: the key writes «Exemple :» with a no-break space before the colon (before the fix: «Exemple:»)",
+  "seed": "x9q1",
+  "lang": "fr", "dir": "ltr", "digits": "western",
+  "item": { "id": "f10", "skill": "S2", "type": "fact",
+    "front": "Quel est le féminin de « petit » ?",
+    "back": "Le féminin de « petit » est « petite » : on ajoute un -e.",
+    "example": "Il est petit. Elle est petite." }
+}

@@ -1,0 +1,232 @@
+{
+ "about": "numbers written exactly as JavaScript's String(n); unreadable huge numbers; malformed keyword values ignored the same way in both languages",
+ "cases": [
+  {
+   "name": "a small minimum is written as JavaScript writes it",
+   "schema": {
+    "type": "number",
+    "minimum": 1e-05
+   },
+   "value": 0,
+   "valid": false,
+   "errors": [
+    [
+     "minimum",
+     ""
+    ]
+   ],
+   "first_error": {
+    "path": "",
+    "rule": "minimum",
+    "expected": "a number of at least 0.00001",
+    "got": "the number 0",
+    "fix": "Use a number of at least 0.00001 in the value."
+   }
+  },
+  {
+   "name": "a tiny maximum uses JavaScript's exponent form",
+   "schema": {
+    "type": "number",
+    "maximum": 1e-07
+   },
+   "value": 1,
+   "valid": false,
+   "errors": [
+    [
+     "maximum",
+     ""
+    ]
+   ],
+   "first_error": {
+    "path": "",
+    "rule": "maximum",
+    "expected": "a number of at most 1e-7",
+    "got": "the number 1",
+    "fix": "Use a number of at most 1e-7 in the value."
+   }
+  },
+  {
+   "name": "1.5e-6 is written in full",
+   "schema": {
+    "type": "number",
+    "maximum": 1.5e-06
+   },
+   "value": 2,
+   "valid": false,
+   "errors": [
+    [
+     "maximum",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "an enum of a large number",
+   "schema": {
+    "enum": [
+     1e+30,
+     1e+21,
+     9007199254740993
+    ]
+   },
+   "value": 1,
+   "valid": false,
+   "errors": [
+    [
+     "enum",
+     ""
+    ]
+   ],
+   "first_error": {
+    "path": "",
+    "rule": "enum",
+    "expected": "one of: 1e+30, 1e+21, 9007199254740992",
+    "got": "the number 1",
+    "fix": "Use one of: 1e+30, 1e+21, 9007199254740992."
+   }
+  },
+  {
+   "name": "a big integer is read as a double, as JavaScript reads it",
+   "schema": {
+    "type": "integer",
+    "maximum": 1
+   },
+   "value": 123456789012345678901,
+   "valid": false,
+   "errors": [
+    [
+     "maximum",
+     ""
+    ]
+   ],
+   "first_error": {
+    "path": "",
+    "rule": "maximum",
+    "expected": "a number of at most 1",
+    "got": "the number 123456789012345680000",
+    "fix": "Use a number of at most 1 in the value."
+   }
+  },
+  {
+   "name": "examples quote small numbers as JavaScript does",
+   "schema": {
+    "type": "string",
+    "examples": [
+     1e-05
+    ]
+   },
+   "value": 5,
+   "valid": false,
+   "errors": [
+    [
+     "type",
+     ""
+    ]
+   ],
+   "first_error": {
+    "path": "",
+    "rule": "type",
+    "expected": "a text (string)",
+    "got": "the number 5",
+    "fix": "Change the value to a text (string). For example: 0.00001."
+   }
+  },
+  {
+   "name": "a number too large to read is an unreadable value",
+   "schema": {
+    "type": "number",
+    "maximum": 5
+   },
+   "value": 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+   "valid": false,
+   "errors": [
+    [
+     "type",
+     ""
+    ]
+   ],
+   "first_error": {
+    "path": "",
+    "rule": "type",
+    "expected": "a number",
+    "got": "an unreadable value",
+    "fix": "Change the value to a number."
+   }
+  },
+  {
+   "name": "malformed type {} is ignored",
+   "schema": {
+    "type": {}
+   },
+   "value": "x",
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": "type null is ignored",
+   "schema": {
+    "type": null
+   },
+   "value": 3,
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": "non-text entries of a type list are ignored",
+   "schema": {
+    "type": [
+     "string",
+     {},
+     null
+    ]
+   },
+   "value": 5,
+   "valid": false,
+   "errors": [
+    [
+     "type",
+     ""
+    ]
+   ],
+   "first_error": {
+    "path": "",
+    "rule": "type",
+    "expected": "a text (string)",
+    "got": "the number 5",
+    "fix": "Change the value to a text (string)."
+   }
+  },
+  {
+   "name": "an empty type list is ignored",
+   "schema": {
+    "type": []
+   },
+   "value": 5,
+   "valid": true,
+   "errors": []
+  },
+  {
+   "name": "required uses only its text entries",
+   "schema": {
+    "type": "object",
+    "required": [
+     5,
+     null,
+     {},
+     "a"
+    ]
+   },
+   "value": {
+    "5": 1,
+    "null": 1
+   },
+   "valid": false,
+   "errors": [
+    [
+     "required",
+     "a"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the app's paper colour while the page loads (app/manifest.webmanifest background_color) -->
+    <color name="slk_paper">#faf6ef</color>
+    <color name="slk_green">#0b6e60</color>
+    <style name="SlkTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/slk_paper</item>
+        <item name="android:statusBarColor">@color/slk_green</item>
+        <item name="colorPrimary">@color/slk_green</item>
+        <item name="colorPrimaryDark">@color/slk_green</item>
+        <item name="colorAccent">@color/slk_green</item>
+    </style>
+</resources>

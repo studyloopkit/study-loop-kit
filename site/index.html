@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>دُروسٌ تُشارِكُها العائِلات</title>
+<style>
+@font-face{font-family:"Readex";src:url("../assets/fonts/readex-arabic-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Readex";src:url("../assets/fonts/readex-arabic-700.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2421;--muted:#55605b;--line:#d9d5cc;--brand:#0b6e60;--brand-ink:#fff;--soft:#e6f2ef;--warn:#8a4b00;--empty:#faf8f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141816;--card:#1d2321;--ink:#eef2f0;--muted:#a9b4af;--line:#34403b;--brand:#3fb39f;--brand-ink:#0b1412;--soft:#1f3530;--warn:#f0b36b;--empty:#181d1b}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+header h1{font-size:1.5rem;margin:8px 0 0;line-height:1.3}
+.alt{display:block;color:var(--muted);font-size:.85rem;font-weight:400;text-align:right;line-height:1.4}
+nav.top{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+nav.top .btn{flex:1 1 140px}
+a{color:var(--brand)}
+.btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--brand);color:var(--brand);background:transparent;text-decoration:none;font-weight:700;text-align:center;line-height:1.3}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn small{display:block;font-weight:400;font-size:.72rem;opacity:.9;margin-top:2px}
+h2{font-size:1.2rem;margin:24px 0 8px;line-height:1.4}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.card h3{margin:0;font-size:1.05rem;line-height:1.45;overflow-wrap:anywhere}
+.meta{margin:0;color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;background:var(--soft);color:var(--ink);margin:2px 0}
+.badge.no{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.row .btn{flex:1 1 130px}
+.empty-page{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:16px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:start}
+.col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.col h3{margin:0 0 8px;font-size:1.05rem;line-height:1.4}
+.col ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cell{border-radius:10px;padding:8px 10px;border:1px solid var(--line);overflow-wrap:anywhere}
+.cell.full{background:var(--soft);border-color:var(--brand)}
+.cell.full>a{font-weight:700;text-decoration:none;display:block}
+.cell.gap{background:var(--empty);border-style:dashed}
+.cell .u{display:block}
+.cell .grp{display:block;color:var(--muted);font-size:.8rem}
+.cell .todo{display:block;font-size:.85rem;color:var(--warn)}
+.cell .todo a{color:inherit;font-weight:700}
+.cell a{display:flex;align-items:center;min-height:44px}
+.helpers{margin-top:24px}
+.helpers ul{padding-inline-start:20px;margin:4px 0}
+.helpers code{direction:ltr;unicode-bidi:isolate;font-size:.85rem}
+.note{color:var(--muted);font-size:.9rem;margin:4px 0 0}
+.count{font-weight:700;margin:12px 0 0}
+footer{margin:32px 0 8px;color:var(--muted);font-size:.85rem}
+footer p{margin:4px 0}
+bdi{unicode-bidi:isolate}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>دُروسٌ تُشارِكُها العائِلات</h1>
+<p class="alt" dir="ltr" lang="fr">Leçons partagées par des familles · Lessons shared by families</p>
+<nav class="top"><a class="btn" href="../index.html"><span>عَنِ المَشْروع</span><small dir="ltr" lang="fr">Le projet · About the project</small></a><a class="btn" href="coverage.html"><span>الدُّروسُ النّاقِصَة</span><small dir="ltr" lang="fr">Leçons manquantes · Missing lessons</small></a><a class="btn" href="../app/index.html"><span>فَتْحُ التَّطْبيق</span><small dir="ltr" lang="fr">Ouvrir l’app · Open the app</small></a><a class="btn" href="https://github.com/studyloopkit/study-loop-kit/issues/new?template=offer-lesson.yml" rel="noopener"><span>اِقْتِراحُ دَرْس</span><small dir="ltr" lang="fr">Proposer une leçon · Offer a lesson</small></a></nav>
+</header>
+<section>
+<h2>اللُّغَةُ العَرَبِيَّة — السَّنَةُ الثّالِثَةُ ابْتِدائي<span class="alt" dir="ltr" lang="fr">Arabe · Arabic — 3e année primaire · Year 3 primary</span></h2>
+<div class="grid">
+<article class="card" id="dz/3ap/arabic/t1-u5" data-id="dz/3ap/arabic/t1-u5">
+<h3 dir="auto" lang="ar">التّاءُ المَرْبوطَةُ وَالتّاءُ المَفْتوحَة</h3>
+<p class="meta">الوَحْدَة: خِتانُ زُهَيْر · السَّنَةُ الثّالِثَةُ ابْتِدائي</p>
+<p class="meta">عَدَدُ الأَسْئِلَة: <bdi>33</bdi></p>
+<p><span class="badge no">لَمْ يُراجِعْهُ مُعَلِّمٌ بَعْد</span></p>
+<div class="row"><a class="btn primary" href="../app/index.html#open=dz/3ap/arabic/t1-u5"><span>اِفْتَحوهُ في التَّطْبيق</span><small dir="ltr" lang="fr">Ouvrir dans l’app · Open in the app</small></a><a class="btn" href="../packs/dz/3ap/arabic/t1-u5/lesson.json" download="dz-3ap-arabic-t1-u5.lesson.json" type="application/json"><span>تَحْميلُ المِلَفّ</span><small dir="ltr" lang="fr">Télécharger · Download</small></a></div>
+</article>
+</div>
+</section>
+<section>
+<h2>الرِّياضِيّات — السَّنَةُ الثّالِثَةُ ابْتِدائي<span class="alt" dir="ltr" lang="fr">Mathématiques · Mathematics — 3e année primaire · Year 3 primary</span></h2>
+<div class="grid">
+<article class="card" id="dz/3ap/mathematics/b2" data-id="dz/3ap/mathematics/b2">
+<h3 dir="auto" lang="ar">الأَعْدادُ إِلى 1000، الجَمْعُ بِالاحْتِفاظِ وَالطَّرْح</h3>
+<p class="meta">الوَحْدَة: الدُّروسُ 10–18: الأَعْدادُ إِلى 1000، الجَمْعُ بِالاحْتِفاظِ وَالطَّرْح · السَّنَةُ الثّالِثَةُ ابْتِدائي</p>
+<p class="meta">عَدَدُ الأَسْئِلَة: <bdi>14</bdi></p>
+<p><span class="badge no">لَمْ يُراجِعْهُ مُعَلِّمٌ بَعْد</span></p>
+<div class="row"><a class="btn primary" href="../app/index.html#open=dz/3ap/mathematics/b2"><span>اِفْتَحوهُ في التَّطْبيق</span><small dir="ltr" lang="fr">Ouvrir dans l’app · Open in the app</small></a><a class="btn" href="../packs/dz/3ap/mathematics/b2/lesson.json" download="dz-3ap-mathematics-b2.lesson.json" type="application/json"><span>تَحْميلُ المِلَفّ</span><small dir="ltr" lang="fr">Télécharger · Download</small></a></div>
+</article>
+</div>
+</section>
+<section>
+<h2>التَّرْبِيَةُ الإِسْلامِيَّة — السَّنَةُ الثّالِثَةُ ابْتِدائي<span class="alt" dir="ltr" lang="fr">Éducation islamique · Islamic studies — 3e année primaire · Year 3 primary</span></h2>
+<div class="grid">
+<article class="card" id="dz/3ap/islamic/t1-walidain" data-id="dz/3ap/islamic/t1-walidain">
+<h3 dir="auto" lang="ar">الإِحْسانُ إِلى الوالِدَيْن</h3>
+<p class="meta">الوَحْدَة: الإِحْسانُ إِلى الوالِدَيْن · السَّنَةُ الثّالِثَةُ ابْتِدائي</p>
+<p class="meta">عَدَدُ الأَسْئِلَة: <bdi>27</bdi></p>
+<p><span class="badge no">لَمْ يُراجِعْهُ مُعَلِّمٌ بَعْد</span></p>
+<div class="row"><a class="btn primary" href="../app/index.html#open=dz/3ap/islamic/t1-walidain"><span>اِفْتَحوهُ في التَّطْبيق</span><small dir="ltr" lang="fr">Ouvrir dans l’app · Open in the app</small></a><a class="btn" href="../packs/dz/3ap/islamic/t1-walidain/lesson.json" download="dz-3ap-islamic-t1-walidain.lesson.json" type="application/json"><span>تَحْميلُ المِلَفّ</span><small dir="ltr" lang="fr">Télécharger · Download</small></a></div>
+</article>
+</div>
+</section>
+<section>
+<h2>التَّرْبِيَةُ العِلْمِيَّةُ وَالتِّكْنولوجِيَّة — السَّنَةُ الثّالِثَةُ ابْتِدائي<span class="alt" dir="ltr" lang="fr">Sciences et technologie · Science and technology — 3e année primaire · Year 3 primary</span></h2>
+<div class="grid">
+<article class="card" id="dz/3ap/science/m1-u1" data-id="dz/3ap/science/m1-u1">
+<h3 dir="auto" lang="ar">التَّرْبِيَةُ العِلْمِيَّةُ — التَّغْذِيَةُ وَالصِّحَّةُ الغِذائِيَّة</h3>
+<p class="meta">الوَحْدَة: التَّغْذِيَةُ وَالصِّحَّةُ الغِذائِيَّة · السَّنَةُ الثّالِثَةُ ابْتِدائي</p>
+<p class="meta">عَدَدُ الأَسْئِلَة: <bdi>25</bdi></p>
+<p><span class="badge no">لَمْ يُراجِعْهُ مُعَلِّمٌ بَعْد</span></p>
+<div class="row"><a class="btn primary" href="../app/index.html#open=dz/3ap/science/m1-u1"><span>اِفْتَحوهُ في التَّطْبيق</span><small dir="ltr" lang="fr">Ouvrir dans l’app · Open in the app</small></a><a class="btn" href="../packs/dz/3ap/science/m1-u1/lesson.json" download="dz-3ap-science-m1-u1.lesson.json" type="application/json"><span>تَحْميلُ المِلَفّ</span><small dir="ltr" lang="fr">Télécharger · Download</small></a></div>
+</article>
+</div>
+</section>
+<section>
+<h2>التّاريخ — السَّنَةُ الثّالِثَةُ ابْتِدائي<span class="alt" dir="ltr" lang="fr">Histoire · History — 3e année primaire · Year 3 primary</span></h2>
+<div class="grid">
+<article class="card" id="dz/3ap/history/t1-d1" data-id="dz/3ap/history/t1-d1">
+<h3 dir="auto" lang="ar">الحَدَثُ وَالمَكانُ وَالزَّمان</h3>
+<p class="meta">الوَحْدَة: أَدَواتُ وَمَفاهيمُ المادَّة: الحَدَثُ وَالمَكانُ وَالزَّمانُ، الخَطُّ الزَّمَنِيّ · السَّنَةُ الثّالِثَةُ ابْتِدائي</p>
+<p class="meta">عَدَدُ الأَسْئِلَة: <bdi>36</bdi></p>
+<p><span class="badge no">لَمْ يُراجِعْهُ مُعَلِّمٌ بَعْد</span></p>
+<div class="row"><a class="btn primary" href="../app/index.html#open=dz/3ap/history/t1-d1"><span>اِفْتَحوهُ في التَّطْبيق</span><small dir="ltr" lang="fr">Ouvrir dans l’app · Open in the app</small></a><a class="btn" href="../packs/dz/3ap/history/t1-d1/lesson.json" download="dz-3ap-history-t1-d1.lesson.json" type="application/json"><span>تَحْميلُ المِلَفّ</span><small dir="ltr" lang="fr">Télécharger · Download</small></a></div>
+</article>
+</div>
+</section>
+<footer>
+<p>الدُّروسُ مُشارَكَةٌ بِرُخْصَةِ <bdi dir="ltr">CC BY-SA 4.0</bdi>، وَلا تَحْمِلُ أَيَّ مَعْلومَةٍ عَنِ الأَطْفال.</p>
+<p class="alt" dir="ltr" lang="fr">Leçons sous licence CC BY-SA 4.0, sans aucune donnée d’enfant. · Lessons under CC BY-SA 4.0, with no child data.</p>
+<p>صَفْحَةٌ مُوَلَّدَة: <code dir="ltr">python3 slk.py registry build</code></p>
+</footer>
+</div>
+</body>
+</html>

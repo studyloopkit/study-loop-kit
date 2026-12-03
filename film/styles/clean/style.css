@@ -1,0 +1,5 @@
+.fs-clean{--fs-accent:#0b6e60;--fs-ink:#2b2620;--fs-muted:#6b6257;--fs-sheet:#fbf8f2;--fx-chalk:#0b6e60;--fx-sheen:#d8fff3}
+.fs-clean .fs-bg{background:#faf6ef;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E"),radial-gradient(circle at 85% 0%,#e3f1ec 0,rgba(227,241,236,0) 52%),radial-gradient(circle at 0% 100%,#f4e6cf 0,rgba(244,230,207,0) 48%)}
+.fs-clean .sl-card{box-shadow:0 1px 0 rgba(60,40,10,.06),0 8px 20px rgba(60,40,10,.10)}
+.fs-clean.fs-light .fs-bg{background-image:none}
+.fs-clean.fs-light .sl-card{box-shadow:none}

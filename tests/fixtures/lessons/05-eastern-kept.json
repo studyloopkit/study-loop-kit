@@ -1,0 +1,86 @@
+{
+ "name": "05-eastern-kept",
+ "about": "a lesson that asks for eastern digits keeps them",
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "dz/3ap/history/t1-d1",
+  "version": "1.0.0",
+  "title": "التاريخ — الحدث والمكان والزمان",
+  "lang": "ar",
+  "dir": "rtl",
+  "digits": "eastern",
+  "curriculum": "dz-primary",
+  "grade": "3ap",
+  "subject": "history",
+  "unit": "t1-d1",
+  "license": "CC-BY-SA-4.0",
+  "authors": [
+   "Study Loop Kit"
+  ],
+  "reviewed_by_teacher": false,
+  "extends": null,
+  "skills": [
+   {
+    "id": "S1",
+    "name": "أنواع الأحداث",
+    "pages": "8-9",
+    "traps": [
+     "الخلط بين الشخصيّ والعائليّ"
+    ]
+   },
+   {
+    "id": "S2",
+    "name": "أحداث وطنية",
+    "pages": "10"
+   },
+   {
+    "id": "S3",
+    "name": "الزمان",
+    "pages": "11-12",
+    "teacher_wording": "أُرَتِّبُ الأحداث من الماضي إلى الحاضر"
+   }
+  ],
+  "items": [
+   {
+    "id": "a1",
+    "skill": "S1",
+    "type": "classify",
+    "prompt": "أُصَنِّفُ الأحداث",
+    "groups": {
+     "شخصيّ": [
+      "يوم دخولي المدرسة",
+      "عيد ميلادي"
+     ],
+     "وطنيّ": [
+      "أوّل نوفمبر",
+      "5 جويلية"
+     ]
+    }
+   },
+   {
+    "id": "a3",
+    "skill": "S3",
+    "type": "cloze",
+    "text": "سنة {١٩٥٤} اندلعت الثورة"
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "a1",
+   "a3"
+  ],
+  "rejected": [],
+  "rejected_errors": [],
+  "repairs": [],
+  "errors": [],
+  "warnings": [],
+  "items": {
+   "a3": {
+    "text": "سنة {١٩٥٤} اندلعت الثورة"
+   }
+  }
+ }
+}

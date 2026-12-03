@@ -1,0 +1,12 @@
+{
+  "kind": "scope",
+  "subject": "history",
+  "exam_date": "2026-12-14",
+  "teacher_list": [
+    { "title": "الحَدَثُ وَأَنْواعُهُ", "note": "Copy the teacher's handwritten note here, word for word." },
+    { "title": "المَكانُ", "requirement": "written" },
+    { "title": "الزَّمَنُ وَالزَّمانُ" },
+    { "title": "الخَطُّ الزَّمَنِيُّ", "note": "مِنَ اليَمينِ إِلى اليَسار", "requirement": "written" }
+  ],
+  "off_list_topics": ["Topics in the book that are not on the teacher's list (studied later, not tested now)."]
+}

@@ -1,0 +1,12 @@
+{
+ "about": "loop bodies without braces",
+ "custom": {
+  "js": "function scene(t, el) { var x = 0; for (var i = 0; i < 3; i++) x++; while (x > 0) x--; do x++; while (x < 2); return ''; }"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "loop_braces"
+  ]
+ }
+}

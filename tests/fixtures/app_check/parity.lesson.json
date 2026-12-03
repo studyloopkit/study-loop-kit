@@ -1,0 +1,196 @@
+{
+ "slk": 1,
+ "kind": "lesson",
+ "id": "dz/3ap/arabic/t9-u9",
+ "version": "1.0.0",
+ "title": "app-only checks",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "curriculum": "dz-primary",
+ "grade": "3ap",
+ "subject": "arabic",
+ "unit": "t9-u9",
+ "license": "CC-BY-SA-4.0",
+ "authors": [
+  "x"
+ ],
+ "reviewed_by_teacher": false,
+ "skills": [
+  {
+   "id": "S1",
+   "name": "s",
+   "pages": "1"
+  }
+ ],
+ "items": [
+  {
+   "id": "p1",
+   "skill": "S1",
+   "type": "transform",
+   "from": "المُفْرَد",
+   "to": "المُثَنّى",
+   "pairs": [
+    [
+     "كِتابٌ",
+     "كِتابانِ"
+    ],
+    [
+     "قَلَمانِ",
+     "قَلَمانِ"
+    ]
+   ]
+  },
+  {
+   "id": "p2",
+   "skill": "S1",
+   "type": "word_order",
+   "sentences": [
+    "ذَهَبَ الوَلَدُ."
+   ]
+  },
+  {
+   "id": "p3",
+   "skill": "S1",
+   "type": "copy_text",
+   "quran": true,
+   "text": "قُلْ هُوَ اللَّهُ أَحَدٌ ١\nاللَّهُ الصَّمَدُ ٢"
+  },
+  {
+   "id": "p4",
+   "skill": "S1",
+   "type": "column_arithmetic",
+   "op": "sub",
+   "digits": 1,
+   "borrow": true,
+   "n": 4
+  },
+  {
+   "id": "p5",
+   "skill": "S1",
+   "type": "number_line",
+   "min": 0,
+   "max": 100,
+   "step": 30
+  },
+  {
+   "id": "p6",
+   "skill": "S1",
+   "type": "money",
+   "currency": "EUR",
+   "task": "count"
+  },
+  {
+   "id": "p7",
+   "skill": "S1",
+   "type": "compare",
+   "things": [
+    "أ",
+    "ب"
+   ],
+   "rows": [
+    [
+     "س",
+     "نَعَم",
+     "نَعَم"
+    ],
+    [
+     "ص",
+     "لا",
+     "نَعَم"
+    ]
+   ]
+  },
+  {
+   "id": "p8",
+   "skill": "S1",
+   "type": "do_the_verb",
+   "verb": "أُلَوِّنُ",
+   "prompt": "أُلَوِّنُ الأَفْعال",
+   "words": [
+    "ذَهَبَ",
+    "وَلَد",
+    "كَتَبَ"
+   ],
+   "answer": [
+    "ذَهَبَ",
+    "كَتَبَ"
+   ]
+  },
+  {
+   "id": "p9",
+   "skill": "S1",
+   "type": "choice",
+   "question": "س؟",
+   "options": [
+    "أ",
+    "ب",
+    "ج"
+   ],
+   "answer": "أ"
+  },
+  {
+   "id": "p10",
+   "skill": "S1",
+   "type": "do_the_verb",
+   "verb": "أُحيطُ",
+   "from": "p9"
+  },
+  {
+   "id": "p11",
+   "skill": "S1",
+   "type": "do_the_verb",
+   "verb": "صِلْ",
+   "pairs": [
+    [
+     "أ",
+     "ب"
+    ],
+    [
+     "ج",
+     "د"
+    ]
+   ]
+  },
+  {
+   "id": "p12",
+   "skill": "S1",
+   "type": "label_image",
+   "image": "assets/nothere.png",
+   "labels": {
+    "أ": [
+     10,
+     10
+    ],
+    "ب": [
+     50,
+     50
+    ],
+    "ج": [
+     80,
+     80
+    ]
+   }
+  },
+  {
+   "id": "p13",
+   "skill": "S1",
+   "type": "label_image",
+   "image": "assets/plant.svg",
+   "labels": {
+    "أ": [
+     10,
+     10
+    ],
+    "ب": [
+     50,
+     50
+    ],
+    "ج": [
+     80,
+     80
+    ]
+   }
+  }
+ ]
+}

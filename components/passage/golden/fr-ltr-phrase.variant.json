@@ -1,0 +1,60 @@
+{
+ "id": "q4#x9q1",
+ "skill": "S1",
+ "type": "passage",
+ "text": "Le matin, Lina prend le bus pour aller à l’école. Le trajet dure 20 minutes. À midi, elle mange à la cantine avec ses amis.",
+ "questions": {
+  "Combien de minutes dure le trajet ?": 20,
+  "Lina va à l’école à pied.": false,
+  "Où Lina mange-t-elle à midi ?": [
+   "à la cantine",
+   "à la maison",
+   "au parc",
+   "chez sa grand-mère"
+  ],
+  "Lina mange avec ses amis.": true
+ },
+ "find": {
+  "Je souligne les mots qui disent quand.": [
+   "Le matin",
+   "À midi"
+  ]
+ },
+ "qs": [
+  {
+   "kind": "short",
+   "ask": "Combien de minutes dure le trajet ?",
+   "answer": "20"
+  },
+  {
+   "kind": "tf",
+   "ask": "Lina va à l’école à pied.",
+   "answer": false
+  },
+  {
+   "kind": "choice",
+   "ask": "Où Lina mange-t-elle à midi ?",
+   "options": [
+    "au parc",
+    "à la cantine",
+    "chez sa grand-mère",
+    "à la maison"
+   ],
+   "right": "à la cantine"
+  },
+  {
+   "kind": "tf",
+   "ask": "Lina mange avec ses amis.",
+   "answer": true
+  },
+  {
+   "kind": "find",
+   "ask": "Je souligne les mots qui disent quand.",
+   "words": [
+    "Le matin",
+    "À midi"
+   ]
+  }
+ ],
+ "item": "q4"
+}

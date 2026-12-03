@@ -1,0 +1,102 @@
+<!-- b6 · أَيْنَ؟ a map of the passage: the way from home to the school in the day, then to the library in the evening.
+     A pure function of t (0 → 1): the steps draw, the pins drop, the sky turns from sun to moon; still from t = 0.9. -->
+<style>
+  svg { position: absolute; inset: 0; width: 1280px; height: 720px; }
+  text { font-family: inherit; }
+</style>
+<script>
+function scene(t, el, api) {
+  var P = api.palette, n = api.num, ar = api.lang === "ar";
+  var W = ar ? {
+    head: "أَيْنَ؟", sub: "نَجِدُ الأَماكِنَ في السَّنَد", home: "بَيْتي", school: "مَدْرَسَةُ الحَيّ", lib: "المَكْتَبَة",
+    day: "الأَحَد " + n(21) + " سِبْتَمْبَر " + n(2025), eve: "في المَساءِ مَعَ أَبي", sum: "مَكانانِ في السَّنَد"
+  } : {
+    head: "Où ?", sub: "On trouve les lieux du texte", home: "ma maison", school: "l’école du quartier", lib: "la bibliothèque",
+    day: "dimanche " + n(21) + " septembre " + n(2025), eve: "le soir, avec papa", sum: "deux lieux dans le texte"
+  };
+  // the way along the streets (map units = px), RTL: home on the right, the school in the middle, the library on the left
+  var HOME = [1010, 560], SCHOOL = [700, 250], LIB = [300, 470];
+  var R1 = [HOME, [1010, 470], [860, 470], [860, 330], [700, 330], SCHOOL];
+  var R2 = [SCHOOL, [700, 330], [540, 330], [540, 470], LIB];
+  function len(pts) { var L = 0; for (var i = 1; i < pts.length; i++) { L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); } return L; }
+  function at(pts, d) {
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i], s = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (d <= s || i === pts.length - 1) { var u = s ? Math.min(1, d / s) : 0; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
+      d -= s;
+    }
+    return pts[pts.length - 1];
+  }
+  // footsteps every 22 px up to the drawn part, and a walker at its head while it moves
+  function steps(pts, p, color) {
+    var L = len(pts), upto = L * p, out = "", k = 0;
+    for (var d = 8; d <= upto; d += 22) {
+      var q = at(pts, d);
+      out += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (k % 2 ? 5 : 6) + '" fill="' + color + '"/>';
+      k++;
+    }
+    if (p > 0 && p < 1) {
+      var h = at(pts, upto);
+      out += '<circle cx="' + h[0].toFixed(1) + '" cy="' + h[1].toFixed(1) + '" r="15" fill="' + P.card + '" stroke="' + color + '" stroke-width="5"/>';
+    }
+    return out;
+  }
+  function pin(x, y, s, color) {
+    if (s <= 0) return "";
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s.toFixed(3) + ')">' +
+      '<ellipse cx="0" cy="4" rx="16" ry="6" fill="#000" opacity="0.18"/>' +
+      '<path d="M0 0 C-10 -20 -26 -34 -26 -52 A26 26 0 1 1 26 -52 C26 -34 10 -20 0 0 Z" fill="' + color + '"/>' +
+      '<circle cx="0" cy="-52" r="10" fill="' + P.card + '"/></g>';
+  }
+  // a label card under a pin: it rises into place, then rests (opacity exactly 1 from the end of its phase)
+  function label(x, y, title, small, p, color) {
+    if (p <= 0) return "";
+    var e = api.ease(p), w = Math.max(title.length, small.length) * (ar ? 15 : 13) + 56;
+    return '<g transform="translate(' + x + ' ' + (y + 24 * (1 - e)).toFixed(1) + ')" opacity="' + (p >= 1 ? 1 : e.toFixed(3)) + '">' +
+      '<rect x="' + (-w / 2) + '" y="0" width="' + w + '" height="92" rx="16" fill="' + P.card + '" stroke="' + color + '" stroke-width="3"/>' +
+      '<text x="0" y="40" text-anchor="middle" font-size="32" font-weight="700" fill="' + P.ink + '">' + api.esc(title) + '</text>' +
+      '<text x="0" y="76" text-anchor="middle" font-size="24" fill="' + P.muted + '">' + api.esc(small) + '</text></g>';
+  }
+  var p1 = api.phase(t, 0.12, 0.42), p2 = api.phase(t, 0.5, 0.76);
+  var s1 = api.settle(api.phase(t, 0.4, 0.56)), s2 = api.settle(api.phase(t, 0.74, 0.88));
+  var l1 = api.phase(t, 0.44, 0.58), l2 = api.phase(t, 0.78, 0.9), l0 = api.phase(t, 0.02, 0.14);
+  var night = api.smooth(api.phase(t, 0.48, 0.74)), sum = api.phase(t, 0.82, 0.9);
+  var green = "#3f7a4a", blue = "#2f5f8a";
+  // the map sheet: blocks, a park, the streets (fixed, from a seeded hand so it never changes)
+  var rnd = api.rng("map-b6"), blocks = "";
+  for (var bx = 0; bx < 7; bx++) {
+    for (var by = 0; by < 3; by++) {
+      var x0 = 150 + bx * 150 + rnd() * 10, y0 = 180 + by * 150 + rnd() * 10;
+      blocks += '<rect x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + (104 + rnd() * 14).toFixed(1) + '" height="' + (104 + rnd() * 10).toFixed(1) + '" rx="10" fill="#e3d8c4"/>';
+    }
+  }
+  var tint = 'rgba(40,46,90,' + (0.12 * night).toFixed(3) + ')';
+  var sky = night < 1
+    ? '<circle cx="190" cy="105" r="' + (34 - 6 * night).toFixed(1) + '" fill="#e9b33b" opacity="' + (1 - night).toFixed(3) + '"/>' : "";
+  sky += night > 0
+    ? '<g opacity="' + night.toFixed(3) + '"><circle cx="190" cy="105" r="30" fill="#f3ead2"/><circle cx="204" cy="95" r="26" fill="' + P.card + '"/></g>' : "";
+  // centred texts: text-anchor "middle" reads the same in RTL and LTR
+  var headX = ar ? 1110 : 170, subX = ar ? 800 : 480;
+  return '<svg viewBox="0 0 1280 720">' +
+    '<rect x="70" y="140" width="1140" height="540" rx="28" fill="#000" opacity="0.10" transform="translate(6 10)"/>' +
+    '<rect x="70" y="140" width="1140" height="540" rx="28" fill="#efe6d3"/>' +
+    blocks +
+    '<circle cx="380" cy="300" r="70" fill="#cfdcb8"/><circle cx="352" cy="282" r="20" fill="#a9c28f"/><circle cx="405" cy="318" r="24" fill="#a9c28f"/>' +
+    '<path d="M70 330 H1210 M70 470 H1210 M540 140 V680 M860 140 V680" stroke="' + P.card + '" stroke-width="30" fill="none"/>' +
+    '<rect x="70" y="140" width="1140" height="540" rx="28" fill="' + tint + '"/>' +
+    steps(R1, p1, green) + steps(R2, p2, blue) +
+    // home: a small house, there from the start
+    '<g transform="translate(' + HOME[0] + ' ' + HOME[1] + ')" opacity="' + (l0 >= 1 ? 1 : api.ease(l0).toFixed(3)) + '">' +
+    '<path d="M-30 0 V-34 L0 -58 L30 -34 V0 Z" fill="' + P.accent + '"/><rect x="-9" y="-22" width="18" height="22" fill="' + P.card + '"/>' +
+    '<text x="0" y="40" text-anchor="middle" font-size="28" font-weight="700" fill="' + P.ink + '">' + api.esc(W.home) + '</text></g>' +
+    pin(SCHOOL[0], SCHOOL[1], s1, green) + pin(LIB[0], LIB[1], s2, blue) +
+    label(SCHOOL[0], SCHOOL[1] + 18, W.school, W.day, l1, green) +
+    label(LIB[0], LIB[1] + 18, W.lib, W.eve, l2, blue) +
+    sky +
+    '<text x="' + headX + '" y="100" text-anchor="middle" font-size="64" font-weight="800" fill="' + P.accent + '">' + api.esc(W.head) + '</text>' +
+    '<text x="' + subX + '" y="96" text-anchor="middle" font-size="32" fill="' + P.ink + '">' + api.esc(W.sub) + '</text>' +
+    (sum > 0 ? '<g opacity="' + (sum >= 1 ? 1 : api.ease(sum).toFixed(3)) + '"><rect x="490" y="604" width="300" height="56" rx="28" fill="' + P.accent + '"/>' +
+      '<text x="640" y="642" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">' + api.esc(W.sum) + '</text></g>' : "") +
+    '</svg>';
+}
+</script>

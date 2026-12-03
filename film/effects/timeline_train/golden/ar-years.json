@@ -1,0 +1,22 @@
+{
+ "about": "labels that are only years take the event names from the beat's sequence (never the year twice); day and month stay together",
+ "lang": "ar",
+ "text": "",
+ "parts": [
+  "مَجازِرُ 8 ماي 1945",
+  "إِنْدِلاعُ الثَّوْرَة: 1 نوفَمْبَر 1954",
+  "عيدُ الاِسْتِقْلالِ 1962"
+ ],
+ "params": {
+  "labels": [
+   "1945",
+   "1954",
+   "1962"
+  ]
+ },
+ "p": [
+  0,
+  0.5,
+  1
+ ]
+}

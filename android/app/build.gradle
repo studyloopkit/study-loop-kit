@@ -1,0 +1,80 @@
+// Study Loop Kit — the Android app. Built by `python3 slk.py apk` (docs/ANDROID.md), which first copies the study
+// app into src/main/assets/public (never edit that copy) and passes the version.
+apply plugin: 'com.android.application'
+
+// the app id: android/studyloop.properties (the one place)
+def slkProps = new Properties()
+file('../studyloop.properties').withInputStream { slkProps.load(it) }
+def slkAppId = (slkProps.getProperty('appId') ?: '').trim()
+if (!slkAppId) throw new GradleException('android/studyloop.properties must hold appId=<an Android id>')
+
+// the version: SLK.version in app/core/slk.js (the one version string); slk apk passes it, a plain gradle run reads it
+def slkVersionName = project.findProperty('slkVersionName')
+if (!slkVersionName) {
+    def m = (file('../../app/core/slk.js').text =~ /SLK\.version\s*=\s*"([0-9]+)\.([0-9]+)\.([0-9]+)"/)
+    slkVersionName = m.find() ? "${m.group(1)}.${m.group(2)}.${m.group(3)}" : '0.0.0'
+}
+def slkVersionCode = project.findProperty('slkVersionCode')
+if (!slkVersionCode) {
+    def p = slkVersionName.tokenize('.-')
+    slkVersionCode = (p[0] as int) * 1000000 + (p[1] as int) * 1000 + (p[2] as int)
+}
+slkVersionCode = Math.max(1, slkVersionCode as int)
+
+// lesson links open in the app only when app/config.js names the published site (slk apk passes it)
+def slkLinkHost = project.findProperty('slkLinkHost') ?: 'pages.invalid'
+def slkLinkPath = project.findProperty('slkLinkPath') ?: '/app/'
+
+// release signing: only from environment variables (never a file in the repository; docs/ANDROID.md)
+def slkKeystore = System.getenv('SLK_KEYSTORE')
+
+android {
+    namespace "org.studyloopkit.shell"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId slkAppId
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode slkVersionCode
+        versionName slkVersionName
+        manifestPlaceholders = [slkLinkHost: slkLinkHost, slkLinkPath: slkLinkPath]
+        aaptOptions {
+            // keep every file of the study app (the default pattern drops folders that start with "_")
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (slkKeystore) {
+                storeFile file(slkKeystore)
+                storePassword System.getenv('SLK_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('SLK_KEY_ALIAS')
+                keyPassword System.getenv('SLK_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (slkKeystore) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.core:core:$androidxCoreVersion"
+    implementation "androidx.activity:activity:$androidxActivityVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation project(':capacitor-android')
+}

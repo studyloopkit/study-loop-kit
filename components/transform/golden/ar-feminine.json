@@ -1,0 +1,2 @@
+{"about": "masculine -> feminine: the ة is the rule; 4 of 6 pairs drawn; an answer with ه is not right", "seed": "k7f2", "lang": "ar", "dir": "rtl", "digits": "western",
+ "item": {"id": "t1", "skill": "S1", "type": "transform", "from": "المُذَكَّر", "to": "المُؤَنَّث", "pairs": [["مُعَلِّم", "مُعَلِّمَة"], ["تِلْميذ", "تِلْميذَة"], ["طَبيب", "طَبيبَة"], ["فَلّاح", "فَلّاحَة"], ["خَبّاز", "خَبّازَة"], ["جار", "جارَة"]]}}

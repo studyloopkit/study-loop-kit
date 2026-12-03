@@ -1,0 +1,146 @@
+{
+  "about": "SLK.store session: save after every item (B1), resume (B2), local midnight roll-over (B3) with explicit time zones. Steps run in order on store A (or 'store': 'B'). {'$plan': n} = a plan of n items i1..in; {'$ev': [id, t, skill, item, component, score, support, extra?]} = a full valid event of lesson x/1/h/u1. 'open' (re)opens the store on the same storage with tz (minutes ahead of UTC) and the clock at 'now'. 'path' picks a part of the result; 'len' checks a list's length; 'expect' is a partial match.",
+  "cases": [
+    {
+      "id": "B1", "name": "four answers of an 8-item session survive closing the app",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "session.start", "args": [{"$plan": 8}], "expect": {"ok": true, "session": {"day": "2026-12-10", "pos": 0, "tz": 60}}},
+        {"do": "session.record", "args": [0, [{"$ev": ["e-0001", "2026-12-10T17:01:00Z", "S1", "i1", "choice", 1, "none"]}], "2026-12-10T17:01:00Z"], "expect": {"ok": true, "added": 1, "left": 7}},
+        {"do": "session.record", "args": [1, [{"$ev": ["e-0002", "2026-12-10T17:02:00Z", "S1", "i2", "choice", 0, "none"]}], "2026-12-10T17:02:00Z"], "expect": {"ok": true, "left": 6}},
+        {"do": "session.record", "args": [2, [{"$ev": ["e-0003", "2026-12-10T17:03:00Z", "S1", "i3", "choice", 1, "hint"]}], "2026-12-10T17:03:00Z"], "expect": {"ok": true, "left": 5}},
+        {"do": "session.record", "args": [3, [{"$ev": ["e-0004", "2026-12-10T17:04:00Z", "S1", "i4", "choice", 1, "none"]}], "2026-12-10T17:04:00Z"], "expect": {"ok": true, "left": 4}},
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:30:00Z"},
+        {"do": "session.current", "expect": {"pos": 4, "done": [{"events": ["e-0001"]}, {"events": ["e-0002"]}, {"events": ["e-0003"]}, {"events": ["e-0004"]}, null, null, null, null]}},
+        {"do": "events.list", "len": 4}
+      ]
+    },
+    {
+      "id": "B2", "name": "reopened the same evening: Continue (4 left), resuming at item 5",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "session.start", "args": [{"$plan": 8}]},
+        {"do": "session.record", "args": [0, [{"$ev": ["e-0001", "2026-12-10T17:01:00Z", "S1", "i1", "choice", 1, "none"]}]]},
+        {"do": "session.record", "args": [1, [{"$ev": ["e-0002", "2026-12-10T17:02:00Z", "S1", "i2", "choice", 1, "none"]}]]},
+        {"do": "session.record", "args": [2, [{"$ev": ["e-0003", "2026-12-10T17:03:00Z", "S1", "i3", "choice", 1, "none"]}]]},
+        {"do": "session.record", "args": [3, [{"$ev": ["e-0004", "2026-12-10T17:04:00Z", "S1", "i4", "choice", 1, "none"]}]]},
+        {"do": "open", "tz": 60, "now": "2026-12-10T21:00:00Z"},
+        {"do": "session.left", "expect": 4},
+        {"do": "session.current", "path": "pos", "expect": 4},
+        {"do": "session.current", "path": "items.4.item", "expect": "i5"}
+      ]
+    },
+    {
+      "id": "B3", "name": "midnight passes: remaining items return to the pool, nothing is recorded as wrong",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T22:00:00Z"},
+        {"do": "session.start", "args": [{"$plan": 8}], "expect": {"session": {"day": "2026-12-10"}}},
+        {"do": "session.record", "args": [0, [{"$ev": ["e-0001", "2026-12-10T22:05:00Z", "S1", "i1", "choice", 1, "none"]}]]},
+        {"do": "session.record", "args": [1, [{"$ev": ["e-0002", "2026-12-10T22:10:00Z", "S1", "i2", "choice", 0, "none"]}]]},
+        {"do": "session.current", "args": ["2026-12-10T22:59:00Z"], "path": "pos", "expect": 2},
+        {"do": "session.current", "args": ["2026-12-10T23:00:00Z"], "expect": null},
+        {"do": "session.rolledOver", "expect": {"day": "2026-12-10", "left": 6}},
+        {"do": "session.left", "args": ["2026-12-10T23:00:00Z"], "expect": 0},
+        {"do": "events.list", "len": 2},
+        {"do": "raw", "absent": ["slk.session"]}
+      ]
+    },
+    {
+      "id": "B3", "name": "a traveller going west: still the same local evening, the session stays",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T21:00:00Z"},
+        {"do": "session.start", "args": [{"$plan": 8}], "expect": {"session": {"day": "2026-12-10"}}},
+        {"do": "open", "tz": -300, "now": "2026-12-11T01:00:00Z"},
+        {"do": "session.current", "expect": {"day": "2026-12-10", "tz": 60, "pos": 0}},
+        {"do": "session.current", "args": ["2026-12-11T04:59:00Z"], "path": "day", "expect": "2026-12-10"},
+        {"do": "session.current", "args": ["2026-12-11T05:00:00Z"], "expect": null},
+        {"do": "session.rolledOver", "expect": {"day": "2026-12-10", "left": 8}}
+      ]
+    },
+    {
+      "id": "B3", "name": "a traveller going east: midnight comes earlier",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T21:30:00Z"},
+        {"do": "session.start", "args": [{"$plan": 8}]},
+        {"do": "open", "tz": 240, "now": "2026-12-10T22:30:00Z"},
+        {"do": "session.current", "expect": null}
+      ]
+    },
+    {
+      "id": "B3", "name": "local midnight, not UTC midnight: in New York the UTC date changes at 19:00",
+      "steps": [
+        {"do": "open", "tz": -300, "now": "2026-12-11T01:00:00Z"},
+        {"do": "session.start", "args": [{"$plan": 3}], "expect": {"session": {"day": "2026-12-10"}}},
+        {"do": "session.current", "args": ["2026-12-11T04:00:00Z"], "path": "day", "expect": "2026-12-10"}
+      ]
+    },
+    {
+      "name": "a clock set backwards does not drop the session",
+      "steps": [
+        {"do": "open", "tz": 0, "now": "2026-12-10T10:00:00Z"},
+        {"do": "session.start", "args": [{"$plan": 3}]},
+        {"do": "session.current", "args": ["2026-12-09T10:00:00Z"], "path": "day", "expect": "2026-12-10"}
+      ]
+    },
+    {
+      "name": "a new session replaces the old one; answers already saved stay",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "session.start", "args": [{"$plan": 8}]},
+        {"do": "session.record", "args": [0, [{"$ev": ["e-0001", "2026-12-10T17:01:00Z", "S1", "i1", "choice", 1, "none"]}]]},
+        {"do": "session.start", "args": [{"$plan": 3}]},
+        {"do": "session.current", "expect": {"pos": 0, "done": [null, null, null]}},
+        {"do": "events.list", "len": 1}
+      ]
+    },
+    {
+      "name": "an answer for an item that is not in the session is still saved",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "session.start", "args": [{"$plan": 3}]},
+        {"do": "session.record", "args": [9, [{"$ev": ["e-0001", "2026-12-10T17:01:00Z", "S1", "i1", "choice", 1, "none"]}]], "expect": {"ok": false, "error": "no_such_item", "added": 1}},
+        {"do": "events.list", "len": 1}
+      ]
+    },
+    {
+      "name": "an item that cannot be drawn is skipped and the session moves on",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "session.start", "args": [{"$plan": 8}]},
+        {"do": "session.record", "args": [0, []], "expect": {"ok": true, "added": 0, "left": 7}},
+        {"do": "session.skip", "args": [1, "draw_failed"], "expect": {"ok": true, "left": 6}},
+        {"do": "session.current", "expect": {"pos": 2, "done": [{"events": []}, {"skipped": "draw_failed", "events": []}, null, null, null, null, null, null]}}
+      ]
+    },
+    {
+      "name": "finishing clears the session and counts finished sessions (Install after the second)",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "session.start", "args": [{"$plan": 1}]},
+        {"do": "session.finish", "expect": {"ok": true, "finished": 1}},
+        {"do": "session.current", "expect": null},
+        {"do": "session.start", "args": [{"$plan": 1}]},
+        {"do": "session.finish", "expect": {"finished": 2}},
+        {"do": "open", "tz": 60, "now": "2026-12-11T17:00:00Z"},
+        {"do": "stats", "expect": {"finished": 2}}
+      ]
+    },
+    {
+      "id": "B1", "name": "storage full while saving an item: reported, kept in memory, written when room comes back",
+      "steps": [
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:00:00Z"},
+        {"do": "session.start", "args": [{"$plan": 8}]},
+        {"do": "quota", "bytes": "used"},
+        {"do": "session.record", "args": [0, [{"$ev": ["e-0001", "2026-12-10T17:01:00Z", "S1", "i1", "choice", 1, "none"]}]], "expect": {"ok": false, "error": "quota", "added": 1, "left": 7}},
+        {"do": "session.current", "path": "pos", "expect": 1},
+        {"do": "events.list", "len": 1},
+        {"do": "problems", "expect": ["quota", "quota"]},
+        {"do": "quota", "bytes": null},
+        {"do": "flush", "expect": {"ok": true, "unsaved": []}},
+        {"do": "open", "tz": 60, "now": "2026-12-10T17:05:00Z"},
+        {"do": "session.current", "path": "pos", "expect": 1},
+        {"do": "events.list", "len": 1}
+      ]
+    }
+  ]
+}

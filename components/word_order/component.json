@@ -1,0 +1,23 @@
+{
+  "name": "word_order",
+  "version": 1,
+  "aliases": ["jumbled_sentence", "jumbled_words", "sentence_order", "order_words", "unscramble", "mots_en_ordre", "remets_dans_l_ordre"],
+  "answer": "produced",
+  "marking": "auto",
+  "verb": { "ar": "أُرَتِّبُ", "fr": "je range", "en": "I put in order" },
+  "schema": {
+    "type": "object",
+    "required": ["sentences"],
+    "properties": {
+      "prompt": { "type": "string", "minLength": 1, "maxLength": 160 },
+      "sentences": {
+        "type": "array", "minItems": 1, "maxItems": 8,
+        "items": { "type": "string", "minLength": 5, "maxLength": 240 }
+      },
+      "show": { "type": "integer", "minimum": 1, "maximum": 3, "default": 1 },
+      "hide_capital": { "type": "boolean", "default": true }
+    }
+  },
+  "card": "Word order: the child puts jumbled words back into a sentence (taps tiles; on paper writes it).\nsentences: 1-8 correct sentences from the lesson, 3-12 words each, with the end mark (. ? ! ؟).\nThe words are cut at spaces; keep words together as one tile with \" / \": \"Le petit chat / dort / sur le lit.\"\nAnother right order: add it after \" | \" with the same words: \"ذَهَبَ الوَلَدُ إِلى السّوقِ. | الوَلَدُ ذَهَبَ إِلى السّوقِ.\"\nshow: sentences per screen (default 1). The end mark is printed; commas stay on their word.\nFrench/English tiles hide the first capital; the child writes it back. hide_capital: false if a sentence starts with a name (Alger, Paris).\nAvoid sentences where two orders are right unless both are listed.",
+  "example": {"id": "w1", "skill": "S1", "type": "word_order", "sentences": ["اِحْتَفَلَ الجَزائِرِيّونَ بِعيدِ الاِسْتِقْلالِ.", "اِنْدَلَعَتِ الثَّوْرَةُ التَّحْريرِيَّةُ سَنَةَ 1954. | سَنَةَ 1954 اِنْدَلَعَتِ الثَّوْرَةُ التَّحْريرِيَّةُ."]}
+}

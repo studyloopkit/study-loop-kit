@@ -1,0 +1,29 @@
+{
+ "id": "h2#0000",
+ "skill": "S2",
+ "type": "clock",
+ "level": "quarter",
+ "task": "set",
+ "n": 2,
+ "step": 15,
+ "qs": [
+  {
+   "h": 1,
+   "m": 0,
+   "start": {
+    "h": 12,
+    "m": 0
+   }
+  },
+  {
+   "h": 7,
+   "m": 45,
+   "start": {
+    "h": 12,
+    "m": 0
+   }
+  }
+ ],
+ "response": "action",
+ "item": "h2"
+}

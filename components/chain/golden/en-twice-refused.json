@@ -1,0 +1,19 @@
+{
+ "about": "English, the same step written twice (once with a capital): refused, a chain needs each step once",
+ "refused": true,
+ "seed": "tw1c",
+ "lang": "en",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "h3",
+  "skill": "S1",
+  "type": "chain",
+  "steps": [
+   "grass",
+   "rabbit",
+   "Grass",
+   "fox"
+  ]
+ }
+}

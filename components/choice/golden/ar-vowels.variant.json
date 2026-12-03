@@ -1,0 +1,36 @@
+{
+ "id": "g1#v0w1",
+ "skill": "S1",
+ "type": "choice",
+ "question": "أَيُّ فِعْلٍ مَبْنِيٌّ لِلْمَجْهول؟",
+ "show": 5,
+ "shuffle": true,
+ "options": [
+  {
+   "text": "عَلى",
+   "right": false
+  },
+  {
+   "text": "يَكْتُبُ",
+   "right": false
+  },
+  {
+   "text": "عَلي",
+   "right": false
+  },
+  {
+   "text": "كَتَبَ",
+   "right": false
+  },
+  {
+   "text": "كُتِبَ",
+   "right": true
+  }
+ ],
+ "answer": [
+  "كُتِبَ"
+ ],
+ "multi": false,
+ "drawn": true,
+ "item": "g1"
+}

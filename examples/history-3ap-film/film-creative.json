@@ -1,0 +1,142 @@
+{
+ "slk": 1,
+ "kind": "film",
+ "outline": {
+  "slk": 1,
+  "kind": "outline",
+  "lesson": "dz/3ap/history/t1-d1",
+  "title": "الحَدَثُ وَالمَكانُ وَالزَّمان",
+  "style": "museum",
+  "mode": "creative",
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "العُنْوان: ثَلاثُ كَلِماتٍ نَتَعَلَّمُها في هذا الدَّرْس",
+    "items": [],
+    "effect": "kashida",
+    "params": {
+     "word": "الزَّمان"
+    }
+   },
+   {
+    "id": "b2",
+    "intent": "ما هُوَ الحَدَث؟ تَعْريفٌ قَصيرٌ وَمِثالٌ مِنْ حَياةِ الطِّفْل",
+    "items": [
+     "a7"
+    ],
+    "effect": "push_in"
+   },
+   {
+    "id": "b3",
+    "intent": "أَنْواعُ الأَحْداثِ الأَرْبَعَة، بِسُؤال: مَنْ يَخُصُّ الحَدَث؟",
+    "items": [
+     "a1"
+    ]
+   },
+   {
+    "id": "b4",
+    "intent": "الفِخاخ: عيدُ الفِطْرِ دينِيّ، وَيَوْمُ الشَّهيدِ وَطَنِيّ",
+    "items": [
+     "a6"
+    ],
+    "effect": "stamp",
+    "params": {
+     "text": "اِنْتَبِه!"
+    }
+   },
+   {
+    "id": "b5",
+    "intent": "الأَسْئِلَةُ الثَّلاثَة: ماذا؟ أَيْنَ؟ مَتى؟",
+    "items": [
+     "b4"
+    ]
+   },
+   {
+    "id": "b6",
+    "intent": "خَريطَةُ السَّنَد: مِنَ البَيْتِ إِلى مَدْرَسَةِ الحَيّ، ثُمَّ إِلى المَكْتَبَةِ في المَساء",
+    "items": [
+     "b5"
+    ],
+    "effect": "custom",
+    "custom": {
+     "js": "function scene(t, el, api) {\n  var P = api.palette, n = api.num, ar = api.lang === \"ar\";\n  var W = ar ? {\n    head: \"أَيْنَ؟\", sub: \"نَجِدُ الأَماكِنَ في السَّنَد\", home: \"بَيْتي\", school: \"مَدْرَسَةُ الحَيّ\", lib: \"المَكْتَبَة\",\n    day: \"الأَحَد \" + n(21) + \" سِبْتَمْبَر \" + n(2025), eve: \"في المَساءِ مَعَ أَبي\", sum: \"مَكانانِ في السَّنَد\"\n  } : {\n    head: \"Où ?\", sub: \"On trouve les lieux du texte\", home: \"ma maison\", school: \"l’école du quartier\", lib: \"la bibliothèque\",\n    day: \"dimanche \" + n(21) + \" septembre \" + n(2025), eve: \"le soir, avec papa\", sum: \"deux lieux dans le texte\"\n  };\n  // the way along the streets (map units = px), RTL: home on the right, the school in the middle, the library on the left\n  var HOME = [1010, 560], SCHOOL = [700, 250], LIB = [300, 470];\n  var R1 = [HOME, [1010, 470], [860, 470], [860, 330], [700, 330], SCHOOL];\n  var R2 = [SCHOOL, [700, 330], [540, 330], [540, 470], LIB];\n  function len(pts) { var L = 0; for (var i = 1; i < pts.length; i++) { L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); } return L; }\n  function at(pts, d) {\n    for (var i = 1; i < pts.length; i++) {\n      var a = pts[i - 1], b = pts[i], s = Math.hypot(b[0] - a[0], b[1] - a[1]);\n      if (d <= s || i === pts.length - 1) { var u = s ? Math.min(1, d / s) : 0; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }\n      d -= s;\n    }\n    return pts[pts.length - 1];\n  }\n  // footsteps every 22 px up to the drawn part, and a walker at its head while it moves\n  function steps(pts, p, color) {\n    var L = len(pts), upto = L * p, out = \"\", k = 0;\n    for (var d = 8; d <= upto; d += 22) {\n      var q = at(pts, d);\n      out += '<circle cx=\"' + q[0].toFixed(1) + '\" cy=\"' + q[1].toFixed(1) + '\" r=\"' + (k % 2 ? 5 : 6) + '\" fill=\"' + color + '\"/>';\n      k++;\n    }\n    if (p > 0 && p < 1) {\n      var h = at(pts, upto);\n      out += '<circle cx=\"' + h[0].toFixed(1) + '\" cy=\"' + h[1].toFixed(1) + '\" r=\"15\" fill=\"' + P.card + '\" stroke=\"' + color + '\" stroke-width=\"5\"/>';\n    }\n    return out;\n  }\n  function pin(x, y, s, color) {\n    if (s <= 0) return \"\";\n    return '<g transform=\"translate(' + x + ' ' + y + ') scale(' + s.toFixed(3) + ')\">' +\n      '<ellipse cx=\"0\" cy=\"4\" rx=\"16\" ry=\"6\" fill=\"#000\" opacity=\"0.18\"/>' +\n      '<path d=\"M0 0 C-10 -20 -26 -34 -26 -52 A26 26 0 1 1 26 -52 C26 -34 10 -20 0 0 Z\" fill=\"' + color + '\"/>' +\n      '<circle cx=\"0\" cy=\"-52\" r=\"10\" fill=\"' + P.card + '\"/></g>';\n  }\n  // a label card under a pin: it rises into place, then rests (opacity exactly 1 from the end of its phase)\n  function label(x, y, title, small, p, color) {\n    if (p <= 0) return \"\";\n    var e = api.ease(p), w = Math.max(title.length, small.length) * (ar ? 15 : 13) + 56;\n    return '<g transform=\"translate(' + x + ' ' + (y + 24 * (1 - e)).toFixed(1) + ')\" opacity=\"' + (p >= 1 ? 1 : e.toFixed(3)) + '\">' +\n      '<rect x=\"' + (-w / 2) + '\" y=\"0\" width=\"' + w + '\" height=\"92\" rx=\"16\" fill=\"' + P.card + '\" stroke=\"' + color + '\" stroke-width=\"3\"/>' +\n      '<text x=\"0\" y=\"40\" text-anchor=\"middle\" font-size=\"32\" font-weight=\"700\" fill=\"' + P.ink + '\">' + api.esc(title) + '</text>' +\n      '<text x=\"0\" y=\"76\" text-anchor=\"middle\" font-size=\"24\" fill=\"' + P.muted + '\">' + api.esc(small) + '</text></g>';\n  }\n  var p1 = api.phase(t, 0.12, 0.42), p2 = api.phase(t, 0.5, 0.76);\n  var s1 = api.settle(api.phase(t, 0.4, 0.56)), s2 = api.settle(api.phase(t, 0.74, 0.88));\n  var l1 = api.phase(t, 0.44, 0.58), l2 = api.phase(t, 0.78, 0.9), l0 = api.phase(t, 0.02, 0.14);\n  var night = api.smooth(api.phase(t, 0.48, 0.74)), sum = api.phase(t, 0.82, 0.9);\n  var green = \"#3f7a4a\", blue = \"#2f5f8a\";\n  // the map sheet: blocks, a park, the streets (fixed, from a seeded hand so it never changes)\n  var rnd = api.rng(\"map-b6\"), blocks = \"\";\n  for (var bx = 0; bx < 7; bx++) {\n    for (var by = 0; by < 3; by++) {\n      var x0 = 150 + bx * 150 + rnd() * 10, y0 = 180 + by * 150 + rnd() * 10;\n      blocks += '<rect x=\"' + x0.toFixed(1) + '\" y=\"' + y0.toFixed(1) + '\" width=\"' + (104 + rnd() * 14).toFixed(1) + '\" height=\"' + (104 + rnd() * 10).toFixed(1) + '\" rx=\"10\" fill=\"#e3d8c4\"/>';\n    }\n  }\n  var tint = 'rgba(40,46,90,' + (0.12 * night).toFixed(3) + ')';\n  var sky = night < 1\n    ? '<circle cx=\"190\" cy=\"105\" r=\"' + (34 - 6 * night).toFixed(1) + '\" fill=\"#e9b33b\" opacity=\"' + (1 - night).toFixed(3) + '\"/>' : \"\";\n  sky += night > 0\n    ? '<g opacity=\"' + night.toFixed(3) + '\"><circle cx=\"190\" cy=\"105\" r=\"30\" fill=\"#f3ead2\"/><circle cx=\"204\" cy=\"95\" r=\"26\" fill=\"' + P.card + '\"/></g>' : \"\";\n  // centred texts: text-anchor \"middle\" reads the same in RTL and LTR\n  var headX = ar ? 1110 : 170, subX = ar ? 800 : 480;\n  return '<svg viewBox=\"0 0 1280 720\">' +\n    '<rect x=\"70\" y=\"140\" width=\"1140\" height=\"540\" rx=\"28\" fill=\"#000\" opacity=\"0.10\" transform=\"translate(6 10)\"/>' +\n    '<rect x=\"70\" y=\"140\" width=\"1140\" height=\"540\" rx=\"28\" fill=\"#efe6d3\"/>' +\n    blocks +\n    '<circle cx=\"380\" cy=\"300\" r=\"70\" fill=\"#cfdcb8\"/><circle cx=\"352\" cy=\"282\" r=\"20\" fill=\"#a9c28f\"/><circle cx=\"405\" cy=\"318\" r=\"24\" fill=\"#a9c28f\"/>' +\n    '<path d=\"M70 330 H1210 M70 470 H1210 M540 140 V680 M860 140 V680\" stroke=\"' + P.card + '\" stroke-width=\"30\" fill=\"none\"/>' +\n    '<rect x=\"70\" y=\"140\" width=\"1140\" height=\"540\" rx=\"28\" fill=\"' + tint + '\"/>' +\n    steps(R1, p1, green) + steps(R2, p2, blue) +\n    // home: a small house, there from the start\n    '<g transform=\"translate(' + HOME[0] + ' ' + HOME[1] + ')\" opacity=\"' + (l0 >= 1 ? 1 : api.ease(l0).toFixed(3)) + '\">' +\n    '<path d=\"M-30 0 V-34 L0 -58 L30 -34 V0 Z\" fill=\"' + P.accent + '\"/><rect x=\"-9\" y=\"-22\" width=\"18\" height=\"22\" fill=\"' + P.card + '\"/>' +\n    '<text x=\"0\" y=\"40\" text-anchor=\"middle\" font-size=\"28\" font-weight=\"700\" fill=\"' + P.ink + '\">' + api.esc(W.home) + '</text></g>' +\n    pin(SCHOOL[0], SCHOOL[1], s1, green) + pin(LIB[0], LIB[1], s2, blue) +\n    label(SCHOOL[0], SCHOOL[1] + 18, W.school, W.day, l1, green) +\n    label(LIB[0], LIB[1] + 18, W.lib, W.eve, l2, blue) +\n    sky +\n    '<text x=\"' + headX + '\" y=\"100\" text-anchor=\"middle\" font-size=\"64\" font-weight=\"800\" fill=\"' + P.accent + '\">' + api.esc(W.head) + '</text>' +\n    '<text x=\"' + subX + '\" y=\"96\" text-anchor=\"middle\" font-size=\"32\" fill=\"' + P.ink + '\">' + api.esc(W.sub) + '</text>' +\n    (sum > 0 ? '<g opacity=\"' + (sum >= 1 ? 1 : api.ease(sum).toFixed(3)) + '\"><rect x=\"490\" y=\"604\" width=\"300\" height=\"56\" rx=\"28\" fill=\"' + P.accent + '\"/>' +\n      '<text x=\"640\" y=\"642\" text-anchor=\"middle\" font-size=\"28\" font-weight=\"700\" fill=\"#fff\">' + api.esc(W.sum) + '</text></g>' : \"\") +\n    '</svg>';\n}",
+     "css": "  svg { position: absolute; inset: 0; width: 1280px; height: 720px; }\n  text { font-family: inherit; }",
+     "scene": "b6"
+    }
+   },
+   {
+    "id": "b7",
+    "intent": "ساعَةٌ تَدورُ مَرَّةً (الزَّمَن) وَعَجَلَةُ سِنينَ مِنْ 1945 إِلى اليَوْم (الزَّمان)",
+    "items": [
+     "c6",
+     "c7"
+    ],
+    "effect": "custom",
+    "custom": {
+     "js": "function scene(t, el, api) {\n  var P = api.palette, ar = api.lang === \"ar\", n = api.num;\n  var W = ar ? {\n    t1: \"الزَّمَن\", s1: \"وَقْتٌ قَصير: ساعَةٌ أَوْ يَوْم\", h1: \"ساعَةٌ واحِدَة\",\n    t2: \"الزَّمان\", s2: \"مُدَّةٌ طَويلَة: مِنَ الماضي إِلى الحاضِر\", old: \"الأَقْدَم\", now: \"اليَوْم\"\n  } : {\n    t1: \"le temps court\", s1: \"une heure ou un jour\", h1: \"une heure\",\n    t2: \"la longue durée\", s2: \"du passé jusqu’à aujourd’hui\", old: \"le plus ancien\", now: \"aujourd’hui\"\n  };\n  var YEARS = [1945, 1954, 1956, 1962, 2025], Y0 = 1945, Y1 = 2025;\n  // the two panels: in Arabic the short time is on the right (read first), the long one on the left\n  var cx1 = ar ? 960 : 320, cx2 = ar ? 320 : 960, cy = 300;\n  var a = api.easeInOut(api.phase(t, 0.08, 0.42));          // the clock: one turn of the minute hand\n  var b = api.easeInOut(api.phase(t, 0.48, 0.88));          // the dial of years: from 1945 to 2025\n  var in1 = api.phase(t, 0, 0.1), in2 = api.phase(t, 0.4, 0.5), cap = api.phase(t, 0.84, 0.92);\n  function op(p) { return p >= 1 ? \"1\" : api.ease(p).toFixed(3); }\n  function hand(x, y, ang, len, w, color) {\n    var r = (ang - 90) * Math.PI / 180;\n    return '<line x1=\"' + x + '\" y1=\"' + y + '\" x2=\"' + (x + len * Math.cos(r)).toFixed(1) + '\" y2=\"' + (y + len * Math.sin(r)).toFixed(1) +\n      '\" stroke=\"' + color + '\" stroke-width=\"' + w + '\" stroke-linecap=\"round\"/>';\n  }\n  function wedge(x, y, r, a0, a1, color) {\n    if (a1 - a0 < 0.5) return \"\";\n    var p0 = (a0 - 90) * Math.PI / 180, p1 = (a1 - 90) * Math.PI / 180, big = a1 - a0 > 180 ? 1 : 0;\n    return '<path d=\"M' + x + ' ' + y + ' L' + (x + r * Math.cos(p0)).toFixed(1) + ' ' + (y + r * Math.sin(p0)).toFixed(1) +\n      ' A' + r + ' ' + r + ' 0 ' + big + ' 1 ' + (x + r * Math.cos(p1)).toFixed(1) + ' ' + (y + r * Math.sin(p1)).toFixed(1) + ' Z\" fill=\"' + color + '\"/>';\n  }\n  function face(x, y, r) {\n    var s = '<circle cx=\"' + x + '\" cy=\"' + (y + 8) + '\" r=\"' + (r + 10) + '\" fill=\"#000\" opacity=\"0.12\"/>' +\n      '<circle cx=\"' + x + '\" cy=\"' + y + '\" r=\"' + (r + 10) + '\" fill=\"' + P.ink + '\"/>' +\n      '<circle cx=\"' + x + '\" cy=\"' + y + '\" r=\"' + r + '\" fill=\"' + P.card + '\"/>';\n    for (var i = 0; i < 12; i++) {\n      var g = i * 30 * Math.PI / 180, r0 = i % 3 ? r - 14 : r - 24;\n      s += '<line x1=\"' + (x + r0 * Math.sin(g)).toFixed(1) + '\" y1=\"' + (y - r0 * Math.cos(g)).toFixed(1) + '\" x2=\"' + (x + (r - 4) * Math.sin(g)).toFixed(1) +\n        '\" y2=\"' + (y - (r - 4) * Math.cos(g)).toFixed(1) + '\" stroke=\"' + P.ink + '\" stroke-width=\"' + (i % 3 ? 3 : 6) + '\"/>';\n    }\n    return s;\n  }\n  // panel 1: the clock (12:00 -> 1:00), the hour it took filled in\n  var p1 = '<g opacity=\"' + op(in1) + '\">' + face(cx1, cy, 150) +\n    wedge(cx1, cy, 132, 0, 30 * a, \"rgba(140,59,42,0.22)\") +\n    hand(cx1, cy, 30 * a, 80, 12, P.ink) + hand(cx1, cy, 360 * a, 120, 7, P.accent) +\n    '<circle cx=\"' + cx1 + '\" cy=\"' + cy + '\" r=\"11\" fill=\"' + P.accent + '\"/>' +\n    '<text x=\"' + cx1 + '\" y=\"120\" text-anchor=\"middle\" font-size=\"54\" font-weight=\"800\" fill=\"' + P.accent + '\">' + api.esc(W.t1) + '</text>' +\n    '<text x=\"' + cx1 + '\" y=\"530\" text-anchor=\"middle\" font-size=\"32\" fill=\"' + P.ink + '\">' + api.esc(W.s1) + '</text>' +\n    '<text x=\"' + cx1 + '\" y=\"574\" text-anchor=\"middle\" font-size=\"28\" font-weight=\"700\" fill=\"' + P.muted + '\" opacity=\"' + op(api.phase(t, 0.36, 0.46)) + '\">' + api.esc(W.h1) + '</text></g>';\n  // panel 2: the dial of years winds four turns; the year in its middle counts up\n  var year = Math.round(Y0 + (Y1 - Y0) * b);\n  var p2 = '<g opacity=\"' + op(in2) + '\">' + face(cx2, cy, 150) +\n    hand(cx2, cy, 4 * 360 * b, 120, 7, P.accent) +\n    '<rect x=\"' + (cx2 - 78) + '\" y=\"' + (cy + 34) + '\" width=\"156\" height=\"56\" rx=\"12\" fill=\"' + P.ink + '\"/>' +\n    '<text x=\"' + cx2 + '\" y=\"' + (cy + 75) + '\" text-anchor=\"middle\" font-size=\"38\" font-weight=\"700\" fill=\"#fff\" direction=\"ltr\">' + n(year) + '</text>' +\n    '<circle cx=\"' + cx2 + '\" cy=\"' + cy + '\" r=\"11\" fill=\"' + P.accent + '\"/>' +\n    '<text x=\"' + cx2 + '\" y=\"120\" text-anchor=\"middle\" font-size=\"54\" font-weight=\"800\" fill=\"' + P.accent + '\">' + api.esc(W.t2) + '</text>';\n  // the ribbon of years: oldest on the right in Arabic (on the left in French), filled up to the year shown\n  var x0 = cx2 + (ar ? 250 : -250), x1 = cx2 + (ar ? -250 : 250), ry = 500;\n  function xOf(y) { return x0 + (x1 - x0) * (y - Y0) / (Y1 - Y0); }\n  var xNow = xOf(Y0 + (Y1 - Y0) * b);\n  p2 += '<line x1=\"' + x0 + '\" y1=\"' + ry + '\" x2=\"' + x1 + '\" y2=\"' + ry + '\" stroke=\"#d6cbb8\" stroke-width=\"12\" stroke-linecap=\"round\"/>' +\n    '<line x1=\"' + x0 + '\" y1=\"' + ry + '\" x2=\"' + xNow.toFixed(1) + '\" y2=\"' + ry + '\" stroke=\"' + P.accent + '\" stroke-width=\"12\" stroke-linecap=\"round\"/>';\n  YEARS.forEach(function (y, i) {\n    // 1954 and 1956 are close: 1954 below, 1956 a dot only, the others above\n    var x = xOf(y), lit = Y0 + (Y1 - Y0) * b >= y - 0.01, up = y !== 1954;\n    p2 += '<circle cx=\"' + x.toFixed(1) + '\" cy=\"' + ry + '\" r=\"' + (lit ? 11 : 8) + '\" fill=\"' + (lit ? P.accent : P.card) + '\" stroke=\"' + P.accent + '\" stroke-width=\"4\"/>';\n    if (y !== 1956 && (i === 0 || i === YEARS.length - 1 || lit)) {\n      p2 += '<text x=\"' + x.toFixed(1) + '\" y=\"' + (up ? ry - 24 : ry + 44) + '\" text-anchor=\"middle\" font-size=\"24\" font-weight=\"700\" fill=\"' + P.ink + '\" direction=\"ltr\">' + n(y) + '</text>';\n    }\n  });\n  p2 += '<text x=\"' + x0 + '\" y=\"' + (ry + 78) + '\" text-anchor=\"middle\" font-size=\"24\" fill=\"' + P.muted + '\">' + api.esc(W.old) + '</text>' +\n    '<text x=\"' + x1 + '\" y=\"' + (ry + 78) + '\" text-anchor=\"middle\" font-size=\"24\" fill=\"' + P.muted + '\">' + api.esc(W.now) + '</text></g>';\n  var p3 = cap > 0 ? '<text x=\"640\" y=\"650\" text-anchor=\"middle\" font-size=\"32\" font-weight=\"700\" fill=\"' + P.ink + '\" opacity=\"' + op(cap) + '\">' + api.esc(W.s2) + '</text>' : \"\";\n  return '<svg viewBox=\"0 0 1280 720\">' +\n    '<line x1=\"640\" y1=\"90\" x2=\"640\" y2=\"590\" stroke=\"#cfc3ae\" stroke-width=\"3\" stroke-dasharray=\"4 12\"/>' +\n    p1 + p2 + p3 + '</svg>';\n}",
+     "css": "  svg { position: absolute; inset: 0; width: 1280px; height: 720px; }",
+     "scene": "b7"
+    }
+   },
+   {
+    "id": "b8",
+    "intent": "الخَطُّ الزَّمَنِيّ: الأَقْدَمُ عَلى اليَمين",
+    "items": [
+     "d1",
+     "d8"
+    ],
+    "effect": "timeline_train"
+   },
+   {
+    "id": "b9",
+    "intent": "خُلاصَة: كُلُّ حَدَثٍ وَطَنِيٍّ بِتاريخِه",
+    "items": [
+     "d7"
+    ]
+   }
+  ]
+ },
+ "narration": {
+  "slk": 1,
+  "kind": "narration",
+  "outline": "dz/3ap/history/t1-d1",
+  "beats": [
+   {
+    "id": "b1",
+    "text": "مَرْحَبًا! في هذا الفيلْمِ نَتَعَلَّمُ ثَلاثَ كَلِماتٍ مُهِمَّة: الحَدَث، وَالمَكان، وَالزَّمان. هَيّا نَبْدَأ!"
+   },
+   {
+    "id": "b2",
+    "text": "ما هُوَ الحَدَث؟ الحَدَثُ شَيْءٌ وَقَعَ في حَياتي، وَبَقِيَ في ذاكِرَتي. يَوْمُ دُخولي المَدْرَسَةَ حَدَثٌ لا أَنْساه."
+   },
+   {
+    "id": "b3",
+    "text": "لِلْأَحْداثِ أَرْبَعَةُ أَنْواع. أَسْأَلُ: مَنْ يَخُصُّ الحَدَث؟ أَنا وَحْدي: شَخْصِيّ. العائِلَة: اِجْتِماعِيّ. الوَطَن: وَطَنِيّ. المُسْلِمون: دينِيّ."
+   },
+   {
+    "id": "b4",
+    "text": "نَنْتَبِهُ جَيِّدًا! عيدُ الفِطْرِ لَيْسَ حَدَثًا شَخْصِيًّا، بَلْ هُوَ حَدَثٌ دينِيّ. وَيَوْمُ الشَّهيدِ حَدَثٌ وَطَنِيّ. نَقْرَأُ كُلَّ جُمْلَة، ثُمَّ نَحْكُمُ عَلَيْها."
+   },
+   {
+    "id": "b5",
+    "text": "لِكُلِّ حَدَثٍ ثَلاثَةُ أَسْئِلَة: أَسْأَلُ عَنِ الحَدَثِ بِـ«ماذا؟»، وَعَنِ المَكانِ بِـ«أَيْنَ؟»، وَعَنِ الزَّمانِ بِـ«مَتى؟»."
+   },
+   {
+    "id": "b6",
+    "text": "نَقْرَأُ السَّنَدَ مَعًا. ماذا حَدَث؟ دَخَلْتُ المَدْرَسَة. أَيْنَ؟ في مَدْرَسَةِ الحَيّ. مَتى؟ يَوْمَ الأَحَدِ 21 سِبْتَمْبَر 2025."
+   },
+   {
+    "id": "b7",
+    "text": "الزَّمَنُ وَقْتٌ قَصيرٌ مُحَدَّد، مِثْلُ ساعَةٍ أَوْ يَوْم. أَمّا الزَّمانُ فَفَتْرَةٌ طَويلَةٌ تَمْتَدُّ مِنَ الماضي إِلى الحاضِر: فيهِ أَلِفٌ طَويلَة!"
+   },
+   {
+    "id": "b8",
+    "text": "عَلى الخَطِّ الزَّمَنِيِّ نَبْدَأُ مِنَ اليَمينِ بِالأَقْدَم: سَنَةُ 1945، ثُمَّ 1954، ثُمَّ 1956، وَأَخيرًا 1962. الحَدَثُ الأَقْدَمُ دائِمًا عَلى اليَمين."
+   },
+   {
+    "id": "b9",
+    "text": "وَالآنَ نَرْبِطُ كُلَّ حَدَثٍ بِتاريخِه. هذِهِ تَواريخُ مِنْ تاريخِ وَطَنِنا الجَزائِر، نَحْفَظُها جَيِّدًا. عَمَلٌ رائِع!"
+   }
+  ]
+ }
+}

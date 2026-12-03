@@ -1,0 +1,15 @@
+{ "about": "minimum, maximum, enum (JSON equality: true is not 1, 1.0 is 1)",
+  "cases": [
+  { "name": "below minimum", "schema": {"type": "integer", "minimum": 2}, "value": 1, "valid": false, "errors": [["minimum", ""]],
+    "first_error": {"path": "", "rule": "minimum", "expected": "a number of at least 2", "got": "the number 1", "fix": "Use a number of at least 2 in the value."} },
+  { "name": "minimum is inclusive", "schema": {"type": "integer", "minimum": 2}, "value": 2, "valid": true, "errors": [] },
+  { "name": "above maximum", "schema": {"type": "number", "maximum": 1}, "value": 1.5, "valid": false, "errors": [["maximum", ""]] },
+  { "name": "enum is case sensitive", "schema": {"enum": ["rtl", "ltr"]}, "value": "RTL", "valid": false, "errors": [["enum", ""]],
+    "first_error": {"path": "", "rule": "enum", "expected": "one of: \"rtl\", \"ltr\"", "got": "the text \"RTL\"", "fix": "Use one of: \"rtl\", \"ltr\"."} },
+  { "name": "true is not 1 in enum", "schema": {"enum": [1]}, "value": true, "valid": false, "errors": [["enum", ""]] },
+  { "name": "1 is not true in enum", "schema": {"enum": [true]}, "value": 1, "valid": false, "errors": [["enum", ""]] },
+  { "name": "1.0 equals 1 in enum", "schema": {"enum": [1]}, "value": 1.0, "valid": true, "errors": [] },
+  { "name": "enum compares objects deeply", "schema": {"enum": [{"a": [1, 2]}]}, "value": {"a": [1, 2]}, "valid": true, "errors": [] },
+  { "name": "enum object differs", "schema": {"enum": [{"a": [1, 2]}, null]}, "value": {"a": [2, 1]}, "valid": false, "errors": [["enum", ""]],
+    "first_error": {"path": "", "rule": "enum", "expected": "one of: (an object), null", "got": "an object with a", "fix": "Use one of: (an object), null."} }
+]}

@@ -1,0 +1,54 @@
+{
+ "id": "u2#0000",
+ "skill": "S2",
+ "type": "measure",
+ "quantity": "mass",
+ "task": "mix",
+ "level": 2,
+ "n": 3,
+ "qs": [
+  {
+   "pic": {
+    "kind": "scale",
+    "g": 50
+   },
+   "ask": [
+    "g"
+   ],
+   "answer": [
+    50
+   ],
+   "task": "read",
+   "qty": "mass"
+  },
+  {
+   "pic": {
+    "kind": "scale",
+    "g": 250
+   },
+   "ask": [
+    "g"
+   ],
+   "answer": [
+    250
+   ],
+   "task": "read",
+   "qty": "mass"
+  },
+  {
+   "pic": {
+    "kind": "scale",
+    "g": 650
+   },
+   "ask": [
+    "g"
+   ],
+   "answer": [
+    650
+   ],
+   "task": "read",
+   "qty": "mass"
+  }
+ ],
+ "item": "u2"
+}

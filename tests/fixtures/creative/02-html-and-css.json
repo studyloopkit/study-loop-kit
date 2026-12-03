@@ -1,0 +1,18 @@
+{
+ "about": "html and css parts with data passes",
+ "custom": {
+  "html": "<div class=\"box\">x</div>",
+  "css": ".box{color:#333;background:url(data:image/png;base64,AAAA)}",
+  "js": "function scene(t, el, api) {\n  var p = api.ease(api.phase(t, 0, 0.8));\n  return '<div style=\"font-size:40px;opacity:' + (p >= 1 ? 1 : p) + '\">' + api.esc('الزَّمان') + '</div>';\n}\n",
+  "data": {
+   "years": [
+    1945,
+    1962
+   ]
+  }
+ },
+ "expect": {
+  "ok": true,
+  "codes": []
+ }
+}

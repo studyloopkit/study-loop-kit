@@ -1,0 +1,20 @@
+{
+ "about": "English, the answer is not one of the options: the sheet still prints and the key says the question needs fixing (play refuses it)",
+ "refused": true,
+ "seed": "b0rk",
+ "lang": "en",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "z1",
+  "skill": "S1",
+  "type": "choice",
+  "question": "Which one is a fruit?",
+  "options": [
+   "apple",
+   "chair",
+   "shoe"
+  ],
+  "answer": "banana"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "about": "division by one digit with a remainder (the book's bracket), English",
+ "seed": "s3ed",
+ "lang": "en",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "g4",
+  "skill": "S1",
+  "type": "column_arithmetic",
+  "op": "div",
+  "digits": 2,
+  "remainder": true,
+  "n": 2
+ }
+}

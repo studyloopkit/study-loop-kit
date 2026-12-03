@@ -1,0 +1,20 @@
+{
+ "about": "a sprint of the 2-5 tables, Arabic, facts written left to right",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "t1",
+  "skill": "S2",
+  "type": "times_table",
+  "tables": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "task": "sprint",
+  "n": 6
+ }
+}

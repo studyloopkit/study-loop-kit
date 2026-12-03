@@ -1,0 +1,29 @@
+{
+ "id": "n3#x9q1",
+ "skill": "S2",
+ "type": "classify",
+ "show": 6,
+ "groups": {
+  "nom": [
+   "chat",
+   "maison"
+  ],
+  "verbe": [
+   "courir",
+   "lire"
+  ],
+  "adjectif": [
+   "grand",
+   "rouge"
+  ]
+ },
+ "order": [
+  "chat",
+  "courir",
+  "grand",
+  "lire",
+  "rouge",
+  "maison"
+ ],
+ "item": "n3"
+}

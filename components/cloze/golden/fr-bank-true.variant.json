@@ -1,0 +1,47 @@
+{
+ "id": "f1#x9q1",
+ "skill": "S1",
+ "type": "cloze",
+ "text": "Le {chat} dort sur le {canapé}. Il {rêve} de souris.",
+ "bank": true,
+ "accents": false,
+ "parts": [
+  {
+   "text": "Le "
+  },
+  {
+   "blank": [
+    "chat"
+   ],
+   "hide": true
+  },
+  {
+   "text": " dort sur le "
+  },
+  {
+   "blank": [
+    "canapé"
+   ],
+   "hide": true
+  },
+  {
+   "text": ". Il "
+  },
+  {
+   "blank": [
+    "rêve"
+   ],
+   "hide": true
+  },
+  {
+   "text": " de souris."
+  }
+ ],
+ "tiles": [
+  "rêve",
+  "canapé",
+  "chat"
+ ],
+ "drawn": true,
+ "item": "f1"
+}

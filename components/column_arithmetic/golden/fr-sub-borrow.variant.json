@@ -1,0 +1,38 @@
+{
+ "id": "g2#0000",
+ "skill": "S1",
+ "type": "column_arithmetic",
+ "op": "sub",
+ "digits": 3,
+ "borrow": true,
+ "n": 2,
+ "carry": "any",
+ "remainder": false,
+ "qs": [
+  {
+   "op": "sub",
+   "a": 642,
+   "b": 309,
+   "r": 333,
+   "carries": [
+    1,
+    0,
+    0
+   ],
+   "width": 3
+  },
+  {
+   "op": "sub",
+   "a": 453,
+   "b": 24,
+   "r": 429,
+   "carries": [
+    1,
+    0,
+    0
+   ],
+   "width": 3
+  }
+ ],
+ "item": "g2"
+}

@@ -1,0 +1,12 @@
+{
+ "about": "a js that is only a byte order mark has no code",
+ "custom": {
+  "js": "﻿\n"
+ },
+ "expect": {
+  "ok": false,
+  "codes": [
+   "no_code"
+  ]
+ }
+}

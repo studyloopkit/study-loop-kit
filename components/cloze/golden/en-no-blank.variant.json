@@ -1,0 +1,15 @@
+{
+ "id": "z2#b0rk",
+ "skill": "S1",
+ "type": "cloze",
+ "text": "The cat sleeps on the [sofa].",
+ "accents": true,
+ "parts": [
+  {
+   "text": "The cat sleeps on the [sofa]."
+  }
+ ],
+ "drawn": true,
+ "problem": "the text has no {blank}",
+ "item": "z2"
+}

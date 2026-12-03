@@ -1,0 +1,186 @@
+{
+ "about": "withClips / withoutAudio / clipsOf: the clip mapping inside a lesson file ('assets/audio/<key>.wav': {kind, text, voice, lang}); ignored: a mapping whose key does not match its text, a text that is not a line of this lesson, another language, a voice that is not a name.",
+ "lesson": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "xx/3ap/test/voice",
+  "version": "1.0.0",
+  "title": "t",
+  "lang": "ar",
+  "skills": [
+   {
+    "id": "S1",
+    "name": "s"
+   }
+  ],
+  "items": [
+   {
+    "id": "a1",
+    "skill": "S1",
+    "type": "fact",
+    "front": "1000",
+    "back": "مَتى؟"
+   }
+  ],
+  "assets": {
+   "assets/img/a.png": {
+    "license": "CC0"
+   },
+   "assets/old.mp3": {}
+  }
+ },
+ "with": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "xx/3ap/test/voice",
+  "version": "1.0.0",
+  "title": "t",
+  "lang": "ar",
+  "skills": [
+   {
+    "id": "S1",
+    "name": "s"
+   }
+  ],
+  "items": [
+   {
+    "id": "a1",
+    "skill": "S1",
+    "type": "fact",
+    "front": "1000",
+    "back": "مَتى؟"
+   }
+  ],
+  "assets": {
+   "assets/img/a.png": {
+    "license": "CC0"
+   },
+   "assets/audio/vf69b826326f6b827.wav": {
+    "kind": "voice",
+    "text": "أَلْفٌ",
+    "voice": "Sulafat",
+    "lang": "ar"
+   }
+  }
+ },
+ "without": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "xx/3ap/test/voice",
+  "version": "1.0.0",
+  "title": "t",
+  "lang": "ar",
+  "skills": [
+   {
+    "id": "S1",
+    "name": "s"
+   }
+  ],
+  "items": [
+   {
+    "id": "a1",
+    "skill": "S1",
+    "type": "fact",
+    "front": "1000",
+    "back": "مَتى؟"
+   }
+  ],
+  "assets": {
+   "assets/img/a.png": {
+    "license": "CC0"
+   }
+  }
+ },
+ "lying": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "xx/3ap/test/voice",
+  "version": "1.0.0",
+  "title": "t",
+  "lang": "ar",
+  "skills": [
+   {
+    "id": "S1",
+    "name": "s"
+   }
+  ],
+  "items": [
+   {
+    "id": "a1",
+    "skill": "S1",
+    "type": "fact",
+    "front": "1000",
+    "back": "مَتى؟"
+   }
+  ],
+  "assets": {
+   "assets/img/a.png": {
+    "license": "CC0"
+   },
+   "assets/audio/vf69b826326f6b827.wav": {
+    "kind": "voice",
+    "text": "أَلْفٌ",
+    "voice": "Sulafat",
+    "lang": "ar"
+   },
+   "assets/audio/vdca8150d66939fc9.wav": {
+    "kind": "voice",
+    "text": "not x",
+    "voice": "Kore",
+    "lang": "ar"
+   },
+   "assets/audio/v3ea6f1aca721ab68.wav": {
+    "kind": "voice",
+    "text": "اِنْدَلَعَتِ الثَّوْرَة",
+    "voice": "Sulafat",
+    "lang": "ar"
+   },
+   "assets/audio/vdcfe22f22ececece.wav": {
+    "kind": "voice",
+    "text": "مَتى؟",
+    "voice": "bad voice!",
+    "lang": "ar"
+   },
+   "assets/audio/veee28cad91951a59.wav": {
+    "kind": "voice",
+    "text": "مَتى؟",
+    "voice": "Sulafat",
+    "lang": "fr"
+   },
+   "assets/audio/v6a4ae20c2cb20ea0.wav": {
+    "kind": "voice",
+    "text": "مَتى؟",
+    "voice": "Sulafat",
+    "lang": "ar"
+   }
+  }
+ },
+ "clips_of_lying": [
+  {
+   "path": "assets/audio/vf69b826326f6b827.wav",
+   "key": "vf69b826326f6b827",
+   "text": "أَلْفٌ",
+   "voice": "Sulafat",
+   "lang": "ar"
+  },
+  {
+   "path": "assets/audio/v6a4ae20c2cb20ea0.wav",
+   "key": "v6a4ae20c2cb20ea0",
+   "text": "مَتى؟",
+   "voice": "Sulafat",
+   "lang": "ar"
+  }
+ ],
+ "clips_of_with": [
+  {
+   "path": "assets/audio/vf69b826326f6b827.wav",
+   "key": "vf69b826326f6b827",
+   "text": "أَلْفٌ",
+   "voice": "Sulafat",
+   "lang": "ar"
+  }
+ ],
+ "without_plain": {
+  "a": 1
+ }
+}

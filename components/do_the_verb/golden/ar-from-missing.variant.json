@@ -1,0 +1,12 @@
+{
+ "id": "v8#k7f2",
+ "skill": "S1",
+ "type": "do_the_verb",
+ "verb": "أُحيطُ",
+ "from": "a3",
+ "action": "circle",
+ "drawn": true,
+ "mode": "pick",
+ "problem": "\"from\" names no item of this lesson (\"a3\")",
+ "item": "v8"
+}

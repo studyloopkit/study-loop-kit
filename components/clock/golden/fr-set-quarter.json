@@ -1,0 +1,15 @@
+{
+ "about": "placer les aiguilles, quarts d'heure, French",
+ "seed": "0000",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "h2",
+  "skill": "S2",
+  "type": "clock",
+  "level": "quarter",
+  "task": "set",
+  "n": 2
+ }
+}

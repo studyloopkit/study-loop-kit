@@ -1,0 +1,27 @@
+{
+ "about": "French, left to right, several right answers (a list), default show (4) from 7 options: all 3 right ones always drawn",
+ "seed": "x9q1",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "n2",
+  "skill": "S1",
+  "type": "choice",
+  "question": "Quels mots sont des verbes ?",
+  "options": [
+   "manger",
+   "maison",
+   "courir",
+   "rouge",
+   "lire",
+   "chat",
+   "joli"
+  ],
+  "answer": [
+   "manger",
+   "courir",
+   "lire"
+  ]
+ }
+}

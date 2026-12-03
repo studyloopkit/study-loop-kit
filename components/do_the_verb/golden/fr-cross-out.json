@@ -1,0 +1,21 @@
+{
+ "about": "French: the verb « je barre » and the odd one out; one word to strike = a chosen answer (selected)",
+ "seed": "x1y2",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "v5",
+  "skill": "S1",
+  "type": "do_the_verb",
+  "verb": "je barre",
+  "prompt": "Je barre l’intrus.",
+  "words": [
+   "le chat",
+   "le chien",
+   "la table",
+   "le lapin"
+  ],
+  "answer": "la table"
+ }
+}

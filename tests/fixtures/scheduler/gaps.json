@@ -1,0 +1,98 @@
+{
+  "about": "Gaps trained by barrier (plan section 4.5 table, rule 3) and B9. Event and item notation: see first.json.",
+  "cases": [
+    {
+      "id": "B9", "name": "one right choice answer is not secure: a second format, produced first",
+      "why": "S1: a1 choice right alone -> gap, barrier null. Second format: not choice (already right alone), produced before selected: a3 cloze. New skill S2: b3. Round 2 and 3: more second-format items for S1, selected ones by weight: a2 classify(2), then a5 truefalse(1). 4 items -> 5 minutes.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-09T17:00:00Z", "S1", "a1", "choice", 1, "none"]],
+      "expect": {"items": ["u1 a3 check second_format", "u1 b3 new new", "u1 a2 check second_format", "u1 a5 check second_format"],
+        "reasons": ["second_format", "new_skill"], "minutes": 5, "ask": []}
+    },
+    {
+      "id": "B9", "name": "a skill with only choice items: the other choice item comes first, the same one only after",
+      "why": "S4: d1 right alone -> gap null. Both items are choice; d2 was never played, so it comes before d1. New skill S1: a3. Round 2: d1 (the only one left). Round 3: nothing left.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-09T17:00:00Z", "S4", "d1", "choice", 1, "none"]],
+      "expect": {"items": ["u1 d2 check second_format", "u1 a3 new new", "u1 d1 check second_format"],
+        "reasons": ["second_format", "new_skill"], "minutes": 4}
+    },
+    {
+      "name": "right answers with unknown help only: an alone item in a format, no re-teach",
+      "why": "a1 right with support unknown: no alone attempt and nothing known about help -> barrier null. rightAlone is empty, so the produced a3 comes first; then b3 (new S2); then a2, a5 (selected, by weight). No ask.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-09T17:00:00Z", "S1", "a1", "choice", 1, "unknown", {"where": "school", "by": "school_paper"}]],
+      "expect": {"items": ["u1 a3 check second_format", "u1 b3 new new", "u1 a2 check second_format", "u1 a5 check second_format"],
+        "reasons": ["second_format", "new_skill"], "ask": []}
+    },
+    {
+      "name": "recall: right when chosen, wrong when written -> cloze",
+      "why": "S1: a1 choice right alone, then a3 cloze wrong alone -> recall. Recall prefers cloze: a3. New S2: b3. Rounds 2-3: no cloze left, other selected items by rotation, weight, then never played first: a2 classify(2), then a5 truefalse (never played) before a1 (played 12-08).",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-08T17:00:00Z", "S1", "a1", "choice", 1, "none"], ["2026-12-09T17:00:00Z", "S1", "a3", "cloze", 0, "none"]],
+      "expect": {"items": ["u1 a3 train recall", "u1 b3 new new", "u1 a2 train recall", "u1 a5 train recall"],
+        "reasons": ["gap", "new_skill"], "minutes": 5, "ask": []}
+    },
+    {
+      "name": "writing: right only when said aloud -> cloze, then other formats",
+      "why": "S2: b4 fact right with oral_only (judged by the parent) -> barrier writing. Writing prefers cloze: b3. New S1: a3. Rounds 2-3: b2 match(2), then b1 choice(1).",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-09T17:00:00Z", "S2", "b4", "fact", 1, "oral_only", {"by": "parent_tap"}]],
+      "expect": {"items": ["u1 b3 train writing", "u1 a3 new new", "u1 b2 train writing", "u1 b1 train writing"],
+        "reasons": ["gap", "new_skill"], "ask": []}
+    },
+    {
+      "name": "reading: right only after read-aloud -> items with read-aloud offered, format rotated",
+      "why": "S3: c1 sequence right with read_aloud -> barrier reading. Rotation beats weight: c2 truefalse (c1's sequence was the last format). New S1: a3. Rounds: c1, then the fact card c3 as the last resort.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-09T17:00:00Z", "S3", "c1", "sequence", 1, "read_aloud"]],
+      "expect": {"items": ["u1 c2 train reading read", "u1 a3 new new", "u1 c1 train reading read", "u1 c3 train reading read"],
+        "reasons": ["gap", "new_skill"]}
+    },
+    {
+      "name": "reading: do_the_verb first when the lesson has it",
+      "why": "u3 R2: q1 right with read_aloud -> reading. do_the_verb q2 ranks first. R1 (only fact cards) is new: its fact card r1 is the only item. Rounds: q3 copy_text (q1's choice was the last format), then q1.",
+      "lessons": ["u3"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-09T17:00:00Z", "R2", "q1", "choice", 1, "read_aloud"]],
+      "expect": {"items": ["u3 q2 train reading read", "u3 r1 new new", "u3 q3 train reading read", "u3 q1 train reading read"],
+        "reasons": ["gap", "new_skill"], "minutes": 5}
+    },
+    {
+      "name": "concept: wrong even with help -> fact card, then an easier other format; the assistant can help",
+      "why": "S1: a2 classify wrong alone, then wrong with a hint -> concept. Fact a4, then not classify (the failed format), easiest: a5 truefalse(1). New S2: b3. Round 2: a1 choice (ease 2). ask S1.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-09T16:00:00Z", "S1", "a2", "classify", 0, "none"], ["2026-12-09T16:30:00Z", "S1", "a2", "classify", 0, "hint"]],
+      "expect": {"items": ["u1 a4 train concept", "u1 a5 train concept", "u1 b3 new new", "u1 a1 train concept"],
+        "reasons": ["gap", "new_skill"], "minutes": 5, "ask": [{"kind": "reteach", "lesson": "x/1/h/u1", "skill": "S1"}]}
+    },
+    {
+      "name": "concept without a fact card: another format straight away",
+      "why": "u2 T2: v2 match wrong alone -> concept, no fact item. Other format: v1 truefalse. New T1: t2. Round 2: v2 (the only one left).",
+      "lessons": ["u2"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-09T17:00:00Z", "T2", "v2", "match", 0, "none"]],
+      "expect": {"items": ["u2 v1 train concept", "u2 t2 new new", "u2 v2 train concept"],
+        "reasons": ["gap", "new_skill"], "minutes": 4, "ask": [{"kind": "reteach", "lesson": "x/1/h/u2", "skill": "T2"}]}
+    },
+    {
+      "name": "gaps ordered by exam weight x weakness x days since the last answer",
+      "why": "S3 concept: 2 x 4 x 3 days = 24. S2 null (b1 right alone): 3 x 2 x 2 = 12. S1 recall: 3 x 3 x 1 = 9. Order S3, S2, S1. S3: c3 fact, c2 (not the failed sequence). S2: b3 (produced). S1: a3 (cloze). New S4: d1. Round 2 fills the last 3 places: S3 c1, S2 b2 match (b1's choice is already right alone), S1 a2 classify. 8 items, 10 minutes.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [
+        ["2026-12-07T10:00:00Z", "S3", "c1", "sequence", 0, "none"],
+        ["2026-12-08T10:00:00Z", "S1", "a1", "choice", 1, "none"],
+        ["2026-12-08T10:00:00Z", "S2", "b1", "choice", 1, "none"],
+        ["2026-12-09T10:00:00Z", "S1", "a3", "cloze", 0, "none"]],
+      "expect": {"items": ["u1 c3 train concept", "u1 c2 train concept", "u1 b3 check second_format", "u1 a3 train recall",
+        "u1 d1 new new", "u1 c1 train concept", "u1 b2 check second_format", "u1 a2 train recall"],
+        "reasons": ["gap", "second_format", "new_skill"], "minutes": 10, "ask": [{"kind": "reteach", "lesson": "x/1/h/u1", "skill": "S3"}]}
+    },
+    {
+      "id": "B7", "name": "a parent correction (replaces) makes the skill secure: it is checked, not trained",
+      "why": "a3 wrong alone, then a final correction by parent_override (right) replaces it: S1 secure since 12-09 11:00, due 12-10 00:00Z. Due check in a new format: a2 classify. New S2: b3.",
+      "lessons": ["u1"], "now": "2026-12-10T17:00:00Z", "opts": {"tzOffsetMinutes": 60},
+      "events": [["2026-12-09T10:00:00Z", "S1", "a3", "cloze", 0, "none"],
+        ["2026-12-09T11:00:00Z", "S1", "a3", "cloze", 1, "none", {"by": "parent_override", "replaces": "e-0001"}]],
+      "expect": {"items": ["u1 a2 check due", "u1 b3 new new"], "reasons": ["due", "new_skill"], "minutes": 3, "ask": []}
+    }
+  ]
+}

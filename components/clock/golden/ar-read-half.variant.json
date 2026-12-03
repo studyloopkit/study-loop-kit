@@ -1,0 +1,25 @@
+{
+ "id": "h1#k7f2",
+ "skill": "S2",
+ "type": "clock",
+ "level": "half",
+ "task": "read",
+ "n": 3,
+ "step": 30,
+ "qs": [
+  {
+   "h": 11,
+   "m": 0
+  },
+  {
+   "h": 7,
+   "m": 0
+  },
+  {
+   "h": 11,
+   "m": 30
+  }
+ ],
+ "response": "produced",
+ "item": "h1"
+}

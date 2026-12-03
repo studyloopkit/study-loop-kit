@@ -1,0 +1,8 @@
+{
+ "about": "adding on the line (the book's way): where a jump lands, Arabic page, sums written left to right",
+ "seed": "k7f2",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {"id": "l5", "skill": "S1", "type": "number_line", "min": 300, "max": 500, "step": 10, "task": "add", "n": 3}
+}

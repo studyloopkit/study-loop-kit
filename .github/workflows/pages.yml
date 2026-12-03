@@ -1,0 +1,68 @@
+# Publishes the front page (index.html), its guides (guides/, written by `slk.py guides` and kept in the repository),
+# the app, the gallery and coverage board (site/) and the shared lessons (packs/ with index.json) to GitHub Pages on
+# every push to main. The index and pages are rebuilt with `python3 slk.py registry build` first;
+# from packs/ only the files `registry files` lists are copied (lesson.json, index.json, pictures, wav clips).
+# Actions are pinned to a commit (the tag in the comment); update both together.
+# In the repository settings, Pages > Source must be "GitHub Actions".
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.9"
+      - name: Shared lessons index, gallery and coverage board
+        run: python3 slk.py registry build
+      - name: Nothing but data under packs/ (no page, script, SVG or link)
+        run: python3 slk.py registry check
+      - name: The film's looks and effects page (site/film.html)
+        run: python3 slk.py film-gallery
+      - name: The guides are current (guides/*.html from the Markdown)
+        run: python3 slk.py guides --check
+      - name: Collect the published folders
+        run: |
+          mkdir -p _site
+          cp -R app site assets guides _site/
+          python3 slk.py registry files | while IFS= read -r f; do
+            mkdir -p "_site/$(dirname "$f")" && cp "$f" "_site/$f"
+          done
+          cp CONTRIBUTING.md LICENSE _site/
+          mkdir -p _site/film && cp film/README.md _site/film/
+          cp index.html _site/index.html
+          mkdir -p _site/docs && cp docs/PARENTS.md _site/docs/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

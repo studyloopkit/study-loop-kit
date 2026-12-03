@@ -1,0 +1,2 @@
+{"about": "refused: a row with the same answer in both columns (vowel marks aside)", "seed": "k7f2", "lang": "ar", "dir": "rtl", "digits": "western", "refused": true,
+ "item": {"id": "k3", "skill": "S1", "type": "compare", "things": ["الثَّدْيِيّات", "الطُّيور"], "rows": [["الغِطاء", "شَعْر", "ريش"], ["التَّنَفُّس", "بِالرِّئَتَيْن", "بِالرِّئَتَيْنِ"]]}}

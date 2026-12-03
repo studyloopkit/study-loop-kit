@@ -1,0 +1,2 @@
+{"about": "French: the first capital is hidden (je, le), tiles kept together with ' / ', a comma stays on its word (another right order without it), a question mark", "seed": "b7c8", "lang": "fr", "dir": "ltr", "digits": "western",
+ "item": {"id": "w2", "skill": "S1", "type": "word_order", "show": 2, "sentences": ["Hier, / je suis allé / à la plage. | Je suis allé / à la plage / hier.", "Le petit chat / dort / sur le lit.", "Où vas-tu ce matin ?"]}}

@@ -1,0 +1,13 @@
+{
+ "about": "French, two paragraphs, a dash that is not a word, no goal",
+ "seed": "fr2p",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "r2",
+  "skill": "S1",
+  "type": "read_aloud",
+  "text": "Le matin, Léo prend son cartable et marche jusqu’à l’école – elle est à 300 mètres.\nÀ midi, il mange à la cantine avec ses amis. Après le repas, ils jouent dans la cour jusqu’à la sonnerie, puis ils rentrent en classe pour lire une histoire."
+ }
+}

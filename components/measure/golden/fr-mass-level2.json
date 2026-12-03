@@ -1,0 +1,16 @@
+{
+ "about": "balance à cadran et kg/g en deux unités, French",
+ "seed": "0000",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "u2",
+  "skill": "S2",
+  "type": "measure",
+  "quantity": "mass",
+  "task": "mix",
+  "level": 2,
+  "n": 3
+ }
+}

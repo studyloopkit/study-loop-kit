@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ <span class=\"fx-kashida-w\">وَالزَّمان</span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ <span class=\"fx-kashida-w fx-kashida-on\">وَالزَّمـان<i class=\"fx-kashida-streak\" aria-hidden=\"true\" style=\"opacity:0.184;transform:scaleX(0.384)\"></i></span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ <span class=\"fx-kashida-w fx-kashida-on\">وَالزَّمـــــــان<i class=\"fx-kashida-streak\" aria-hidden=\"true\" style=\"opacity:0.798;transform:scaleX(0.841)\"></i></span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ <span class=\"fx-kashida-w fx-kashida-on\">وَالزَّمـــــــان<i class=\"fx-kashida-streak\" aria-hidden=\"true\" style=\"opacity:0.895;transform:scaleX(0.9)\"></i></span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ <span class=\"fx-kashida-w fx-kashida-on\">وَالزَّمـــــــان<i class=\"fx-kashida-streak\" aria-hidden=\"true\" style=\"opacity:0.911;transform:scaleX(0.91)\"></i></span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ <span class=\"fx-kashida-w fx-kashida-on\">وَالزَّمــــــان<i class=\"fx-kashida-streak\" aria-hidden=\"true\" style=\"opacity:0.962;transform:scaleX(0.996)\"></i></span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ <span class=\"fx-kashida-w fx-kashida-on\" style=\"background-position:50% 0\">وَالزَّمــــــان<i class=\"fx-kashida-streak\" aria-hidden=\"true\" style=\"opacity:0.361;transform:scaleX(1)\"></i></span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ <span class=\"fx-kashida-w fx-kashida-on\" style=\"background-position:-34.2% 0\">وَالزَّمــــــان</span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ <span class=\"fx-kashida-w fx-kashida-on\" style=\"background-position:-40% 0\">وَالزَّمــــــان</span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "الحَدَثُ وَالمَكانُ <span class=\"fx-kashida-w fx-kashida-on\">وَالزَّمــــــان</span>",
+   "cls": "fx-kashida",
+   "bg": ""
+  }
+ ]
+}

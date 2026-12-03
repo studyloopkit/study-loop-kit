@@ -1,0 +1,108 @@
+{
+  "name": "column_arithmetic",
+  "version": 1,
+  "aliases": [
+    "column_addition",
+    "column_subtraction",
+    "column_multiplication",
+    "vertical_arithmetic",
+    "written_calculation",
+    "operation_posee",
+    "operations_posees",
+    "operations",
+    "arithmetic",
+    "long_addition",
+    "long_subtraction"
+  ],
+  "answer": "produced",
+  "marking": "auto",
+  "verb": {
+    "ar": "أَحْسُبُ عَمودِيًّا",
+    "fr": "je pose et je calcule",
+    "en": "I work it out in columns"
+  },
+  "schema": {
+    "type": "object",
+    "properties": {
+      "op": {
+        "type": "string",
+        "enum": [
+          "add",
+          "sub",
+          "mul",
+          "div"
+        ],
+        "default": "add"
+      },
+      "digits": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4,
+        "default": 2
+      },
+      "carry": {
+        "type": [
+          "boolean",
+          "string"
+        ],
+        "enum": [
+          true,
+          false,
+          "any"
+        ],
+        "default": "any"
+      },
+      "borrow": {
+        "type": [
+          "boolean",
+          "string"
+        ],
+        "enum": [
+          true,
+          false,
+          "any"
+        ]
+      },
+      "remainder": {
+        "type": "boolean",
+        "default": false
+      },
+      "n": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12,
+        "default": 4
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "method": {
+        "type": "string",
+        "enum": [
+          "borrow",
+          "compensation"
+        ]
+      },
+      "by": {
+        "type": "integer",
+        "enum": [
+          1,
+          2
+        ]
+      }
+    }
+  },
+  "card": "Column sums (+ − × ÷) made by the app: write only the settings.\nThe app draws new numbers each time and computes every answer: never write numbers, questions or answers.\nop: add, sub, mul or div (÷ one digit). digits: digits of the first number (1-4); the second has as many or one fewer.\nmul: by 1 (× one digit, the default) or by 2 (× a two-digit number; digits 2-3; the partial products are drawn).\nsub: method \"borrow\" (default) or \"compensation\" (الطَّرْحُ بِالإِضافَة: +10 on the top digit, +1 on the next bottom digit).\ncarry (add, mul) or borrow (sub): true = at least one carry, false = none, \"any\". remainder: true = div leaves one.\nn: how many sums (1-12). A carry in sub or mul needs digits ≥ 2.\nYear 3 (dz book): add and sub up to 4 digits, sub with method \"compensation\", mul by 1 or 2; no div (the book shares and groups).\nAdd + no carry, then add + carry, then sub: one item per step of the book.",
+  "example": {
+    "id": "g1",
+    "skill": "S1",
+    "type": "column_arithmetic",
+    "op": "sub",
+    "digits": 3,
+    "borrow": true,
+    "n": 4,
+    "prompt": "أَحْسُبُ الفَرْقَ عَمودِيًّا."
+  }
+}

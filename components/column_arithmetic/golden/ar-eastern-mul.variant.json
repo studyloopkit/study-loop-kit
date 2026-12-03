@@ -1,0 +1,35 @@
+{
+ "id": "g3#e5c4",
+ "skill": "S1",
+ "type": "column_arithmetic",
+ "op": "mul",
+ "digits": 2,
+ "carry": false,
+ "n": 2,
+ "remainder": false,
+ "qs": [
+  {
+   "op": "mul",
+   "a": 22,
+   "b": 4,
+   "r": 88,
+   "carries": [
+    0,
+    0
+   ],
+   "width": 3
+  },
+  {
+   "op": "mul",
+   "a": 73,
+   "b": 2,
+   "r": 146,
+   "carries": [
+    0,
+    0
+   ],
+   "width": 3
+  }
+ ],
+ "item": "g3"
+}
