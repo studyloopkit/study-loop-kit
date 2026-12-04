@@ -1,0 +1,15 @@
+{
+ "about": "light mode, the target text as the key word",
+ "lang": "ar",
+ "text": "النَّبْض",
+ "params": {
+  "color": "red"
+ },
+ "light": true,
+ "p": [
+  0,
+  0.4,
+  0.6,
+  1
+ ]
+}

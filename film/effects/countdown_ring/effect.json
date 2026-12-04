@@ -1,22 +1,52 @@
 {
   "name": "countdown_ring",
-  "version": 1,
+  "version": 2,
   "kind": "emphasis",
   "target": "stage",
-  "window": [0.0, 1.0],
+  "window": [
+    0.0,
+    1.0
+  ],
   "heavy": false,
   "auto": "question",
-  "label": { "ar": "حَلْقَةُ العَدِّ التَّنازُلِيّ", "fr": "Compte à rebours", "en": "Countdown ring" },
-  "about": "Thinking time: a ring whose arc empties while the seconds pop 5, 4, 3, 2, 1 in its middle, a soft click each second; the board makes a little room.",
+  "label": {
+    "ar": "حَلْقَةُ العَدِّ التَّنازُلِيّ",
+    "fr": "Compte à rebours",
+    "en": "Countdown ring"
+  },
+  "about": "Thinking time: a ring whose arc empties while the seconds pop 5, 4, 3, 2, 1 in its middle, a soft click each second, in a free column beside the board.",
   "about_ar": "وَقْتُ التَّفْكير: حَلْقَةٌ يَفْرُغُ قَوْسُها وَتَظْهَرُ الثَّواني 5، 4، 3، 2، 1 في وَسَطِها، مَعَ نَقْرَةٍ خَفيفَةٍ كُلَّ ثانِيَة.",
   "about_fr": "Le temps de réfléchir : un anneau se vide pendant que les secondes 5, 4, 3, 2, 1 apparaissent au centre, un petit clic chaque seconde.",
   "when": "Added by itself to every question beat (choice, true/false, cloze) between the question and its answer; name it only on a beat where the child must think before the answer shows.",
-  "sfx": [{ "at": 0, "sound": "click", "each": "second" }],
+  "sfx": [
+    {
+      "at": 0,
+      "sound": "click",
+      "each": "second"
+    }
+  ],
   "params": {
     "type": "object",
     "properties": {
-      "seconds": { "type": "integer", "minimum": 3, "maximum": 10, "default": 5 },
-      "at": { "type": "string", "enum": ["end", "start", "center"], "default": "end" }
+      "seconds": {
+        "type": "integer",
+        "minimum": 3,
+        "maximum": 10,
+        "default": 5
+      },
+      "at": {
+        "type": "string",
+        "enum": [
+          "end",
+          "start",
+          "center"
+        ],
+        "default": "end"
+      }
     }
+  },
+  "room": {
+    "side": "end",
+    "share": 0.15
   }
 }

@@ -1,4 +1,4 @@
-.fx-page_turn{position:absolute;inset:0;perspective:2400px;perspective-origin:50% 40%}
+.fx-page_turn{position:absolute;left:22px;top:34px;width:1236px;height:668px;border-radius:30px;overflow:hidden;perspective:2400px;perspective-origin:50% 40%}
 .fx-page_turn-sheet{position:absolute;inset:0;background:var(--fs-sheet,#fbf7ee);background-image:var(--fs-sheet-img,linear-gradient(180deg,rgba(255,255,255,.6),rgba(0,0,0,0) 40%));backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 18px 40px rgba(0,0,0,.28)}
 .fx-page_turn-shade{position:absolute;inset:0}
 .fx-page_turn-shade.fx-page_turn-r{background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,.08) 55%,rgba(255,255,255,.12) 92%,rgba(0,0,0,.2))}

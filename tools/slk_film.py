@@ -34,8 +34,9 @@ import slk_voice as V  # noqa: E402
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,24}$")
 MAX_BEATS, MAX_ITEMS, INTENT_MAX, TEXT_MAX, TITLE_MAX, ITEM_WORDS_MAX = 60, 4, 200, 700, 160, 60
 OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "host", "beats"]
-BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media", "quiz", "layout"]
+BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media", "quiz", "layout", "art"]
 MAX_MEDIA = 3
+MAX_ART = 3
 SAFE_PATH = re.compile(r"^(?![\\/])(?!.*(^|[\\/])\.\.([\\/]|$))(?!.*:)[^\x00]+$")
 CUSTOM = "custom"  # an effect name kept for beats made by hand later (creative mode): passes through untouched
 NARRATION_KEYS = ["slk", "kind", "outline", "lang", "beats"]
@@ -97,9 +98,10 @@ remember); THEN 1-2 practice beats (its questions). Missing callouts: add them t
   most in a beat. The screen changes part at each sentence. Digits are fine (the voice says them; film-check warns
   on one it cannot say: write that one in words). No child's name. Speak in the first person (أَتَذَكَّرُ); a word
   said TO the child: {girl|boy|unknown}, e.g. {أَحْسَنْتِ|أَحْسَنْتَ|مُمْتاز}: make picks the child's.
-- Look, effects and layouts: make picks them (the subject's look; part banners, zooms on pictures, a stamp on the
-  recap; a layout per beat, each part shown when the voice names it). Name one only to change that (card effects,
-  card layouts)."""
+- Look, effects, layouts and illustrations: make picks them (the subject's look; part banners, zooms on pictures, a
+  stamp on the recap; a sound word said three times, a count or a rule's key words staged large; drawings that fit
+  the words, from the unit's art/ folder or a pack; a layout per beat, each part shown when the voice names it). Name
+  one only to change that (card effects, card layouts, card art)."""
 
 
 def _with_kit(card: str) -> str:
@@ -573,6 +575,7 @@ def outline(inp: Any, lesson: Any = None, registry: Any = None, kit: Any = None)
         _beat_look(b, path, kits, res, look)
         _unknown(b, BEAT_KEYS, path, res)
         med = beat_media(b, path, res, errs)
+        arts = beat_art(b, path, res)
 
         if errs:
             reject(bid)
@@ -586,6 +589,8 @@ def outline(inp: Any, lesson: Any = None, registry: Any = None, kit: Any = None)
                 beat[k] = look[k]
         if med:
             beat["media"] = med
+        if arts:
+            beat["art"] = arts
         beats.append(beat)
         res["accepted"].append(bid)
     out["beats"] = beats
@@ -593,6 +598,57 @@ def outline(inp: Any, lesson: Any = None, registry: Any = None, kit: Any = None)
     res["outline"] = out
     res["ok"] = len(beats) > 0 and not any(e["rule"] in ("unreadable", "kind") for e in res["errors"])
     return res
+
+
+_ART_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,40}(/[A-Za-z0-9][A-Za-z0-9_-]{0,40})?\Z")
+
+
+def _num(v: Any) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and v not in (float("inf"), float("-inf"))
+
+
+def _unit01(v: Any) -> bool:
+    return isinstance(v, list) and len(v) == 2 and all(_num(x) and 0 <= x <= 1 for x in v)
+
+
+def beat_art(b: Dict[str, Any], path: str, res: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """A beat's illustrations (contract §8.22): "art": [{"sprite": "<name>", "side"?, "size"?, "at"?, "when"?, "glow"?,
+    "beat"?, "flip"?}] (a name alone is fine), at most 3; a bad one is dropped with a warning. Twin of beatArt in
+    app/core/film.js."""
+    out: List[Dict[str, Any]] = []
+    if "art" not in b or b["art"] is None:
+        return out
+    ap = _join_key(path, "art")
+    many = isinstance(b["art"], list)
+    for k, a in enumerate(b["art"] if many else [b["art"]]):
+        pp = _join_index(ap, k) if many else ap
+        o = {"sprite": a} if isinstance(a, str) else a
+        nm = L.trim(o["sprite"]) if _is_obj(o) and isinstance(o.get("sprite"), str) else ""
+        if not _ART_NAME.match(nm):
+            res["warnings"].append({"path": pp, "note": 'illustration dropped: write {"sprite": "<name>"} (python3 slk.py card art)'})
+            continue
+        if len(out) >= MAX_ART:
+            res["warnings"].append({"path": pp, "note": "illustration dropped: at most %d on a beat" % MAX_ART})
+            continue
+        x: Dict[str, Any] = {"sprite": nm}
+        if o.get("side") in ("start", "end"):
+            x["side"] = o["side"]
+        if _num(o.get("size")) and 0.15 <= o["size"] <= 1:
+            x["size"] = o["size"]
+        if _unit01(o.get("at")):
+            x["at"] = [o["at"][0], o["at"][1]]
+        if isinstance(o.get("when"), str) and L.trim(o["when"]) != "" and len(L.trim(o["when"])) <= 40:
+            x["when"] = L.trim(o["when"])
+        if isinstance(o.get("glow"), bool):
+            x["glow"] = o["glow"]
+        elif _unit01(o.get("glow")):
+            x["glow"] = [o["glow"][0], o["glow"][1]]
+        if isinstance(o.get("beat"), bool):
+            x["beat"] = o["beat"]
+        if isinstance(o.get("flip"), bool):
+            x["flip"] = o["flip"]
+        out.append(x)
+    return out
 
 
 def beat_media(b: Dict[str, Any], path: str, res: Dict[str, Any], errs: List[dict]) -> List[Dict[str, Any]]:
@@ -741,7 +797,7 @@ def film(o: Any, n: Any) -> List[Dict[str, Any]]:
         x: Dict[str, Any] = {"id": b["id"], "intent": b["intent"], "items": list(b.get("items") or [])}
         if b.get("component"):
             x["component"] = b["component"]
-        for k in ("effect", "params", "custom", "media", "quiz", "layout"):
+        for k in ("effect", "params", "custom", "media", "quiz", "layout", "art"):
             if k in b:
                 x[k] = json.loads(json.dumps(b[k]))
         x["text"] = nb["text"]
@@ -778,7 +834,7 @@ def plan(o: Any, lesson: Any) -> Dict[str, Any]:
         x: Dict[str, Any] = {"id": b["id"], "intent": b["intent"], "items": list(b.get("items") or [])}
         if b.get("component"):
             x["component"] = b["component"]
-        for k in ("effect", "params", "custom", "media", "quiz", "layout"):
+        for k in ("effect", "params", "custom", "media", "quiz", "layout", "art"):
             if k in b:
                 x[k] = json.loads(json.dumps(b[k]))
         x["seconds"] = s
@@ -922,7 +978,7 @@ def minutes(sec: float) -> str:
 # number words, every component (their slide.js, or their paper view as the fallback) and the film's DOM code;
 # app/config.js gives the site's address for the brand mark in the corner of every frame (SLK.kit.brand)
 PAGE_SCRIPTS = ["app/core/slk.js", "app/core/schema.js", "app/core/lesson.js", "app/core/compare.js", "app/core/kit.js",
-                "app/core/voice.js", "app/core/film.js", "app/core/filmsay.js", "app/core/filmstage.js", "app/core/filmhost.js", "app/core/filmsfx.js", "app/config.js", "app/components.js",
+                "app/core/voice.js", "app/core/film.js", "app/core/filmsay.js", "app/core/filmstage.js", "app/core/filmscene.js", "app/core/filmhost.js", "app/core/filmsfx.js", "app/config.js", "app/components.js",
                 "app/filmkit.js", "app/ui/film.js"]
 # Readex is a variable font (one file covers 300-700); the titles' Baloo is left out to keep the page light
 FONTS = [("Readex", "300 700", "readex-arabic-400.woff2", ""),
@@ -1058,7 +1114,10 @@ def page(kind: str, data: Dict[str, Any], title: str, lang: str, direction: str)
         if rel == "app/components.js":
             return components_js(used)
         if rel == "app/filmkit.js":
-            return FK.kit_js(looks, fxs, hosts, layouts=lays)
+            import slk_art as ART
+            # the packs' sprites the film shows (the unit's own come by address, data["art"]); "all": every sprite
+            art = None if data.get("kit") == "all" else ART.used(o, data.get("lesson"))
+            return FK.kit_js(looks, fxs, hosts, layouts=lays, art=art)
         return _read(rel)
     rels = list(PAGE_SCRIPTS)
     if o.get("mode") == "creative":
@@ -1147,7 +1206,7 @@ def lesson_for_page(lesson: Dict[str, Any], ids: List[str]) -> Dict[str, Any]:
         if first is not None:
             keep.add(first.get("id"))
     out = {k: lesson[k] for k in ("id", "version", "title", "lang", "dir", "digits") if k in lesson}
-    out["skills"] = [{k: sk[k] for k in ("id", "name", "summary") if k in sk} for sk in (lesson.get("skills") or [])
+    out["skills"] = [{k: sk[k] for k in ("id", "name", "summary", "pages") if k in sk} for sk in (lesson.get("skills") or [])
                      if _is_obj(sk)]
     out["items"] = [it for it in (lesson.get("items") or []) if _is_obj(it) and it.get("id") in keep]
     return out

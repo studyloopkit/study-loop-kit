@@ -143,9 +143,15 @@ test("film: the outline warns when more than half the beats (rounded up) have an
   assert.match(warn(mk(7, 6))[0].note, /effects on 6 of 7 beats .*half the beats at most \(4\)/);
 });
 
-test("film player: the caption is a band under the stage, never over it; the page fits 100vh", () => {
-  const css = read("app/ui/film.js");
-  assert.ok(!/\.fu-cap\{position:absolute/.test(css) && !/fu-cap\{[^}]*position:absolute/.test(css), "no caption laid over the stage");
+test("film player: the caption is a pill in its own band of the stage, never over the board's area; the page fits 100vh", () => {
+  const css = read("app/ui/film.js"), scene = read("app/core/filmscene.js");
+  // the board's area ends above the caption pill (contract §8.22): bottom 30 px, at most two lines of 26 px
+  const area = /area: \{ x: (\d+), y: (\d+), w: (\d+), h: (\d+) \}/.exec(scene), pill = /\.fs-cap-in\{[^}]*bottom:(\d+)px/.exec(scene), max = /\.fs-cap-tx\{[^}]*max-height:(\d+)px/.exec(scene);
+  assert.ok(area && pill && max);
+  assert.ok(+area[2] + +area[4] <= 720 - +pill[1] - +max[1] - 22, "the area's foot is above the tallest pill");
+  // on a frame too small to read the pill, the words show under the stage (never laid over it)
+  assert.match(css, /\.fu-stagewrap:not\(\.fu-capin\) \.fs-cap\{display:none\}/);
+  assert.match(css, /\.fu-capin>\.fu-cap\{position:absolute;width:1px;height:1px/, "with the pill on the stage, the band under it is for screen readers only");
   assert.match(css, /calc\(\(100vh - 268px\) \* 16 \/ 9\)/);
   assert.match(css, /calc\(\(100vh - 72px\) \* 16 \/ 9\)/, "a phone on its side: the bar at the side, the caption under");
   assert.match(css, /if \(!S\.ready \|\| i < 0/, "Next before the player is ready does nothing (no throw)");

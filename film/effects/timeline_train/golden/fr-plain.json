@@ -1,0 +1,20 @@
+{
+ "about": "a plain order without years (LTR): the names large, six cars",
+ "lang": "fr",
+ "text": "",
+ "params": {
+  "labels": [
+   "lundi",
+   "mardi",
+   "mercredi",
+   "jeudi",
+   "vendredi",
+   "samedi"
+  ]
+ },
+ "p": [
+  0,
+  0.5,
+  1
+ ]
+}

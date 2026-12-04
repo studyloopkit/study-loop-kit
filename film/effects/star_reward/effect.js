@@ -1,6 +1,6 @@
 /* star_reward — a star earned (film/README.md; the owner's star() and star HUD: nq.py). The star pops at the upper
  * middle of the stage (scale 0 -> 1.25, a turn from -120°, a springy overshoot) inside a burst of ten coloured dots
- * that fly out and fade; then it spins and falls into the star counter in the bottom reading-start corner (scale
+ * that fly out and fade; then it spins and falls into the star counter in the top row (the corner at the end of the reading line) (scale
  * 0.45), which bumps (1.35, an elastic settle) and shows one more. The counter is the film's HUD: ctx.stars = the stars
  * earned before this beat (0 by default); with params.star false only the counter is drawn (the other beats of a
  * film that has questions). At p = 1 the counter rests with its new count and no star is left in the air.
@@ -21,11 +21,11 @@
   SLK.filmfx.star_reward = function (p, P, ctx) {
     var X = ctx.fx, n = X.n, rtl = ctx.dir === "rtl";
     var before = Math.max(0, Math.min(999, Math.floor(+ctx.stars || 0))), withStar = P.star !== false;
-    // the counter (HUD): the bottom reading-start corner, in the slides' bottom margin
-    var hx = rtl ? 1280 - 24 - 58 : 24 + 22, hy = 697;
+    // the counter (HUD): in the top row, at the end of the reading line (the film's ribbon stands at its start)
+    var hx = rtl ? 46 + 30 : 1280 - 46 - 66, hy = 34;
     var landed = withStar && p >= FLY, count = before + (landed ? 1 : 0);
     var bump = landed && p < 1 ? 1 + 0.35 * Math.exp(-(p - FLY) * 9) * Math.cos((p - FLY) * 26) : 1;
-    var hud = "<div class=\"fx-star_reward-hud fx-star_reward-" + (rtl ? "r" : "l") + "\" dir=\"ltr\">" +
+    var hud = "<div class=\"fx-star_reward-hud fx-star_reward-" + (rtl ? "l" : "r") + "\" dir=\"ltr\">" +
       "<svg class=\"fx-star_reward-hs\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"" + (Math.abs(bump - 1) > 0.002 ? " style=\"transform:scale(" + n(bump, 3) + ")\"" : "") + ">" + DEFS + STAR + "</svg>" +
       "<b>" + X.esc(digits(count, ctx)) + "</b></div>";
     if (!withStar || p <= 0 || p >= FLY) return { html: hud };

@@ -42,7 +42,11 @@ test("compose with a question plan: the beat, then the countdown and the badge, 
   const think = at((4 + 2.5) / D);
   assert.match(think.quiz.html, /fx-countdown_ring/);
   assert.match(think.quiz.html, /دَوْري!/, "gender unknown: first person");
-  assert.match(think.board.html, /^<div class="fs-qz-room" style="transform-origin:100% 0;transform:scale\(0\.86\)">/, "the board makes room");
+  assert.doesNotMatch(think.board.html, /fs-qz-room|transform:scale\(0\.86\)/, "the board is never scaled for the ring");
+  const areaLeft = (c) => +/class="fs-area" style="left:([0-9.]+)px/.exec(c.board.html)[1];
+  assert.equal(areaLeft(think), S.film.QUIZ_COL, "the board's area leaves the ring and the host their column");
+  assert.equal(areaLeft(ask), areaLeft(think), "from the beat's first frame: nothing moves when the child's turn starts");
+  assert.equal(think.cap, null, "no caption during the thinking time (the your-turn badge stands there)");
   assert.ok(!/sl-ok/.test(think.board.html), "no answer during the thinking time");
   const end = at(1);
   assert.match(end.board.cls, /fx-answer_reveal/);

@@ -1,0 +1,37 @@
+{
+ "about": "pause_card alone on the board with an illustration in the upper corner (ctx.actors): the card keeps clear of it",
+ "lang": "ar",
+ "text": "",
+ "params": {
+  "text": "عَنِ الأَسْئِلَةِ الخَمْسَة"
+ },
+ "ctx": {
+  "room": {
+   "x": 56,
+   "y": 78,
+   "w": 1168,
+   "h": 496
+  },
+  "area": {
+   "x": 56,
+   "y": 78,
+   "w": 1168,
+   "h": 496
+  },
+  "actors": [
+   {
+    "name": "stopwatch",
+    "x": 66,
+    "y": 86,
+    "w": 150,
+    "h": 178,
+    "gx": 140,
+    "gy": 170
+   }
+  ]
+ },
+ "p": [
+  0,
+  1
+ ]
+}

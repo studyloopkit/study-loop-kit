@@ -1,18 +1,33 @@
 {
   "name": "page_turn",
-  "version": 1,
+  "version": 2,
   "kind": "transition",
   "target": "stage",
-  "window": [0.0, 0.2],
+  "window": [
+    0.0,
+    0.2
+  ],
   "heavy": true,
-  "label": { "ar": "قَلْبُ الصَّفْحَة", "fr": "Page tournée", "en": "Page turn" },
+  "label": {
+    "ar": "قَلْبُ الصَّفْحَة",
+    "fr": "Page tournée",
+    "en": "Page turn"
+  },
   "about": "The beat opens like a book: the page in front turns over on its spine (on the right in Arabic, on the left in French) and shows the new one.",
   "about_ar": "يَبْدَأُ المَشْهَدُ كَكِتاب: تَنْقَلِبُ الصَّفْحَةُ الأَمامِيَّةُ عَلى كَعْبِها (يَمينًا في العَرَبِيَّة) وَتُظْهِرُ الجَديدَة.",
   "about_fr": "La scène s’ouvre comme un livre : la page de devant tourne sur sa reliure (à gauche en français) et montre la nouvelle.",
   "params": {
     "type": "object",
     "properties": {
-      "speed": { "type": "string", "enum": ["slow", "normal", "quick"], "default": "normal" }
+      "speed": {
+        "type": "string",
+        "enum": [
+          "slow",
+          "normal",
+          "quick"
+        ],
+        "default": "normal"
+      }
     }
   }
 }

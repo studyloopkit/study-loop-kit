@@ -1,0 +1,27 @@
+{
+ "p": [
+  0,
+  0.5,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-pause_card-room\" style=\"left:570px;top:78px;width:654px;height:496px\"><div class=\"fx-pause_card\" style=\"width:618px;font-size:54px;transform:rotate(-0.47deg) scale(1.0067)\" dir=\"ltr\" lang=\"fr\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">Je mets la vidéo en pause et je réponds</div><div class=\"fx-pause_card-s\">aux cinq questions</div></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-pause_card-room\" style=\"left:570px;top:78px;width:654px;height:496px\"><div class=\"fx-pause_card\" style=\"width:618px;font-size:54px\" dir=\"ltr\" lang=\"fr\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">Je mets la vidéo en pause et je réponds</div><div class=\"fx-pause_card-s\">aux cinq questions</div></div></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

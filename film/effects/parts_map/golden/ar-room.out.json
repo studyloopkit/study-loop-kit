@@ -1,0 +1,34 @@
+{
+ "p": [
+  0,
+  0.3,
+  0.6,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map fx-parts_map-col\" dir=\"rtl\" lang=\"ar\" style=\"left:570px;top:78px;width:654px;height:496px\"><div class=\"fx-parts_map-head\" style=\"height:56px;line-height:48px;font-size:30px\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-grid\" style=\"grid-template-columns:repeat(1,638px);grid-template-rows:repeat(8,45px);gap:8px 0px\"><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#14a08c\">1</b><span>الحَدَث</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#ff7a3d\">2</b><span>المَكان</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#e2456c\">3</b><span>الزَّمان</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px;transform:translateX(-23.7px) scale(0.882);opacity:0.584\"><b style=\"background:#3ba3e8\">4</b><span>الخَطُّ الزَّمَنِيّ</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px;opacity:0\"><b style=\"background:#8a5cd6\">5</b><span>القَرْن</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px;opacity:0\"><b style=\"background:#4db04a\">6</b><span>العَقْد</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px;opacity:0\"><b style=\"background:#e79a12\">7</b><span>السَّنَة</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px;opacity:0\"><b style=\"background:#0d7a6b\">8</b><span>الفَصْل</span></div></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map fx-parts_map-col\" dir=\"rtl\" lang=\"ar\" style=\"left:570px;top:78px;width:654px;height:496px\"><div class=\"fx-parts_map-head\" style=\"height:56px;line-height:48px;font-size:30px\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-grid\" style=\"grid-template-columns:repeat(1,638px);grid-template-rows:repeat(8,45px);gap:8px 0px\"><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#14a08c\">1</b><span>الحَدَث</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#ff7a3d\">2</b><span>المَكان</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#e2456c\">3</b><span>الزَّمان</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#3ba3e8\">4</b><span>الخَطُّ الزَّمَنِيّ</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#8a5cd6\">5</b><span>القَرْن</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#4db04a\">6</b><span>العَقْد</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#e79a12\">7</b><span>السَّنَة</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#0d7a6b\">8</b><span>الفَصْل</span></div></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map fx-parts_map-col\" dir=\"rtl\" lang=\"ar\" style=\"left:570px;top:78px;width:654px;height:496px\"><div class=\"fx-parts_map-head\" style=\"height:56px;line-height:48px;font-size:30px\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-grid\" style=\"grid-template-columns:repeat(1,638px);grid-template-rows:repeat(8,45px);gap:8px 0px\"><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#14a08c\">1</b><span>الحَدَث</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#ff7a3d\">2</b><span>المَكان</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#e2456c\">3</b><span>الزَّمان</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#3ba3e8\">4</b><span>الخَطُّ الزَّمَنِيّ</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#8a5cd6\">5</b><span>القَرْن</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#4db04a\">6</b><span>العَقْد</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#e79a12\">7</b><span>السَّنَة</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:24px\"><b style=\"background:#0d7a6b\">8</b><span>الفَصْل</span></div></div></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

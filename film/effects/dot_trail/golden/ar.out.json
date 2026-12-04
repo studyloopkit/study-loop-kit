@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<svg class=\"fx-dot_trail\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><line x1=\"1184\" y1=\"326\" x2=\"886.5\" y2=\"326\" stroke=\"#f6a3b4\" stroke-width=\"12\" stroke-linecap=\"round\"/></svg>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<svg class=\"fx-dot_trail\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><line x1=\"1184\" y1=\"326\" x2=\"96\" y2=\"326\" stroke=\"#f6a3b4\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"96\" cy=\"326\" r=\"14\" fill=\"#f6a3b4\"/><circle cx=\"340.8\" cy=\"326\" r=\"12.3\" fill=\"#d2264c\"/><circle cx=\"703.5\" cy=\"326\" r=\"13\" fill=\"#d2264c\"/><circle cx=\"1066.1\" cy=\"326\" r=\"11.7\" fill=\"#d2264c\"/></svg>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<svg class=\"fx-dot_trail\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><line x1=\"1184\" y1=\"326\" x2=\"96\" y2=\"326\" stroke=\"#f6a3b4\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"96\" cy=\"326\" r=\"14\" fill=\"#f6a3b4\"/><circle cx=\"1178.6\" cy=\"326\" r=\"0.7\" fill=\"#d2264c\"/><circle cx=\"453.2\" cy=\"326\" r=\"12.7\" fill=\"#d2264c\"/><circle cx=\"815.9\" cy=\"326\" r=\"12.7\" fill=\"#d2264c\"/></svg>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<svg class=\"fx-dot_trail\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><line x1=\"1184\" y1=\"326\" x2=\"96\" y2=\"326\" stroke=\"#f6a3b4\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"96\" cy=\"326\" r=\"14\" fill=\"#f6a3b4\"/><circle cx=\"1128.5\" cy=\"326\" r=\"7.2\" fill=\"#d2264c\"/><circle cx=\"403.2\" cy=\"326\" r=\"12.6\" fill=\"#d2264c\"/><circle cx=\"765.8\" cy=\"326\" r=\"12.9\" fill=\"#d2264c\"/></svg>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<svg class=\"fx-dot_trail\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><line x1=\"1184\" y1=\"326\" x2=\"96\" y2=\"326\" stroke=\"#f6a3b4\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"96\" cy=\"326\" r=\"14\" fill=\"#f6a3b4\"/><circle cx=\"177.6\" cy=\"326\" r=\"10.8\" fill=\"#d2264c\"/><circle cx=\"540.3\" cy=\"326\" r=\"12.9\" fill=\"#d2264c\"/><circle cx=\"902.9\" cy=\"326\" r=\"12.5\" fill=\"#d2264c\"/></svg>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<svg class=\"fx-dot_trail\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><line x1=\"1184\" y1=\"326\" x2=\"96\" y2=\"326\" stroke=\"#f6a3b4\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"96\" cy=\"326\" r=\"14\" fill=\"#f6a3b4\"/><circle cx=\"1102.4\" cy=\"326\" r=\"10.8\" fill=\"#d2264c\"/><circle cx=\"377.1\" cy=\"326\" r=\"12.5\" fill=\"#d2264c\"/><circle cx=\"739.7\" cy=\"326\" r=\"12.9\" fill=\"#d2264c\"/></svg>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<svg class=\"fx-dot_trail\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><line x1=\"1184\" y1=\"326\" x2=\"96\" y2=\"326\" stroke=\"#f6a3b4\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"96\" cy=\"326\" r=\"14\" fill=\"#f6a3b4\"/><circle cx=\"351.7\" cy=\"326\" r=\"12.3\" fill=\"#d2264c\"/><circle cx=\"714.3\" cy=\"326\" r=\"13\" fill=\"#d2264c\"/><circle cx=\"1077\" cy=\"326\" r=\"11.6\" fill=\"#d2264c\"/></svg>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<svg class=\"fx-dot_trail\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><line x1=\"1184\" y1=\"326\" x2=\"96\" y2=\"326\" stroke=\"#f6a3b4\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"96\" cy=\"326\" r=\"14\" fill=\"#f6a3b4\"/><circle cx=\"989.2\" cy=\"326\" r=\"12.1\" fill=\"#d2264c\"/><circle cx=\"263.9\" cy=\"326\" r=\"11.9\" fill=\"#d2264c\"/><circle cx=\"626.6\" cy=\"326\" r=\"13\" fill=\"#d2264c\"/></svg>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<svg class=\"fx-dot_trail\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><line x1=\"1184\" y1=\"326\" x2=\"96\" y2=\"326\" stroke=\"#f6a3b4\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"96\" cy=\"326\" r=\"14\" fill=\"#f6a3b4\"/><circle cx=\"1002.7\" cy=\"326\" r=\"12\" fill=\"#d2264c\"/><circle cx=\"640\" cy=\"326\" r=\"13\" fill=\"#d2264c\"/><circle cx=\"277.3\" cy=\"326\" r=\"12\" fill=\"#d2264c\"/></svg>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

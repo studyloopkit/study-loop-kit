@@ -1,0 +1,34 @@
+{
+ "p": [
+  0,
+  0.4,
+  0.6,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "<div class=\"fx-key_pill\" dir=\"rtl\" lang=\"ar\" style=\"left:56px;top:78px;width:1168px;height:496px;font-size:80px\"><b class=\"fx-key_pill-p fx-key_pill-red\" style=\"opacity:0\"><span>النَّبْض</span></b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-key_pill\" dir=\"rtl\" lang=\"ar\" style=\"left:56px;top:78px;width:1168px;height:496px;font-size:80px\"><b class=\"fx-key_pill-p fx-key_pill-red\" style=\"opacity:0\"><span>النَّبْض</span></b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-key_pill\" dir=\"rtl\" lang=\"ar\" style=\"left:56px;top:78px;width:1168px;height:496px;font-size:80px\"><b class=\"fx-key_pill-p fx-key_pill-red\"><span>النَّبْض</span></b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-key_pill\" dir=\"rtl\" lang=\"ar\" style=\"left:56px;top:78px;width:1168px;height:496px;font-size:80px\"><b class=\"fx-key_pill-p fx-key_pill-red\"><span>النَّبْض</span></b></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

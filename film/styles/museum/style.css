@@ -5,7 +5,8 @@
 .fs-museum .fs-mu-frame{position:absolute;top:20px;bottom:20px;left:24px;right:24px;border:10px solid #3b2f27;outline:1px solid #b89a62;outline-offset:-4px;box-shadow:0 18px 38px rgba(50,35,20,.32),0 3px 8px rgba(50,35,20,.25),inset 0 0 0 6px #f4eee3,inset 0 0 0 7px #d9ccb5}
 .fs-museum .fs-mu-mat{position:absolute;top:36px;bottom:36px;left:40px;right:40px;background:#f6f1e7;background-image:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(255,252,242,1),rgba(246,241,231,0) 70%)}
 .fs-museum .fs-mu-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,248,225,.9);box-shadow:0 0 4px rgba(255,240,200,.8)}
-.fs-museum .sl{padding:56px 76px 52px;color:#2a2522}
+.fs-museum .fs-panel{display:none}
+.fs-museum .sl{color:#2a2522}
 .fs-museum .sl-head,.fs-museum .sl-title-main,.fs-museum .fs-band-in{font-family:"Scheherazade","Noto Naskh Arabic","Iowan Old Style","Palatino",Georgia,"Times New Roman",serif;color:#2a2522;font-weight:700}
 .fs-museum .sl-head{font-size:44px;letter-spacing:.01em}
 .fs-museum .sl-title-main{font-size:72px;line-height:1.25}

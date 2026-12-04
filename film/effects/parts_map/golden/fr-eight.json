@@ -1,0 +1,23 @@
+{
+ "about": "the map alone on the board, eight parts: two columns, the first at the reading start (LTR)",
+ "lang": "fr",
+ "text": "",
+ "params": {
+  "part": 0,
+  "labels": [
+   "L’événement",
+   "Le lieu",
+   "Le temps",
+   "La frise du temps",
+   "Le siècle",
+   "L’année et la saison",
+   "Les fêtes nationales",
+   "Je range les événements"
+  ]
+ },
+ "p": [
+  0,
+  0.5,
+  1
+ ]
+}

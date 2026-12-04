@@ -1,0 +1,25 @@
+{
+ "area": {
+  "x": 369,
+  "y": 78,
+  "w": 855,
+  "h": 496
+ },
+ "room": null,
+ "actors": [
+  [
+   "stopwatch",
+   55.8,
+   220.8,
+   289.3,
+   347.2,
+   false
+  ]
+ ],
+ "frames": [
+  "",
+  "",
+  "<div class=\"fs-actors\" aria-hidden=\"true\"><i class=\"fs-actor-sh\" style=\"left:96.3px;top:559px;width:208.3px;opacity:1\"></i><div class=\"fs-actor\" data-sprite=\"stopwatch\" style=\"left:55.8px;top:220.8px;width:289.3px;height:347.2px;transform-origin:50% 100%;transform:translateY(-2.2px) scale(1,1.0092)\"><img class=\"fs-actor-img\" alt=\"\" src=\"…\"></div></div>",
+  "<div class=\"fs-actors\" aria-hidden=\"true\"><i class=\"fs-actor-sh\" style=\"left:96.3px;top:559px;width:208.3px;opacity:1\"></i><div class=\"fs-actor\" data-sprite=\"stopwatch\" style=\"left:55.8px;top:220.8px;width:289.3px;height:347.2px;transform-origin:50% 100%;transform:translateY(0px) scale(1,0.9959)\"><img class=\"fs-actor-img\" alt=\"\" src=\"…\"></div></div>"
+ ]
+}

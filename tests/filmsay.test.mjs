@@ -15,7 +15,7 @@ import path from "node:path";
 const T = globalThis.SLK_TEST;
 const ROOT = T ? T.ROOT : path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const FILM = path.join(ROOT, "film");
-const CORE = ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmsay.js", "filmstage.js", "filmhost.js"];
+const CORE = ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmsay.js", "filmstage.js", "filmscene.js", "filmhost.js"];
 const UPDATE = process.env.SLK_UPDATE_GOLDEN || "";
 const plain = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 const readJson = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
@@ -256,7 +256,7 @@ test("layouts in compose: the layout draws the board, effects still apply, an un
   assert.match(c.board.html, /fl fl-side/);
   assert.equal(c.effect, "part_banner");
   const p = S.film.compose({ id: "b", layout: "nope", items: ["f1"] }, L, ctx, 0.6, { title: L.title });
-  assert.equal(p.board.html, S.film.frame({ id: "b", layout: "nope", items: ["f1"] }, L, ctx, 0.6, L.title));
+  assert.equal(p.board.html.replace(/^<div class="fs-area"[^>]*>/, "").replace(/<\/div>$/, ""), S.film.frame({ id: "b", layout: "nope", items: ["f1"] }, L, ctx, 0.6, L.title));
   // a layout that throws leaves the plain frame
   const S3 = loadKit(), L3 = lessonAt(AR, S3);
   S3.filmLayouts.card = () => { throw new Error("broken"); };
@@ -266,7 +266,7 @@ test("layouts in compose: the layout draws the board, effects still apply, an un
   const q = S.film.quizPlan([{ id: "q", layout: "desk", items: ["c1"] }], L, {})[0];
   assert.ok(q && q.type === "choice");
   const think = S.film.compose({ id: "q", layout: "desk", items: ["c1"], text: "x" }, L, ctx, 0.75, { quiz: q, base: 6 });
-  assert.match(think.board.html, /fs-qz-room/);
+  assert.ok(+/class="fs-area" style="left:([0-9.]+)px/.exec(think.board.html)[1] >= S.film.QUIZ_COL, "the question's column is cut from the area (the board is never scaled)");
   assert.match(think.board.html, /fl fl-desk/);
 });
 

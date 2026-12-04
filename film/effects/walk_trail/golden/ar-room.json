@@ -1,0 +1,30 @@
+{
+ "about": "walk_trail in its room at the foot of the board (hop)",
+ "lang": "ar",
+ "text": "",
+ "params": {
+  "icon": "🐇",
+  "mode": "hop"
+ },
+ "ctx": {
+  "room": {
+   "x": 56,
+   "y": 405,
+   "w": 1168,
+   "h": 169
+  },
+  "area": {
+   "x": 56,
+   "y": 78,
+   "w": 1168,
+   "h": 303
+  },
+  "base": 9
+ },
+ "p": [
+  0,
+  0.3,
+  0.6,
+  1
+ ]
+}

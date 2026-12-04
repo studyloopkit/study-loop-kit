@@ -28,7 +28,7 @@ NODE = r"""
 const vm = require("node:vm"), fs = require("node:fs"), path = require("node:path");
 const ROOT = process.argv[1], FIX = path.join(ROOT, "tests", "fixtures", "filmsfx");
 const ctx = vm.createContext({});
-for (const f of ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmstage.js", "filmsfx.js"])
+for (const f of ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmstage.js", "filmscene.js", "filmsfx.js"])
   vm.runInContext(fs.readFileSync(path.join(ROOT, "app", "core", f), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, "app", "components.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, "app", "filmkit.js"), "utf8"), ctx);

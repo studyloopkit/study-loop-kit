@@ -14,7 +14,7 @@ import path from "node:path";
 const T = globalThis.SLK_TEST;
 const ROOT = T ? T.ROOT : path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const AV = path.join(ROOT, "film", "avatars");
-const CORE = ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmstage.js", "filmhost.js"];
+const CORE = ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmstage.js", "filmscene.js", "filmhost.js"];
 const plain = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 const readJson = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
 const UPDATE = process.env.SLK_UPDATE_GOLDEN || "";
@@ -91,31 +91,45 @@ test("avatars: the same seconds give the same layer in a fresh context", () => {
 function boardRect(scale, rtl) { return rtl ? { x: 1280 * (1 - scale), y: 0, w: 1280 * scale, h: 720 * scale } : { x: 0, y: 0, w: 1280 * scale, h: 720 * scale }; }
 const apart = (a, b) => a.x + a.w <= b.x + 0.01 || b.x + b.w <= a.x + 0.01 || a.y + a.h <= b.y + 0.01 || b.y + b.h <= a.y + 0.01;
 
-test("the host never stands on the board: the board makes room, the host is in the free column (Arabic: left; French: right)", () => {
+test("the host never stands on the board's area: modest in the caption's row, big in the column the area leaves it (Arabic: left; French: right)", () => {
+  const A = S.film.AREA, COL = S.film.QUIZ_COL;
+  assert.ok(A && A.w > 1000 && COL > 150);
   for (const n of NAMES) {
     for (const lang of ["ar", "fr"]) {
       const rtl = lang === "ar";
-      for (const role of ["title", "recap", "beat"]) {
+      for (const role of ["title", "recap", "beat", "explain"]) {
+        // the column a big host gets (hostRoom): the area starts after it
+        const beat = role === "title" ? { id: "t", items: [] } : role === "recap" ? { id: "r", items: [], recap: true } : { id: "b", items: [SAMPLE[lang].items[0].id] };
+        const col = S.film.hostRoom(beat, SAMPLE[lang], { host: { name: n } });
+        if (role === "title" || role === "recap") assert.ok(col > 150 && col < 300, n + " " + role + " column " + col);
+        else assert.equal(col, 0, "a modest host takes no column");
+        const area = { x: rtl ? Math.max(A.x, col) : A.x, y: A.y, w: A.w - Math.max(0, col - A.x), h: A.h };
         for (const s of [0, 0.4, 1, 2.5, 5, 7.9]) {
           const r = S.film.hostFrame(n, { role, s, dur: 8, first: role === "title", last: role === "recap", talk: [0.3, 7], seed: "x" }, ctxOf(lang));
-          assert.ok(r.room.scale < 1 && r.room.scale >= 0.82, n + " room " + r.room.scale);
-          assert.equal(r.room.origin, rtl ? "100% 0" : "0 0");
-          assert.ok(apart(r.box, boardRect(r.room.scale, rtl)), n + " " + lang + " " + role + " @" + s + ": " + JSON.stringify(r.box));
+          assert.equal(r.room.scale, 1, "the board is never scaled for the host");
+          if (s >= 1 && s <= 5) assert.ok(apart(r.box, area), n + " " + lang + " " + role + " @" + s + ": " + JSON.stringify(r.box));
           assert.ok(r.box.x >= 0 && r.box.x + r.box.w <= 1280 && r.box.y + r.box.h <= 720 - 20, n + " inside the stage, above the brand line");
           if (rtl) assert.ok(r.box.x < 200); else assert.ok(r.box.x + r.box.w > 1080);
         }
+        // about 30 % of the frame on the title and the recap, modest while the board explains
+        const h = S.film.hostFrame(n, { role, s: 3, dur: 8, seed: "x" }, ctxOf(lang)).box.h;
+        if (role === "title" || role === "recap") assert.ok(h >= 0.28 * 720 && h <= 0.34 * 720, role + " " + h);
+        else assert.ok(h <= 0.19 * 720, role + " " + h);
       }
-      // a question: the ring takes the bottom end corner while the child thinks: the host steps up beside it
-      const q = [6, 5, 2.4];
+      // a question: the area leaves its column (QUIZ_COL) for the whole beat; the ring sits at its foot while the child
+      // thinks, the host big above it; then the host cheers big in the same column
+      const q = [6, 5, 2.4], qa = { x: rtl ? COL : A.x, y: A.y, w: A.w - (COL - A.x), h: A.h };
       for (const s of [6.6, 8.5, 10.5]) {
         const r = S.film.hostFrame(n, { role: "beat", s, dur: 13.4, quiz: q, seed: "x" }, ctxOf(lang));
         const ring = rtl ? { x: 38, y: 548, w: 140, h: 140 } : { x: 1102, y: 548, w: 140, h: 140 };
         assert.ok(apart(r.box, ring), n + " " + lang + " above the ring @" + s + ": " + JSON.stringify(r.box));
-        assert.ok(apart(r.box, boardRect(r.room.scale * 0.86, rtl)), n + " beside the board that made room for the ring");
+        assert.ok(apart(r.box, qa), n + " in the question's column @" + s + ": " + JSON.stringify(r.box));
         assert.equal(r.pose, "point", "it asks: your turn");
       }
+      assert.ok(S.film.hostFrame(n, { role: "beat", s: 8.5, dur: 13.4, quiz: q, seed: "x" }, ctxOf(lang)).box.h >= 0.27 * 720, "big at your turn");
       const rv = S.film.hostFrame(n, { role: "beat", s: 6 + 5 + 1.4, dur: 13.4, quiz: q, seed: "x" }, ctxOf(lang));
       assert.equal(rv.pose, "cheer", "a cheer on the star");
+      assert.ok(rv.box.h >= 0.27 * 720 && apart(rv.box, qa), "big while it cheers, still in its column");
     }
   }
 });
@@ -160,7 +174,7 @@ test("the host's poses follow the film: talk with the voice (clip levels or the 
   assert.doesNotMatch(at(1.2, { first: true }).html, /translateY/);
 });
 
-test("light mode: one still pose (no mouth, no hop, no exit), the same room", () => {
+test("light mode: one still pose (no mouth, no hop, no exit), the same place", () => {
   for (const n of NAMES) {
     const ctx = ctxOf("fr"), outs = new Set(), rooms = new Set();
     for (const s of [0, 0.2, 0.5, 1, 3, 6.5, 7.9, 8]) {
@@ -191,24 +205,35 @@ test("hostBeat: the host steps out of dense boards, stage effects and hand-made 
   assert.equal(S.film.hostBeat({ id: "b", items: [first] }, L).on, true);
   assert.equal(S.film.hostBeat({ id: "b", items: [first], effect: "push_in" }, L).on, true, "a camera: the host stays, on the back plane");
   assert.equal(S.film.hostBeat({ id: "b", items: [first], effect: "kashida" }, L).on, true, "a text effect: stays");
-  for (const fx of ["spotlight", "timeline_train", "walk_trail", "counter", "pause_card", "page_turn"]) {
-    assert.deepEqual(plain(S.film.hostBeat({ id: "b", items: [first], effect: fx }, L)), { on: false, role: "beat", why: "effect" }, fx);
+  for (const fx of Object.keys(S.filmkit.effects)) {
+    const sp = S.filmkit.effects[fx];
+    if (sp.target !== "stage" || sp.auto) continue;
+    // a stage effect owns the stage (the host steps out) unless it is a camera / banner the host stays with, or it
+    // draws in its own room of the board's area (effect.json "room": the host keeps its corner)
+    const stays = !!S.film.HOST.KEEP_FX[fx] || !!sp.room;
+    assert.equal(S.film.hostBeat({ id: "b", items: [first], effect: fx }, L).on, stays, fx);
+    if (!stays) assert.deepEqual(plain(S.film.hostBeat({ id: "b", items: [first], effect: fx }, L)), { on: false, role: "beat", why: "effect" }, fx);
   }
+  assert.equal(S.film.hostBeat({ id: "b", items: [first], effect: "counter" }, L).on, true, "the counter has its room");
   assert.equal(S.film.hostBeat({ id: "b", items: [first], effect: "custom" }, L).why, "scene");
   const dense = { id: "d", lang: "ar", items: [{ id: "x1", skill: "S1", type: "compare", title: "ت", left: "أ", right: "ب", rows: [["أ", "ب"]] }], skills: [{ id: "S1", name: "s" }] };
   assert.equal(S.film.hostBeat({ id: "b", items: ["x1"] }, dense).why, "dense");
 });
 
-test("compose: the host layer under the board, the board in its room; nothing without opts.host; never in light mode's way", () => {
+test("compose: the host layer under the board, which is never scaled for it; nothing without opts.host; never in light mode's way", () => {
   const L = SAMPLE.ar, ctx = S.film.ctx(L), beat = { id: "b2", items: [L.items[0].id], text: "نَصٌّ" };
   const plainOut = S.film.compose(beat, L, ctx, 0.5, { title: "t", style: "clean" });
   assert.equal(plainOut.host, undefined);
   const withHost = S.film.compose(beat, L, ctx, 0.5, { title: "t", style: "clean", host: { name: "finch", talk: [0.3, 7] }, base: 8 });
   assert.match(withHost.host.html, /fs-host-in fs-host-l/);
-  assert.match(withHost.board.html, /^<div class="fs-host-room" style="transform-origin:100% 0;transform:scale\(0\.\d+\)">/);
-  assert.equal(withHost.board.html.replace(/^<div class="fs-host-room"[^>]*>/, "").replace(/<\/div>$/, ""), plainOut.board.html);
+  assert.doesNotMatch(withHost.board.html, /fs-host-room|fs-qz-room/);
+  assert.equal(withHost.board.html, plainOut.board.html, "a modest host: the board as it is");
   const html = S.film.stageHtml(withHost);
-  assert.ok(html.indexOf("fs-host") > html.indexOf("fs-bg") && html.indexOf("fs-host") < html.indexOf("fs-board"), "back plane: under the board");
+  assert.ok(html.indexOf("class=\"fs-host\"") > html.indexOf("class=\"fs-frame\"") && html.indexOf("class=\"fs-host\"") < html.indexOf("class=\"fs-board"), "back plane: on the panel, under the board");
+  // the title: a big host, the board's area leaves it its column
+  const tb = { id: "t", items: [], text: "نَصٌّ" }, t0 = S.film.compose(tb, L, ctx, 0.5, { title: "t" }), t1 = S.film.compose(tb, L, ctx, 0.5, { title: "t", host: { name: "finch" } });
+  const left = (c) => +/class="fs-area" style="left:([0-9.]+)px/.exec(c.board.html)[1];
+  assert.ok(left(t1) > left(t0) + 100, "the title's area starts after the host's column");
   // an unknown avatar, a dense beat or a stage effect: the plain frame
   assert.deepEqual(plain(S.film.compose(beat, L, ctx, 0.5, { title: "t", host: { name: "nobody" } })), plain(S.film.compose(beat, L, ctx, 0.5, { title: "t" })));
   const sp = Object.assign({}, beat, { effect: "spotlight" });
@@ -224,13 +249,15 @@ test("compose: the host layer under the board, the board in its room; nothing wi
   if (qb) {
     const qbeat = { id: "q", items: [qb.item] }, D = 8 + qb.think + qb.reveal;
     const think = S.film.compose(qbeat, L, ctx, (8 + 2.5) / D, { quiz: qb, base: 8, host: { name: "finch" } });
-    assert.match(think.board.html, /^<div class="fs-host-room" style="[^"]*scale\(1\)|^<div class="fs-qz-room"/);
+    assert.doesNotMatch(think.board.html, /fs-host-room|fs-qz-room|scale\(0\.8/, "the board is not scaled: the question's column is cut from its area");
+    assert.ok(+/class="fs-area" style="left:([0-9.]+)px/.exec(think.board.html)[1] >= S.film.QUIZ_COL);
   }
 });
 
 test("app/ui/film.js paints the host layer and has the Settings row; filmkit pages carry only their host", () => {
   const src = fs.readFileSync(path.join(ROOT, "app", "ui", "film.js"), "utf8");
-  assert.match(src, /var LAYERS = \["bg", "host", "board"/);
+  assert.match(src, /var LAYERS0 = \["bg", "host", "board"/);
+  assert.deepEqual(plain(S.film.LAYERS), ["bg", "frame", "host", "board", "band", "over", "quiz", "top", "cap", "mark"]);
   assert.match(src, /SLK\.screens\.settings\.push\(hostRow\)/);
   assert.match(src, /"slk-film-host"/);
   const idx = fs.readFileSync(path.join(ROOT, "app", "index.html"), "utf8");

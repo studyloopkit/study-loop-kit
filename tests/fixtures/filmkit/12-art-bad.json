@@ -1,0 +1,96 @@
+{
+ "about": "a bad illustration is dropped with a warning, never a rejection: no name, a path, a number, a fourth one; bad optional keys are only left out",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": {
+  "slk": 1,
+  "kind": "outline",
+  "lesson": "dz/3ap/history/t1-d1",
+  "title": "t",
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "title",
+    "items": [],
+    "art": [
+     {
+      "sprite": "../secret"
+     },
+     7,
+     {
+      "name": "heart"
+     },
+     {
+      "sprite": "heart",
+      "side": "left",
+      "size": 3,
+      "at": [
+       2,
+       0
+      ],
+      "when": 5,
+      "glow": "yes",
+      "beat": 1
+     }
+    ]
+   },
+   {
+    "id": "b2",
+    "intent": "a fact",
+    "items": [
+     "a3"
+    ],
+    "art": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1",
+   "b2"
+  ],
+  "warnings": 4,
+  "outline": {
+   "slk": 1,
+   "kind": "outline",
+   "lesson": "dz/3ap/history/t1-d1",
+   "title": "t",
+   "beats": [
+    {
+     "id": "b1",
+     "intent": "title",
+     "items": [],
+     "art": [
+      {
+       "sprite": "heart"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "intent": "a fact",
+     "items": [
+      "a3"
+     ],
+     "art": [
+      {
+       "sprite": "a"
+      },
+      {
+       "sprite": "b"
+      },
+      {
+       "sprite": "c"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

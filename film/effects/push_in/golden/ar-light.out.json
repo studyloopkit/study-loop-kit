@@ -6,19 +6,19 @@
  ],
  "out": [
   {
-   "style": "transform-origin:50% 52%;transform:scale(1.045)",
+   "style": "",
    "html": "",
    "cls": "",
    "bg": ""
   },
   {
-   "style": "transform-origin:50% 52%;transform:scale(1.045)",
+   "style": "",
    "html": "",
    "cls": "",
    "bg": ""
   },
   {
-   "style": "transform-origin:50% 52%;transform:scale(1.045)",
+   "style": "",
    "html": "",
    "cls": "",
    "bg": "transform:scale(1.0278) translate(0px,-4px);filter:blur(1.6px) brightness(0.95)"

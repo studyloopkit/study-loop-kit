@@ -64,40 +64,69 @@
       txt = "<span class=\"sck-h\"" + F.enter(a, -10) + ">" + K.show(tp[0], ctx) + "</span>" +
         (tp[1] ? "<span class=\"sck-m\"" + F.enter(b, -10) + ">" + K.show(tp[1], ctx) + "</span>" : "");
     }
-    return svg + "<div class=\"sl-card sck-time\" dir=\"" + (String(ctx.lang).slice(0, 2) === "ar" ? "rtl" : "ltr") + "\">" + txt + "</div>";
+    return svg + "<div class=\"sck-time\" dir=\"" + (String(ctx.lang).slice(0, 2) === "ar" ? "rtl" : "ltr") + "\">" + txt + "</div>";
+  }
+
+  // a time's width in em (Baloo digits, a short word for the unit)
+  function wide(s) {
+    var w = 0;
+    Array.from(String(s)).forEach(function (ch) { w += /\d/.test(ch) ? 0.62 : ch === " " ? 0.26 : /[:’']/.test(ch) ? 0.3 : 0.56; });
+    return w;
   }
 
   C.slide = {
     css: [
-      ".sck-grid{flex:1;min-height:0;display:grid;gap:14px 30px;align-content:center;justify-content:center}",
-      ".sck-one{display:flex;flex-direction:column;align-items:center;gap:8px}",
-      ".sck-svg{display:block;width:var(--sck-w,280px);height:var(--sck-w,280px);direction:ltr;font-family:\"Readex\",system-ui,sans-serif}",
+      /* each clock is a card that shares the board: one clock stands beside its time written very large; two or three
+         stand side by side, the time under the dial; four to six in two rows, the time beside the dial */
+      ".sl-clock{gap:12px}",
+      ".sck-grid{flex:1;min-height:0;display:grid;gap:12px 22px;align-content:center;justify-content:center}",
+      ".sck-one{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 18px 14px;border-radius:28px;min-width:0}",
+      ".sck-wide .sck-one{flex-direction:row;gap:16px;padding:6px 16px 8px}",
+      ".sck-solo .sck-one{flex-direction:row;gap:60px;padding:14px 64px 18px}",
+      ".sck-svg{display:block;flex:none;width:var(--sck-w,280px);height:var(--sck-w,280px);direction:ltr;font-family:\"Readex\",system-ui,sans-serif}",
       ".sck-face{fill:#fffdf8;stroke:#2b2620}",
       ".sck-tick{stroke:#2b2620}",
       ".sck-num{fill:#2b2620;stroke:#fffdf8}",
       ".sck-pin{fill:#2b2620}",
       ".sck-hour{stroke:#c2410c}.sck-min{stroke:#0b6e60}",
       ".sck-hour.lit,.sck-min.lit{filter:drop-shadow(0 0 4px rgba(183,121,31,.95))}",
-      ".sck-time{padding:2px 22px;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;min-height:1.3em;line-height:1.3;white-space:nowrap}",
+      ".sck-time{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;min-height:1.2em;line-height:1.2;white-space:nowrap;text-align:center}",
+      ".sck-solo .sck-time{min-width:var(--sck-t,0px)}",
       ".sck-time span{display:inline-block;white-space:pre}",
+      ".sck-two .sck-time{white-space:normal;flex:1;min-width:0}.sck-two .sck-time span{display:block;white-space:normal}",
       ".sck-h{color:#c2410c}.sck-m{color:#0b6e60}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
+
+    // the zoom at which the slide, planned for the board's area (1152 x 482 px), fits a smaller w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
       if (v.problem || !Array.isArray(v.qs) || !v.qs.length) return F.paperSlide(v, ctx, t);
       var qs = v.qs, n = qs.length, head = F.ease(F.phase(t, 0, 0.1)), posed = F.ease(F.phase(t, 0.04, 0.16));
-      var cols = n <= 3 ? n : 3, rws = Math.ceil(n / cols), w = rws === 1 ? (n === 1 ? 400 : n === 2 ? 350 : 300) : 210, fs = rws === 1 ? 44 : 34;
+      // the longest time as it is written (em), then the board's plan (1152 x 413 px under the prompt): the dial's
+      // side and the time's size (the time is the answer: 80 px and more while the row allows it)
+      var tw = qs.reduce(function (m, q) { return Math.max(m, wide(parts(q.h, q.m, ctx).join(""))); }, 1);
+      var cols = n <= 3 ? n : n === 4 ? 2 : 3, rws = Math.ceil(n / cols), mode = n === 1 ? "solo" : rws === 1 ? "row" : "wide";
+      var cardW = (1152 - 22 * (cols - 1)) / cols, w, fs, two = false;
+      if (mode === "solo") { w = 372; fs = Math.max(72, Math.min(132, Math.floor(540 / tw))); }
+      else if (mode === "row") { fs = Math.max(48, Math.min(88, Math.floor((cardW - 44) / tw))); w = Math.floor(Math.min(cardW - 44, 413 - 30 - 6 - fs * 1.2)); }
+      else {
+        w = 184; fs = Math.floor((cardW - 36 - w - 16) / tw);
+        if (fs < 44) { two = true; fs = 46; } // hours over minutes beside the dial
+        fs = Math.min(72, fs);
+      }
       var a = 0.18, b = 0.96, slot = (b - a) / n;
       var cards = qs.map(function (q, k) {
         var P = clamp01((t - a - slot * k) / (slot * 0.94));
-        return "<div class=\"sck-one\"" + F.enter(posed, 12) + ">" + one(q, v.task, P, ctx) + "</div>";
+        return "<div class=\"sl-card sck-one\"" + F.enter(posed, 12) + ">" + one(q, v.task, P, ctx) + "</div>";
       }).join("");
       var ask = v.task === "set" ? tx.set : tx.read;
       return "<div class=\"sl sl-clock\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || ask || tx.prompt, ctx) + "</div>" +
-        "<div class=\"sck-grid\" style=\"grid-template-columns:repeat(" + cols + ",auto);font-size:" + fs + "px;--sck-w:" + w + "px\">" + cards + "</div></div>";
+        "<div class=\"sck-grid sck-" + mode + (two ? " sck-two" : "") + "\" style=\"grid-template-columns:repeat(" + cols + "," + (mode === "solo" ? "auto" : "minmax(0,1fr)") +
+        ");font-size:" + fs + "px;--sck-w:" + w + "px" + (mode === "solo" ? ";--sck-t:" + Math.round(tw * fs) + "px" : "") + "\">" + cards + "</div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

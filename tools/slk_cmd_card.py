@@ -7,6 +7,7 @@
     python3 slk.py card --lesson              the lesson format (the short form of contract section 3)
     python3 slk.py card outline | narration | effects | layouts   the film's cards (tools/slk_film.py)
     python3 slk.py card avatars                         the films' hosts and how to add one (tools/slk_avatars.py)
+    python3 slk.py card art                             the films' illustrations: the sprites of the packs (tools/slk_art.py)
     python3 slk.py card film_reply            films inside a reply to the app (the same text the paste text carries
                                               for a film / focus_film request: tools/slk_exchange.py FILM_REPLY)
     python3 slk.py card voice-key             the note on the voice key the assistant gives the parent once (ar/fr/en,
@@ -339,6 +340,9 @@ def run(args: argparse.Namespace) -> int:
             elif r is None and n.strip().lower() in ("exam", "exam_file", "mock_exam"):  # the mock exam (tools/slk_papers.py)
                 import slk_papers
                 extra.append(slk_papers.EXAM_CARD)
+            elif r is None and n.strip().lower() in ("art", "sprites", "illustrations"):  # the films' illustrations (tools/slk_art.py)
+                import slk_art
+                extra.append(slk_art.card())
             elif r is None and n.strip().lower() in ("avatars", "avatar", "host"):  # the films' hosts (tools/slk_avatars.py)
                 import slk_avatars
                 extra.append(slk_avatars.card())

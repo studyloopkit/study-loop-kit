@@ -1833,6 +1833,111 @@ pauses), parity fixture `tests/fixtures/filmsay/estimate.json`, the layouts' gol
   pool sits clear under them. `film-qa`'s empty board: no picture, no card shown and fewer than 4 letters outside a
   heading (a statement, an option or a row is content however short; a heading alone is not).
 
+### 8.22 As built (Stage 11: the scene — a framed board, captions on the stage, illustrations as actors, moments)
+
+The owner's verdict on the kit's films: "I still see the quality of the video is low, not AAA quality", beside frames
+of his hand-made film of the same lesson (`arabic/lib/nq.py`, `sci1build.py`): there the content fills a framed board
+(rule text 60-90 px at 1080p, key numbers 150 px and more, characters 40-50 % of the frame), clean illustrated
+characters act the lesson, every line has its own staged moment, and the caption is a light pill with the word being
+said lit. The kit drew small cards floating in an empty stage, blew book scans up until they pixelated and wrote the
+caption in a black bar under the stage. Everything below comes from the kit by default: a model writes nothing new.
+Code: `app/core/filmscene.js` (pure: `SLK.film.GEOM`, `AREA`, `scenePlan`, `sceneActors`, `sceneFrame`, `sceneTop`,
+`sceneCap`, `cueOf`, `honest`, `bookPrint`, `softPic`, `art`, `sceneCss`; loaded after filmstage.js, before
+filmhost.js; a page without it plays as before), `app/core/filmstage.js` (`compose` -> `withScene`, `inArea`, the
+layers `SLK.film.LAYERS`, `quizRoom` / `QUIZ_COL`, the effects' helpers `fx.room`, `fx.area`, `fx.cue`, a layout's
+`lc.fit`, `lc.print`, `lc.honest`), `app/core/filmhost.js` (sizes, `hostRoom`), `tools/slk_art.py` (packs, the unit's
+art/, make's choice, the card), `film/art/<pack>/`, the effects `sound_pills`, `key_pill`, `dot_trail`, `counter`
+(rewritten), `tools/slk_filmauto.py` (`sound_word`, `counted`, `key_words`, `auto_moments`), the raised standards in
+`tools/slk_cmd_film_qa.py` + `SLK.filmUi.qaMeasure`. Tests: `tests/filmscene.test.mjs`, `tests/test_art.py`, the
+updated `tests/avatars.test.mjs`, `filmqa.test.mjs`, `test_filmqa.py`, every layout's, look's and effect's goldens.
+
+- **The stage** (1280 × 720; the MP4 and the stills are the stage itself at 1.5 = 1920 × 1080: no band under it).
+  Layers, back to front (`SLK.film.LAYERS`): `bg` (the look's backdrop), `frame` (the framed board: `.fs-panel`, warm
+  paper lit from its middle, a soft double border, a deep shadow; a look with its own board — chalkboard's slate,
+  museum's frame and mat, notebook's page — hides it and keeps its own), `host`, `board` (clipped to the panel),
+  `band`, `over`, `quiz`, `top`, `cap`, `mark`. **The top row** (y 9-59, over the panel's upper edge): the film's
+  ribbon and the book's page chip (the beat's skill's `pages`, kept in the page's lesson) on the reading-start
+  side, the star counter (`star_reward`) on the other; none over the title card; `part_banner` (effect.json
+  `"top": true`) takes the ribbon's place on a part's first beat. **The board's area** (`SLK.film.AREA`: x 56, y 78,
+  1168 × 496): everything a slide, a layout or an effect shows lives in it; `compose` wraps the frame in
+  `<div class="fs-area" style="left…;top…;width…;height…">` and a layout draws in the area's own coordinates
+  (`lc.w` × `lc.h`). Nothing scales the board any more to make room (the host, the countdown ring, a counter, a
+  heartbeat all did): room is **cut from the area** (`scenePlan`), so the type keeps its size.
+- **The type scale tied to the stage** (px on the 1080p frame; stage px × 1.5): the body of a rule or fact card that is
+  the beat's subject 56 and more (callout: 60 / 52 / 46 / 41 / 38 stage px by its length), a question 52 and more, its
+  options 44 and more (short answers are a row of big tiles, 54-76 stage px), a key number or key word 120 and more
+  (the counter's number 150-340, a key-word pill up to 120), the caption 39. A card in a layout's slot fits it by
+  its own estimate (`slide.fit(v, ctx, w, h)` -> zoom, read by `lc.fit`; callout has one), never by overflowing.
+- **Captions** (`sceneCap`, the `.fs-cap` layer): a light rounded pill (940 px wide, 26 px Readex 600, at most two
+  lines) 30 px above the stage's foot, under the area (never over the board), the same on every look (dark words on
+  cream, 15:1): the sentence being said (`SLK.film.captions` chunks, chosen by the word being said), the words said
+  dark, **the word being said lit** (`.fs-cap-now`, from the beat's word map `beat.say`), the words to come lighter;
+  the host's name on a small tag (its avatar's label); a recitation shows its credit; none during a question's
+  thinking time and answer (the your-turn badge stands there). The pill leaves the host its corner (`fs-cap-host`,
+  `fs-cap-big`). The player keeps the band under the stage only for screen readers and for a frame under 640 px wide
+  (13 px letters), where the stage's pill is hidden and the band shows the words as a light pill.
+- **Illustrations as actors** (`"art"` on a beat, or on a lesson item): `[{"sprite": "<name>", "side"?: start | end,
+  "size"?: 0.15-1 of the area's height, "at"?: [x, y] (a free place, 0..1 of the area), "when"?: a word of the
+  narration, "glow"?: true | [x, y], "beat"?, "flip"?}]` (a name alone is fine; at most 3; both outline readers keep
+  the key, a bad entry is dropped with a warning; twins `beatArt` / `beat_art`). A name is looked for (1) in the
+  unit's own `art/` folder (`subjects/<subject>/<unit>/art/<name>.png | .svg | .webp`, a transparent background;
+  dropped there by a parent, an assistant or, later, a generator; `art/art.json` may describe each: `{"sprites":
+  {"<name>": {"tags": {"ar": […], "fr": […], "en": […]}, "credit", "source": "parent" | "pack" | "generated",
+  "anchor"?, "glow"?, "faces"?, "beat"?, "for"?: "f" | "m"}}}`; the page shows them by relative address, as book
+  pictures: `SLK_FILM_PAGE.art`; child privacy: subjects/ is never shared); (2) in the kit's packs,
+  `film/art/<pack>/` (`pack.json`: name, version, label, about, licence {name, credit, url?}, `drawing: true`,
+  `sprites` {name: {file, size (its viewBox / px), anchor, faces, kind, label, tags {ar, fr, en}, glow?, beat?,
+  for?}}; SVG without scripts, events or links, or PNG with alpha; 60 KB a sprite, 400 KB a pack; `bundle` checks
+  them and puts `SLK.filmkit.art[pack]` and `SLK.filmArt[pack][sprite]` (data: URLs) in `app/filmkit.js`; a film page
+  carries only the sprites it shows). The kit's own `demo` pack is drawn in code (MIT): heart, child_sit_girl,
+  child_sit_boy, child_sleep, stopwatch, fingers, stethoscope. `python3 slk.py card art` lists every sprite.
+  **Where they stand** (`scenePlan`): one beside content: a column at the end of the reading line (or `side:
+  "start"`), as tall as the area, the content in the rest; two or three with content: an upper band, the content
+  under; with no content (a scene: a beat with no part but illustrations or a moment draws no title card): side by
+  side across the board, the first at the reading start; in the upper corner when a moment owns the board. **Life**
+  (`sceneActors`, pure of the beat's seconds): each enters with a spring at its moment (`when`, else one after the
+  other), breathes and bobs, stands on a soft contact shadow, looks toward the middle of the board (a drawing that
+  faces a side is mirrored), pulses like a heart (`beat`), carries a soft pulsing light at a point (`glow`: a hand
+  on a chest). Light mode: still.
+- **make's own choice** (`slk_art.auto_art`, when the script names no art; never on the title, the recap, a question,
+  a dense board, a beat with two cards or whose effect owns the board; none in maths): for each beat, the sprites
+  whose tags are among the words the voice says there (without vowel marks and prefixes): two of a sprite's tags, or
+  one when the lesson's title or skills name the picture too; the unit's own before a pack's; a drawing of the child's
+  gender when there are two; at most two (one beside a card or a book picture); `glow` where the beat speaks of the
+  heart. `make` prints `Illustrations picked by their tags: …`; a name neither the unit nor a pack has: one warning.
+- **Book pictures** are never drawn past their own pixels × 1.25 on the 1080p frame (`SLK.film.HONEST`, `honest`, the
+  region of `bleed` / `zoom`, `lc.pic`): a small crop is a small print. `bookPrint` draws "a print from my book": a
+  white border, a little tilt, a page tag («مِنْ كِتابي»), its words under it; `side`, `zoom` and the plain picture
+  slide use it, beside the cards and the illustrations. A picture drawn above its own size gets a 0.5 px soften
+  (`softPic`: measured on two halftone book scans at × 1.25, a 0.8 px blur of the frame removes about 85 % of the
+  print screen's high-band energy for about a quarter of the edges'); at its own size or smaller: none. `bleed` and
+  `zoom` keep the blurred page behind, in the area, the sharp crop at its honest size.
+- **Moments** (effects with their own room: effect.json `"room": {"side": top | bottom | start | end | all, "share",
+  "wide"?}`: the scene cuts that rectangle out of the area and gives it to the effect as `ctx.room`; the content and
+  the illustrations share the rest; `ctx.area`, `ctx.actors` [{name, x, y, w, h, gx, gy}], `ctx.cue(word, nth)` ->
+  0..1 of the narration (a number is found in digits or as the voice says it), `ctx.base`): `sound_pills` (a sound
+  word in big pills at the board's foot, each popping when the voice says it), `counter` (a very big number counting
+  on the voice's own numbers, then the operation card «80 = 2 × 40» built from what was counted, its unit), `key_pill`
+  (the rule's 1-3 key words in a big pill, an icon), `dot_trail` (a line from one illustration to the other, dots
+  travelling along it), `heartbeat` (now in its own column). **The rule table** (`auto_pick`, when the script names
+  no effect): `sound_pills` where the narration repeats a short word three times in a row (`sound_word`), `counter`
+  where it counts three numbers or more with one step, with `equals` when a later number is 2-10 times the last
+  (`counted`: digits or one-word numbers through `slk_voice.words`), `key_pill` for the 1-4 words after a rule's
+  colon (`key_words`); `auto_moments` (after the illustrations): `dot_trail` on the first beat with a drawing whose
+  narration says something goes from one to the other.
+- **The host** (`filmhost.js`): about 30 % of the frame on the title, the recap, "your turn" and the cheer (216 /
+  204 px), modest while the board explains (118 / 124 px: it stands in the caption's row, beside the pill, under the
+  area); a big host gets a column cut from the area (`hostRoom`), a question beat keeps `QUIZ_COL` (216 px) free for
+  the whole beat (the ring at its foot, the host big above it, then cheering): the board is never scaled. The host
+  stays with an effect that has its own room.
+- **film-qa's standards** (`slk_cmd_film_qa.findings`; the page measures `roles` (the smallest size by role: rule,
+  question, option, big; `QA_ROLES` in app/ui/film.js, or `data-qa="<role>"` on a component's element), `cover` (the
+  share of the area the main content's box covers), `up` (a book picture's frame px per photo px)): `small_text`
+  under 24 px; `small_rule` under 56 for one card (44 for a rule over 130 letters, or two cards and more); `small_question` under 52, its
+  options under 44 (33 when more than four); `small_key` under 120; `sparse_board` when the content's box covers less
+  than 35 % of the area as the narration ends; `upscaled_picture` over 1.25; `caption` under 30 px or 7:1 (the pill
+  on the stage). The earlier rules stay (empty_board, dashed, answer_leak).
+
 ## 9. Curriculum profiles
 
 `curricula/dz-primary.json`: `{ id, country, lang, digits, timeline_dir: "rtl", marking_scale: 20, instruction_verbs:
@@ -1858,7 +1963,7 @@ Every command runs from any folder (`python3 /full/path/StudyLoop/slk.py …`): 
 | `check <lesson>` | validate with the component schemas and declared checks, then the app's own item checks (each component's `sample()` problems, through Node: `tools/app_check.mjs`) and the `label_image` pictures next to the lesson file; model-friendly messages; exit 1 on errors or when any item is rejected; `--fix-request` prints the text for the assistant |
 | `card <component…>` | print model cards (≤ 15 lines each); `card --for <lesson>` prints the lesson's facts (id, skills, item ids in use), the lesson format and only the cards it needs; `card --index` one line per component; `card --lesson` the lesson format; `card --all` every card |
 | `bundle` | regenerate `app/components.js` and `app/filmkit.js` (§8.10); `--check` exits 1 when either is stale |
-| `film-gallery [--check] [-o F]` | `site/film.html`: every film look and effect playing on a sample beat, every host's poses, its name for the outline, how to add one (§8.10, §8.18); `card effects` and `card avatars` list them for a model |
+| `film-gallery [--check] [-o F]` | `site/film.html`: every film look and effect playing on a sample beat, every host's poses, its name for the outline, how to add one (§8.10, §8.18); `card effects`, `card avatars` and `card art` (the illustrations' sprites, §8.22) list them for a model |
 | `avatar new <name> [--no-goldens]` · `avatar list` · `avatar check` | the films' hosts: a working starter folder in `film/avatars/<name>/` to replace with your drawings; the list; the folder contract (§8.18) |
 | `pack <lesson> [-o FILE] [--with-audio]` · `pack <lesson> --link [--base URL]` · `pack check <lesson|file>` | make a `.slkpack`, a lesson link (`--base` or `$SLK_APP_URL`; else only the `#lesson=` part), or check a lesson before sharing |
 | `voice-key [--stdin] [--json]` | the films' key in `KIT/.env`: none yet → the note the assistant gives the parent once (ar/fr/en, also `card voice-key` and `setup`; told once: `subjects/.voice-key-told`); `--stdin` saves a key pasted in the chat (`tools/slk_voicekey.py`: that line only, mode 600, never printed); with a key, the units still made with the device voice (REMAKE; `make` prints the same line) |
@@ -1868,7 +1973,7 @@ Every command runs from any folder (`python3 /full/path/StudyLoop/slk.py …`): 
 | `make <subjects/<subject>/<unit>> [--photos …] [--pages <source>:<pages> …] [--no-voice] [--no-pdf] [--no-frames] [--no-serve] [--no-open] [--open] [--json]` | the whole pack of a unit after the assistant wrote `lesson.json` + `film-script.json`: photos or the library's pages (`--pages`, or the plan's pages), check, film, film-check + stills, PDFs (the test in the exam's formats), the app, `index.html`, `state.json` (§8.13, §8.14) |
 | `digest <folder> [--force] [--json]` · `digest --look <source>:<pages>` | a folder of books, exams and the teacher's list → `library/library.json` + numbered contact sheets (no install: scanned pages' own JPEGs, macOS PDFKit, PyMuPDF, pdftoppm); readable pages of a table of contents (§8.14) |
 | `plan check` · `plan next` · `plan status` · `plan page [--no-open]` | the revision plan `library/plan.json` (`card plan`): validated with `fix:` lines (and the revision page written when OK); the next lesson to make (one being made first); ready / making / to do; the revision page `library/index.html` written and opened (§8.14, §8.15) |
-| `film <film-script.json> [--lesson F] [-o DIR] [--no-voice]` · `film-check <film.json|folder> [--json] [--frames DIR] [--no-frames] [--auto]` · `film-qa <folder|film.html> [--moments N] [--json]` | the default film from one script (no storyboard); is it ready (no empty beat, pictures there), stills to look at (§8.13); `card script`; the film frame by frame: empty boards, empty dashed frames, small words, the caption (§8.21) |
+| `film <film-script.json> [--lesson F] [-o DIR] [--no-voice]` · `film-check <film.json|folder> [--json] [--frames DIR] [--no-frames] [--auto]` · `film-qa <folder|film.html> [--moments N] [--json]` | the default film from one script (no storyboard); is it ready (no empty beat, pictures there), stills to look at (§8.13); `card script`; the film frame by frame: empty boards, empty dashed frames, small words, the type scale and the fill, upscaled pictures, the caption (§8.21, §8.22) |
 | `pdf <lesson> [-o F] [--seed S] [--pdf]` · `sheet <lesson> [--recipe check|review] [--seed S] [-o F] [--pdf]` | `pdf` = `summary`; `--pdf` prints with a Chromium already on the computer (summary.pdf; check.pdf + check-key.pdf), else the page prints from any browser (§8.9, §8.13) |
 | `install [--dry-run] [--copy] [--project DIR] [--only claude,agents,antigravity,cursor] [--home DIR] [--uninstall]` · `install --check [--strict]` | link (or copy, with a marker file) `skills/` into `~/.claude/skills` (Claude Code), `~/.agents/skills` (Codex, Cursor) and `~/.gemini/config/skills` (Antigravity, always copied; `~/.cursor/skills` only with `--only cursor`), the folders each assistant's docs name; only what is ours is ever replaced or removed (a broken link counts as ours only when it pointed into a folder named like this kit); `--check` lists the optional tools |
 | `test` | run Node and Python tests |

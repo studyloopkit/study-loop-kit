@@ -13,13 +13,13 @@
   },
   {
    "style": "",
-   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"rtl\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:220px;width:760px\"><b style=\"background:#14a08c\">1</b><span>1</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:310px;width:760px;transform:translateX(-2.1px) scale(0.989)\"><b style=\"background:#ff7a3d\">2</b><span>2</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:400px;width:760px;transform:translateX(7.5px) scale(1.037)\"><b style=\"background:#e2456c\">3</b><span>3</span></div>",
+   "html": "<div class=\"fx-parts_map fx-parts_map-col\" dir=\"rtl\" lang=\"ar\" style=\"left:56px;top:78px;width:1168px;height:496px\"><div class=\"fx-parts_map-head\" style=\"height:66px;line-height:58px;font-size:36px\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-grid\" style=\"grid-template-columns:repeat(1,760px);grid-template-rows:repeat(3,92px);gap:16px 0px\"><div class=\"fx-parts_map-pill\" style=\"font-size:38px\"><b style=\"background:#14a08c\">1</b><span>1</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:38px\"><b style=\"background:#ff7a3d\">2</b><span>2</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:38px\"><b style=\"background:#e2456c\">3</b><span>3</span></div></div></div>",
    "cls": "",
    "bg": ""
   },
   {
    "style": "",
-   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"rtl\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:220px;width:760px\"><b style=\"background:#14a08c\">1</b><span>1</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:310px;width:760px\"><b style=\"background:#ff7a3d\">2</b><span>2</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:400px;width:760px\"><b style=\"background:#e2456c\">3</b><span>3</span></div>",
+   "html": "<div class=\"fx-parts_map fx-parts_map-col\" dir=\"rtl\" lang=\"ar\" style=\"left:56px;top:78px;width:1168px;height:496px\"><div class=\"fx-parts_map-head\" style=\"height:66px;line-height:58px;font-size:36px\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-grid\" style=\"grid-template-columns:repeat(1,760px);grid-template-rows:repeat(3,92px);gap:16px 0px\"><div class=\"fx-parts_map-pill\" style=\"font-size:38px\"><b style=\"background:#14a08c\">1</b><span>1</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:38px\"><b style=\"background:#ff7a3d\">2</b><span>2</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:38px\"><b style=\"background:#e2456c\">3</b><span>3</span></div></div></div>",
    "cls": "",
    "bg": ""
   }

@@ -1,19 +1,43 @@
 {
   "name": "push_in",
-  "version": 1,
+  "version": 2,
   "kind": "camera",
   "target": "stage",
-  "window": [0.0, 1.0],
+  "window": [
+    0.0,
+    1.0
+  ],
   "heavy": true,
-  "label": { "ar": "اِقْتِرابُ الكاميرا", "fr": "Travelling avant", "en": "Push in" },
+  "label": {
+    "ar": "اِقْتِرابُ الكاميرا",
+    "fr": "Travelling avant",
+    "en": "Push in"
+  },
   "about": "Two-plane camera: the board comes slowly closer in front while the background blurs and recedes, so the eye stays on the board.",
   "about_ar": "كاميرا بِمُسْتَوَيَيْن: تَقْتَرِبُ اللَّوْحَةُ بِبُطْءٍ وَتَبْتَعِدُ الخَلْفِيَّةُ وَتَنْعُم، فَتَبْقى العَيْنُ عَلى اللَّوْحَة.",
   "about_fr": "Caméra à deux plans : le tableau s’approche lentement, le fond s’adoucit et recule, l’œil reste sur le tableau.",
   "params": {
     "type": "object",
     "properties": {
-      "amount": { "type": "string", "enum": ["soft", "medium", "strong"], "default": "medium" },
-      "focus": { "type": "string", "enum": ["center", "head", "start", "end"], "default": "center" }
+      "amount": {
+        "type": "string",
+        "enum": [
+          "soft",
+          "medium",
+          "strong"
+        ],
+        "default": "medium"
+      },
+      "focus": {
+        "type": "string",
+        "enum": [
+          "center",
+          "head",
+          "start",
+          "end"
+        ],
+        "default": "center"
+      }
     }
   }
 }

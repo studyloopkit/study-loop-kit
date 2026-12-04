@@ -1,0 +1,57 @@
+{
+  "name": "sound_pills",
+  "version": 1,
+  "kind": "emphasis",
+  "target": "stage",
+  "window": [
+    0,
+    1
+  ],
+  "heavy": false,
+  "label": {
+    "ar": "كَلِماتُ الصَّوْت",
+    "fr": "Mots-sons",
+    "en": "Sound words"
+  },
+  "about": "A sound word the voice repeats (دُق! دُق! دُق! · toc, toc, toc) pops as big coloured pills in a row at the foot of the board, each one when it is said.",
+  "about_ar": "كَلِمَةُ صَوْتٍ يُكَرِّرُها الصَّوْت (دُق! دُق! دُق!) تَقْفِزُ في حَبّاتٍ كَبيرَةٍ مُلَوَّنَةٍ أَسْفَلَ اللَّوْحَة، كُلُّ واحِدَةٍ حينَ تُقال.",
+  "about_fr": "Un mot-son que la voix répète (toc, toc, toc) surgit en grosses pastilles colorées au pied du tableau, chacune quand elle est dite.",
+  "when": "When the narration repeats a short sound word three times or more (a heartbeat, a knock, a clock): make adds it by itself.",
+  "room": {
+    "side": "bottom",
+    "share": 0.27
+  },
+  "sfx": [
+    {
+      "at": 0.5,
+      "sound": "pop",
+      "gain": -4
+    }
+  ],
+  "params": {
+    "type": "object",
+    "properties": {
+      "word": {
+        "type": "string",
+        "maxLength": 16,
+        "default": ""
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5,
+        "default": 3
+      },
+      "color": {
+        "type": "string",
+        "enum": [
+          "red",
+          "teal",
+          "orange",
+          "blue"
+        ],
+        "default": "red"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+ "p": [
+  0,
+  0.5,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map fx-parts_map-col\" dir=\"ltr\" lang=\"fr\" style=\"left:56px;top:78px;width:1168px;height:496px\"><div class=\"fx-parts_map-head\" style=\"height:66px;line-height:58px;font-size:36px\">Le plan de la leçon</div><div class=\"fx-parts_map-grid\" style=\"grid-template-columns:repeat(2,540px);grid-template-rows:repeat(4,91px);gap:16px 28px\"><div class=\"fx-parts_map-pill\" style=\"font-size:32px\"><b style=\"background:#14a08c\">1</b><span>L’événement</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:32px\"><b style=\"background:#ff7a3d\">2</b><span>Le lieu</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:32px\"><b style=\"background:#e2456c\">3</b><span>Le temps</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:32px\"><b style=\"background:#3ba3e8\">4</b><span>La frise du temps</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:32px\"><b style=\"background:#8a5cd6\">5</b><span>Le siècle</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:32px\"><b style=\"background:#4db04a\">6</b><span>L’année et la saison</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:32px;transform:translateX(-9.9px) scale(1.049)\"><b style=\"background:#e79a12\">7</b><span>Les fêtes nationales</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:32px;opacity:0\"><b style=\"background:#0d7a6b\">8</b><span>Je range les événements</span></div></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map fx-parts_map-col\" dir=\"ltr\" lang=\"fr\" style=\"left:56px;top:78px;width:1168px;height:496px\"><div class=\"fx-parts_map-head\" style=\"height:66px;line-height:58px;font-size:36px\">Le plan de la leçon</div><div class=\"fx-parts_map-grid\" style=\"grid-template-columns:repeat(2,540px);grid-template-rows:repeat(4,91px);gap:16px 28px\"><div class=\"fx-parts_map-pill\" style=\"font-size:32px\"><b style=\"background:#14a08c\">1</b><span>L’événement</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:32px\"><b style=\"background:#ff7a3d\">2</b><span>Le lieu</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:32px\"><b style=\"background:#e2456c\">3</b><span>Le temps</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:32px\"><b style=\"background:#3ba3e8\">4</b><span>La frise du temps</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:32px\"><b style=\"background:#8a5cd6\">5</b><span>Le siècle</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:32px\"><b style=\"background:#4db04a\">6</b><span>L’année et la saison</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:32px\"><b style=\"background:#e79a12\">7</b><span>Les fêtes nationales</span></div><div class=\"fx-parts_map-pill\" style=\"font-size:32px\"><b style=\"background:#0d7a6b\">8</b><span>Je range les événements</span></div></div></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

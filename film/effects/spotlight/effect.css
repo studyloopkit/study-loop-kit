@@ -1,2 +1,3 @@
+.fx-spotlight{position:absolute;left:22px;top:34px;width:1236px;height:668px;border-radius:30px;overflow:hidden}
 .fx-spotlight-dim{position:absolute;inset:0}
 .fx-spotlight-rim{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,226,160,0) 62%,rgba(255,226,160,.22) 68%,rgba(255,226,160,0) 74%)}

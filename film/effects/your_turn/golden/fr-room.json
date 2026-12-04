@@ -1,0 +1,30 @@
+{
+ "about": "your_turn named on a beat: in its own room at the foot of the board, over the caption",
+ "lang": "fr",
+ "text": "",
+ "params": {
+  "text": "Je répète !",
+  "icon": "mic"
+ },
+ "ctx": {
+  "room": {
+   "x": 56,
+   "y": 475,
+   "w": 1168,
+   "h": 99
+  },
+  "area": {
+   "x": 56,
+   "y": 78,
+   "w": 1168,
+   "h": 373
+  },
+  "secs": 6
+ },
+ "p": [
+  0,
+  0.3,
+  0.6,
+  1
+ ]
+}

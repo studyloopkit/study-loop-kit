@@ -1,23 +1,64 @@
 {
   "name": "counter",
-  "version": 1,
+  "version": 2,
   "kind": "emphasis",
   "target": "stage",
-  "window": [0.06, 0.8],
+  "window": [
+    0,
+    1
+  ],
   "heavy": false,
-  "label": { "ar": "عَدّادٌ يَصْعَد", "fr": "Compteur", "en": "Counter" },
-  "about": "A big number beside the board counts up step by step (from, to, step), each new value popping in; a short label and a unit sit with it.",
-  "about_ar": "عَدَدٌ كَبيرٌ بِجانِبِ اللَّوْحَةِ يَصْعَدُ خُطْوَةً خُطْوَة (مِنْ، إِلى، الخُطْوَة)، كُلُّ قيمَةٍ جَديدَةٍ تَقْفِز؛ مَعَهُ وَحْدَةٌ وَكَلِمَةٌ قَصيرَة.",
-  "about_fr": "Un grand nombre à côté du tableau monte pas à pas (de, à, pas), chaque valeur surgit ; une unité et un mot court l’accompagnent.",
-  "when": "When the lesson counts or measures something that grows: beats in a minute, a sum built step by step, years passing, a skip-count (2, 4, 6…).",
+  "label": {
+    "ar": "عَدّادٌ يَصْعَد",
+    "fr": "Compteur",
+    "en": "Counter"
+  },
+  "about": "A very big number counts up step by step, each value popping when the voice says it; an equation card can land under it (80 = 2 × 40) with its unit.",
+  "about_ar": "عَدَدٌ كَبيرٌ جِدًّا يَصْعَدُ خُطْوَةً خُطْوَة (مِنْ، إِلى، الخُطْوَة)، كُلُّ قيمَةٍ تَقْفِزُ حينَ يَقولُها الصَّوْت؛ ثُمَّ تَنْزِلُ تَحْتَهُ بِطاقَةُ العَمَلِيَّة (80 = 2 × 40) مَعَ وَحْدَتِها.",
+  "about_fr": "Un très grand nombre monte pas à pas (de, à, pas), chaque valeur surgit quand la voix la dit ; puis une carte d’opération peut se poser dessous (80 = 2 × 40) avec son unité.",
+  "when": "When the lesson counts or measures something that grows (beats in half a minute, a skip-count, years passing) and what it gives (its double, a sum): make adds it when the narration counts.",
   "params": {
     "type": "object",
     "properties": {
-      "from": { "type": "integer", "minimum": -9999, "maximum": 99999, "default": 0 },
-      "to": { "type": "integer", "minimum": -9999, "maximum": 99999, "default": 10 },
-      "step": { "type": "integer", "minimum": 1, "maximum": 9999, "default": 1 },
-      "unit": { "type": "string", "maxLength": 16, "default": "" },
-      "label": { "type": "string", "maxLength": 30, "default": "" }
+      "from": {
+        "type": "integer",
+        "minimum": -9999,
+        "maximum": 99999,
+        "default": 0
+      },
+      "to": {
+        "type": "integer",
+        "minimum": -9999,
+        "maximum": 99999,
+        "default": 10
+      },
+      "step": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9999,
+        "default": 1
+      },
+      "unit": {
+        "type": "string",
+        "maxLength": 30,
+        "default": ""
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 30,
+        "default": ""
+      },
+      "equals": {
+        "type": "string",
+        "maxLength": 28,
+        "default": "",
+        "examples": [
+          "80 = 2 × 40"
+        ]
+      }
     }
+  },
+  "room": {
+    "side": "all"
   }
 }

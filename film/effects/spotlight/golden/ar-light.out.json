@@ -13,7 +13,7 @@
   },
   {
    "style": "",
-   "html": "<div class=\"fx-spotlight-dim\" style=\"background:radial-gradient(circle at 640px 380px,rgba(8,6,4,0) 270px,rgba(8,6,4,.42) 340px,rgba(8,6,4,.7) 530px);opacity:1\"></div><div class=\"fx-spotlight-rim\" style=\"left:640px;top:380px;width:570px;height:570px;opacity:0.55\"></div>",
+   "html": "<div class=\"fx-spotlight\"><div class=\"fx-spotlight-dim\" style=\"background:radial-gradient(circle at 618px 292px,rgba(8,6,4,0) 190px,rgba(8,6,4,.42) 260px,rgba(8,6,4,.7) 450px);opacity:1\"></div><div class=\"fx-spotlight-rim\" style=\"left:618px;top:292px;width:410px;height:410px;opacity:0.55\"></div></div>",
    "cls": "",
    "bg": ""
   },

@@ -71,18 +71,90 @@ page around a book picture is never readable (blurred, greyed, veiled from the f
 site's mark never show); nothing waits where a part will come (no empty dashed frame: an empty area, at most a soft
 borderless shade); a slide's opening (its first line, option or row) comes within a second of its part however long
 the part is said; the recap's rows come at once, a row the voice names when it is said; an effect that lands on the
-board finds free space (the recap's stamp on the heading's line, `ctx.recap`); words on the 1080p frame are 18 px or
-more; every look's caption is as large as the clean look's (a look's `style.css` sets the caption's colours only,
-contrast 7:1 or more). `python3 slk.py film-qa <unit>` measures a film page frame by frame (each beat at 12 moments
+board finds free space (the recap's stamp on the heading's line, `ctx.recap`); words on the 1080p frame are 24 px or
+more; the caption is the scene's own pill on every look (a look's `style.css` never restyles `.fs-cap`; contrast 7:1
+or more). `python3 slk.py film-qa <unit>` measures a film page frame by frame (each beat at 12 moments
 as the MP4 export draws it, `?qa=1`) and fails on a board empty for more than a quarter of its narration, an empty
-dashed frame, small words, a weak caption or an answer seen before its moment (`answer_leak`: a component's
-`slide.ask` and its `data-ans` marks, `components/README.md`).
+dashed frame, small words, a weak caption, an answer seen before its moment (`answer_leak`: a component's
+`slide.ask` and its `data-ans` marks, `components/README.md`), a rule, a question or a key word under its size, a
+small card in an empty board or a book picture past its own pixels (the scene's standards, below).
 
 The camera never sits still on a book picture (a push or pan in every layout), and stands back when the beat names a
 camera effect (`push_in`, `ken_burns`). A stage effect that owns the board (a train of dates, a spotlight, a map)
 keeps the `card`. The host is off where the layout fills the screen (`bleed`, `compare`) and, on an explain beat (a
 rule, a fact, a book picture; never a question), a little bigger and pointing at each part as the voice names it.
 Light mode: no blur, no 3D, entrances at once.
+
+## The scene: a framed board, captions on the stage, illustrations, moments (contract §8.22)
+
+**The stage** is 1280 × 720 (the MP4 is the stage at 1.5). On every beat of every look: the look's backdrop, a framed
+board (`.fs-panel`; a look with its own board hides it), a **top row** (the film's ribbon and the book's page chip at
+the reading start, the star counter at the other end), the **board's area** (`SLK.film.AREA`: x 56, y 78, 1168 × 496:
+everything a slide, a layout or an effect shows lives in it) and the **caption pill** at the foot, under the area: the
+sentence being said, the word being said lit, the words to come lighter, the host's name on a tag. Nothing ever scales
+the board to make room: room is cut from the area (the host's column on the title and the recap, the question's column,
+an effect's `"room"`, an illustration's column), so the words keep their size. `app/core/filmscene.js` draws it.
+
+**Sizes** (px on the 1080p frame = stage px × 1.5): a rule's words 56 and more when the card is the beat's subject, a
+question 52, its options 44, a key number or key word 120 and more, nothing under 24; the content's box covers 35 % of
+the area at least (aim for 70-85 %). `python3 slk.py film-qa <unit>` measures all of it and fails otherwise.
+
+### Illustrations (`"art"`)
+
+A beat of the film script, or a lesson item, may show drawings that stand large on the board beside the text:
+
+```json
+{"id": "b3", "items": [], "text": "…دُق، دُق، دُق!", "art": [{"sprite": "child_sit_girl", "glow": true}, {"sprite": "heart"}]}
+```
+
+`"side": "start" | "end"`, `"size": 0.15-1` (of the area's height), `"when": "<a word of the narration>"` (it comes when
+the voice says it), `"glow": true` (a soft pulsing light where the drawing has one: a hand on a chest), `"at": [x, y]`
+(a free place) are optional; at most 3 on a beat. The kit gives them life: a spring entrance, breathing, a contact
+shadow, a look toward the middle of the board, a heart's own beat. **A script needs none of it**: `make` picks the
+drawings whose tags are among the words the voice says on the beat (`tools/slk_art.py auto_art`).
+
+A name is looked for, in this order:
+
+1. **the unit's own `art/` folder** (`subjects/<subject>/<unit>/art/<name>.png`, `.svg` or `.webp`, a transparent
+   background): a parent or an assistant drops pictures there (later, a generator writes them there too). An optional
+   `art/art.json` describes them: `{"sprites": {"<name>": {"tags": {"ar": ["قلب"], "fr": ["coeur"], "en": ["heart"]},
+   "credit": "…", "source": "parent" | "pack" | "generated", "glow": [0.5, 0.4], "faces": "left", "beat": true}}}`
+   (every key optional; without tags, the file's name is its tag). They stay in `subjects/` (never shared).
+2. **the kit's packs**, `film/art/<pack>/`: one folder per pack, like the looks and the hosts.
+
+| File | What it holds |
+|---|---|
+| `pack.json` | `name` (= folder), `version`, `label` {ar, fr, en}, `about` (+ `about_ar`, `about_fr`), `licence` {name, credit, url?}, `drawing: true` (drawings, never a photo of a real person), `sprites`: {`<name>`: {`file`, `size` [w, h] (the SVG's viewBox, the PNG's px), `anchor` [x, y] (where it stands, 0..1), `faces` (left \| right \| front), `kind` (character \| object), `label`, `tags` {ar, fr, en} (the words a narration says when this picture fits; matched without vowel marks or accents), `glow`? [x, y], `beat`? (it pulses like a heart), `for`? (f \| m)}}. Shape: `PACK_SCHEMA`, `SPRITE_SCHEMA` in `tools/slk_art.py` |
+| `<name>.svg` / `.png` | one transparent picture per sprite, the figure only (no text, no ground shadow: the film adds a contact shadow); SVG without scripts, events or links; 60 KB a sprite, 400 KB a pack (a film page carries the sprites it shows as `data:` URLs) |
+
+`python3 slk.py bundle` checks every pack and puts it in `app/filmkit.js`; `python3 slk.py card art` lists every sprite
+with its tags. The kit's own `demo` pack is drawn in code (MIT): `heart`, `child_sit_girl`, `child_sit_boy`,
+`child_sleep`, `stopwatch`, `fingers`, `stethoscope`. Quality bar for a pack: soft shading, highlights, one light,
+no flat outlined clip-art.
+
+### Book pictures
+
+A book picture is never drawn past its own pixels × 1.25 on the 1080p frame (a small crop is a small print, never a
+pixelated hero). It shows as **a print from the child's book** (`lc.print`, `SLK.film.bookPrint`: a white border, a
+little tilt, the tag «مِنْ كِتابي» / « Dans mon livre », its words under it) beside the cards and the illustrations;
+`bleed` and `zoom` keep the blurred page behind it. A print drawn above its own size gets a very light soften (it
+takes the print screen's dots away; measured on halftone scans), one at its own size or smaller none.
+
+### Moments (effects with their own room)
+
+| Effect | What it stages | make adds it when |
+|---|---|---|
+| `sound_pills` | a sound word in big glossy pills at the board's foot, each popping when the voice says it («دُق! دُق! دُق!») | the narration repeats a short word three times in a row |
+| `counter` | a very big number counting on the voice's own numbers, then the operation card («80 = 2 × 40») with its unit | the narration counts three numbers or more with one step (and a later number is 2-10 times the last) |
+| `key_pill` | the rule's 1-3 key words in a big pill, an icon | a rule or trick card ends with a colon and 1-4 words |
+| `dot_trail` | a line from one illustration to the other, dots travelling along it | a beat with a drawing whose narration says something goes from one to the other |
+
+An effect that needs room on the board says so in `effect.json`: `"room": {"side": "top" | "bottom" | "start" | "end" |
+"all", "share": 0.15-0.8, "wide"?: true}`. The scene cuts that rectangle out of the area and gives it to the effect
+(`ctx.fx.room(ctx)`; `ctx.fx.area(ctx)` is what the content keeps; `ctx.actors` are the illustrations' boxes and glow
+points; `ctx.fx.cue(ctx, word, nth)` is when the voice says a word, 0..1 of the beat, null in a golden). An effect
+never scales the board, and draws nothing over the top row (y < 74) or the caption (y > 578). `"top": true`: the effect
+draws the top row itself (`part_banner`).
 
 ## A look: `film/styles/<name>/` (`name` = `[a-z][a-z0-9_]+`)
 
@@ -174,14 +246,16 @@ the kit's own `finch`, and **no host in maths**. `python3 slk.py card avatars` l
 every pose. Contract: `docs/ARCHITECTURE.md` §8.18.
 
 What the host does (`app/core/filmhost.js`, the `.fs-host` layer): it stands at the end of the reading line (left in
-Arabic, right in French) on the back plane, under the board, which shrinks a little toward its reading-start corner
-to make room, so it never covers the board's content. Children looked at a talking character instead of the board,
-so it is small and still while the board explains (only its mouth moves, with the voice: a recorded clip's own levels,
-else the narration's sentences), bigger on the title, points at a book picture, steps up beside the countdown ring at
-"your turn", cheers on a star and the recap, waves goodbye at the end. It steps out of a beat with a dense board
-(a table, a text, many words) or a stage effect that owns the margin (spotlight, timeline_train, counter…; it stays
-with push_in, where it softens with the background, ken_burns and part_banner). It is never an effect: it does not
-count toward "effects on half the beats". Light mode: one still pose.
+Arabic, right in French) on the back plane, in front of the framed board and under its content, and never on the
+board's area. Children looked at a talking character instead of the board, so it is modest and still while the board
+explains (118-124 px: in the caption's row, beside the pill; only its mouth moves, with the voice: a recorded clip's
+own levels, else the narration's sentences), and big where it is the moment (about 30 % of the frame): on the title
+and the recap (the area leaves it a column), at "your turn" (above the countdown ring, in the question's column) and
+when it cheers on a star; it points at a book picture, waves goodbye at the end. It steps out of a beat with a dense
+board (a table, a text, many words) or a stage effect that owns the whole stage (spotlight, timeline_train…; it stays
+with push_in, where it softens with the background, ken_burns, part_banner and every effect that draws in its own
+room). The board is never scaled for it. It is never an effect: it does not count toward "effects on half the beats".
+Light mode: one still pose.
 
 | File | What it holds |
 |---|---|

@@ -12,7 +12,7 @@
    "bg": ""
   },
   {
-   "style": "transform-origin:100% 0;transform:scale(0.86)",
+   "style": "",
    "html": "<div class=\"fx-countdown_ring\" style=\"left:38px;top:548px;transform:scale(1)\"><svg viewBox=\"0 0 140 140\" aria-hidden=\"true\"><circle class=\"fx-countdown_ring-bed\" cx=\"70\" cy=\"70\" r=\"65\"/><circle class=\"fx-countdown_ring-arc\" cx=\"70\" cy=\"70\" r=\"62\" transform=\"rotate(-90 70 70)\" stroke-dasharray=\"389.56\" stroke-dashoffset=\"205.03\"/></svg><b class=\"fx-countdown_ring-n\" style=\"transform:scale(1)\">3</b></div>",
    "cls": "",
    "bg": ""

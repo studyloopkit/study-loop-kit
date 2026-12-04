@@ -1,7 +1,8 @@
 /* ken_burns — a slow zoom and pan on the book picture (film/README.md; the owner's plate() kb moves: nq.py). It gives
  * the board a class and three values (--kbs scale, --kbx / --kby shift) that effect.css puts on the photo inside its clipping
- * frame (.sl-pic-zoom img: the frame stays, the photo moves inside it), eased in and out across the beat; the print and its
- * caption stay still. "out" starts close and ends at the whole picture; "start" / "end" pan toward the reading start
+ * frame (the book print's .fs-print-move, the full-board page's .fl-bleed-cam, or .sl-pic-zoom img: the frame stays, the photo moves inside it), eased in and
+ * out across the beat; the print and its caption stay still. On a print the pan is a share of the photo's own size
+ * (--kbpx / --kbpy, never past what the zoom hides: no empty edge shows, however small the print). "out" starts close and ends at the whole picture; "start" / "end" pan toward the reading start
  * or end (right / left in Arabic). A beat without a picture is not moved. At p = 1 the camera rests at its end.
  */
 (function (root) {
@@ -18,6 +19,8 @@
     else if (m === "end") x = (rtl ? 1 : -1) * pan;
     else if (m === "up") y = pan * 0.6;
     else if (m === "down") y = -pan * 0.6;
-    return { cls: "fx-ken_burns", style: "--kbs:" + n(s, 4) + ";--kbx:" + n(x, 1) + "px;--kby:" + n(y, 1) + "px" };
+    // the same pan as a share of the photo (a print at its honest size may be small): 90 % of what the zoom hides
+    var lim = (s - 1) * 45, sg = function (v) { return v > 0 ? 1 : v < 0 ? -1 : 0; };
+    return { cls: "fx-ken_burns", style: "--kbs:" + n(s, 4) + ";--kbx:" + n(x, 1) + "px;--kby:" + n(y, 1) + "px;--kbpx:" + n(sg(x) * lim, 2) + "%;--kbpy:" + n(sg(y) * lim, 2) + "%" };
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

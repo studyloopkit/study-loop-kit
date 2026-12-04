@@ -89,6 +89,15 @@ EFFECT_SCHEMA: Dict[str, Any] = {
         # beats (app/core/filmstage.js quiz layer), so it never counts toward the "half the beats" rule
         "when": {"type": "string", "minLength": 10, "maxLength": 220},
         "auto": {"type": "string", "enum": ["question"]},
+        # the part of the board's area the effect draws in (contract section 8.22): the content and the illustrations
+        # share the rest; "all": the effect is the board's subject (beside the content, the larger part)
+        # it draws the top row itself (the part's ribbon): the scene leaves the row to it on its beat
+        "top": {"type": "boolean"},
+        "room": {"type": "object", "required": ["side"], "properties": {
+            "side": {"type": "string", "enum": ["top", "bottom", "start", "end", "all"]},
+            "share": {"type": "number", "minimum": 0.15, "maximum": 0.8},
+            # a band (top / bottom) across the whole area, under the illustrations too (a very large key word)
+            "wide": {"type": "boolean"}}},
         # its sound cues (app/core/filmsfx.js, tools/slk_sfx.py): "at" is 0..1 of the effect's window; "each":
         # "second" repeats it every second of the window (a countdown's clicks)
         "sfx": {"type": "array", "maxItems": 3, "items": {"type": "object", "required": ["at", "sound"], "properties": {
@@ -134,6 +143,8 @@ PRELUDE = """(function (root) {
   var SLK = root.SLK = root.SLK || {};
   SLK.filmkit = SLK.filmkit || { styles: {}, effects: {}, avatars: {}, layouts: {} };
   SLK.filmkit.layouts = SLK.filmkit.layouts || {};
+  SLK.filmkit.art = SLK.filmkit.art || {};
+  SLK.filmArt = SLK.filmArt || {};
   SLK.filmStyles = SLK.filmStyles || {};
   SLK.filmLayouts = SLK.filmLayouts || {};
   SLK.filmfx = SLK.filmfx || {};
@@ -459,7 +470,7 @@ def _layout_part(name: str, folder: str, spec: Any) -> List[str]:
 
 def bundle_text(fdir: str = FILM_DIR, only_styles: Optional[List[str]] = None,
                 only_effects: Optional[List[str]] = None, only_avatars: Optional[List[str]] = None,
-                only_layouts: Optional[List[str]] = None) -> Tuple[str, List[str]]:
+                only_layouts: Optional[List[str]] = None, only_art: Optional[List[str]] = None) -> Tuple[str, List[str]]:
     """(the text of app/filmkit.js, problems). `only_*`: keep just those modules (a page's cut)."""
     probs: List[str] = []
     parts: List[str] = []
@@ -484,18 +495,26 @@ def bundle_text(fdir: str = FILM_DIR, only_styles: Optional[List[str]] = None,
     probs.extend(AV.problems(adir))
     av_parts, av_names = AV.bundle_parts(adir, only_avatars)
     parts.extend(av_parts)
+    # the art packs (film/art/<pack>/, contract section 8.22): their sprites as data: URLs
+    import slk_art as ART
+    art_dir = os.path.join(fdir, "art")
+    probs.extend(ART.problems(art_dir))
+    art_parts, art_names = ART.bundle_parts(art_dir, only_art)
+    parts.extend(art_parts)
     head = HEADER % (", ".join(names["styles"]) or "(none)", ", ".join(names["effects"]) or "(none)",
                      ", ".join(names["layouts"]) or "(none)",
-                     " * Avatars: %s\n" % ", ".join(av_names) if av_names else "")
+                     (" * Avatars: %s\n" % ", ".join(av_names) if av_names else "") +
+                     (" * Art: %s\n" % ", ".join(art_names) if art_names else ""))
     return head + PRELUDE + "".join(parts), probs
 
 
 def kit_js(styles: List[str], effects: List[str], avatars: Optional[List[str]] = None, fdir: str = FILM_DIR,
-           layouts: Optional[List[str]] = None) -> str:
+           layouts: Optional[List[str]] = None, art: Optional[List[str]] = None) -> str:
     """The bundle cut to a page's look, effects, layouts and host (avatars: None or [] = no avatar; layouts: None =
     every layout)."""
     return bundle_text(fdir, only_styles=list(styles), only_effects=list(effects), only_avatars=list(avatars or []),
-                       only_layouts=None if layouts is None else list(layouts))[0]
+                       only_layouts=None if layouts is None else list(layouts),
+                       only_art=None if art is None else list(art))[0]
 
 
 def fonts_of(style: Optional[str], fdir: str = FILM_DIR) -> List[str]:

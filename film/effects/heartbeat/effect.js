@@ -1,5 +1,5 @@
-/* heartbeat — a heart that beats at a rate (film/README.md; the owner's beat() and ripples(): sci1build.py). The board
- * shrinks to 0.8 toward its reading-start side; on the free end side a glossy heart beats params.bpm times a minute of
+/* heartbeat — a heart that beats at a rate (film/README.md; the owner's beat() and ripples(): sci1build.py). The board's area
+ * leaves it a column (effect.json "room": the end of the reading line); there a glossy heart beats params.bpm times a minute of
  * the beat (its length: ctx.secs, 8 s when unknown), each beat a quick double swell (lub-dub), and a ring leaves it
  * on each beat, growing and fading. Under it: the rate in words («80 نَبْضَةً في الدَّقيقَة», « 80 battements par
  * minute »; params.label replaces the words after the number). At p = 1 the heart
@@ -20,9 +20,9 @@
     var X = ctx.fx, n = X.n, rtl = ctx.dir === "rtl";
     if (p <= 0) return {};
     var bpm = Math.max(30, Math.min(200, Math.round(+P.bpm || 80))), secs = (+ctx.secs > 0 ? +ctx.secs : 8) * 0.92;
-    var beats = Math.max(1, Math.floor(secs * bpm / 60)), room = X.ease(X.clamp(p / 0.1));
-    var board = "transform-origin:" + (rtl ? "100%" : "0") + " 50%;transform:scale(" + (room >= 1 ? ".8" : n(1 - 0.2 * room, 4)) + ")";
-    var cx = rtl ? 128 : 1152, cy = 300, s = 1, rings = "";
+    var beats = Math.max(1, Math.floor(secs * bpm / 60));
+    // its own room (effect.json "room": a column of the board's area at the end of the reading line)
+    var R = X.room(ctx), cx = Math.round(R.x + R.w / 2), cy = Math.round(R.y + R.h * 0.4), s = 1, rings = "";
     var inn = X.settle(X.clamp(p / 0.1), 0.45, 0.5, 0.5);
     if (p < 1) {
       var b = p * beats, k = Math.floor(b), f = b - k, sec = f * 60 / bpm;
@@ -41,6 +41,6 @@
       "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\">" + DEFS + HEART + "</svg></div>" +
       "<div class=\"fx-heartbeat-rate\" style=\"left:" + (cx - 125) + "px;top:" + (cy + 96) + "px\" dir=\"" + X.esc(ctx.dir) + "\" lang=\"" + X.esc(ctx.lang) + "\">" +
       "<b>" + X.esc(rate) + "</b> <span>" + X.esc(label) + "</span></div>";
-    return { html: html, style: board };
+    return { html: html };
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1,8 +1,10 @@
 /* countdown_ring — the thinking time of a question (film/README.md; the owner's ring(): nq.py). The ring pops in,
  * its teal arc empties evenly across the window while the seconds pop in its middle (5, 4, 3, 2, 1: each grows
- * from 1.6 to 1 and fades before the next), then it shrinks away. The board makes a little room (it scales to 0.86
- * toward its reading-start top corner) so the ring sits in the free end corner and never covers an option. At p = 1
- * nothing is left and the board is back. The lesson's digits (Eastern when it says so). Seconds: params.seconds.
+ * from 1.6 to 1 and fades before the next), then it shrinks away. The board is never moved: in a question's flow the
+ * ring sits in the question's column (the corner at the end of the reading line, which the board's area leaves free
+ * while the caption is away: app/core/filmstage.js QUIZ_COL); named on a beat (beat.effect) it has its own room
+ * (effect.json "room": a column at the end of the reading line; "center": the middle of the board). At p = 1 nothing
+ * is left. The lesson's digits (Eastern when it says so). Seconds: params.seconds.
  */
 (function (root) {
   "use strict";
@@ -12,21 +14,19 @@
   var R = 62, C = 2 * Math.PI * R;
 
   function digits(s, ctx) { return ctx.digits === "eastern" ? String(s).replace(/[0-9]/g, function (d) { return EAST.charAt(+d); }) : String(s); }
-  // the board makes room in [0, 0.1] and comes back in [0.92, 1] (shared with your_turn: the same frame)
-  function room(p, X) {
-    var k = X.ease(X.clamp(p / 0.1)) * (1 - X.easeInOut(X.clamp((p - 0.92) / 0.08)));
-    return k;
-  }
+  function isObj(v) { return v !== null && typeof v === "object"; }
 
   SLK.filmfx.countdown_ring = function (p, P, ctx) {
     var X = ctx.fx, n = X.n, rtl = ctx.dir === "rtl";
     if (p <= 0 || p >= 1) return {};
     var N = Math.max(3, Math.min(10, Math.round(+P.seconds || 5)));
-    var cx = P.at === "center" ? 640 : (P.at === "start") === rtl ? 1172 : 108, cy = P.at === "center" ? 360 : 618;
+    // the question's flow (no room in ctx): the free corner; a beat's own effect: its room
+    var own = isObj(ctx.room), A = X.room(ctx), F = isObj(ctx.area) ? ctx.area : A;
+    var cx = (P.at === "start") === rtl ? 1172 : 108, cy = 618;
+    if (own) { cx = Math.round(A.x + A.w / 2); cy = Math.round(A.y + A.h / 2); }
+    if (P.at === "center") { cx = Math.round(own ? F.x + F.w / 2 : 640); cy = Math.round(own ? F.y + F.h / 2 : 326); }
     var inn = X.settle(X.clamp(p / 0.07), 0.45, 0.55, 0.5), out = X.easeIn(X.clamp((p - 0.95) / 0.05));
     var sc = inn * (1 - 0.5 * out), op = 1 - out;
-    var k = room(p, X), origin = rtl ? "100% 0" : "0 0";
-    var board = k > 0.001 ? "transform-origin:" + origin + ";transform:scale(" + n(1 - 0.14 * k, 4) + ")" : "";
     var off = n(C * X.clamp(p / 0.95), 2);
     // the second showing now: N at p = 0 .. 1 at the last slot
     var slot = Math.min(N - 1, Math.floor(X.clamp(p / 0.95) * N)), local = X.clamp(p / 0.95) * N - slot;
@@ -36,6 +36,6 @@
       "<svg viewBox=\"0 0 140 140\" aria-hidden=\"true\"><circle class=\"fx-countdown_ring-bed\" cx=\"70\" cy=\"70\" r=\"" + (R + 3) + "\"/>" +
       "<circle class=\"fx-countdown_ring-arc\" cx=\"70\" cy=\"70\" r=\"" + R + "\" transform=\"rotate(-90 70 70)\" stroke-dasharray=\"" + n(C, 2) + "\" stroke-dashoffset=\"" + off + "\"/></svg>" +
       "<b class=\"fx-countdown_ring-n\" style=\"" + ns + "\">" + X.esc(digits(num, ctx)) + "</b></div>";
-    return { html: html, style: board };
+    return { html: html };
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -12,7 +12,7 @@
    "bg": ""
   },
   {
-   "style": "transform-origin:100% 0;transform:scale(0.86)",
+   "style": "",
    "html": "<div class=\"fx-your_turn\" style=\"transform:translate(-50%,0) translateY(0px) scale(1.0124)\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-your_turn-i\" aria-hidden=\"true\">✋</span><span class=\"fx-your_turn-t\">دَوْري!</span></div>",
    "cls": "",
    "bg": ""

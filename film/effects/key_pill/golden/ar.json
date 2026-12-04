@@ -1,0 +1,20 @@
+{
+ "about": "the two fingers of the pulse, with an icon",
+ "lang": "ar",
+ "text": "",
+ "params": {
+  "words": [
+   "السَّبّابَةُ وَالوُسْطى"
+  ],
+  "icon": "✌"
+ },
+ "ctx": {
+  "room": {
+   "x": 56,
+   "y": 425,
+   "w": 1168,
+   "h": 149
+  },
+  "base": 9
+ }
+}

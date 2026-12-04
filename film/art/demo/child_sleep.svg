@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 310" width="520" height="310">
+<defs>
+<linearGradient id="child_sleep-wood" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#dba168"/>
+<stop offset="45%" stop-color="#b87a45"/>
+<stop offset="100%" stop-color="#84522b"/>
+</linearGradient>
+<linearGradient id="child_sleep-rail" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#d0945c"/>
+<stop offset="50%" stop-color="#b0733f"/>
+<stop offset="100%" stop-color="#85532c"/>
+</linearGradient>
+<radialGradient id="child_sleep-knob" cx="35%" cy="30%" r="80%">
+<stop offset="0%" stop-color="#efbd85"/>
+<stop offset="55%" stop-color="#c0834c"/>
+<stop offset="100%" stop-color="#85532c"/>
+</radialGradient>
+<linearGradient id="child_sleep-mat" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fffdf7"/>
+<stop offset="100%" stop-color="#e3d9c8"/>
+</linearGradient>
+<radialGradient id="child_sleep-pil" cx="32%" cy="25%" r="90%">
+<stop offset="0%" stop-color="#ffffff"/>
+<stop offset="55%" stop-color="#f2f3f9"/>
+<stop offset="100%" stop-color="#cdd2e4"/>
+</radialGradient>
+<linearGradient id="child_sleep-blk" x1="0%" y1="0%" x2="50%" y2="100%">
+<stop offset="0%" stop-color="#9db5f2"/>
+<stop offset="40%" stop-color="#6f8fe0"/>
+<stop offset="100%" stop-color="#4763b8"/>
+</linearGradient>
+<linearGradient id="child_sleep-front" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#27397f" stop-opacity="0.1"/>
+<stop offset="100%" stop-color="#27397f" stop-opacity="0.4"/>
+</linearGradient>
+<linearGradient id="child_sleep-fold" x1="0%" y1="0%" x2="100%" y2="30%">
+<stop offset="0%" stop-color="#fffaf0"/>
+<stop offset="100%" stop-color="#e6dccb"/>
+</linearGradient>
+<radialGradient id="child_sleep-skin" cx="44%" cy="24%" r="85%">
+<stop offset="0%" stop-color="#f6cfa8"/>
+<stop offset="50%" stop-color="#e6b083"/>
+<stop offset="100%" stop-color="#c78958"/>
+</radialGradient>
+<radialGradient id="child_sleep-hair" cx="45%" cy="15%" r="90%">
+<stop offset="0%" stop-color="#6a4532"/>
+<stop offset="45%" stop-color="#3d271c"/>
+<stop offset="100%" stop-color="#22140e"/>
+</radialGradient>
+<radialGradient id="child_sleep-blush" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#f58f7c" stop-opacity="0.6"/>
+<stop offset="100%" stop-color="#f58f7c" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="child_sleep-hl" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#fff" stop-opacity="0.5"/>
+<stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="child_sleep-ao" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#4a4f78" stop-opacity="0.5"/>
+<stop offset="100%" stop-color="#4a4f78" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="child_sleep-slv" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#ffd27a"/>
+<stop offset="100%" stop-color="#e99a2c"/>
+</linearGradient>
+<clipPath id="child_sleep-bc"><path d="M186 146C192 128 208 116 226 117C250 119 266 140 290 140C310 140 322 126 344 127C376 129 402 146 430 147C452 148 466 160 470 182L474 258Q456 270 436 263Q414 256 392 264Q368 272 346 264Q324 256 300 264Q276 272 254 264Q232 256 212 264Q196 270 180 262L174 206C174 184 178 164 186 146Z"/></clipPath>
+<clipPath id="child_sleep-pc"><path d="M50 200C36 168 44 118 66 106C104 94 176 98 208 112C226 124 226 180 212 208C180 218 90 218 50 200Z"/></clipPath>
+</defs>
+<g transform="translate(0 -28)">
+<!-- bed frame -->
+<rect x="14" y="72" width="34" height="262" rx="8" fill="url(#child_sleep-wood)"/>
+<circle cx="31" cy="62" r="20" fill="url(#child_sleep-knob)"/>
+<rect x="472" y="170" width="32" height="164" rx="8" fill="url(#child_sleep-wood)"/>
+<circle cx="488" cy="162" r="17" fill="url(#child_sleep-knob)"/>
+<rect x="40" y="238" width="440" height="36" rx="5" fill="url(#child_sleep-rail)"/>
+<rect x="40" y="240" width="440" height="4" rx="2" fill="#efbd85" opacity="0.7"/>
+<!-- mattress -->
+<rect x="44" y="194" width="432" height="50" rx="14" fill="url(#child_sleep-mat)"/>
+<path d="M50 228Q260 236 470 228" fill="none" stroke="#cfc4b0" stroke-width="2" opacity="0.7"/>
+<!-- pillow -->
+<path d="M50 200C36 168 44 118 66 106C104 94 176 98 208 112C226 124 226 180 212 208C180 218 90 218 50 200Z" fill="url(#child_sleep-pil)"/>
+<g clip-path="url(#child_sleep-pc)">
+<ellipse cx="150" cy="172" rx="70" ry="54" fill="url(#child_sleep-ao)"/>
+<path d="M58 136Q72 150 66 180" fill="none" stroke="#b9bfd6" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+</g>
+<!-- head -->
+<g transform="translate(138 150) rotate(-28)">
+<ellipse cx="0" cy="-5" rx="53" ry="51" fill="url(#child_sleep-hair)"/>
+<ellipse cx="46" cy="8" rx="9" ry="12" fill="#dca272"/>
+<path d="M44 2Q50 8 45 15" fill="none" stroke="#a9683c" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>
+<ellipse cx="0" cy="3" rx="46" ry="45" fill="url(#child_sleep-skin)"/>
+<ellipse cx="-27" cy="24" rx="13" ry="9" fill="url(#child_sleep-blush)"/>
+<ellipse cx="27" cy="24" rx="13" ry="9" fill="url(#child_sleep-blush)"/>
+<path d="M-29 10Q-18 20 -7 10M7 10Q18 20 29 10" fill="none" stroke="#2a1810" stroke-width="3" stroke-linecap="round"/>
+<path d="M-28 11L-32.5 14M-24 14L-27 18M28 11L32.5 14M24 14L27 18" fill="none" stroke="#2a1810" stroke-width="2" stroke-linecap="round"/>
+<path d="M-27 -4Q-18 -9 -9 -5M9 -5Q18 -9 27 -4" fill="none" stroke="#3d271c" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M-3 21Q0 25 3 21" fill="none" stroke="#b06f43" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>
+<path d="M-8 32Q0 39 8 32" fill="none" stroke="#8f4630" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M-47 -2C-50 -40 -22 -56 2 -56C30 -56 52 -36 48 0C42 -14 30 -24 16 -28C0 -19 -22 -20 -34 -27C-40 -20 -44 -12 -47 -2Z" fill="url(#child_sleep-hair)"/>
+<path d="M-22 -44Q0 -52 22 -42" fill="none" stroke="#8a614b" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+</g>
+<!-- hand tucked under the cheek -->
+<ellipse cx="178" cy="203" rx="13" ry="12.5" fill="url(#child_sleep-slv)"/>
+<ellipse cx="156" cy="204" rx="17" ry="11.5" transform="rotate(-8 156 204)" fill="#e9b58a"/>
+<ellipse cx="153" cy="201" rx="8" ry="4.5" transform="rotate(-8 153 201)" fill="url(#child_sleep-hl)"/>
+<path d="M143 202Q141 207 145 211M149 200Q146 207 150 212M156 199Q153 206 157 212" fill="none" stroke="#a9683c" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+<!-- blanket -->
+<path d="M186 146C192 128 208 116 226 117C250 119 266 140 290 140C310 140 322 126 344 127C376 129 402 146 430 147C452 148 466 160 470 182L474 258Q456 270 436 263Q414 256 392 264Q368 272 346 264Q324 256 300 264Q276 272 254 264Q232 256 212 264Q196 270 180 262L174 206C174 184 178 164 186 146Z" fill="url(#child_sleep-blk)"/>
+<g clip-path="url(#child_sleep-bc)">
+<g fill="#fff" opacity="0.3">
+<circle cx="250" cy="160" r="6"/><circle cx="306" cy="164" r="6"/><circle cx="362" cy="158" r="6"/><circle cx="418" cy="172" r="6"/>
+<circle cx="278" cy="190" r="6"/><circle cx="334" cy="188" r="6"/><circle cx="390" cy="192" r="6"/><circle cx="446" cy="196" r="6"/><circle cx="230" cy="190" r="6"/>
+<circle cx="250" cy="226" r="6"/><circle cx="306" cy="230" r="6"/><circle cx="362" cy="226" r="6"/><circle cx="418" cy="230" r="6"/>
+<circle cx="278" cy="254" r="6"/><circle cx="334" cy="252" r="6"/><circle cx="390" cy="254" r="6"/><circle cx="450" cy="250" r="6"/><circle cx="228" cy="250" r="6"/>
+</g>
+<path d="M172 207L472 205L476 280L176 280Z" fill="url(#child_sleep-front)"/>
+<ellipse cx="238" cy="132" rx="40" ry="14" transform="rotate(16 238 132)" fill="url(#child_sleep-hl)"/>
+<ellipse cx="350" cy="140" rx="46" ry="11" transform="rotate(6 350 140)" fill="url(#child_sleep-hl)" opacity="0.8"/>
+<path d="M290 144Q300 172 296 204M408 150Q400 178 404 204" fill="none" stroke="#3b54a4" stroke-width="2.5" stroke-linecap="round" opacity="0.4"/>
+<path d="M254 206Q250 236 254 262M346 206Q350 236 346 262M436 206Q440 234 436 262" fill="none" stroke="#27397f" stroke-width="2.5" stroke-linecap="round" opacity="0.3"/>
+<path d="M186 146C192 128 208 116 228 117C214 140 206 172 206 206L210 280L176 280L174 206C174 184 178 164 186 146Z" fill="#3b54a4" opacity="0.3" transform="translate(5 0)"/>
+<path d="M186 146C192 128 208 116 228 117C214 140 206 172 206 206L210 280L176 280L174 206C174 184 178 164 186 146Z" fill="url(#child_sleep-fold)"/>
+<path d="M172 207L210 206L212 280L176 280Z" fill="#8f8674" opacity="0.2"/>
+</g>
+</g>
+</svg>

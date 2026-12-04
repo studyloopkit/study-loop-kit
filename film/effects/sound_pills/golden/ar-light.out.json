@@ -1,0 +1,41 @@
+{
+ "p": [
+  0,
+  0.3,
+  0.5,
+  0.7,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "<div class=\"fx-sound_pills\" dir=\"rtl\" lang=\"ar\" style=\"left:56px;top:78px;width:1168px;height:496px;font-size:78px\"><b class=\"fx-sound_pills-p fx-sound_pills-orange\" style=\"opacity:0\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\" style=\"opacity:0\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\" style=\"opacity:0\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\" style=\"opacity:0\">تِك!</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-sound_pills\" dir=\"rtl\" lang=\"ar\" style=\"left:56px;top:78px;width:1168px;height:496px;font-size:78px\"><b class=\"fx-sound_pills-p fx-sound_pills-orange\" style=\"opacity:0\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\" style=\"opacity:0\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\" style=\"opacity:0\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\" style=\"opacity:0\">تِك!</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-sound_pills\" dir=\"rtl\" lang=\"ar\" style=\"left:56px;top:78px;width:1168px;height:496px;font-size:78px\"><b class=\"fx-sound_pills-p fx-sound_pills-orange\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\" style=\"opacity:0\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\" style=\"opacity:0\">تِك!</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-sound_pills\" dir=\"rtl\" lang=\"ar\" style=\"left:56px;top:78px;width:1168px;height:496px;font-size:78px\"><b class=\"fx-sound_pills-p fx-sound_pills-orange\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\" style=\"opacity:0\">تِك!</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-sound_pills\" dir=\"rtl\" lang=\"ar\" style=\"left:56px;top:78px;width:1168px;height:496px;font-size:78px\"><b class=\"fx-sound_pills-p fx-sound_pills-orange\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\">تِك!</b><b class=\"fx-sound_pills-p fx-sound_pills-orange\">تِك!</b></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

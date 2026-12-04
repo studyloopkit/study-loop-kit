@@ -10,8 +10,8 @@
 
   S.bg = function (time, ctx) {
     var n = ctx.fx.n, rtl = ctx.dir === "rtl", out = "<i class=\"fs-nb-page\"></i>";
-    out += "<i class=\"fs-nb-margin\" style=\"" + (rtl ? "right" : "left") + ":92px\"></i>";
-    for (var i = 0; i < 4; i++) out += "<i class=\"fs-nb-hole\" style=\"" + (rtl ? "right" : "left") + ":40px;top:" + (130 + i * 150) + "px\"></i>";
+    out += "<i class=\"fs-nb-margin\" style=\"" + (rtl ? "right" : "left") + ":52px\"></i>";
+    for (var i = 0; i < 4; i++) out += "<i class=\"fs-nb-hole\" style=\"" + (rtl ? "right" : "left") + ":26px;top:" + (130 + i * 150) + "px\"></i>";
     out += "<i class=\"fs-nb-curl\" style=\"" + (rtl ? "left:22px;transform:scaleX(-1)" : "right:22px") + "\"></i>";
     if (!ctx.light) {
       var t = Math.floor(time * 8) / 8, x = ((t * 14) % 2200) - 900;

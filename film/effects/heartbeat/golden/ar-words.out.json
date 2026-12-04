@@ -5,14 +5,14 @@
  ],
  "out": [
   {
-   "style": "transform-origin:100% 50%;transform:scale(.8)",
-   "html": "<i class=\"fx-heartbeat-ring\" style=\"left:38px;top:210px;transform:scale(1.428);opacity:0.452\"></i><div class=\"fx-heartbeat\" style=\"left:43px;top:215px;transform:scale(1.0046)\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-heartbeat-g\" cx=\"36%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#ff8fa8\"/><stop offset=\".5\" stop-color=\"#e2456c\"/><stop offset=\"1\" stop-color=\"#a3123a\"/></radialGradient></defs><path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/><path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/></svg></div><div class=\"fx-heartbeat-rate\" style=\"left:3px;top:396px\" dir=\"rtl\" lang=\"ar\"><b>80</b> <span>نَبْضَةً في الدَّقيقَة</span></div>",
+   "style": "",
+   "html": "<i class=\"fx-heartbeat-ring\" style=\"left:550px;top:186px;transform:scale(1.428);opacity:0.452\"></i><div class=\"fx-heartbeat\" style=\"left:555px;top:191px;transform:scale(1.0046)\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-heartbeat-g\" cx=\"36%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#ff8fa8\"/><stop offset=\".5\" stop-color=\"#e2456c\"/><stop offset=\"1\" stop-color=\"#a3123a\"/></radialGradient></defs><path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/><path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/></svg></div><div class=\"fx-heartbeat-rate\" style=\"left:515px;top:372px\" dir=\"rtl\" lang=\"ar\"><b>80</b> <span>نَبْضَةً في الدَّقيقَة</span></div>",
    "cls": "",
    "bg": ""
   },
   {
-   "style": "transform-origin:100% 50%;transform:scale(.8)",
-   "html": "<div class=\"fx-heartbeat\" style=\"left:43px;top:215px\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-heartbeat-g\" cx=\"36%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#ff8fa8\"/><stop offset=\".5\" stop-color=\"#e2456c\"/><stop offset=\"1\" stop-color=\"#a3123a\"/></radialGradient></defs><path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/><path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/></svg></div><div class=\"fx-heartbeat-rate\" style=\"left:3px;top:396px\" dir=\"rtl\" lang=\"ar\"><b>80</b> <span>نَبْضَةً في الدَّقيقَة</span></div>",
+   "style": "",
+   "html": "<div class=\"fx-heartbeat\" style=\"left:555px;top:191px\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-heartbeat-g\" cx=\"36%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#ff8fa8\"/><stop offset=\".5\" stop-color=\"#e2456c\"/><stop offset=\"1\" stop-color=\"#a3123a\"/></radialGradient></defs><path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/><path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/></svg></div><div class=\"fx-heartbeat-rate\" style=\"left:515px;top:372px\" dir=\"rtl\" lang=\"ar\"><b>80</b> <span>نَبْضَةً في الدَّقيقَة</span></div>",
    "cls": "",
    "bg": ""
   }

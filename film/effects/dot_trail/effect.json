@@ -1,0 +1,53 @@
+{
+  "name": "dot_trail",
+  "version": 1,
+  "kind": "emphasis",
+  "target": "stage",
+  "window": [
+    0.08,
+    1
+  ],
+  "heavy": false,
+  "label": {
+    "ar": "نُقَطٌ تُسافِر",
+    "fr": "Points qui voyagent",
+    "en": "Travelling dots"
+  },
+  "about": "A soft line runs from one illustration to the other (or across the board from a single one) and dots travel along it: something that goes from here to there.",
+  "about_ar": "خَطٌّ ناعِمٌ يَمْتَدُّ مِنْ رَسْمٍ إِلى آخَر (أَوْ عَبْرَ اللَّوْحَةِ مِنْ رَسْمٍ واحِد) وَتُسافِرُ عَلَيْهِ نُقَط: شَيْءٌ يَنْتَقِلُ مِنْ هُنا إِلى هُناك.",
+  "about_fr": "Une ligne douce va d’un dessin à l’autre (ou traverse le tableau depuis un seul) et des points y voyagent : quelque chose va d’ici à là.",
+  "when": "A beat with one or two illustrations whose narration says that something goes from one to the other (blood from the heart to the body, water, a message): make adds it by itself.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 0
+      },
+      "to": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 1
+      },
+      "dots": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5,
+        "default": 3
+      },
+      "color": {
+        "type": "string",
+        "enum": [
+          "red",
+          "teal",
+          "blue",
+          "orange"
+        ],
+        "default": "red"
+      }
+    }
+  }
+}

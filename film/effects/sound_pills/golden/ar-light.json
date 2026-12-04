@@ -1,0 +1,18 @@
+{
+ "about": "light mode: each pill at once at its moment",
+ "lang": "ar",
+ "text": "",
+ "params": {
+  "word": "تِك",
+  "count": 4,
+  "color": "orange"
+ },
+ "light": true,
+ "p": [
+  0,
+  0.3,
+  0.5,
+  0.7,
+  1
+ ]
+}

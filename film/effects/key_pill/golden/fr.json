@@ -1,0 +1,13 @@
+{
+ "about": "three key words side by side",
+ "lang": "fr",
+ "text": "",
+ "params": {
+  "words": [
+   "le cou",
+   "le poignet",
+   "la cheville"
+  ],
+  "color": "teal"
+ }
+}

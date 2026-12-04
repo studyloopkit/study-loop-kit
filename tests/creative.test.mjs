@@ -18,7 +18,7 @@ const FIX = path.join(ROOT, "tests", "fixtures", "creative");
 const EX = path.join(ROOT, "examples", "history-3ap-film");
 const plain = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 const readJson = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
-const CORE = ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmstage.js", "creative.js"];
+const CORE = ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmstage.js", "filmscene.js", "creative.js"];
 
 function load(extra = {}, ui = false) {
   const ctx = vm.createContext(Object.assign({ console }, extra));

@@ -95,6 +95,8 @@
     skill: { type: "string", minLength: 1 },
     type: { type: "string", minLength: 1 },
     media: { type: "object", required: ["image"], properties: { image: { type: "string", minLength: 1 }, alt: { type: "string" } } },
+    // the item's illustrations in a film (contract §8.22): [{"sprite": "<name>", …}] or names, read by the film's scene
+    art: { type: "array", maxItems: 3 },
     hint: { type: "string" }
   };
 
@@ -541,7 +543,7 @@
   // are never compared (an option set, a group member or a step is often reused on purpose). Two items whose texts
   // are all the same (and hold 4 such words in all) also repeat. One warning per later item, naming the first
   // earlier one.
-  var LINT_SKIP = { id: 1, skill: 1, type: 1, hint: 1, media: 1, prompt: 1, title: 1, columns: 1, ends: 1, find: 1 };
+  var LINT_SKIP = { id: 1, skill: 1, type: 1, hint: 1, media: 1, art: 1, prompt: 1, title: 1, columns: 1, ends: 1, find: 1 };
   var WORDS_RE = new RegExp("[" + WS + "]+");
   function lintTexts(it, path) {
     var out = [], all = [], wordCount = 0;

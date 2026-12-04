@@ -6,19 +6,19 @@
  ],
  "out": [
   {
-   "style": "--kbs:1;--kbx:0px;--kby:0px",
+   "style": "--kbs:1;--kbx:0px;--kby:0px;--kbpx:0%;--kbpy:0%",
    "html": "",
    "cls": "fx-ken_burns",
    "bg": ""
   },
   {
-   "style": "--kbs:1.06;--kbx:0px;--kby:0px",
+   "style": "--kbs:1.06;--kbx:0px;--kby:0px;--kbpx:0%;--kbpy:0%",
    "html": "",
    "cls": "fx-ken_burns",
    "bg": ""
   },
   {
-   "style": "--kbs:1.12;--kbx:0px;--kby:0px",
+   "style": "--kbs:1.12;--kbx:0px;--kby:0px;--kbpx:0%;--kbpy:0%",
    "html": "",
    "cls": "fx-ken_burns",
    "bg": ""

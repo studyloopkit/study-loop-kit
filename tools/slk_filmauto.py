@@ -177,9 +177,10 @@ def teach_findings(beats: List[Dict[str, Any]], lesson: Any) -> List[Dict[str, A
     for s, bid in taught.items():
         b = next(x for x in beats if x["id"] == bid)
         its = [items.get(i) for i in b.get("items") or []]
-        pic = bool(F.media_list(b.get("media"))) or any(isinstance(x, dict) and F.media_list(x.get("media")) for x in its)
+        # (an illustration on the beat, "art", shows the thing as a book picture does)
+        pic = bool(F.media_list(b.get("media"))) or bool(b.get("art")) or any(isinstance(x, dict) and (F.media_list(x.get("media")) or x.get("art")) for x in its)
         trick = any(isinstance(x, dict) and x.get("type") == "callout" and x.get("kind") == "trick" for x in its)
-        miss = [w for w, ok in (("book picture", pic), ("trick card (callout kind trick)", trick)) if not ok]
+        miss = [w for w, ok in (("book picture or illustration", pic), ("trick card (callout kind trick)", trick)) if not ok]
         if miss:
             out.append(_f(bid, "teach_parts", "the explain beat of «%s» has no %s" % (_skill_name(lesson, s), " and no ".join(miss)),
                           "An explain beat shows the book's picture, the rule, one example and one easy trick.", "warn"))
@@ -304,6 +305,117 @@ def _lang(lesson: Any) -> str:
     return l if l in ("ar", "fr", "en") else "en"
 
 
+# ------------------------------------------------------------------ moments found in the narration (section 8.22)
+
+_PUNCT = "«»\"“”().,;:!?؟،؛…"
+_NUM_WORDS: Dict[str, Dict[str, int]] = {}
+
+
+def _numfold(w: str) -> str:
+    s = norm(w).replace(" ", "")
+    if re.search(r"[\u0600-\u06ff]", s):
+        s = re.sub(r"^(?:و|ف)(?=.{3})", "", s)
+        s = re.sub(r"ين$", "ون", s)
+    return s
+
+
+def number_of(token: str, lang: str) -> Optional[int]:
+    """The whole number a narration word says (digits, or one word: ten, vingt, أَرْبَعون), else None."""
+    t = token.strip(_PUNCT + " ")
+    if re.fullmatch(r"[0-9]{1,5}", t):
+        return int(t)
+    lg = lang if lang in ("ar", "fr", "en") else "en"
+    if lg not in _NUM_WORDS:
+        import slk_voice as V
+        table: Dict[str, int] = {}
+        for n in list(range(0, 101)) + list(range(200, 1001, 100)):
+            w = V.words(n, lg)
+            if isinstance(w, str) and " " not in w.strip():
+                table.setdefault(_numfold(w), n)
+        _NUM_WORDS[lg] = table
+    return _NUM_WORDS[lg].get(_numfold(t))
+
+
+def sound_word(text: str) -> Optional[Tuple[str, int]]:
+    """(the word, how many times) when the narration repeats a short sound word three times or more in a row
+    («دُق، دُق، دُق!», "toc, toc, toc"): at most 4 letters, never a number."""
+    toks = [t for t in re.split(r"\s+", text or "") if t.strip(_PUNCT + " ")]
+    i = 0
+    while i < len(toks):
+        f = norm(toks[i]).replace(" ", "")
+        j = i
+        while j + 1 < len(toks) and norm(toks[j + 1]).replace(" ", "") == f:
+            j += 1
+        if j - i + 1 >= 3 and 1 < len(f) <= 4 and not re.search(r"[0-9]", f):
+            return toks[i].strip(_PUNCT + " "), min(5, j - i + 1)
+        i = j + 1
+    return None
+
+
+def counted(text: str, lang: str) -> Optional[Dict[str, Any]]:
+    """{"from", "to", "step"[, "equals"]} when the narration counts: three numbers or more in a row with one step (ten,
+    twenty, thirty…); then, when a later number is 2 to 10 times the last one counted, the operation («80 = 2 × 40»)."""
+    toks = [t for t in re.split(r"\s+", text or "") if t.strip(_PUNCT + " ")]
+    nums = [number_of(t, lang) for t in toks]
+    best: Optional[Tuple[int, int]] = None
+    i = 0
+    while i < len(nums):
+        if nums[i] is None:
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(nums) and nums[j + 1] is not None and (j == i or nums[j + 1] - nums[j] == nums[i + 1] - nums[i]) \
+                and nums[j + 1] > nums[j]:
+            j += 1
+        if j - i + 1 >= 3 and (best is None or j - i > best[1] - best[0]):
+            best = (i, j)
+        i = j + 1
+    if not best:
+        return None
+    a, b = nums[best[0]], nums[best[1]]
+    out: Dict[str, Any] = {"from": a, "to": b, "step": nums[best[0] + 1] - a}
+    for v in nums[best[1] + 1:]:
+        if v is not None and b > 0 and v > b and v % b == 0 and 2 <= v // b <= 10:
+            out["equals"] = "%d = %d × %d" % (v, v // b, b)
+            break
+    return out
+
+
+def key_words(item: Any) -> Optional[str]:
+    """The words to keep of a rule or trick card: what follows its last colon, when it is short (1 to 4 words)."""
+    text = item.get("text") if isinstance(item, dict) and isinstance(item.get("text"), str) else ""
+    if ":" not in text and "：" not in text:
+        return None
+    tail = re.split(r"[:：]", text)[-1].strip().rstrip(".!؟?…").strip()
+    n = len([w for w in tail.split() if w])
+    return tail if 1 <= n <= 4 and len(tail) <= 34 else None
+
+
+FLOW = re.compile(r"(يخرج|يذهب|ينتقل|يجري|يسري|يمر|يصل|يسافر|يرسل|يضخ)\b.*\b(الي|نحو|عبر)\b|"
+                  r"\b(va|vont|circule|passe|sort|voyage|envoie|pompe)\b.*\b(vers|jusqu|dans|a travers)|"
+                  r"\b(goes|go|flows|travels|moves|sends|pumps)\b.*\b(to|into|through|around)\b")
+
+
+def auto_moments(outline: Dict[str, Any], lesson: Any, texts: Optional[Dict[str, str]] = None) -> List[Tuple[str, str]]:
+    """After the illustrations are chosen: a path between them (dot_trail) on the first beat with a drawing whose
+    narration says that something goes from one to the other, when that beat has no effect yet. In place."""
+    beats = outline.get("beats") if isinstance(outline.get("beats"), list) else []
+    try:
+        import slk_filmkit as FK
+        if "dot_trail" not in FK.registry()["effects"]:
+            return []
+    except Exception:
+        return []
+    for b in beats:
+        if not isinstance(b, dict) or b.get("effect") or not b.get("art"):
+            continue
+        if FLOW.search(norm((texts or {}).get(b.get("id")) or b.get("text") or b.get("intent") or "")):
+            b["effect"] = "dot_trail"
+            b["params"] = {"from": 0, "to": 1}
+            return [(b.get("id"), "dot_trail")]
+    return []
+
+
 def auto_pick(outline: Dict[str, Any], lesson: Any, gender: Optional[str] = None,
               texts: Optional[Dict[str, str]] = None) -> List[Tuple[str, str]]:
     """When the script names no effect, give the film the rule table's effects, one per beat, on at most half the
@@ -312,7 +424,9 @@ def auto_pick(outline: Dict[str, Any], lesson: Any, gender: Optional[str] = None
     first beat of each part (2+ parts; a part with no pages: wipe); timeline_train on a timeline (a beat with no book picture: the train covers the board); heartbeat where the
     lesson is about the pulse, walk_trail where it is about moving (once each, never on a beat that asks something: a
     match or an order is a question too); stamp on the recap; ken_burns on a
-    beat that shows only a book picture; highlight on the rule's key word (a remember callout with a title). Never on
+    beat that shows only a book picture; highlight on the rule's key word (a remember callout with a title); the
+    moments of section 8.22: sound_pills where the narration repeats a short sound word three times, counter (with
+    its sum) where it counts, key_pill for the short words after a rule's colon. Never on
     a question beat, a custom beat or a pause card. texts: {beat id: narration} (else the beat's text or intent).
     -> [(beat id, effect)]"""
     beats = outline.get("beats") if isinstance(outline.get("beats"), list) else []
@@ -357,6 +471,19 @@ def auto_pick(outline: Dict[str, Any], lesson: Any, gender: Optional[str] = None
             st = STAMP[lang]
             want.append((4, i, "stamp", {"text": st[gender] if isinstance(st, dict) else st, "color": "green"}))
             continue
+        # the moments the narration itself asks for (section 8.22), where the beat teaches (never beside an asking
+        # item): a sound word said three times -> its pills on the beat; a count -> the big counter and its sum
+        raw0 = (texts or {}).get(b.get("id")) or b.get("text") or b.get("intent") or ""
+        teaches = b.get("quiz") != "ask" and not any(not is_teach(x, reg) for x in its)
+        if teaches and len(its) <= 1:
+            sw = sound_word(raw0)
+            if sw:
+                want.append((1, i, "sound_pills", {"word": sw[0], "count": sw[1]}))
+                continue
+            cn = counted(raw0, lang)
+            if cn:
+                want.append((1, i, "counter", cn))
+                continue
         if first:
             if len(parts) >= 2:
                 pages = next((x.get("pages") for x in skills if x["id"] == s), "")
@@ -393,6 +520,11 @@ def auto_pick(outline: Dict[str, Any], lesson: Any, gender: Optional[str] = None
                      and isinstance(x.get("title"), str) and 0 < len(x["title"]) <= 30), None)
         if rule:
             want.append((6, i, "highlight", {"words": [rule["title"]]}))
+            continue
+        # the words to keep of one rule or trick card (what follows its colon), in a big pill
+        kw = key_words(its[0]) if len(its) == 1 and its[0].get("type") == "callout" and not F.media_list(b.get("media")) else None
+        if kw:
+            want.append((5, i, "key_pill", {"words": [kw]}))
     cap = max(1, len(beats) // 2)
     keep = sorted(want, key=lambda w: (w[0], w[1]))[:cap]
     done = []
@@ -458,7 +590,8 @@ def beat_shape(b: Dict[str, Any], i: int, n: int, items: Dict[str, Any], plan: A
         return "two", False
     if 2 <= len(its) <= 3 and not pics and all(it.get("type") in RULE_TYPES for it in its):
         return "rules", False
-    if len(its) == 1 and not pics and its[0].get("type") == "callout" and its[0].get("kind") in ("remember", "definition", None):
+    # one callout alone (a rule, a trick, a watch-out, a did-you-know): the card is the board's subject
+    if len(its) == 1 and not pics and its[0].get("type") == "callout":
         return "rule", False
     return "any", cropped
 

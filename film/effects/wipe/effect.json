@@ -1,16 +1,28 @@
 {
   "name": "wipe",
-  "version": 1,
+  "version": 2,
   "kind": "transition",
   "target": "stage",
-  "window": [0.0, 0.16],
+  "window": [
+    0.0,
+    0.16
+  ],
   "heavy": true,
-  "label": { "ar": "مَسْحَةُ الأَشْرِطَة", "fr": "Volet à bandes", "en": "Band wipe" },
-  "about": "Three slanted bands (teal, saffron, cream) cover the stage as the beat starts and sweep away one by one in the reading direction.",
+  "label": {
+    "ar": "مَسْحَةُ الأَشْرِطَة",
+    "fr": "Volet à bandes",
+    "en": "Band wipe"
+  },
+  "about": "Three slanted bands (teal, saffron, cream) cover the board as the beat starts and sweep away one by one in the reading direction.",
   "about_ar": "ثَلاثَةُ أَشْرِطَةٍ مائِلَة (فَيْروزِيٌّ، زَعْفَرانِيٌّ، كِرِيمِيّ) تُغَطّي المَسْرَحَ أَوَّلَ المَشْهَد، ثُمَّ تَنْسَحِبُ واحِدًا بَعْدَ الآخَرِ في اتِّجاهِ القِراءَة.",
   "about_fr": "Trois bandes obliques (sarcelle, safran, crème) couvrent la scène au début et filent l’une après l’autre dans le sens de lecture, découvrant la nouvelle partie.",
   "when": "On the first beat of a new part of the lesson (a new skill or station), never on two beats in a row.",
-  "sfx": [{ "at": 0.1, "sound": "whoosh" }],
+  "sfx": [
+    {
+      "at": 0.1,
+      "sound": "whoosh"
+    }
+  ],
   "params": {
     "type": "object",
     "properties": {}

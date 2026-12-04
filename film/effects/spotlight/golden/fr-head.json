@@ -1,0 +1,23 @@
+{
+ "about": "spotlight on the heading of a smaller content area (LTR)",
+ "lang": "fr",
+ "text": "",
+ "params": {
+  "focus": "head",
+  "size": "small"
+ },
+ "ctx": {
+  "area": {
+   "x": 56,
+   "y": 78,
+   "w": 760,
+   "h": 496
+  }
+ },
+ "p": [
+  0,
+  0.3,
+  0.5,
+  1
+ ]
+}

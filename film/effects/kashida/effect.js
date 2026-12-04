@@ -12,6 +12,8 @@
   SLK.filmfx.kashida = function (p, P, ctx) {
     var X = ctx.fx, n = X.n, text = String(ctx.text || ""), list = X.words(text), ar = X.isArabic(text);
     var i = X.findWord(list, P.word);
+    // the word the outline names is not in this text (a beat's other item, a line still being said): nothing stretches
+    if (i < 0 && P.word && String(P.word).trim()) return { html: X.esc(text) };
     if (i < 0) i = X.longest(list, ar);
     if (i < 0) return { html: X.esc(text) };
     var max = Math.max(2, Math.min(12, Math.round(+P.max || 6)));

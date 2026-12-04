@@ -49,7 +49,7 @@ class Rules(unittest.TestCase):
         f = Q.findings(self.report([sample(dashed=[{"w": 560, "h": 600}])] + [sample()] * 11))
         self.assertEqual([x["rule"] for x in f], ["dashed"])
         self.assertIn("560x600", f[0]["note"])
-        tiny = sample(small=[{"px": 14.2, "text": "الأقدم"}, {"px": 19, "text": "ok"}])
+        tiny = sample(small=[{"px": 14.2, "text": "الأقدم"}, {"px": 25, "text": "ok"}])
         f = Q.findings(self.report([tiny, tiny] + [sample()] * 10))
         self.assertEqual([x["rule"] for x in f], ["small_text"])
         self.assertIn("الأقدم", f[0]["note"])
@@ -165,7 +165,8 @@ class WithBrowser(unittest.TestCase):
             self.assertEqual(r["note"], "")
             self.assertEqual(r["beats"], 4)
             rep = r["report"]
-            self.assertEqual(rep["caption"]["px"], 36)
+            self.assertEqual(rep["caption"]["px"], 39)  # the pill on the stage: 26 px on the 1280 stage
+            self.assertTrue(rep["caption"]["stage"])
             self.assertGreaterEqual(rep["caption"]["contrast"], 7)
             for row in rep["beats"]:
                 self.assertEqual(len(row["samples"]), 6)

@@ -1,6 +1,6 @@
 /* wipe — a step wipe between parts (film/README.md; the owner's wipes(): nq.py). At p = 0 three slanted bands cover
- * the stage (teal on top); they leave one after the other (teal, saffron, cream, 0.12 apart), accelerating, in the
- * reading direction (to the left in Arabic, to the right in French), so the stage shows teal, saffron, cream, then the new part.
+ * the framed board (effect.css clips them to the panel: the top row and the caption stay above; teal on top); they leave one after the other (teal, saffron, cream, 0.12 apart), accelerating, in the
+ * reading direction (to the left in Arabic, to the right in French), so the board shows teal, saffron, cream, then the new part.
  * At p = 1 nothing is left. Heavy: in light mode the cover only fades.
  */
 (function (root) {

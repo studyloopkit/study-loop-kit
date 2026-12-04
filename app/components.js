@@ -372,24 +372,40 @@
   C.slide = {
     css: (typeof C.summaryCss === "string" ? C.summaryCss + "\n" : "") + [
       ".sl-callout{justify-content:center;align-items:center}",
-      ".sl-callout .c-callout{width:1080px;max-width:100%;padding:30px 40px;gap:28px;border-width:3px;border-inline-start-width:16px;border-radius:26px;box-shadow:0 10px 28px rgba(60,40,10,.12)}",
-      ".sl-callout .co-ic{width:72px;height:72px;margin-top:4px}",
-      ".sl-callout .co-head{font-size:40px;line-height:1.3;margin:0 0 10px}",
-      ".sl-callout .co-text{line-height:1.45;color:#2b2620}",
+      ".sl-callout .slc-in{width:100%;display:flex;justify-content:center}",
+      ".sl-callout .slc-in>div{min-width:0;max-width:100%}",
+      ".sl-callout .c-callout{width:1120px;max-width:100%;padding:26px 38px 30px;gap:26px;border-width:3px;border-inline-start-width:16px;border-radius:28px;box-shadow:0 26px 40px -22px rgba(110,60,10,.45),0 6px 14px -8px rgba(110,60,10,.2),inset 0 2px 0 rgba(255,255,255,.8)}",
+      ".sl-callout .co-ic{width:64px;height:64px;margin-top:2px}",
+      ".sl-callout .co-head{font-size:30px;line-height:1.3;margin:0 0 6px}",
+      ".sl-callout .co-text{line-height:1.5;color:#2b2620}",
       ".sl-callout .slc-key{background-repeat:no-repeat;border-radius:.2em}",
       ".sl-callout .co-ic{transform-origin:50% 50%}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // the zoom at which the card fits a w × h slot of a layout (an estimate from its words: lines of its font size)
+    fit: function (v, ctx, w, h) {
+      var text = C.lines(v).join(" "), len = text.length, fs = sizeOf(len), per = /[\u0600-\u06ff]/.test(text) ? 0.29 : 0.5;
+      var zs = [1, 0.92, 0.85, 0.78, 0.7, 0.62, 0.55, 0.5];
+      for (var i = 0; i < zs.length; i++) {
+        var iw = Math.max(120, Math.min(1120, w / zs[i] - 20) - 185), lines = Math.max(1, Math.ceil(len * per * fs / iw - 0.04));
+        if ((lines * fs * 1.5 + 110) * zs[i] <= h) return zs[i];
+      }
+      return 0.5;
+    },
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act, text = typeof v.text === "string" ? v.text : "";
-      var fs = F.size(text.length, [[60, 46], [120, 40], [200, 35]], 31);
+      // the rule's words: the board's subject (56 px or more on the 1080p frame: 38 px here)
+      var fs = sizeOf(text.length);
       var box = C.box(v, ctx, { block: true });
       if (t < 1) box = act(box, v, ctx, t);
       return "<div class=\"sl sl-callout\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"slc-in\" style=\"font-size:" + fs + "px\"><div" + A.unfold(A.win(t, 0, 0.16), ctx.dir === "rtl" ? "100% 0" : "0 0") + ">" + box + "</div></div></div>";
     }
   };
+
+  function sizeOf(len) { return SLK.film.size(len, [[45, 60], [80, 52], [130, 46], [200, 41]], 38); }
 
   // The choreography (SLK.act), on the box's own drawing (no second drawing: attributes on its tags): the card unfolds,
   // the icon pops, the heading is uncovered in the reading direction, then the text comes word by word (a list: line
@@ -977,22 +993,32 @@
   SLK.components = SLK.components || {};
   var C = SLK.components.chain = SLK.components.chain || {};
 
+  // the letters a reader sees (Arabic vowel marks take no room on the line)
+  function vis(s) { return String(s || "").replace(/[\u064b-\u065f\u0670]/g, "").length; }
+
   C.slide = {
     css: [
+      /* the board is the chain: big tiles that share the row (they grow to the board), the word box small above */
+      ".sl-chain{gap:16px}",
       ".schn-wrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:26px}",
-      ".schn-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;font-size:.72em}",
-      ".schn-bank .sl-card{padding:4px 16px}",
+      ".schn-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;font-size:max(24px,.6em)}",
+      ".schn-bank .sl-card{padding:4px 18px 6px;border-radius:16px}",
       ".schn-x{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#c2410c}",
-      ".schn-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;row-gap:22px}",
-      ".schn-step{text-align:center;line-height:1.3;font-weight:600;max-width:9em}",
-      ".schn-step.first{border-color:#0b6e60}",
-      ".schn-link{display:flex;flex-direction:column;align-items:center;justify-content:center;width:4em;gap:2px}",
-      ".schn-link small{font-size:.6em;line-height:1.2;color:var(--fs-muted,#6b6257);text-align:center;font-weight:600;min-height:1.2em}",
-      ".schn-arrow{height:6px;width:2.6em;border-radius:3px;background:var(--fs-accent,#0b6e60);position:relative}",
-      ".schn-arrow i{position:absolute;top:-9px;width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent}",
-      "[dir=ltr] .schn-arrow i{right:-5px;border-left:17px solid var(--fs-accent,#0b6e60)}",
-      "[dir=rtl] .schn-arrow i{left:-5px;border-right:17px solid var(--fs-accent,#0b6e60)}"
+      ".schn-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;row-gap:20px}",
+      ".schn-step{flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.3;font-weight:700;min-height:3.4em;max-width:100%;padding:10px 22px 14px;border-radius:26px;overflow-wrap:break-word}",
+      ".schn-one{flex-wrap:nowrap}.schn-one .schn-step{flex-shrink:0}",
+      ".schn-two .schn-step{flex-grow:0;min-width:5em}",
+      ".schn-step.first{border-color:#0b6e60;border-width:4px}",
+      ".schn-link{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:1.9em;padding:0 10px 6px;gap:6px}",
+      ".schn-link small{font-size:max(22px,.5em);line-height:1.2;color:var(--fs-muted,#6b6257);text-align:center;font-weight:700;min-height:1.2em;white-space:nowrap}",
+      ".schn-arrow{height:8px;width:100%;min-width:1.5em;border-radius:4px;background:var(--fs-accent,#0b6e60);position:relative}",
+      ".schn-arrow i{position:absolute;top:-10px;width:0;height:0;border-top:14px solid transparent;border-bottom:14px solid transparent}",
+      "[dir=ltr] .schn-arrow i{right:-6px;border-left:20px solid var(--fs-accent,#0b6e60)}",
+      "[dir=rtl] .schn-arrow i{left:-6px;border-right:20px solid var(--fs-accent,#0b6e60)}"
     ].join("\n"),
+
+    // the zoom at which the slide, planned for the board's area (1152 x 482 px), fits a smaller w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
@@ -1009,7 +1035,16 @@
           arrowP.push(ps[base]); stepP.push(ps[base + 1]);
         }
       });
-      var fs = F.size(n, [[4, 40], [5, 36], [6, 32]], 28), origin = ctx.dir === "rtl" ? "100% 50%" : "0 50%";
+      // the largest type at which the whole chain stands in one row of the board (an estimate from its letters);
+      // a chain too long for one row at 34 px takes two rows
+      var em = function (x) { return vis(x) * (/[\u0600-\u06ff]/.test(String(x)) ? 0.56 : 0.62); }; // a text's width in em
+      var letters = steps.reduce(function (m, s) { return m + em(s); }, 0), aw = w.arrow ? em(w.arrow) : 0;
+      var need = function (f) { return letters * f + n * 50 + (n - 1) * (Math.max(1.9 * f, aw * Math.max(22, f / 2)) + 20); };
+      var fs = 30, sizes = [64, 58, 52, 48, 44, 40, 36, 34], z;
+      for (z = 0; z < sizes.length; z++) if (need(sizes[z]) <= 1150) { fs = sizes[z]; break; }
+      var two = fs === 30;
+      if (two) for (z = 3; z < sizes.length; z++) if (need(sizes[z]) <= 1150 * 1.7) { fs = sizes[z]; break; }
+      var origin = ctx.dir === "rtl" ? "100% 50%" : "0 50%";
       var row = steps.map(function (s, k) {
         var link = "";
         if (k) {
@@ -1029,7 +1064,7 @@
       }).join("") + "</div>" : "";
       return "<div class=\"sl sl-chain\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.prompt || tx.prompt, ctx) + "</div>" +
-        "<div class=\"schn-wrap\" style=\"font-size:" + fs + "px\">" + bank + "<div class=\"schn-row\">" + row + "</div></div></div>";
+        "<div class=\"schn-wrap\" style=\"font-size:" + fs + "px\">" + bank + "<div class=\"schn-row " + (two ? "schn-two" : "schn-one") + "\">" + row + "</div></div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -1531,11 +1566,16 @@
 
   C.slide = {
     css: [
-      ".sch-q{font-size:44px}",
-      ".sch-opts{flex:1;min-height:0;display:grid;gap:16px 22px;align-content:center}",
-      ".sch-opt{display:flex;align-items:center;gap:14px;line-height:1.3}",
+      /* the question in its own large card, the options as big tiles (short answers side by side) or rows */
+      ".sl-choice{gap:20px}",
+      ".sl-choice .sch-q{flex:none;text-align:center;line-height:1.35;color:#0b6e60;text-shadow:none;-webkit-text-stroke:0;padding:14px 34px 18px;border-radius:26px;background:linear-gradient(180deg,#fff 0%,#fffaf0 100%);box-shadow:0 22px 34px -20px rgba(110,60,10,.45),0 4px 10px -6px rgba(110,60,10,.2),inset 0 2px 0 rgba(255,255,255,.95),inset 0 -6px 0 rgba(214,160,80,.16)}",
+      ".sch-opts{flex:1;min-height:0;display:grid;gap:18px 24px;align-content:center}",
+      ".sch-opt{position:relative;display:flex;align-items:center;gap:14px;line-height:1.3;padding:12px 28px 14px}",
+      ".sch-tiles .sch-opt{justify-content:center;text-align:center;min-height:132px;font-weight:700;border-radius:26px}",
       ".sch-opt img{max-height:150px;max-width:220px;border-radius:12px}",
       ".sch-mark{margin-inline-start:auto;font-weight:700;color:#17703c;display:inline-block}",
+      ".sch-tiles .sch-mark{position:absolute;top:-18px;inset-inline-start:-14px;margin:0;width:54px;height:54px;border-radius:50%;text-align:center;font-size:34px;line-height:54px;color:#fff;background:radial-gradient(circle at 35% 30%,#7be07a,#2e9c3a);box-shadow:0 8px 16px -6px rgba(0,80,0,.7)}",
+      ".sl-choice .sch-opt.sl-ok{border-width:4px}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
@@ -1550,7 +1590,12 @@
       // one's tick is stamped (the flow's answer_reveal hides that tick and rings the card itself: no double motion)
       var A = SLK.act, ps = A.stagger(t, n, 0.16, 0.62), head = F.ease(F.phase(t, 0, 0.12)), rv = A.win(t, 0.7, 0.84), reveal = F.ease(rv);
       var short = typeof C.short === "function" ? C.short(w) : false;
-      var cols = short && n > 2 ? 2 : 1, fs = F.size(n, [[2, 38], [4, 34], [6, 28]], 24);
+      // short answers (numbers, one or two words): a row of big tiles; else rows (two columns from four on)
+      var long = opts.reduce(function (m, o) { return Math.max(m, String(o.text || "").length); }, 0);
+      var tiles = short && n <= 4 && long <= 16 && !opts.some(function (o) { return typeof C.imageUrl === "function" && C.imageUrl(o, ctx); });
+      var cols = tiles ? n : short && n > 2 ? 2 : n > 3 && long <= 40 ? 2 : 1;
+      var fs = tiles ? F.size(n, [[2, 76], [3, 66]], 54) : F.size(n, [[3, 44], [4, 40], [6, 32]], 30);
+      var qfs = F.size(String(w.question || "").length, [[45, 54], [80, 48], [140, 42]], 36);
       var items = opts.map(function (o, i) {
         var url = typeof C.imageUrl === "function" ? C.imageUrl(o, ctx) : null;
         var cls = "sl-card sch-opt" + (reveal >= 0.5 ? o.right ? " sl-ok" : " sl-dim" : "");
@@ -1560,8 +1605,8 @@
           (o.right ? "<span class=\"sch-mark\" data-ans=\"1\"" + A.stamp(rv) + ">✓</span>" : "") + "</div>";
       }).join("");
       return "<div class=\"sl sl-choice\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head sch-q\"" + F.enter(head, 12) + ">" + K.show(w.question, ctx) + "</div>" +
-        "<div class=\"sch-opts\" style=\"grid-template-columns:repeat(" + cols + ",minmax(0,1fr));font-size:" + fs + "px\">" + items + "</div></div>";
+        "<div class=\"sl-head sch-q\" style=\"font-size:" + qfs + "px" + (head >= 1 ? "" : head <= 0 ? ";opacity:0" : ";opacity:" + F.n3(head) + ";transform:translateY(" + F.n3(12 * (1 - head)) + "px)") + "\">" + K.show(w.question, ctx) + "</div>" +
+        "<div class=\"sch-opts" + (tiles ? " sch-tiles" : "") + "\" style=\"grid-template-columns:repeat(" + cols + ",minmax(0,1fr));font-size:" + fs + "px\">" + items + "</div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -1945,48 +1990,98 @@
 
   var PROMPT = { ar: "أُصَنِّفُ.", fr: "Je classe.", en: "I sort." };
 
+  // the letters a reader sees (Arabic vowel marks take no room on the line)
+  function vis(s) { return String(s || "").replace(/[\u064b-\u065f\u0670]/g, "").length; }
+  // a text's width in em of a bold line (an estimate: Arabic letters are narrower than Latin ones)
+  function em(s) { s = String(s || ""); return vis(s) * (/[\u0600-\u06ff]/.test(s) ? 0.56 : 0.62); }
+
+  // The board's numbers (the slide's own box on the stage: SLK.film.AREA, 1168 × 496, its padding 6 / 8 / 8) and the
+  // slide's own CSS below: the same numbers size the cards and place the pool, so they are kept in one place.
+  var BOX = { w: 1168, x: 8, top: 6, bottom: 488, gap: 12, colGap: 22, colPad: 15, nameH: 61, colFoot: 15, cardPad: 22, cardGap: 8 };
+  // the largest cards that fit: {fs, sub (cards side by side in a column), qfs (the prompt), pool (room for the pool)}
+  function fit(groups, cards, perCol, prompt) {
+    var G = Math.max(1, groups.length), n = cards.length, most = perCol.reduce(function (a, b) { return Math.max(a, b); }, 0);
+    var qfs = SLK.film.size(vis(prompt), [[44, 44], [52, 40]], 36), qlines = vis(prompt) > 62 ? 2 : 1;
+    var inW = BOX.w - 2 * BOX.x, colW = (inW - BOX.colGap * (G - 1)) / G, listW = colW - 2 * BOX.colPad;
+    var listTop = BOX.top + qfs * 1.3 * qlines + BOX.gap + BOX.nameH;
+    var longest = cards.reduce(function (m, c) { return Math.max(m, em(c)); }, 0.5);
+    var sizes = [52, 48, 44, 40, 38, 36, 34, 32, 30, 28, 26, 24, 22], best = null, subs = G <= 2 && most >= 3 ? 2 : 1;
+    var geo = function (fs, sub) {
+      var cardW = (listW - BOX.cardGap * (sub - 1)) / sub, h = fs * 1.3 + BOX.cardPad, rows = Math.ceil(most / sub);
+      // the pool: the waiting cards stay readable (24 px or more), in as few rows as that allows
+      var scMin = Math.max(0.55, 24 / fs), perMax = Math.max(1, Math.floor(inW / (scMin * cardW + 14)));
+      var prow = Math.max(1, Math.ceil(n / perMax)), per = Math.max(1, Math.ceil(n / prow));
+      var colEnd = listTop + rows * (h + BOX.cardGap) - BOX.cardGap + BOX.colFoot;
+      // as large as the row and the room under the columns allow (never under scMin: then there is no pool)
+      var scH = (BOX.bottom - 12 - colEnd - prow * 10) / (prow * h), pool = scH >= scMin, pad = 0;
+      var sc = Math.max(scMin, Math.min(0.85, (inW / per - 14) / cardW, pool ? scH : 1));
+      // room left under the columns goes into the cards (taller tiles), never past 26 px each
+      if (pool) pad = Math.max(0, Math.min(26, Math.floor((BOX.bottom - prow * 10 - 12 - colEnd - prow * h * sc) / (rows + prow * sc))));
+      else if (colEnd <= BOX.bottom) pad = Math.max(0, Math.min(26, Math.floor((BOX.bottom - colEnd) / rows)));
+      h += pad;
+      var ph = h * sc + 10;
+      return { fs: fs, sub: sub, qfs: qfs, G: G, colW: colW, cardW: cardW, h: h, pad: pad, sc: sc, ph: ph, poolTop: BOX.bottom - prow * ph, per: per, prow: prow, listTop: listTop,
+        pool: pool, fits: colEnd <= BOX.bottom, line: longest * fs + 36 <= cardW };
+    };
+    // first with the pool under the columns, then without it (the cards drop from their column's name)
+    for (var pass = 0; pass < 2 && !best; pass++) {
+      for (var i = 0; i < sizes.length && !best; i++) {
+        for (var sub = 1; sub <= subs; sub++) {
+          var g = geo(sizes[i], sub);
+          if (g.line && (pass === 0 ? g.pool : g.fits)) { best = g; break; }
+        }
+      }
+    }
+    return best || geo(22, subs);
+  }
+
   C.slide = {
     css: [
       // the columns are as tall as their cards (never a tall empty frame; the waiting pool sits clear under them)
+      ".sl-classify{gap:12px}",
+      ".sl-classify>.scl-q40{font-size:40px}.sl-classify>.scl-q36{font-size:36px}",
       ".scl-cols{flex:1;min-height:0;display:grid;gap:22px;align-items:start}",
-      ".scl-col{border:3px solid;border-radius:24px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px;min-height:0}",
-      ".scl-name{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;font-size:34px;text-align:center;line-height:1.25;overflow-wrap:anywhere}",
-      ".scl-list{display:flex;flex-direction:column;gap:10px;min-height:0}",
-      ".scl-card{text-align:center;line-height:1.3}",
+      ".scl-col{border:3px solid;border-radius:26px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;min-height:0;box-shadow:0 18px 30px -20px rgba(110,60,10,.4),inset 0 2px 0 rgba(255,255,255,.7)}",
+      ".scl-name{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;font-size:32px;text-align:center;line-height:40px;height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      ".scl-list{display:grid;gap:8px;min-height:0}",
+      ".scl-card{text-align:center;line-height:1.3;padding:calc(8px + var(--scl-pad,0px)/2) 14px calc(10px + var(--scl-pad,0px)/2);border-radius:18px;font-weight:600}",
       ".scl-g0{border-color:#0b6e60;background:#e5f3ef}.scl-g0 .scl-name{color:#0b6e60}",
       ".scl-g1{border-color:#b7791f;background:#fbf0dc}.scl-g1 .scl-name{color:#8a5a12}",
       ".scl-g2{border-color:#7a3e8c;background:#f3e8f6}.scl-g2 .scl-name{color:#6a2f7c}",
       ".scl-g3{border-color:#2563a6;background:#e5eef8}.scl-g3 .scl-name{color:#1f528a}",
-      ".slk-light .scl-tray{display:none}",
+      ".slk-light .scl-tray{display:none}.slk-light .scl-col{box-shadow:none}",
       // the pool's tray: a soft, borderless shade (an empty dashed frame looks broken once its cards have left)
-      ".scl-tray{position:absolute;left:52px;right:52px;z-index:0;border-radius:22px;background:rgba(236,228,214,.55);box-shadow:inset 0 2px 10px rgba(60,40,10,.10)}",
+      ".scl-tray{position:absolute;left:4px;right:4px;z-index:0;border-radius:22px;background:rgba(236,228,214,.55);box-shadow:inset 0 2px 10px rgba(60,40,10,.10)}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     // no answer shows up to the slide's own t = 0.19 (the columns and the pool): the stage holds it there
     ask: 0.19,
 
+    // the zoom at which the slide, planned for the board's area (1152 x 482 px), fits a smaller w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act;
       var groups = C.groupNames(v), cards = C.cards(v), gone = A.stagger(t, cards.length, 0.2, 0.92);
       var colIn = F.ease(F.phase(t, 0.03, 0.12)); // in place before the pool fills (a column that still moves would hide it)
       var perCol = groups.map(function (g) { return cards.filter(function (m) { return C.groupsOf(v, m).indexOf(g) >= 0; }).length; });
-      var most = perCol.reduce(function (a, b) { return Math.max(a, b); }, 0);
-      var fs = F.size(most, [[3, 36], [5, 32], [7, 27], [9, 23]], 20);
-      var fly = flights(t, groups, cards, fs, ctx, most);
-      var cols = groups.map(function (g, gi) {
+      var prompt = v.prompt || F.pick(ctx, PROMPT), g = fit(groups, cards, perCol, prompt), fs = g.fs;
+      var fly = flights(t, groups, cards, g, ctx);
+      var cols = groups.map(function (name, gi) {
         var row = 0;
         var list = cards.map(function (m, k) {
-          if (C.groupsOf(v, m).indexOf(g) < 0) return "";
+          if (C.groupsOf(v, m).indexOf(name) < 0) return "";
           // a card leaving the pool for its column shows the answer (data-ans: film-qa's answer_leak)
           return "<div class=\"sl-card scl-card\"" + (gone[k] > 0 ? " data-ans=\"1\"" : "") + fly(k, gi, row++) + ">" + K.show(m, ctx) + "</div>";
         }).join("");
         return "<div class=\"scl-col scl-g" + (gi % 4) + "\"" + F.enter(colIn, 14) + ">" +
-          "<div class=\"scl-name\">" + K.show(g, ctx) + "</div>" +
-          "<div class=\"scl-list\" style=\"font-size:" + fs + "px\">" + list + "</div></div>";
+          "<div class=\"scl-name\">" + K.show(name, ctx) + "</div>" +
+          "<div class=\"scl-list\" style=\"font-size:" + fs + "px;--scl-pad:" + g.pad + "px;grid-template-columns:repeat(" + g.sub + ",minmax(0,1fr))\">" + list + "</div></div>";
       }).join("");
+      var head = F.ease(F.phase(t, 0, 0.1));
       return "<div class=\"sl sl-classify\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(F.ease(F.phase(t, 0, 0.1)), 12) + ">" + K.show(v.prompt || F.pick(ctx, PROMPT), ctx) + "</div>" +
+        "<div class=\"sl-head" + (g.qfs < 44 ? " scl-q" + g.qfs : "") + "\"" + F.enter(head, 12) + ">" + K.show(prompt, ctx) + "</div>" +
         "<div class=\"scl-cols\" style=\"grid-template-columns:repeat(" + Math.max(1, groups.length) + ",minmax(0,1fr))\">" + cols + "</div>" +
         fly.tray + "</div>";
     }
@@ -1994,27 +2089,27 @@
 
   // The choreography (SLK.act): the cards wait in a pool at the foot of the board (smaller, in one or two rows), then
   // one by one, in teaching order, each flies in an arc into its column and settles there. The places are estimated
-  // from the stage's layout (1280 × 720, the columns' grid); the flight ends with no transform, so the card rests
-  // exactly where the column puts it whatever the font. When the columns are too full for a pool under them, each
-  // card drops from its column's name instead (never over a card already sorted).
-  function flights(t, groups, cards, fs, ctx, most) {
-    var A = SLK.act, n = cards.length, G = Math.max(1, groups.length), rtl = ctx.dir === "rtl";
+  // from the board's layout (fit: the slide's box, the columns' grid); the flight ends with no transform, so the card
+  // rests exactly where the column puts it whatever the font. When the columns are too full for a pool under them,
+  // each card drops from its column's name instead (never over a card already sorted).
+  function flights(t, groups, cards, g, ctx) {
+    var A = SLK.act, n = cards.length, rtl = ctx.dir === "rtl";
     var ps = A.stagger(t, n, 0.2, 0.92), pin = A.stagger(t, n, 0.12, 0.2, 0.05);
-    var colW = (1160 - 22 * (G - 1)) / G, cardW = colW - 34, h = fs * 1.3 + 24;
-    var listTop = 114 + 3 + 14 + 43 + 10, bottom = 668;
-    var per = n <= 3 ? Math.max(1, n) : Math.ceil(n / 2), rows = Math.ceil(n / per);
-    var sc = Math.max(0.42, Math.min(0.8, (1160 / per - 14) / cardW)), ph = h * sc + 10, poolTop = bottom - rows * ph;
-    var pool = listTop + most * (h + 10) <= poolTop + 4;
-    var cx = function (gi) { var x = 60 + gi * (colW + 22) + colW / 2; return rtl ? 1280 - x : x; };
+    var h = g.h, step = h + BOX.cardGap, per = g.per, rows = g.prow, sc = g.sc, ph = g.ph, poolTop = g.poolTop, pool = g.pool;
+    var inW = BOX.w - 2 * BOX.x;
+    var cx = function (gi, row) {
+      var x = BOX.x + gi * (g.colW + BOX.colGap) + BOX.colPad + (row % g.sub) * (g.cardW + BOX.cardGap) + g.cardW / 2;
+      return rtl ? BOX.w - x : x;
+    };
     // the pool's tray: under the waiting cards until the last one has left (never at rest)
     var last = ps.length ? ps[ps.length - 1] : 1, trayIn = A.ease(A.win(t, 0.1, 0.15)), trayOut = A.ease(A.win(last, 0, 0.6));
     var trayOp = pool && n ? trayIn * (1 - trayOut) : 0;
     var fn = function (k, gi, row) {
-      var p = ps[k], x = cx(gi), y = listTop + row * (h + 10) + h / 2;
+      var p = ps[k], line = Math.floor(row / g.sub), x = cx(gi, row), y = g.listTop + line * step + h / 2;
       if (p >= 1) return "";
-      if (!pool) return p > 0 ? A.move(p, { y: -Math.min(160, 70 + row * (h + 10)), s: 0.85, fade: 0.25 }) : " style=\"opacity:0\"";
+      if (!pool) return p > 0 ? A.move(p, { y: -Math.min(160, 70 + line * step), s: 0.85, fade: 0.25 }) : " style=\"opacity:0\"";
       var r = Math.floor(k / per), inRow = Math.min(per, n - r * per), j = k - r * per;
-      var slotW = 1160 / per, px = 640 + (j - (inRow - 1) / 2) * slotW * (rtl ? -1 : 1), py = poolTop + r * ph + ph / 2;
+      var slotW = inW / per, px = BOX.w / 2 + (j - (inRow - 1) / 2) * slotW * (rtl ? -1 : 1), py = poolTop + r * ph + ph / 2;
       var dx = px - x, dy = py - y;
       if (p <= 0) {
         var q = pin[k];
@@ -2543,40 +2638,69 @@
       txt = "<span class=\"sck-h\"" + F.enter(a, -10) + ">" + K.show(tp[0], ctx) + "</span>" +
         (tp[1] ? "<span class=\"sck-m\"" + F.enter(b, -10) + ">" + K.show(tp[1], ctx) + "</span>" : "");
     }
-    return svg + "<div class=\"sl-card sck-time\" dir=\"" + (String(ctx.lang).slice(0, 2) === "ar" ? "rtl" : "ltr") + "\">" + txt + "</div>";
+    return svg + "<div class=\"sck-time\" dir=\"" + (String(ctx.lang).slice(0, 2) === "ar" ? "rtl" : "ltr") + "\">" + txt + "</div>";
+  }
+
+  // a time's width in em (Baloo digits, a short word for the unit)
+  function wide(s) {
+    var w = 0;
+    Array.from(String(s)).forEach(function (ch) { w += /\d/.test(ch) ? 0.62 : ch === " " ? 0.26 : /[:’']/.test(ch) ? 0.3 : 0.56; });
+    return w;
   }
 
   C.slide = {
     css: [
-      ".sck-grid{flex:1;min-height:0;display:grid;gap:14px 30px;align-content:center;justify-content:center}",
-      ".sck-one{display:flex;flex-direction:column;align-items:center;gap:8px}",
-      ".sck-svg{display:block;width:var(--sck-w,280px);height:var(--sck-w,280px);direction:ltr;font-family:\"Readex\",system-ui,sans-serif}",
+      /* each clock is a card that shares the board: one clock stands beside its time written very large; two or three
+         stand side by side, the time under the dial; four to six in two rows, the time beside the dial */
+      ".sl-clock{gap:12px}",
+      ".sck-grid{flex:1;min-height:0;display:grid;gap:12px 22px;align-content:center;justify-content:center}",
+      ".sck-one{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 18px 14px;border-radius:28px;min-width:0}",
+      ".sck-wide .sck-one{flex-direction:row;gap:16px;padding:6px 16px 8px}",
+      ".sck-solo .sck-one{flex-direction:row;gap:60px;padding:14px 64px 18px}",
+      ".sck-svg{display:block;flex:none;width:var(--sck-w,280px);height:var(--sck-w,280px);direction:ltr;font-family:\"Readex\",system-ui,sans-serif}",
       ".sck-face{fill:#fffdf8;stroke:#2b2620}",
       ".sck-tick{stroke:#2b2620}",
       ".sck-num{fill:#2b2620;stroke:#fffdf8}",
       ".sck-pin{fill:#2b2620}",
       ".sck-hour{stroke:#c2410c}.sck-min{stroke:#0b6e60}",
       ".sck-hour.lit,.sck-min.lit{filter:drop-shadow(0 0 4px rgba(183,121,31,.95))}",
-      ".sck-time{padding:2px 22px;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;min-height:1.3em;line-height:1.3;white-space:nowrap}",
+      ".sck-time{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;min-height:1.2em;line-height:1.2;white-space:nowrap;text-align:center}",
+      ".sck-solo .sck-time{min-width:var(--sck-t,0px)}",
       ".sck-time span{display:inline-block;white-space:pre}",
+      ".sck-two .sck-time{white-space:normal;flex:1;min-width:0}.sck-two .sck-time span{display:block;white-space:normal}",
       ".sck-h{color:#c2410c}.sck-m{color:#0b6e60}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
+
+    // the zoom at which the slide, planned for the board's area (1152 x 482 px), fits a smaller w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
       if (v.problem || !Array.isArray(v.qs) || !v.qs.length) return F.paperSlide(v, ctx, t);
       var qs = v.qs, n = qs.length, head = F.ease(F.phase(t, 0, 0.1)), posed = F.ease(F.phase(t, 0.04, 0.16));
-      var cols = n <= 3 ? n : 3, rws = Math.ceil(n / cols), w = rws === 1 ? (n === 1 ? 400 : n === 2 ? 350 : 300) : 210, fs = rws === 1 ? 44 : 34;
+      // the longest time as it is written (em), then the board's plan (1152 x 413 px under the prompt): the dial's
+      // side and the time's size (the time is the answer: 80 px and more while the row allows it)
+      var tw = qs.reduce(function (m, q) { return Math.max(m, wide(parts(q.h, q.m, ctx).join(""))); }, 1);
+      var cols = n <= 3 ? n : n === 4 ? 2 : 3, rws = Math.ceil(n / cols), mode = n === 1 ? "solo" : rws === 1 ? "row" : "wide";
+      var cardW = (1152 - 22 * (cols - 1)) / cols, w, fs, two = false;
+      if (mode === "solo") { w = 372; fs = Math.max(72, Math.min(132, Math.floor(540 / tw))); }
+      else if (mode === "row") { fs = Math.max(48, Math.min(88, Math.floor((cardW - 44) / tw))); w = Math.floor(Math.min(cardW - 44, 413 - 30 - 6 - fs * 1.2)); }
+      else {
+        w = 184; fs = Math.floor((cardW - 36 - w - 16) / tw);
+        if (fs < 44) { two = true; fs = 46; } // hours over minutes beside the dial
+        fs = Math.min(72, fs);
+      }
       var a = 0.18, b = 0.96, slot = (b - a) / n;
       var cards = qs.map(function (q, k) {
         var P = clamp01((t - a - slot * k) / (slot * 0.94));
-        return "<div class=\"sck-one\"" + F.enter(posed, 12) + ">" + one(q, v.task, P, ctx) + "</div>";
+        return "<div class=\"sl-card sck-one\"" + F.enter(posed, 12) + ">" + one(q, v.task, P, ctx) + "</div>";
       }).join("");
       var ask = v.task === "set" ? tx.set : tx.read;
       return "<div class=\"sl sl-clock\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || ask || tx.prompt, ctx) + "</div>" +
-        "<div class=\"sck-grid\" style=\"grid-template-columns:repeat(" + cols + ",auto);font-size:" + fs + "px;--sck-w:" + w + "px\">" + cards + "</div></div>";
+        "<div class=\"sck-grid sck-" + mode + (two ? " sck-two" : "") + "\" style=\"grid-template-columns:repeat(" + cols + "," + (mode === "solo" ? "auto" : "minmax(0,1fr)") +
+        ");font-size:" + fs + "px;--sck-w:" + w + "px" + (mode === "solo" ? ";--sck-t:" + Math.round(tw * fs) + "px" : "") + "\">" + cards + "</div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -3219,21 +3343,32 @@
   SLK.components = SLK.components || {};
   var C = SLK.components.cloze = SLK.components.cloze || {};
 
+  // the letters a reader sees (Arabic vowel marks take no room on the line)
+  function vis(s) { return String(s || "").replace(/[\u064b-\u065f\u0670]/g, "").length; }
+
   var PROMPT = { ar: "أُكْمِلُ.", fr: "Je complète.", en: "I fill in the gaps." };
 
   C.slide = {
     css: [
-      ".scz-text{flex:1;min-height:0;display:flex;align-items:center;line-height:2.05;overflow-wrap:anywhere}",
-      ".scz-text p{margin:0}",
+      /* the text is the board: one large sheet, its lines as large as the board allows */
+      ".sl-cloze{gap:14px}",
+      ".scz-text{flex:1;min-height:0;display:flex;align-items:center;line-height:1.95;overflow-wrap:break-word;padding:12px 38px 18px;border-radius:28px}",
+      ".scz-text p{margin:0;width:100%}",
+      ".scz-short p{text-align:center}",
       ".scz-gap{display:inline-block;min-width:2.6em;padding:0 .3em;margin:0 .1em;border-bottom:4px dotted #b7791f;line-height:1.3;text-align:center}",
       ".scz-gap.done{border-bottom:4px solid #17703c;background:#e3f4e8;border-radius:10px 10px 0 0}",
       ".scz-gap.given{border-bottom:4px solid #ddd3c3;color:#6b6257}",
       ".scz-ans{font-weight:700;color:#17703c}.scz-gap.given .scz-ans{color:#6b6257;font-weight:400}",
+      /* on a dark look the sheet stays paper: its answers keep the ink colours */
+      ".fs-chalkboard .sl-card.scz-text .scz-ans{color:#17703c}.fs-chalkboard .sl-card.scz-text .scz-gap.given .scz-ans{color:#6b6257}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     // the slide's own t up to which no answer shows (the gaps empty): the question flow holds it there (filmstage)
     ask: 0.235,
+
+    // the zoom at which the slide, planned for the board's area (992 x 482 px), fits a smaller w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 992, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
@@ -3243,8 +3378,21 @@
       // the answers slide into their gaps one by one (from 0.24: the question flow asks at 0.235, filmstage askPoint);
       // before that the empty gaps glow softly twice, still again when the question is asked (SLK.act)
       var A = SLK.act, ps = A.stagger(t, hidden, 0.24, 0.92), glow = A.pulse(t, 0.12, 0.232, 2), head = F.ease(F.phase(t, 0, 0.1)), body = F.ease(F.phase(t, 0.06, 0.2));
-      var len = parts.reduce(function (n, p) { return n + String(p.text || (p.blank && p.blank[0]) || "").length; }, 0);
-      var fs = F.size(len, [[110, 46], [220, 38], [380, 31], [520, 27]], 23), k = 0;
+      // the largest type at which the text fits its sheet (an estimate from its letters and its own line breaks; the
+      // sheet of a question beat: about 910 x 375 px inside, the ring and the host keep a column)
+      var lens = [0];
+      parts.forEach(function (p) {
+        if (!p) return;
+        if (p.blank) { lens[lens.length - 1] += Math.max(6, vis(p.blank[0]) + 2); return; }
+        String(p.text || "").split("\n").forEach(function (seg, i) { if (i) lens.push(0); lens[lens.length - 1] += vis(seg); });
+      });
+      var wide = parts.some(function (p) { return p && /[\u0600-\u06ff]/.test(String(p.text || "")); }) ? 0.48 : 0.54; // a letter's width in em
+      var sizes = [54, 48, 44, 40, 36, 33, 30, 27, 24], fs = 22, short = false, k = 0;
+      for (var z = 0; z < sizes.length; z++) {
+        var per = 910 / (wide * sizes[z]) * 0.9, room = Math.floor(375 / (1.95 * sizes[z]));
+        var need = lens.reduce(function (m, n) { return m + Math.max(1, Math.ceil(n / per)); }, 0);
+        if (need <= room) { fs = sizes[z]; short = need === 1; break; }
+      }
       var html = parts.map(function (p) {
         if (!p) return "";
         if (!p.blank) return K.show(p.text, ctx);
@@ -3256,7 +3404,7 @@
       }).join("");
       return "<div class=\"sl sl-cloze\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.prompt || F.pick(ctx, PROMPT), ctx) + "</div>" +
-        "<div class=\"scz-text\" style=\"font-size:" + fs + "px\"><p" + F.enter(body, 10) + ">" + html.replace(/\n/g, "<br>") + "</p></div></div>";
+        "<div class=\"sl-card scz-text" + (short ? " scz-short" : "") + "\" style=\"font-size:" + fs + "px\"><p" + F.enter(body, 10) + ">" + html.replace(/\n/g, "<br>") + "</p></div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -4188,8 +4336,10 @@
 
   C.slide = {
     css: [
-      ".sca-grid{flex:1;min-height:0;display:grid;gap:22px 26px;align-content:center;justify-content:center}",
-      ".sca-one{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 26px}",
+      /* each sum is a card; the cards share the board and the digits are as large as the board allows */
+      ".sl-column_arithmetic{gap:12px}",
+      ".sca-grid{flex:1;min-height:0;display:grid;gap:16px 22px;align-content:center;justify-content:center}",
+      ".sca-one{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 20px 18px;border-radius:28px;min-width:0}",
       ".sca-t{border-collapse:collapse;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;line-height:1}",
       ".sca-c{width:.78em;height:1.18em;text-align:center;vertical-align:middle;padding:0;border-radius:.16em}",
       ".sca-c span{display:inline-block}",
@@ -4211,14 +4361,26 @@
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // the zoom at which the slide, planned for the board's area (1152 x 482 px), fits a smaller w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
       if (v.problem || !Array.isArray(v.qs) || !v.qs.length) return F.paperSlide(v, ctx, t);
       var qs = v.qs.slice(0, MAX), n = qs.length;
       var head = F.ease(F.phase(t, 0, 0.1)), posed = F.ease(F.phase(t, 0.04, 0.16));
-      var cols = n <= 3 ? n : n === 4 ? 2 : 3, rws = Math.ceil(n / cols);
-      var tall = qs.some(function (q) { return q.p1 !== undefined; });
-      var fs = rws === 1 ? (tall ? 56 : 74) : (tall ? 38 : 54);
+      // the board's plan (1152 x 413 px under the prompt): up to four sums in one row, five or six in two rows; the
+      // digits as large as the tallest and the widest sum allow (a sum's size in em: its rows, its columns)
+      var cols = n <= 4 ? n : 3, rws = Math.ceil(n / cols), eh = 1, ew = 1;
+      qs.forEach(function (q) {
+        var W = Math.max(1, +q.width || 1), h, wd;
+        if (q.op === "div") { h = 2.5 + (q.withRem ? 1.25 : 0); wd = 2.9 + Math.max(String(q.b).length * 0.62 + 0.4, Math.max(W, String(q.q).length) * 0.78) + 0.4; }
+        else { h = q.p1 !== undefined ? 6.1 : q.method === "compensation" ? 4.4 : 4.0; wd = 0.8 + W * 0.78; }
+        eh = Math.max(eh, h); ew = Math.max(ew, wd);
+      });
+      var fs = Math.floor(Math.min(n === 1 ? 112 : 100, (413 - (rws - 1) * 16 - rws * 36) / (rws * eh), (1152 - (cols - 1) * 22 - cols * 48) / (cols * ew)));
+      fs = Math.max(26, fs);
+      var cw = Math.round(Math.min((1152 - (cols - 1) * 22) / cols, ew * fs + (n <= 2 ? 200 : 110)));
       var a = 0.18, b = 0.96, slot = (b - a) / n;
       var cards = qs.map(function (q, k) {
         var P = clamp01((t - a - slot * k) / (slot * 0.94));
@@ -4226,7 +4388,7 @@
       }).join("");
       return "<div class=\"sl sl-column_arithmetic\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || tx[v.op] || tx.add, ctx) + "</div>" +
-        "<div class=\"sca-grid\" style=\"grid-template-columns:repeat(" + cols + ",auto);font-size:" + fs + "px\">" + cards + "</div></div>";
+        "<div class=\"sca-grid\" style=\"grid-template-columns:repeat(" + cols + ",minmax(0," + cw + "px));font-size:" + fs + "px\">" + cards + "</div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -4744,21 +4906,34 @@
   SLK.components = SLK.components || {};
   var C = SLK.components.compare = SLK.components.compare || {};
 
+  // the letters a reader sees (Arabic vowel marks take no room on the line)
+  function vis(s) { return String(s || "").replace(/[\u064b-\u065f\u0670]/g, "").length; }
+  // a text's width in em of a bold line (an estimate: Arabic letters are narrower than Latin ones)
+  function em(s) { s = String(s || ""); return vis(s) * (/[\u0600-\u06ff]/.test(s) ? 0.56 : 0.62); }
+
   C.slide = {
     css: [
-      ".scm-wrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px}",
-      ".scm-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;font-size:.78em}",
-      ".scm-bank .sl-card{padding:4px 16px}",
-      ".scm-t{width:100%;border-collapse:separate;border-spacing:10px 8px;table-layout:fixed}",
-      ".scm-t th,.scm-t td{text-align:center;line-height:1.3;overflow-wrap:anywhere;border-radius:14px;padding:8px 12px}",
-      ".scm-t thead th{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;color:var(--fs-accent,#0b6e60);border-bottom:4px solid var(--fs-accent,#0b6e60);border-radius:0}",
-      ".scm-t tbody th{color:var(--fs-muted,#6b6257);font-weight:700;width:28%}",
-      ".scm-t td{border:2px dashed rgba(128,118,100,.5)}",
-      ".scm-t td.done{border-style:solid;border-color:#0b6e60;background:#fffdf8;color:#2b2620}",
-      ".scm-t td span{display:inline-block;font-weight:600}",
+      /* the table is the board: it takes the whole width, its rows as large as the board allows; a cell waits as a
+         soft slot and becomes a card once it is filled */
+      ".sl-compare{gap:10px}",
+      ".sl-compare>.scm-q40{font-size:40px}.sl-compare>.scm-q36{font-size:36px}",
+      ".scm-wrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px}",
+      ".scm-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;font-size:24px}",
+      ".scm-bank .sl-card{padding:3px 14px 5px;border-radius:14px;line-height:1.3;font-weight:600}",
+      ".scm-t{width:100%;border-collapse:separate;border-spacing:10px 6px;table-layout:fixed;margin:-6px 0}",
+      ".scm-t th,.scm-t td{text-align:center;line-height:1.3;overflow-wrap:break-word;border-radius:14px;padding:6px 12px}",
+      ".scm-t thead th{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;color:var(--fs-accent,#0b6e60);border-bottom:4px solid var(--fs-accent,#0b6e60);border-radius:0;padding:2px 12px 6px}",
+      ".scm-t tbody th{color:var(--fs-muted,#6b6257);font-weight:700;width:26%}",
+      ".scm-t td{border:2px solid transparent;background:rgba(236,228,214,.55);box-shadow:inset 0 2px 8px rgba(60,40,10,.10)}",
+      ".scm-t td.done{border-color:#0b6e60;color:#2b2620;background:linear-gradient(180deg,#fff 0%,#fffaf0 100%);box-shadow:0 12px 18px -14px rgba(110,60,10,.5),inset 0 2px 0 rgba(255,255,255,.95),inset 0 -4px 0 rgba(214,160,80,.16)}",
+      ".scm-t td span{display:inline-block;font-weight:700}",
       ".scm-t tr.lit th,.scm-t tr.lit td{background:rgba(183,121,31,.18)}",
+      ".slk-light .scm-t td{box-shadow:none}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
+
+    // the zoom at which the slide, planned for the board's area (1152 x 482 px), fits a smaller w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
@@ -4766,8 +4941,26 @@
       if (w.problem || !rows.length) return F.paperSlide(v, ctx, t);
       var th = C.things(w), n = rows.length, head = F.ease(F.phase(t, 0, 0.1)), posed = F.ease(F.phase(t, 0.05, 0.16));
       // the first thing's column builds top to bottom, then the second's, rows aligned (SLK.act)
-      var A = SLK.act, ps = A.stagger(t, n * 2, 0.2, 0.95), fs = F.size(n, [[3, 40], [4, 36], [6, 30], [8, 26]], 23);
+      var A = SLK.act, ps = A.stagger(t, n * 2, 0.2, 0.95);
       var first = function (c) { return (typeof C.distinct === "function" ? C.distinct(c || []) : (c || []))[0] || ""; };
+      var words = function (c) { return (typeof C.distinct === "function" ? C.distinct(c || []) : (c || [])).join(" / "); };
+      // the largest rows that fit the board (an estimate from the letters: the board 1152 x 482, the prompt, the word
+      // box, a cell about 390 px wide; a long cell takes two lines)
+      var prompt = C.prompt(w, ctx), pl = vis(prompt), qfs = F.size(pl, [[46, 44], [54, 40]], 36), room = 482 - qfs * 1.3 * (pl > 62 ? 2 : 1) - 10;
+      var tiles = Array.isArray(w.tiles) ? w.tiles : [];
+      if (tiles.length) {
+        var bw = tiles.reduce(function (m, x) { return m + em(x) * 24 + 46; }, 0);
+        room -= Math.max(1, Math.ceil(bw / 1100)) * 45 + 8;
+      }
+      var sizes = [46, 42, 38, 36, 34, 32, 30, 28, 26, 24], fs = 22;
+      for (var z = 0; z < sizes.length; z++) {
+        var f = sizes[z], lines = function (x, wd) { return Math.max(1, Math.ceil(em(x) * f / wd)); };
+        var tall = (f * 1.3 + 14) + rows.reduce(function (m, r) {
+          var l = Math.max(lines(r.attr, 260), lines(words((r.cells || [])[0]), 380), lines(words((r.cells || [])[1]), 380));
+          return m + l * f * 1.3 + 16;
+        }, 0) + (n + 2) * 6;
+        if (tall <= room) { fs = f; break; }
+      }
       var placed = Object.create(null);
       var body = rows.map(function (r, i) {
         var busy = function (p) { return p > 0 && p < 1; }, lit = busy(ps[i]) || busy(ps[n + i]) ? " class=\"lit\"" : "";
@@ -4787,7 +4980,7 @@
         }).join("") + "</div>";
       }
       return "<div class=\"sl sl-compare\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(C.prompt(w, ctx), ctx) + "</div>" +
+        "<div class=\"sl-head" + (qfs < 44 ? " scm-q" + qfs : "") + "\"" + F.enter(head, 12) + ">" + K.show(prompt, ctx) + "</div>" +
         "<div class=\"scm-wrap\" style=\"font-size:" + fs + "px\">" + bank +
         "<table class=\"scm-t\"" + F.enter(posed, 10) + "><thead><tr><th></th><th>" + K.show(th[0], ctx) + "</th><th>" + K.show(th[1], ctx) + "</th></tr></thead>" +
         "<tbody>" + body + "</tbody></table></div></div>";
@@ -5510,14 +5703,26 @@
       .map(function (p) { return /^\s+$/.test(p) ? { space: p } : { word: p }; });
   }
 
+  // the letters a reader sees (Arabic vowel marks take no room on the line)
+  function vis(s) { return String(s || "").replace(/[\u064b-\u065f\u0670\u06d6-\u06ed]/g, "").length; }
+
   C.slide = {
     css: [
-      ".scp-wrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px}",
+      /* the text is the board: one large ruled sheet, the lines as large as the board allows; a short title stands
+         beside the instruction (a long one on the sheet's first line) */
+      ".sl-copy_text{gap:12px}",
+      ".scp-top{display:flex;align-items:baseline;justify-content:space-between;gap:24px}",
+      ".scp-top .scp-title{flex:none;font-size:36px;line-height:1.3;white-space:nowrap}",
+      ".scp-wrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 36px 20px;border-radius:28px}",
       ".scp-title{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;text-align:center;color:var(--fs-accent,#0b6e60)}",
-      ".scp-text{line-height:1.9;overflow-wrap:anywhere}",
-      ".scp-l{display:block;border-bottom:2px solid rgba(128,118,100,.5);padding:0 .2em;min-height:1.9em}",
-      ".scp-q{font-family:\"Scheherazade\",\"Readex\",\"Geeza Pro\",serif;line-height:2.1}"
+      ".scp-wrap .scp-title{color:#0b6e60;font-size:min(1em,38px);line-height:1.3}",
+      ".scp-text{overflow-wrap:break-word}",
+      ".scp-l{display:block;border-bottom:2px solid rgba(128,118,100,.5);padding:0 .2em;min-height:calc(var(--scp-lh,1.8)*1em)}",
+      ".scp-q{font-family:\"Scheherazade\",\"Readex\",\"Geeza Pro\",serif}"
     ].join("\n"),
+
+    // the zoom at which the slide, planned for the board's area (1152 x 482 px), fits a smaller w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
@@ -5528,9 +5733,16 @@
       var total = counts.reduce(function (a, b) { return a + b; }, 0);
       var head = F.ease(F.phase(t, 0, 0.1)), title = F.ease(F.phase(t, 0.05, 0.16));
       var ps = F.steps(t, Math.max(1, total), 0.18, 0.95), k = 0;
-      var chars = Array.from(String(w.text)).length, nl = lines.length;
-      var fs = Math.min(F.size(chars, [[60, 56], [120, 48], [220, 40], [360, 34]], 30), Math.floor(500 / Math.max(1, nl) / 1.95));
-      fs = Math.max(24, fs);
+      // the board's plan (the sheet: about 1070 x 383 px inside): the title beside the instruction when both fit one
+      // row, then the largest type at which every line (a long one takes two) fits the sheet
+      var prompt = w.prompt || (tx.paper && tx.paper[1]) || "", arabic = /[\u0600-\u06ff]/.test(w.text), quran = w.quran === true;
+      var beside = !!w.title && vis(prompt) * 0.5 * 44 + vis(w.title) * 0.5 * 36 + 60 <= 1152;
+      var per = quran ? 0.42 : arabic ? 0.48 : 0.53, nl = lines.length, lh = quran ? (nl <= 2 ? 2.2 : 1.85) : nl <= 2 ? 2.1 : nl <= 4 ? 1.8 : 1.65;
+      var sizes = [76, 68, 62, 56, 52, 48, 44, 40, 36, 33, 30, 27], fs = 24;
+      for (var z = 0; z < sizes.length; z++) {
+        var f = sizes[z], rows = lines.reduce(function (m, l) { return m + Math.max(1, Math.ceil(vis(l) * per * f / 1040)); }, 0);
+        if (rows * lh * f + (w.title && !beside ? Math.min(f, 38) * 1.3 + 4 : 0) <= 383) { fs = f; break; }
+      }
       var body = toks.map(function (ts, li) {
         var first = ps[k] === undefined ? 1 : ps[k];
         var html = ts.map(function (x) {
@@ -5540,11 +5752,11 @@
         }).join("");
         return "<span class=\"scp-l\"" + (counts[li] ? (first > 0 ? "" : " style=\"border-bottom-color:transparent\"") : "") + ">" + html + "</span>";
       }).join("");
+      var tt = w.title ? "<div class=\"scp-title\" dir=\"auto\"" + F.enter(title, 10) + ">" + K.show(w.title, ctx) + "</div>" : "";
       return "<div class=\"sl sl-copy_text\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.prompt || (tx.paper && tx.paper[1]) || "", ctx) + "</div>" +
-        "<div class=\"scp-wrap\" style=\"font-size:" + fs + "px\">" +
-        (w.title ? "<div class=\"scp-title\" dir=\"auto\"" + F.enter(title, 10) + ">" + K.show(w.title, ctx) + "</div>" : "") +
-        "<div class=\"scp-text" + (w.quran === true ? " scp-q" : "") + "\" dir=\"auto\">" + body + "</div></div></div>";
+        "<div class=\"scp-top\"><div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(prompt, ctx) + "</div>" + (beside ? tt : "") + "</div>" +
+        "<div class=\"sl-card scp-wrap\" style=\"font-size:" + fs + "px;line-height:" + lh + ";--scp-lh:" + lh + "\">" + (beside ? "" : tt) +
+        "<div class=\"scp-text" + (quran ? " scp-q" : "") + "\" dir=\"auto\">" + body + "</div></div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -5777,46 +5989,85 @@
   SLK.components = SLK.components || {};
   var C = SLK.components.diagram = SLK.components.diagram || {};
 
+  // the letters a reader sees (Arabic vowel marks take no room on the line), and a text's width in em
+  function vis(s) { return String(s || "").replace(/[\u064b-\u065f\u0670]/g, "").length; }
+  function em(s) { s = String(s || ""); return vis(s) * (/[\u0600-\u06ff]/.test(s) ? 0.56 : 0.62); }
+
   C.slide = {
     css: (typeof C.summaryCss === "string" ? C.summaryCss + "\n" : "") + [
+      /* the drawing fills the board: a map as tall as the board (its boxes spread, its lines thick), a flow's steps as
+         big tiles in one row when they fit, a picture as tall as the board; the boxes are cards (depth) */
+      ".sl-diagram{gap:12px}",
       ".sl-diagram .sld-fig{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}",
-      ".sl-diagram .dg{--dgc:var(--fs-accent,#0b6e60);--dgs:#e3f3ef;font-size:30px}",
-      ".sl-diagram .dg-g{width:1160px;max-width:100%;margin:0 auto}",
-      ".sl-diagram .dg-g>.dg-br,.sl-diagram .dg-g>.dg-centre{margin:8px 0}",
-      ".sl-diagram .dg-centre{font-size:38px;padding:14px 28px;border-radius:22px;max-width:340px}",
-      ".sl-diagram .dg-br{--c:#0b6e60;border-width:3px;border-radius:18px;padding:6px 20px 8px;max-width:360px}",
-      ".sl-diagram .dg-lines{stroke-width:4px}",
-      ".sl-diagram .dg-row{justify-content:center;row-gap:24px}",
-      ".sl-diagram .dg-step{font-size:34px;padding:8px 22px;border-width:3px;border-radius:18px;gap:12px;background:#fff;color:#2b2620}",
-      ".sl-diagram .dg-link{margin:0 10px}.sl-diagram .dg-link small{font-size:22px}",
-      ".sl-diagram .dg-arw{width:64px;height:26px}",
-      ".sl-diagram .dg-pic{font-size:36px}",
-      ".sl-diagram .dg-labels{font-size:32px}",
-      ".sl-diagram .dg-step{transform-origin:50% 50%}",
+      ".sl-diagram .dg{--dgc:var(--fs-accent,#0b6e60);--dgs:#e3f3ef;font-size:1em;margin:0}",
+      ".sl-diagram .dg-g{width:100%;margin:0 auto;grid-template-columns:36% 28% 36%;min-height:var(--sld-h,0px)}",
+      ".sl-diagram .dg-g>.dg-br,.sl-diagram .dg-g>.dg-centre{margin:6px 0}",
+      ".sl-diagram .dg-centre{font-size:1.3em;line-height:1.3;padding:.36em .8em .46em;border-radius:.7em;max-width:calc(100% - 20px);overflow-wrap:break-word;box-shadow:0 22px 34px -18px rgba(0,60,50,.7),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -6px 0 rgba(0,0,0,.14)}",
+      ".sl-diagram .dg-br{--c:#0b6e60;border-width:3px;border-radius:20px;padding:6px 20px 9px;max-width:calc(100% - 16px);overflow-wrap:break-word;background:linear-gradient(180deg,#fff 0%,#fffaf0 100%);color:#2b2620;box-shadow:0 18px 30px -18px rgba(110,60,10,.42),0 4px 10px -6px rgba(110,60,10,.2),inset 0 2px 0 rgba(255,255,255,.95),inset 0 -5px 0 rgba(214,160,80,.16)}",
+      ".sl-diagram .dg-bn{font-size:1em}.sl-diagram .dg-bd{font-size:max(22px,.72em);line-height:1.3}",
+      ".sl-diagram .dg-lines{stroke-width:5px}",
+      ".sl-diagram .dg-row{justify-content:center;row-gap:30px}",
+      ".sl-diagram .dg-step{font-size:1em;font-weight:700;line-height:1.3;min-height:2.5em;align-items:center;padding:.2em .55em .3em;border-width:3px;border-color:#0b6e60;border-radius:.55em;gap:.3em;background:linear-gradient(180deg,#fff 0%,#fffaf0 100%);color:#2b2620;box-shadow:0 18px 30px -18px rgba(110,60,10,.42),0 4px 10px -6px rgba(110,60,10,.2),inset 0 2px 0 rgba(255,255,255,.95),inset 0 -5px 0 rgba(214,160,80,.16);transform-origin:50% 50%}",
+      ".sl-diagram .dg-sn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;border-radius:50%;background:#0b6e60;color:#fff;font-size:.62em}",
+      ".sl-diagram .dg-back{background:#eef7f4;border-style:dashed}",
+      ".sl-diagram .dg-link{margin:0 8px}.sl-diagram .dg-link small{font-size:max(22px,.5em);white-space:nowrap}",
+      ".sl-diagram .dg-arw{width:1.7em;min-width:56px;height:.7em;min-height:24px}",
+      ".sl-diagram .dg-pic{font-size:34px}",
+      ".sl-diagram .dg-nopic{align-self:center;min-width:62%;padding:18px 48px 24px;border:2px solid #eadfcb;border-radius:28px;background:linear-gradient(180deg,#fff 0%,#fffaf0 100%);color:#2b2620;box-shadow:0 18px 30px -18px rgba(110,60,10,.42),inset 0 2px 0 rgba(255,255,255,.95),inset 0 -5px 0 rgba(214,160,80,.16)}",
+      ".sl-diagram .dg-alt{font-size:26px;margin:0 0 10px;color:#5b5248}",
+      ".sl-diagram .dg-labels{font-size:1em;font-weight:600;line-height:1.5;padding-inline-start:1.4em}",
+      ".fs-chalkboard .sl-diagram .dg-centre{color:#1e3b30}",
+      ".slk-light .sl-diagram .dg-centre,.slk-light .sl-diagram .dg-br,.slk-light .sl-diagram .dg-step{box-shadow:none}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
+
+    // the zoom at which the slide, planned for the board's area (1152 x 482 px), fits a smaller w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, w = C.view(v);
       if (w.problem) return F.paperSlide(v, ctx, t);
-      var head = F.ease(F.phase(t, 0, 0.12)), html;
+      var head = F.ease(F.phase(t, 0, 0.12)), html, fs = 34, tall = 0;
+      var room = w.title ? 413 : 478; // the board under the title (px)
       // SLK.act: a map's centre pops, then each branch's line draws itself and its box pops at its end; a flow's arrows
       // draw themselves, each step popping at the head; a picture's dots show, their leader lines draw and the labels pop
       var A = SLK.act;
       if (w.kind === "map") {
         var p = [A.win(t, 0.06, 0.2)].concat(A.stagger(t, w.branches.length, 0.22, 0.9));
         html = C.map({ centre: w.centre, branches: w.branches }, ctx, { p: p, act: true });
+        // the largest type at which the fullest side fits the board (a box: its name, its details on one or two lines)
+        var m = Math.ceil(w.branches.length / 2), sizes = [44, 40, 36, 32, 30, 28, 26];
+        fs = 24;
+        for (var z = 0; z < sizes.length; z++) {
+          var f = sizes[z], df = Math.max(22, f * 0.72), boxH = 0;
+          w.branches.forEach(function (b) {
+            var d = (b.details || []).join(" · ");
+            var h = Math.max(1, Math.ceil(em(b.name) * f / 350)) * f * 1.35 + (d ? Math.max(1, Math.ceil(em(d) * 0.9 * df / 350)) * df * 1.3 : 0) + 21 + 12;
+            boxH = Math.max(boxH, h);
+          });
+          if (boxH * m <= room && em(w.centre) * f * 1.3 <= 2 * 250) { fs = f; break; }
+        }
+        tall = m <= 1 ? 0 : Math.min(room - 8, m * 190);
       } else if (w.kind === "flow") {
         var fp = A.stagger(t, w.steps.length + (w.cycle ? 1 : 0), 0.1, 0.9);
         fp[0] = A.win(fp[0], 0, 0.6); // the first step has no arrow before it: it pops straight away
         html = C.flow(w, ctx, { p: fp, act: true });
+        // the largest type at which the steps stand in one row (two rows for a long flow)
+        var n = w.steps.length + (w.cycle ? 1 : 0), letters = w.steps.reduce(function (a, x) { return a + em(x); }, 0) + (w.cycle ? em(w.steps[0]) + 1.2 : 0);
+        var aw = w.arrow ? em(w.arrow) : 0;
+        var need = function (f) { return letters * f + n * (1.25 * f + 1.1 * f + 8) + (n - 1) * (Math.max(1.7 * f, 56, aw * Math.max(22, f / 2)) + 16); };
+        var fsz = [56, 50, 46, 42, 38, 34, 30], y;
+        fs = 28;
+        for (y = 0; y < fsz.length; y++) if (need(fsz[y]) <= 1140) { fs = fsz[y]; break; }
+        if (fs === 28) for (y = 2; y < fsz.length; y++) if (need(fsz[y]) <= 1140 * 1.7) { fs = fsz[y]; break; }
       } else {
         var rs = A.stagger(t, w.spots.length, 0.22, 0.9);
-        html = C.picture(w, ctx, { maxH: "520px", width: "58%", color: "#0b6e60", reveal: rs }) || labelList(w, ctx, rs);
+        fs = F.size(w.spots.length, [[3, 50], [4, 44], [6, 34]], 28);
+        html = C.picture(w, ctx, { maxH: (room - 12) + "px", width: "58%", color: "#0b6e60", reveal: rs }) || labelList(w, ctx, rs);
       }
       return "<div class=\"sl sl-diagram\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         (w.title ? "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.title, ctx) + "</div>" : "") +
-        "<div class=\"sld-fig\">" + html + "</div></div>";
+        "<div class=\"sld-fig\" style=\"font-size:" + fs + "px" + (tall ? ";--sld-h:" + tall + "px" : "") + "\">" + html + "</div></div>";
     }
   };
 
@@ -7143,7 +7394,9 @@
   var C = SLK.components.do_the_verb = SLK.components.do_the_verb || {};
 
   function n3(x) { return String(Math.round(x * 1000) / 1000); }
-  function len(s) { return Array.from(String(s || "")).length; }
+  // the letters a reader sees (Arabic vowel marks take no room on the line), and a text's width in em
+  function vis(s) { return String(s || "").replace(/[\u064b-\u065f\u0670]/g, "").length; }
+  function em(s) { s = String(s || ""); return vis(s) * (/[\u0600-\u06ff]/.test(s) ? 0.56 : 0.62); }
 
   // the mark of one word for the verb, drawn in with p (0..1)
   function mark(action, p) {
@@ -7154,7 +7407,8 @@
     return "<i class=\"sdv-" + cls + "\"" + s + "></i>";
   }
 
-  function pick(v, ctx, t, F, K) {
+  // `room`: the board's height under the instruction (px); the board is 1152 px wide
+  function pick(v, ctx, t, F, K, room) {
     var toks = Array.isArray(v.tokens) ? v.tokens : [], targets = [];
     toks.forEach(function (x, i) { if (x.target) targets.push(i); });
     var ps = F.steps(t, targets.length, 0.22, v.action === "extract" ? 0.85 : 0.95), at = {};
@@ -7163,15 +7417,32 @@
       var p = at[i] === undefined ? 0 : at[i];
       return "<span class=\"sdv-w" + (v.list === false ? "" : " sl-card") + "\" dir=\"auto\">" + mark(v.action, p) + "<span class=\"sdv-t\">" + K.show(x.t, ctx) + "</span></span>";
     };
-    var body;
+    var body, sizes, z, f, out0 = v.action === "extract" ? 96 : 0;
     if (v.list === false) {
-      var n = toks.reduce(function (a, x) { return a + len(x.t || x.gap); }, 0);
-      var fs = F.size(n, [[60, 50], [120, 42], [220, 34], [360, 29]], 25);
-      body = "<p class=\"sdv-sent\" dir=\"" + K.esc(C.dirOf(v.text, ctx)) + "\" style=\"font-size:" + fs + "px\">" + toks.map(function (x, i) {
+      // the sentence on one large sheet, as large as the sheet allows (its lines estimated from its letters)
+      var n = toks.reduce(function (a, x) { return a + em(x.t || x.gap); }, 0), fs = 24;
+      sizes = [72, 66, 60, 54, 50, 46, 42, 38, 34, 30, 27];
+      for (z = 0; z < sizes.length; z++) {
+        f = sizes[z];
+        if (Math.max(1, Math.ceil(n * f * 1.08 / 1050)) * f * 2.05 + 36 <= room - out0) { fs = f; break; }
+      }
+      body = "<p class=\"sl-card sdv-sent" + (n * fs <= 1000 ? " sdv-one" : "") + "\" dir=\"" + K.esc(C.dirOf(v.text, ctx)) + "\" style=\"font-size:" + fs + "px\">" + toks.map(function (x, i) {
         return x.gap !== undefined ? K.show(x.gap, ctx) : word(x, i);
       }).join("") + "</p>";
     } else {
-      var fs2 = F.size(toks.length, [[4, 44], [6, 40], [9, 34], [12, 30]], 26);
+      // the words as large tiles: the largest type at which their rows fit the board
+      var fs2 = 26, ws = toks.map(function (x) { return em(x.t); });
+      sizes = [84, 76, 68, 60, 54, 48, 44, 40, 36, 32, 28];
+      var cap = F.size(toks.length, [[2, 84], [3, 76], [4, 68], [6, 60]], 54);
+      for (z = 0; z < sizes.length; z++) {
+        f = sizes[z];
+        if (f > cap) continue;
+        var rowsN = 1, run = 0;
+        if (v.lines) rowsN = toks.length;
+        else ws.forEach(function (wd) { var cw = wd * f + 1.5 * f + 4; if (run && run + cw > 1150) { rowsN++; run = 0; } run += cw + 26; });
+        var wide = ws.reduce(function (m, wd) { return Math.max(m, wd * f + 1.5 * f); }, 0);
+        if (rowsN * (f * 1.3 + 0.62 * f + 4) + (rowsN - 1) * 18 <= room - out0 && wide <= 1140) { fs2 = f; break; }
+      }
       body = "<div class=\"sdv-words" + (v.lines ? " sdv-lines" : "") + "\" style=\"font-size:" + fs2 + "px\">" + toks.map(word).join("") + "</div>";
     }
     if (v.action === "extract") {
@@ -7184,10 +7455,16 @@
     return body;
   }
 
-  function join(v, ctx, t, F, K) {
+  function join(v, ctx, t, F, K, room) {
     var left = v.left || [], right = v.right || [], N = Math.max(left.length, right.length, 1);
     var ps = F.steps(t, left.length, 0.2, 0.95), rtl = ctx.dir === "rtl";
-    var fs = F.size(N, [[3, 40], [4, 36], [6, 30], [8, 26]], 23);
+    // the largest rows that fit the board; a card is about 430 px wide inside (a longer text takes two lines)
+    var mg = N > 6 ? 3 : 7, fs = 22, sizes = [56, 50, 46, 42, 38, 34, 32, 30, 28, 26, 24];
+    var long = left.concat(right.map(function (b, j) { return C.right(v, j, ctx); })).reduce(function (m, x) { return Math.max(m, em(x)); }, 1);
+    for (var z = 0; z < sizes.length; z++) {
+      var f = sizes[z], lines = Math.max(1, Math.ceil(long * f / 430));
+      if (N * (lines * 1.3 * f + 0.57 * f + 4 + 2 * mg) <= room && (lines === 1 || f <= 30)) { fs = f; break; }
+    }
     var lines = "", cells = "", hit = {};
     left.forEach(function (a, i) {
       var p = ps[i], j = v.partner[i];
@@ -7201,14 +7478,20 @@
     right.forEach(function (b, j) {
       cells += "<div class=\"sl-card sdv-b" + (hit[j] ? " on" : "") + "\" dir=\"auto\" style=\"grid-row:" + (j + 1) + "\">" + K.show(C.right(v, j, ctx), ctx) + "</div>";
     });
-    return "<div class=\"sdv-join\" style=\"font-size:" + fs + "px;grid-template-rows:repeat(" + N + ",minmax(0,1fr))\">" + cells +
+    return "<div class=\"sdv-join\" style=\"font-size:" + fs + "px;--sdv-m:" + mg + "px;grid-template-rows:repeat(" + N + ",minmax(0,1fr))\">" + cells +
       "<svg class=\"sdv-svg\" viewBox=\"0 0 100 " + N + "\" preserveAspectRatio=\"none\" aria-hidden=\"true\" style=\"grid-row:1/" + (N + 1) + "\">" + lines + "</svg></div>";
   }
 
-  function order(v, ctx, t, F, K) {
+  function order(v, ctx, t, F, K, room) {
     var steps = v.steps || [], n = steps.length, ps = F.steps(t, n, 0.2, 0.95);
-    var fs = F.size(n, [[4, 38], [6, 34], [8, 30], [10, 26]], 24);
-    return "<div class=\"sdv-steps\" style=\"font-size:" + fs + "px\">" + steps.map(function (s) {
+    // the largest rows that fit the board (a row: its number's box, its sentence on one line of about 1010 px)
+    var gap = n > 6 ? 6 : 10, fs = 22, sizes = [54, 50, 46, 42, 38, 34, 30, 28, 26, 24];
+    var long = steps.reduce(function (m, x) { return Math.max(m, em(x.t)); }, 1);
+    for (var z = 0; z < sizes.length; z++) {
+      var f = sizes[z], lines = Math.max(1, Math.ceil(long * f / (1010 - 1.6 * f)));
+      if (n * (lines * 1.3 * f + 0.52 * f + 4) + (n - 1) * gap <= room && (lines === 1 || f <= 30)) { fs = f; break; }
+    }
+    return "<div class=\"sdv-steps\" style=\"font-size:" + fs + "px;gap:" + gap + "px\">" + steps.map(function (s) {
       var p = ps[s.n - 1] === undefined ? 1 : ps[s.n - 1];
       return "<div class=\"sdv-step\"><span class=\"sdv-box" + (p >= 1 ? " done" : "") + "\"><span" + SLK.act.land(p, 24) + ">" +
         K.esc(K.digits(String(s.n), ctx)) + "</span></span><span class=\"sl-card\" dir=\"auto\">" + K.show(s.t, ctx) + "</span></div>";
@@ -7217,48 +7500,61 @@
 
   C.slide = {
     css: [
-      ".sdv-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:18px}",
-      ".sl-do_the_verb .dv-sheet{margin:-8px 0 0;font-size:24px;color:var(--fs-muted,#6b6257)}",
-      ".sdv-ctx{font-size:32px;font-weight:600}",
+      /* the work fills the board: words as large tiles, a sentence on one large sheet, the two columns of a
+         connection or the steps to number as rows that take the board's width and height */
+      ".sl-do_the_verb{gap:12px}",
+      ".sdv-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px}",
+      ".sl-do_the_verb .dv-sheet{margin:-6px 0 0;font-size:24px;line-height:1.4;color:var(--fs-muted,#6b6257)}",
+      ".sdv-ctx{font-size:34px;line-height:1.35;font-weight:600}",
       ".sdv-words{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 26px}",
       ".sdv-lines{flex-direction:column;align-items:center}",
-      ".sdv-sent{margin:0;line-height:2.1;text-align:start}",
+      ".sdv-sent{margin:0;line-height:2.05;text-align:start;padding:10px 40px 16px;border-radius:28px;overflow-wrap:break-word}",
+      ".sdv-sent.sdv-one{text-align:center;padding:40px 40px 48px}",
       ".sdv-w{position:relative;display:inline-block;line-height:1.3}",
-      ".sdv-words .sdv-w{padding:8px 22px}",
+      ".sdv-words .sdv-w{padding:.26em .75em .36em;border-radius:.55em;font-weight:700;overflow-wrap:break-word}",
       ".sdv-t{position:relative;z-index:1}",
       ".sdv-w i{position:absolute;pointer-events:none}",
       ".sdv-ring{inset:-.18em -.3em;border:.12em solid var(--fs-accent,#0b6e60);border-radius:999px}",
+      ".sl-card .sdv-ring{inset:-.08em -.06em;border-color:#0b6e60}",
       ".sdv-ul{left:0;right:0;bottom:-.08em;height:.12em;border-radius:.06em;background:var(--fs-accent,#0b6e60)}",
       ".sl-card .sdv-ul{background:#0b6e60}",
+      ".sdv-words .sdv-ul{left:.6em;right:.6em;bottom:.22em}",
       ".sdv-xo{left:-.1em;right:-.1em;top:50%;height:.12em;margin-top:-.06em;border-radius:.06em;background:#c2410c}",
+      ".sdv-words .sdv-xo{left:.45em;right:.45em}",
       ".sdv-ul,.sdv-xo{transform-origin:0 50%}",
       ".sdv-w:dir(rtl) .sdv-ul,.sdv-w:dir(rtl) .sdv-xo{transform-origin:100% 50%}",
       ".sdv-hl{inset:-.05em -.15em;border-radius:.3em;background:rgba(250,204,21,.55)}",
-      ".sdv-outrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;font-size:34px;border-top:2px dashed rgba(128,118,100,.5);padding-top:14px}",
-      ".sdv-outh{font-size:.7em;color:var(--fs-muted,#6b6257);font-weight:600}",
-      ".sdv-out{padding:4px 18px;font-weight:700;color:#0b6e60}",
+      ".sdv-words .sdv-hl{inset:0;border-radius:inherit;background:rgba(250,204,21,.6)}",
+      ".sdv-outrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;font-size:40px;border-top:3px dashed rgba(128,118,100,.5);padding-top:14px}",
+      ".sdv-outh{font-size:.65em;color:var(--fs-muted,#6b6257);font-weight:600}",
+      ".sdv-out{padding:4px 22px 6px;border-radius:18px;font-weight:700;color:#0b6e60}",
       ".sdv-join{display:grid;grid-template-columns:minmax(0,1fr) 180px minmax(0,1fr);align-items:center;row-gap:0;max-height:100%}",
-      ".sdv-join .sl-card{margin:7px 0;text-align:center;line-height:1.3}",
+      ".sdv-join .sl-card{margin:var(--sdv-m,7px) 0;text-align:center;line-height:1.3;font-weight:600;padding:.25em .6em .32em;border-radius:.6em;overflow-wrap:break-word}",
       ".sdv-a{grid-column:1}.sdv-b{grid-column:3}",
       ".sdv-a.on,.sdv-b.on{border-color:#0b6e60}",
       ".sdv-svg{grid-column:2;width:100%;height:100%;overflow:visible}",
-      ".sdv-svg line{stroke:var(--fs-accent,#0b6e60);stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke}",
-      ".sdv-steps{display:flex;flex-direction:column;gap:12px;align-items:stretch}",
+      ".sdv-svg line{stroke:var(--fs-accent,#0b6e60);stroke-width:6;stroke-linecap:round;vector-effect:non-scaling-stroke}",
+      ".sdv-steps{display:flex;flex-direction:column;align-items:stretch}",
       ".sdv-step{display:flex;align-items:center;gap:16px}",
-      ".sdv-step .sl-card{flex:1;line-height:1.3}",
+      ".sdv-step .sl-card{flex:1;line-height:1.3;font-weight:600;padding:.22em .7em .3em;border-radius:.6em;overflow-wrap:break-word}",
       ".sdv-box{flex:none;width:1.6em;height:1.6em;border:3px dashed rgba(128,118,100,.5);border-radius:.3em;display:flex;align-items:center;justify-content:center;",
-      "font-weight:700;color:var(--fs-accent,#0b6e60)}",
-      ".sdv-box.done{border-style:solid;border-color:var(--fs-accent,#0b6e60)}",
+      "font-weight:700;color:var(--fs-accent,#0b6e60);background:rgba(236,228,214,.45)}",
+      ".sdv-box.done{border-style:solid;border-color:var(--fs-accent,#0b6e60);background:#fffdf8;color:#0b6e60;box-shadow:0 10px 16px -10px rgba(110,60,10,.5)}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
+
+    // the zoom at which the slide, planned for the board's area (1152 x 482 px), fits a smaller w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
       var w = typeof C.view === "function" ? C.view(v) : v;
       if (w.problem || !(w.tokens || w.left || w.steps)) return F.paperSlide(v, ctx, t);
       var head = F.ease(F.phase(t, 0, 0.1)), posed = F.ease(F.phase(t, 0.05, 0.16));
-      var body = w.mode === "join" ? join(w, ctx, t, F, K) : w.mode === "order" ? order(w, ctx, t, F, K) : pick(w, ctx, t, F, K);
       var sheet = typeof C.sheetHtml === "function" ? C.sheetHtml(w, ctx) : "";
+      // the board under the instruction (482 px high): the sheet's own word for the verb and the question take a line each
+      var room = 482 - 57 - 12 - (sheet ? 40 : 0) - (w.question ? 46 + 16 : 0);
+      var body = w.mode === "join" ? join(w, ctx, t, F, K, room) : w.mode === "order" ? order(w, ctx, t, F, K, room) : pick(w, ctx, t, F, K, room);
       return "<div class=\"sl sl-do_the_verb\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\" dir=\"auto\"" + F.enter(head, 12) + ">" + C.promptHtml(w, ctx) + "</div>" +
         (sheet ? "<div" + F.enter(head, 8) + ">" + sheet + "</div>" : "") +
@@ -7509,27 +7805,55 @@
 
   var W = { ar: { ex: "مِثال" }, fr: { ex: "Exemple" }, en: { ex: "Example" } };
 
+  // the letters a reader sees (Arabic vowel marks take no room on the line)
+  function vis(s) { return String(s || "").replace(/[\u064b-\u065f\u0670]/g, "").length; }
+
+  // The board's plan (1152 x 482 px): the largest cue, fact and example that fit together (lines estimated from the
+  // letters); the fact is the subject: 38 px and more while the board allows it. tall(q, W): the height of the three
+  // at sizes q = [cue, fact, example] on a board W px wide.
+  var PLANS = [[80, 70, 38], [72, 64, 36], [64, 58, 34], [58, 52, 32], [52, 46, 30], [48, 42, 28], [44, 38, 26], [40, 34, 24], [36, 30, 22], [32, 27, 22], [30, 24, 22]];
+  function tall(q, W, front, back, ex, word) {
+    var wide = /[\u0600-\u06ff]/.test(front + back) ? 0.5 : 0.56;
+    var rows = function (s, f, width) { return Math.max(1, Math.ceil(vis(s) * wide * f / Math.max(80, width))); };
+    return rows(front, q[0], W - 32) * q[0] * 1.3 + 18 + rows(back, q[1], W - 112) * q[1] * 1.45 + 54 +
+      (ex ? 18 + rows(word + "  " + ex, q[2], W - 32) * q[2] * 1.4 : 0);
+  }
+  function plan(front, back, ex, word) {
+    for (var z = 0; z < PLANS.length; z++) if (tall(PLANS[z], 1152, front, back, ex, word) <= 478) return PLANS[z];
+    return PLANS[PLANS.length - 1];
+  }
+
   C.slide = {
     css: [
-      ".sl-fact{justify-content:center;align-items:center;text-align:center;gap:30px}",
-      ".sft-front{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;color:#0b6e60;line-height:1.3;max-width:1100px;overflow-wrap:anywhere}",
-      ".sft-back{max-width:1060px;border-width:3px;border-color:#0b6e60;padding:22px 34px;line-height:1.45}",
-      ".sft-ex{max-width:1000px;color:#6b6257;line-height:1.45}",
-      ".sft-ex b{display:inline-block;background:#fbf0dc;color:#8a5a12;border-radius:999px;padding:0 14px;margin-inline-end:10px;font-size:.8em}",
+      /* the cue large, then the fact on a card that takes the board's width, then the example */
+      ".sl-fact{justify-content:center;align-items:center;text-align:center;gap:18px}",
+      ".sft-front{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;color:#0b6e60;line-height:1.3;max-width:100%;overflow-wrap:break-word}",
+      ".sft-wrap{align-self:stretch;display:flex;justify-content:center}",
+      ".sft-back{flex:0 1 auto;min-width:62%;max-width:100%;border-width:4px;border-color:#0b6e60;border-radius:30px;padding:20px 40px 26px;line-height:1.45;font-weight:600;overflow-wrap:break-word}",
+      ".sft-ex{max-width:100%;color:#6b6257;line-height:1.4;overflow-wrap:break-word}",
+      ".sft-ex b{display:inline-block;background:#fbf0dc;color:#8a5a12;border-radius:999px;padding:0 16px;margin-inline-end:12px;font-size:.8em}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
+
+    // the zoom at which the slide (its sizes are the board's plan) fits a smaller w x h slot of a layout: its text
+    // flows, so a narrower slot only costs more lines
+    fit: function (v, ctx, w, h) {
+      var front = String(v.front || ""), back = String(v.back || ""), ex = typeof v.example === "string" ? v.example : "";
+      var word = SLK.film.pick(ctx, W).ex, q = plan(front, back, ex, word), zs = [1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.64, 0.58, 0.52, 0.46, 0.4];
+      for (var i = 0; i < zs.length; i++) if (tall(q, w / zs[i], front, back, ex, word) <= h / zs[i] - 4) return zs[i];
+      return 0.4;
+    },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, w = F.pick(ctx, W);
       var front = String(v.front || ""), back = String(v.back || ""), ex = typeof v.example === "string" ? v.example : "";
       // SLK.act: the cue pops in, a pause to think, the fact flips down onto the board, the example slides in
       var A = SLK.act, p1 = A.win(t, 0, 0.14), p2 = A.win(t, ex ? 0.32 : 0.4, ex ? 0.48 : 0.58), p3 = A.win(t, 0.66, 0.8);
-      var ff = F.size(front.length, [[30, 60], [60, 50], [100, 42]], 36);
-      var bf = F.size(back.length, [[60, 44], [120, 38], [180, 33]], 29);
+      var q = plan(front, back, ex, w.ex), ff = q[0], bf = q[1], xf = q[2];
       return "<div class=\"sl sl-fact\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sft-front\" style=\"font-size:" + ff + "px\"><span" + A.move(p1, { s: 0.6, curve: "back", fade: 0.3, extra: "display:inline-block;" }) + ">" + K.show(front, ctx) + "</span></div>" +
-        "<div style=\"font-size:" + bf + "px\"><div class=\"sl-card sft-back\"" + A.flip(p2) + ">" + K.show(back, ctx) + "</div></div>" +
-        (ex ? "<div class=\"sft-ex\" style=\"font-size:30px\"><span" + A.slide(p3, ctx, 40) + "><b>" + K.esc(w.ex) + "</b>" + K.show(ex, ctx) + "</span></div>" : "") +
+        "<div class=\"sft-wrap\" style=\"font-size:" + bf + "px\"><div class=\"sl-card sft-back\"" + A.flip(p2) + ">" + K.show(back, ctx) + "</div></div>" +
+        (ex ? "<div class=\"sft-ex\" style=\"font-size:" + xf + "px\"><span" + A.slide(p3, ctx, 40) + "><b>" + K.esc(w.ex) + "</b>" + K.show(ex, ctx) + "</span></div>" : "") +
         "</div>";
     }
   };
@@ -8111,8 +8435,9 @@
 /* label_image — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the
  * same t, every lesson text escaped. The picture (through ctx.assetUrl; without an address, a frame with the
  * picture's description) carries a numbered circle on each spot; the labels that are not asked stand at their spots,
- * the asked ones wait in the word box under the picture. In the spots' order (top to bottom), each asked label flies
- * from the box to its spot. Positions are % of the picture, so the labels land where the numbers are. At t = 1 every
+ * the asked ones wait in the word box beside the picture, under the instruction (the picture keeps the board's
+ * height). In the spots' order (top to bottom), each asked label flies from the box to its spot, its word staying
+ * faded in the box. Positions are % of the picture, so the labels land where the numbers are. At t = 1 every
  * label is at its spot.
  */
 (function (root) {
@@ -8124,24 +8449,38 @@
   function n3(x) { return String(Math.round(x * 1000) / 1000); }
   function num(x) { return typeof C.num === "function" ? C.num(x) : Math.max(0, Math.min(100, +x || 0)); }
 
+  // the letters a reader sees (Arabic vowel marks take no room on the line)
+  function vis(s) { return String(s || "").replace(/[\u064b-\u065f\u0670]/g, "").length; }
+
+  var GAP = 30, PITCH = 60;
+
   C.slide = {
     css: [
-      ".slb-wrap{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}",
-      ".slb-pic{position:relative;display:inline-block;margin-bottom:86px;direction:ltr}",
-      ".slb-pic img{display:block;max-height:430px;max-width:900px;border-radius:16px}",
-      ".slb-blank{width:860px;height:430px;border:3px dashed rgba(128,118,100,.5);border-radius:22px;display:flex;align-items:flex-start;justify-content:flex-start;",
+      /* the picture takes the board's height; the instruction and the word box stand in a column beside it */
+      ".sl-label_image{justify-content:center}",
+      ".slb-row{display:flex;align-items:flex-start;justify-content:center;gap:30px}",
+      ".slb-side{flex:none}.slb-side .sl-head{text-align:center}",
+      ".slb-side .slb-q38{font-size:38px}.slb-side .slb-q32{font-size:32px}.slb-side .slb-q28{font-size:28px}",
+      ".slb-pic{position:relative;flex:none;display:inline-block;direction:ltr;margin-top:4px}",
+      ".slb-pic img{display:block;max-height:var(--slb-h,400px);max-width:var(--slb-w,780px);border-radius:18px;box-shadow:0 20px 34px -18px rgba(110,60,10,.5),0 0 0 6px #fff,0 0 0 8px #eadfcb}",
+      ".slb-blank{width:min(560px,var(--slb-w,560px));height:min(400px,var(--slb-h,400px));border-radius:22px;background:rgba(236,228,214,.55);box-shadow:inset 0 2px 10px rgba(60,40,10,.12);display:flex;align-items:flex-end;justify-content:flex-start;",
       "padding:16px 24px;color:var(--fs-muted,#6b6257);font-size:24px;line-height:1.4}",
       ".slb-mk{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;",
-      "background:#0b6e60;color:#fff;font-weight:700;font-size:26px;box-shadow:0 0 0 4px rgba(255,255,255,.85)}",
+      "background:#0b6e60;color:#fff;font-weight:700;font-size:26px;box-shadow:0 0 0 4px rgba(255,255,255,.85),0 8px 14px -6px rgba(0,60,50,.6)}",
       ".slb-mk.given{background:#6b6257}",
-      ".slb-lab{position:absolute;transform:translateX(-50%);white-space:nowrap;padding:4px 16px;font-size:30px;font-weight:600;line-height:1.3;z-index:2}",
-      ".slb-lab.asked{border-color:#0b6e60}",
+      ".slb-lab{position:absolute;transform:translateX(-50%);white-space:nowrap;padding:4px 16px 6px;border-radius:16px;font-size:30px;font-weight:700;line-height:1.3;z-index:2}",
+      ".slb-lab.asked{border-color:#0b6e60;border-width:3px}",
       ".slb-lab.fly{box-shadow:0 12px 24px rgba(60,40,10,.25)}",
+      ".slb-ghost{z-index:1}",
+      ".slk-light .slb-pic img{box-shadow:0 0 0 2px #eadfcb}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     // no answer shows up to the slide's own t = 0.19 (the picture, its numbers, the word box): the stage holds it there
     ask: 0.19,
+
+    // the zoom at which the slide, planned for the board's area (1152 x 482 px), fits a smaller w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
@@ -8152,9 +8491,27 @@
       var tiles = Array.isArray(w.tiles) ? w.tiles : asked.map(function (s) { return s.text; });
       var bank = w.bank !== false, slot = {};
       tiles.forEach(function (x, j) { if (slot[x] === undefined) slot[x] = j; });
+      // the board's plan (1152 x 482 px): a side column (the instruction, then the word box: one word per line, two
+      // columns from seven words) and the picture; a label hangs 26 px under its number, so a low spot keeps the
+      // picture a little shorter
+      var prompt = w.prompt || tx.prompt, arabic = /[\u0600-\u06ff]/.test(prompt), pl = vis(prompt) * (arabic ? 0.5 : 0.56);
+      var longest = tiles.reduce(function (m, x) { return Math.max(m, vis(x) * (/[\u0600-\u06ff]/.test(x) ? 0.56 : 0.62) * 30 + 40); }, 0);
+      var two = bank && tiles.length > 6, sideW = Math.round(Math.max(300, Math.min(440, two ? longest * 2 + 16 : longest + 20, 440)));
+      if (pl * 38 * 1.08 > sideW * 3) sideW = 440; // a long instruction: a wider column
+      var qfs = pl * 44 * 1.08 <= sideW * 2 ? 44 : pl * 38 * 1.08 <= sideW * 3 ? 38 : pl * 32 * 1.08 <= sideW * 4 ? 32 : 28;
+      var qh = Math.round(Math.max(1, Math.ceil(pl * qfs * 1.08 / sideW)) * qfs * 1.3);
+      var low = spots.reduce(function (m, s) { return Math.max(m, num(s.y)); }, 40);
+      var picH = Math.floor(Math.min(470, (482 - 4 - 76) / (low / 100))), picW = 1152 - sideW - GAP - 12;
       var url = typeof C.url === "function" ? C.url(w, ctx) : null;
       var pic = url ? "<img src=\"" + K.esc(url) + "\" alt=\"" + K.show(w.alt || "", ctx) + "\">" :
         "<div class=\"slb-blank\" dir=\"auto\">" + K.show(w.alt || tx.picture || "", ctx) + "</div>";
+      // a word's place in the box, from the picture's corner on the side column's side: [% of the picture, px, px down]
+      var rtl = ctx.dir === "rtl", rowsN = two ? Math.ceil(tiles.length / 2) : tiles.length;
+      var place = function (j) {
+        var col = two ? (j >= rowsN ? 1 : 0) : 0, row = two ? j % rowsN : j, off = two ? (col ? 0.75 : 0.25) : 0.5;
+        var dx = GAP + sideW * (rtl ? 1 - off : off);
+        return [rtl ? 100 : 0, rtl ? dx : -(GAP + sideW) + sideW * off, qh + 14 + row * PITCH - 4];
+      };
       // SLK.act: a label flies from the word box in an arc and settles on its spot, whose number answers with a bump
       var A = SLK.act, kk = 0;
       var marks = spots.map(function (s) {
@@ -8171,21 +8528,30 @@
           return "<span class=\"" + cls + "\" dir=\"auto\" style=\"" + style + "\">" + K.show(s.text, ctx) + "</span>";
         }
         var p = ps[k++], j = slot[s.text] === undefined ? 0 : slot[s.text];
-        var sx = (j + 0.5) / Math.max(1, tiles.length) * 100;
         if (!bank) { // no word box: the label appears at its spot
           style = "left:" + n3(x) + "%;top:calc(" + n3(y) + "% + 26px)" + (p >= 1 ? "" : ";opacity:" + n3(p) + ";transform:translateX(-50%) scale(" + n3(0.4 + 0.6 * A.back(p)) + ")");
         } else if (p >= 1) {
           style = "left:" + n3(x) + "%;top:calc(" + n3(y) + "% + 26px)";
         } else {
-          var e = A.settle(p, 0.2), lx = sx + (x - sx) * e, ly = 100 * (1 - e) + y * e - 14 * Math.sin(Math.PI * p), px = 30 * (1 - e) + 26 * e;
-          style = "left:" + n3(lx) + "%;top:calc(" + n3(ly) + "% + " + n3(px) + "px)" + (posed >= 1 ? "" : ";opacity:" + n3(posed));
+          var e = A.settle(p, 0.2), from = place(j), lift = 30 * Math.sin(Math.PI * p);
+          style = "left:calc(" + n3(from[0] + (x - from[0]) * e) + "% + " + n3(from[1] * (1 - e)) + "px);top:calc(" + n3(y * e) + "% + " + n3(from[2] * (1 - e) + 26 * e - lift) + "px)" +
+            (posed >= 1 ? "" : ";opacity:" + n3(posed));
           if (p > 0) cls += " fly";
         }
         return "<span class=\"" + cls + " asked\"" + (p > 0 ? " data-ans=\"1\"" : "") + " dir=\"auto\" style=\"" + style + "\">" + K.show(s.text, ctx) + "</span>";
       }).join("");
-      return "<div class=\"sl sl-label_image\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.prompt || tx.prompt, ctx) + "</div>" +
-        "<div class=\"slb-wrap\"><div class=\"slb-pic\"" + F.enter(posed, 10) + ">" + pic + marks + labels + "</div></div></div>";
+      // the word box keeps each word, faded, once its label has left (a word no label takes stays plain)
+      var taken = {};
+      asked.forEach(function (s) { taken[s.text] = true; });
+      var ghosts = bank ? tiles.map(function (x, j) {
+        var from = place(j);
+        return "<span class=\"sl-card slb-lab slb-ghost" + (taken[x] && slot[x] === j ? " sl-dim" : "") + "\" aria-hidden=\"true\" dir=\"auto\" style=\"left:calc(" + from[0] + "% + " + n3(from[1]) + "px);top:" + n3(from[2]) + "px" +
+          (posed >= 1 ? "" : ";opacity:" + n3(posed)) + "\">" + K.show(x, ctx) + "</span>";
+      }).join("") : "";
+      var side = "<div class=\"slb-side\" style=\"width:" + sideW + "px;min-height:" + (qh + 14 + (bank ? rowsN * PITCH : 0)) + "px\"><div class=\"sl-head" + (qfs < 44 ? " slb-q" + qfs : "") + "\"" + F.enter(head, 12) + ">" + K.show(prompt, ctx) + "</div></div>";
+      return "<div class=\"sl sl-label_image\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\"><div class=\"slb-row\">" + side +
+        "<div class=\"slb-pic\" style=\"--slb-h:" + picH + "px;--slb-w:" + picW + "px" + (posed >= 1 ? "" : posed <= 0 ? ";opacity:0" : ";opacity:" + n3(posed) + ";transform:translateY(" + n3(10 * (1 - posed)) + "px)") + "\">" +
+        pic + marks + ghosts + labels + "</div></div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -8676,25 +9042,37 @@
   SLK.components = SLK.components || {};
   var C = SLK.components.match = SLK.components.match || {};
 
+  // the letters a reader sees (Arabic vowel marks take no room on the line), and a text's width in em (bold)
+  function vis(s) { return String(s || "").replace(/[\u064b-\u065f\u0670]/g, "").length; }
+  function em(s) { s = String(s || ""); return vis(s) * (/[\u0600-\u06ff]/.test(s) ? 0.56 : 0.62); }
+
   var PROMPT = { ar: "أَرْبِطُ كُلَّ عُنْصُرٍ بِما يُناسِبُهُ.", fr: "Je relie.", en: "I match." };
 
   C.slide = {
     css: [
-      ".smt-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);gap:12px 10px;align-content:center;align-items:center}",
-      ".smt-head{font-weight:700;color:#6b6257;font-size:26px;text-align:center}",
-      ".smt-grid .sl-card{text-align:center;line-height:1.3}",
-      ".smt-b{border-color:#0b6e60}",
-      ".smt-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;margin-top:6px}",
-      ".smt-bank .sl-card{padding:4px 16px;border-style:solid;background:#fffdf8}",
-      ".smt-arrow{height:6px;border-radius:3px;background:#0b6e60;position:relative}",
-      ".smt-arrow i{position:absolute;top:-9px;width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent}",
-      "[dir=ltr] .smt-arrow i{right:-4px;border-left:18px solid #0b6e60}",
-      "[dir=rtl] .smt-arrow i{left:-4px;border-right:18px solid #0b6e60}",
+      /* the pairs are the board: two columns of large cards that take its width, the joining arrows between them,
+         the box of waiting words small under them */
+      ".sl-match{gap:12px}",
+      ".smt-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);gap:10px 12px;align-content:center;align-items:center}",
+      ".smt-head{font-weight:700;color:#6b6257;font-size:26px;line-height:1.3;text-align:center}",
+      ".smt-grid .sl-card{text-align:center;line-height:1.3;font-weight:600;padding:.28em .6em .36em;border-radius:.6em;overflow-wrap:break-word}",
+      ".smt-dense{row-gap:8px}.smt-dense .sl-card{padding:.2em .6em .28em}",
+      ".sl-match>.smt-small{font-size:40px}",
+      ".smt-b{border-color:#0b6e60;border-width:3px}",
+      ".smt-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px}",
+      ".smt-bank .sl-card{padding:3px 18px 5px;border-radius:14px;border-style:solid;background:#fffdf8;line-height:1.3}",
+      ".smt-arrow{height:8px;border-radius:4px;background:#0b6e60;position:relative}",
+      ".smt-arrow i{position:absolute;top:-10px;width:0;height:0;border-top:14px solid transparent;border-bottom:14px solid transparent}",
+      "[dir=ltr] .smt-arrow i{right:-5px;border-left:20px solid #0b6e60}",
+      "[dir=rtl] .smt-arrow i{left:-5px;border-right:20px solid #0b6e60}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     // no answer shows up to the slide's own t = 0.45 (the items, the box of words): the stage holds it there
     ask: 0.45,
+
+    // the zoom at which the slide, planned for the board's area (1152 x 482 px), fits a smaller w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act;
@@ -8703,7 +9081,16 @@
       // the first column comes in, then the box of words, then the lines draw themselves one by one (SLK.act)
       var pa = A.stagger(t, n, 0.08, 0.3, 0.12), pb = A.stagger(t, n, 0.24, 0.44, 0.12), pl = A.stagger(t, n, 0.46, 0.95);
       var heads = typeof C.heads === "function" ? C.heads(v) : null;
-      var fs = F.size(n, [[4, 32], [6, 28], [8, 24]], 20), origin = ctx.dir === "rtl" ? "100% 50%" : "0 50%", sd = A.side(ctx);
+      // the largest rows that fit the board (1152 x 413 px under the prompt: the columns' names, the rows, the box of
+      // words), a word never cut (a card is about 440 px wide inside)
+      var dense = n >= 5; // five pairs and more: tighter cards, a smaller prompt
+      var long = pairs.reduce(function (m, p) { return Math.max(m, em(p[0]), em(p[1])); }, 1), sizes = [48, 44, 40, 36, 34, 32, 30, 28, 26, 24], fs = 22;
+      for (var z = 0; z < sizes.length; z++) {
+        var f = sizes[z], bf0 = Math.max(22, Math.round(f * 0.72));
+        var tall = (heads ? 44 : 0) + n * ((dense ? 1.78 : 1.94) * f + 4) + (n - 1) * (dense ? 8 : 10) + (n > 1 ? 12 + bf0 * 1.3 + 12 : 0);
+        if (tall <= (dense ? 418 : 413) && (long * f <= 440 || f <= 28)) { fs = f; break; }
+      }
+      var bf = Math.max(22, Math.round(fs * 0.72)), origin = ctx.dir === "rtl" ? "100% 50%" : "0 50%", sd = A.side(ctx);
       var rows = pairs.map(function (p, i) {
         var a = pa[i], l = pl[i];
         // the line grows from the first item; its head lands on the partner, which answers with a small nudge
@@ -8716,15 +9103,15 @@
           "<div class=\"sl-card smt-b\"" + (come > 0 ? " data-ans=\"1\"" : "") + A.move(come, { x: sd * 40, curve: "soft" }) + ">" + K.show(p[1], ctx) + "</div>";
       }).join("");
       // the box of the second column's words, in a mixed order (each turned by one place), fading as each is placed
-      var bank = n > 1 ? "<div class=\"smt-bank\" style=\"font-size:" + fs + "px\">" + pairs.map(function (p, i) {
+      var bank = n > 1 ? "<div class=\"smt-bank\" style=\"font-size:" + bf + "px\">" + pairs.map(function (p, i) {
         var j = (i + 1) % n, q = pairs[j], used = A.win(pl[j], 0.45, 1), b = pb[i];
         var st = b <= 0 ? " style=\"opacity:0\"" : b < 1 ? A.move(b, { y: 24, curve: "soft" }) : used > 0 ? " style=\"opacity:" + A.n(1 - 0.75 * used) + "\"" : "";
         return "<span class=\"sl-card\"" + st + ">" + K.show(q[1], ctx) + "</span>";
       }).join("") + "</div>" : "";
       var top = heads ? "<div class=\"smt-head\">" + K.show(heads[0], ctx) + "</div><div></div><div class=\"smt-head\">" + K.show(heads[1], ctx) + "</div>" : "";
       return "<div class=\"sl sl-match\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || F.pick(ctx, PROMPT), ctx) + "</div>" +
-        "<div class=\"smt-grid\" style=\"font-size:" + fs + "px\">" + top + rows + "</div>" + bank + "</div>";
+        "<div class=\"sl-head" + (dense ? " smt-small" : "") + "\"" + F.enter(head, 12) + ">" + K.show(v.prompt || F.pick(ctx, PROMPT), ctx) + "</div>" +
+        "<div class=\"smt-grid" + (dense ? " smt-dense" : "") + "\" style=\"font-size:" + fs + "px\">" + top + rows + "</div>" + bank + "</div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -9230,6 +9617,14 @@
     return f ? "1 " + C.unit(big, ctx) + " = " + f + " " + C.unit(small, ctx) : "";
   }
 
+  // widths in em of the measure line's parts (Baloo: digits and Latin unit letters; a gap is 1.6 em or its digits)
+  function resEm(q, ctx) {
+    return (q.ask || []).reduce(function (m, u, j) {
+      return m + (j ? 0.3 : 0) + Math.max(1.6, String(q.answer[j]).length * 0.62) + 0.3 + String(C.unit(u, ctx)).length * 0.6;
+    }, 0);
+  }
+  function givEm(q, ctx) { return String(C.given(q, ctx)).length * 0.58 + 1.1; }
+
   function one(q, P, i, ctx) {
     var F = SLK.film, K = SLK.kit, tx = C.text(ctx), conv = q.task !== "read";
     var hint = conv ? rule(q, ctx) : "", k = (q.ask || []).length, from = conv && hint ? 0.4 : 0.15;
@@ -9239,37 +9634,75 @@
       return "<span class=\"sms-gap" + (p >= 1 ? " done" : "") + "\"><span" + SLK.act.land(p, 24) + ">" + K.show(String(q.answer[j]), ctx) + "</span></span> " +
         K.esc(C.unit(u, ctx));
     }).join(" ");
-    var line = conv ? "<div class=\"sms-line\" dir=\"ltr\">" + K.show(C.given(q, ctx), ctx) + " = " + blanks + "</div>" :
-      "<div class=\"sms-line\" dir=\"ltr\">" + blanks + "</div>";
-    var pic = !conv && q.pic && typeof C.pic === "function" ? "<div class=\"sms-pic\">" + C.svgHtml(C.pic(q.pic, ctx)) + "</div>" : "";
+    // a conversion's two sides stay whole: on a narrow card the answer side goes under the given one
+    var line = conv ? "<div class=\"sms-line\" dir=\"ltr\"><span class=\"sms-part\">" + K.show(C.given(q, ctx), ctx) + " =</span> <span class=\"sms-part\">" + blanks + "</span></div>" :
+      "<div class=\"sms-line\" dir=\"ltr\"><span class=\"sms-part\">" + blanks + "</span></div>";
+    var pic = !conv && q.pic && typeof C.pic === "function" ? "<div class=\"sms-pic" + (q.pic.kind === "ruler" ? " sms-ruler" : "") + "\">" + C.svgHtml(C.pic(q.pic, ctx)) + "</div>" : "";
     var ask = !conv && tx.read && tx.read[q.qty] ? "<div class=\"sms-ask\">" + K.esc(tx.read[q.qty]) + "</div>" : "";
-    return "<b class=\"sms-no\">" + K.show(String(i + 1), ctx) + "</b><div class=\"sms-body\">" + ask + pic + line +
+    return "<b class=\"sms-no\">" + K.show(String(i + 1), ctx) + "</b><div class=\"sms-body\">" + (ask || pic ? "<div class=\"sms-fig\">" + ask + pic + "</div>" : "") + line +
       (hint ? "<div class=\"sms-rule\" dir=\"ltr\"" + F.enter(pr, 8) + ">" + K.show(hint, ctx) + "</div>" : "") + "</div>";
   }
 
   C.slide = {
     css: [
-      ".sms-list{flex:1;min-height:0;display:grid;gap:12px 22px;align-content:center}",
-      ".sms-one{display:flex;align-items:center;gap:16px;padding:10px 18px;min-width:0;min-height:0}",
-      ".sms-no{color:#6b6257;font-size:.8em;align-self:flex-start}",
-      ".sms-body{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;flex:1}",
-      ".sms-ask{font-size:.66em;color:#6b6257;font-weight:600}",
+      /* each question is a card; the cards share the board: rulers lie in rows (the ruler, its reading beside it),
+         a scale or a jug stands in a column as tall as the board, conversions are written very large */
+      ".sl-measure{gap:12px}",
+      ".sms-list{flex:1;min-height:0;display:grid;gap:12px 18px;align-content:center}",
+      ".sms-one{position:relative;display:flex;align-items:center;justify-content:center;padding:10px 22px 12px;border-radius:26px;min-width:0;min-height:0}",
+      ".sms-no{position:absolute;top:10px;inset-inline-start:12px;min-width:36px;height:36px;padding:0 8px;border-radius:999px;background:#0b6e60;color:#fff;font-size:22px;line-height:36px;text-align:center}",
+      ".sms-body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;flex:1}",
+      ".sms-rows .sms-body{flex-direction:row;gap:44px}",
+      ".sms-fig{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;flex:none;max-width:100%}",
+      ".sms-ask{font-size:24px;line-height:1.25;color:#6b6257;font-weight:600}",
       ".sms-pic svg{display:block;max-width:100%;height:var(--sms-h,150px);width:auto}",
-      ".sms-line{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;line-height:1.3;white-space:nowrap}",
+      ".sms-pic.sms-ruler svg{height:var(--sms-r,120px)}",
+      ".sms-line{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;line-height:1.25;text-align:center}",
+      ".sms-rows .sms-fig+.sms-line{min-width:var(--sms-lw,0px)}",
+      ".sms-part{display:inline-block;white-space:nowrap}",
       ".sms-gap{display:inline-block;min-width:1.6em;text-align:center;border-bottom:.08em dashed #cbbfa9;color:#0b6e60}",
       ".sms-gap.done{border-bottom-style:solid;border-bottom-color:#0b6e60}",
       ".sms-gap span{display:inline-block}",
-      ".sms-rule{font-size:.66em;font-weight:700;color:#b45309;border:2px solid currentColor;border-radius:999px;padding:0 .7em}",
+      ".sms-rule{flex:none;font-size:max(22px,.5em);font-weight:700;color:#b45309;background:#fff7ea;border:3px solid currentColor;border-radius:999px;padding:.05em .8em .1em;white-space:nowrap}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
+
+    // the zoom at which the slide, planned for the board's area (1152 x 482 px), fits a smaller w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
       if (v.problem || !Array.isArray(v.qs) || !v.qs.length) return F.paperSlide(v, ctx, t);
       var qs = v.qs, n = qs.length, head = F.ease(F.phase(t, 0, 0.1)), posed = F.ease(F.phase(t, 0.04, 0.16));
-      var pics = qs.some(function (q) { return q.task === "read"; });
-      var cols = n <= (pics ? 2 : 3) ? 1 : 2, rws = Math.ceil(n / cols);
-      var fs = rws <= 2 ? 48 : rws === 3 ? 38 : 34, h = rws <= 1 ? 260 : rws === 2 ? 150 : 92;
+      // the board's plan (1152 x 413 px under the prompt)
+      var isPic = function (q) { return q.task === "read" && !!q.pic; };
+      var tallPic = qs.some(function (q) { return isPic(q) && q.pic.kind !== "ruler"; }), anyPic = qs.some(isPic);
+      var mode = tallPic || (n === 1 && anyPic) ? "cols" : n <= 3 ? "rows" : "grid";
+      var cols = mode === "rows" ? 1 : mode === "cols" ? (n <= 4 ? n : 3) : n === 4 || !anyPic ? 2 : 3, rws = Math.ceil(n / cols);
+      var cardW = (1152 - (cols - 1) * 18) / cols, cardH = (413 - (rws - 1) * 12) / rws;
+      var res = 1, whole = 1, part = 1;
+      qs.forEach(function (q) {
+        var r = resEm(q, ctx), g = q.task === "read" ? 0 : givEm(q, ctx);
+        if (q.task === "read") res = Math.max(res, r);
+        whole = Math.max(whole, g + r); part = Math.max(part, g, r);
+      });
+      var fs, h, rh, lw = 0;
+      if (mode === "rows") {
+        rh = n === 1 ? 150 : n === 2 ? 120 : 84;
+        fs = n === 1 ? 104 : n === 2 ? 84 : 62;
+        if (n === 1) cardH = 300;
+        // a ruler's row: the ruler, then its reading; a conversion's row: the line, then its rule
+        fs = Math.floor(Math.min(fs, anyPic ? (1152 - 44 - 44 - rh * 5.34) / res : fs, (1152 - 44 - 44 - 290) / whole));
+        lw = Math.round(res * fs);
+        h = rh;
+      } else {
+        var cap = rws === 1 ? 80 : 54, wfs = (cardW - 48) / whole;
+        fs = Math.floor(Math.min(cap, wfs >= 40 ? wfs : (cardW - 48) / part));
+        var room = cardH - 24 - 34 - fs * 1.25 - 8; // a picture's card: its instruction, the picture, its reading on one line
+        h = Math.floor(Math.max(60, Math.min(300, room)));
+        rh = Math.floor(Math.max(48, Math.min(room, (cardW - 48) / 5.34, 180)));
+      }
+      fs = Math.max(26, fs);
       var a = 0.18, b = 0.96, slot = (b - a) / n;
       var list = qs.map(function (q, k) {
         var P = clamp01((t - a - slot * k) / (slot * 0.94));
@@ -9277,7 +9710,8 @@
       }).join("");
       return "<div class=\"sl sl-measure\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(C.prompt(v, ctx), ctx) + "</div>" +
-        "<div class=\"sms-list\" style=\"grid-template-columns:repeat(" + cols + ",minmax(0,1fr));font-size:" + fs + "px;--sms-h:" + h + "px\">" + list + "</div></div>";
+        "<div class=\"sms-list sms-" + mode + "\" style=\"grid-template-columns:repeat(" + cols + ",minmax(0,1fr));grid-template-rows:repeat(" + rws + ",minmax(0," + Math.floor(cardH) +
+        "px));font-size:" + fs + "px;--sms-h:" + h + "px;--sms-r:" + rh + "px;--sms-lw:" + lw + "px\">" + list + "</div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -9784,37 +10218,75 @@
       "<div class=\"smo-row\" dir=\"ltr\">" + row + "</div><div class=\"smo-sum\" dir=\"ltr\">" + sum + total + "</div></div>";
   }
 
+  // the sizes that fill the board (an estimate from the pieces: no DOM here): the largest piece height h and sum size
+  // fs at which every amount's pieces, running sum and total fit a card of cw x ch px
+  var SIZES = [[150, 58], [132, 54], [116, 50], [104, 46], [92, 42], [82, 38], [72, 34], [64, 30], [56, 28], [48, 26], [42, 24], [36, 22]];
+  function need(q, task, h, fs, cw) {
+    var pieces = task === "make" ? (q.fewest || []) : (q.pieces || []), rows = 1, x = 0, em = 0;
+    pieces.forEach(function (p, j) {
+      var w = (p.kind === "note" ? 1.94 : 1) * h + 4;
+      if (x > 0 && x + 6 + w > cw) { rows++; x = 0; }
+      x += (x > 0 ? 6 : 0) + w;
+      em += String(p.v).length * 0.6 + (j ? 1 : 0) + 0.3;
+    });
+    var sumLines = Math.max(1, Math.ceil(em * fs * 1.06 / cw));
+    return (task === "make" ? fs * 1.5 * 1.2 + 6 : 0) + rows * (h + 4) + (rows - 1) * 6 + 8 + sumLines * fs * 1.3 + fs * 1.7 * 1.15;
+  }
+  function sizes(qs, task, cw, ch) {
+    for (var i = 0; i < SIZES.length; i++) {
+      var h = SIZES[i][0], fs = SIZES[i][1];
+      if (qs.every(function (q) { return need(q, task, h, fs, cw) <= ch; })) return SIZES[i];
+    }
+    return SIZES[SIZES.length - 1];
+  }
+
+  // the heading: 44 px, smaller (down to 36 px) when a long prompt would not fit one line of w px; h = its height
+  function heading(text, w) {
+    var s = String(text === undefined || text === null ? "" : text), ar = /[\u0600-\u06ff]/.test(s);
+    var len = Array.from(s.replace(/[ً-ٰٟـ]/g, "")).length * (ar ? 0.46 : 0.52), fs = len * 44 <= w ? 44 : len * 40 <= w ? 40 : 36;
+    return { h: Math.ceil(len * fs / w) * fs * 1.3, style: fs === 44 ? "" : "font-size:" + fs + "px" };
+  }
+  function styled(css, enter) { return !css ? enter : enter ? enter.replace(" style=\"", " style=\"" + css + ";") : " style=\"" + css + "\""; }
+
   C.slide = {
     css: [
-      ".smo-list{flex:1;min-height:0;display:grid;gap:12px 22px;align-content:center}",
-      ".smo-one{display:flex;align-items:center;gap:16px;padding:8px 18px;min-width:0}",
-      ".smo-no{color:#6b6257;font-size:.8em}",
-      ".smo-body{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}",
-      ".smo-ask{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;color:#0b6e60}",
-      ".smo-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:var(--smo-h,70px)}",
+      /* each amount is a tall tile (up to four side by side, then two rows of three): its pieces, the running sum, the total large */
+      ".sl-money{gap:18px}",
+      ".smo-list{flex:1;min-height:0;display:grid;gap:16px 20px;align-content:stretch}",
+      ".smo-one{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 20px 16px;min-width:0;border-radius:26px}",
+      ".smo-no{position:absolute;top:-9px;inset-inline-start:-7px;min-width:36px;height:36px;box-shadow:0 6px 10px -5px rgba(0,60,50,.7);border-radius:999px;background:#0b6e60;color:#fff;font-size:22px;line-height:36px;text-align:center;font-weight:700}",
+      ".smo-body{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;width:100%}",
+      ".smo-ask{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;font-size:1.5em;line-height:1.2;color:#0b6e60}",
+      ".smo-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;min-height:var(--smo-h,70px)}",
       ".smo-p{display:inline-block;border-radius:14px;padding:2px}",
-      ".smo-p svg{display:block;height:var(--smo-h,70px);width:auto}",
+      ".smo-p svg{display:block;height:var(--smo-h,70px);width:auto;filter:drop-shadow(0 5px 5px rgba(90,50,10,.28))}",
       ".smo-p.lit{background:rgba(183,121,31,.28)}",
       ".smo-p.wait{opacity:.55}",
-      ".smo-sum{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;line-height:1.3;display:flex;flex-wrap:wrap;gap:0 .1em;min-height:1.3em}",
+      ".smo-sum{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;line-height:1.3;display:flex;flex-wrap:wrap;justify-content:center;gap:0 .1em;min-height:1.3em}",
       ".smo-sum span{display:inline-block;white-space:pre}",
-      ".smo-tot{color:#0b6e60}",
+      ".smo-sum .smo-tot{flex:0 0 100%;text-align:center;font-size:1.7em;line-height:1.15;color:#0b6e60}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
+
+    // the zoom at which the slide (drawn for the board's area, 1152 x 482 px) fits a w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
       if (v.problem || !Array.isArray(v.qs) || !v.qs.length) return F.paperSlide(v, ctx, t);
       var qs = v.qs, n = qs.length, task = v.task === "make" ? "make" : "count";
       var head = F.ease(F.phase(t, 0, 0.1)), posed = F.ease(F.phase(t, 0.04, 0.16));
-      var cols = n <= 3 ? 1 : 2, fs = n <= 2 ? 44 : n <= 3 ? 38 : 32, h = n <= 2 ? 96 : n <= 3 ? 78 : 62;
+      // the board's area is about 1136 x 476 px, the heading in it: one tile per amount, as large as its pieces allow
+      var prompt = v.prompt || tx[task] || tx.prompt, hd = heading(prompt, 1136), H = 476 - 18 - hd.h;
+      var cols = n <= 4 ? n : 3, rws = Math.ceil(n / cols);
+      var sz = sizes(qs, task, (1136 - (cols - 1) * 20) / cols - 44, (H - (rws - 1) * 16) / rws - 34), fs = sz[1], h = sz[0];
       var a = 0.18, b = 0.96, slot = (b - a) / n;
       var list = qs.map(function (q, k) {
         var P = clamp01((t - a - slot * k) / (slot * 0.94));
         return "<div class=\"sl-card smo-one\"" + F.enter(posed, 12) + ">" + one(q, v, P, k, ctx, task) + "</div>";
       }).join("");
       return "<div class=\"sl sl-money\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || tx[task] || tx.prompt, ctx) + "</div>" +
+        "<div class=\"sl-head\"" + styled(hd.style, F.enter(head, 12)) + ">" + K.show(prompt, ctx) + "</div>" +
         "<div class=\"smo-list\" style=\"grid-template-columns:repeat(" + cols + ",minmax(0,1fr));font-size:" + fs + "px;--smo-h:" + h + "px\">" + list + "</div></div>";
     }
   };
@@ -10381,27 +10853,40 @@
     return out;
   }
 
-  function svg(inner) {
-    return "<svg class=\"snl-svg\" viewBox=\"0 -40 606 172\" role=\"img\" aria-hidden=\"true\">" + inner + "</svg>";
+  function svg(inner, maxH) {
+    return "<svg class=\"snl-svg\" viewBox=\"0 -40 606 172\" role=\"img\" aria-hidden=\"true\" style=\"max-height:" + maxH + "px\">" + inner + "</svg>";
   }
+
+  // the heading: 44 px, smaller (down to 36 px) when a long prompt would not fit one line of w px; h = its height
+  function heading(text, w) {
+    var s = String(text === undefined || text === null ? "" : text), ar = /[\u0600-\u06ff]/.test(s);
+    var len = Array.from(s.replace(/[ً-ٰٟـ]/g, "")).length * (ar ? 0.46 : 0.52), fs = len * 44 <= w ? 44 : len * 40 <= w ? 40 : 36;
+    return { h: Math.ceil(len * fs / w) * fs * 1.3, style: fs === 44 ? "" : "font-size:" + fs + "px" };
+  }
+  function styled(css, enter) { return !css ? enter : enter ? enter.replace(" style=\"", " style=\"" + css + ";") : " style=\"" + css + "\""; }
 
   C.slide = {
     css: [
-      ".snl-wrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:18px}",
-      ".snl-svg{display:block;width:100%;height:auto;max-height:420px;direction:ltr;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;overflow:visible}",
+      /* the line as wide as the board, its answers in one row of large cards under it */
+      ".sl-number_line{gap:16px}",
+      ".snl-wrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px}",
+      ".snl-svg{display:block;width:100%;height:auto;max-height:322px;direction:ltr;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;overflow:visible}",
       ".snl-mk{fill:var(--fs-accent,#0b6e60)}",
       ".snl-mk.on{filter:drop-shadow(0 0 5px rgba(183,121,31,.95))}",
       ".snl-jump{fill:none;stroke:var(--fs-accent,#0b6e60);stroke-width:4;stroke-linecap:round}",
       ".snl-jt{fill:var(--fs-accent,#0b6e60)}",
       ".snl-dot{fill:currentColor}.snl-dot.on{fill:var(--fs-accent,#0b6e60)}",
-      ".snl-row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 26px;font-size:38px;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700}",
-      ".snl-row .sl-card{padding:6px 22px;display:inline-flex;align-items:center;gap:.3em}",
-      ".snl-n{color:#6b6257;font-size:.75em}",
+      ".snl-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px;font-size:38px;line-height:1.3;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700}",
+      ".snl-row .sl-card{padding:7px .6em 9px;display:inline-flex;align-items:center;gap:.3em;border-radius:20px}",
+      ".snl-n{color:#6b6257;font-size:.7em}",
       ".snl-a{color:#0b6e60;display:inline-block;min-width:1.2em;text-align:center}",
       ".snl-sign{display:inline-block;min-width:1.3em;text-align:center;color:#0b6e60;border:3px dashed #d8cdb9;border-radius:999px;line-height:1.2}",
       ".snl-sign.done{border-style:solid;border-color:#0b6e60}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
+
+    // the zoom at which the slide (drawn for the board's area, 1152 x 482 px) fits a w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
@@ -10470,10 +10955,21 @@
         }).join("");
       }
       var ask = v.task === "add" || v.task === "sub" ? tx[v.task] : v.task === "place" ? tx.place : tx[v.task] || "";
+      // the answers' size: the largest at which their cards stand in one row of the board (else two rows), and the
+      // line takes the height that is left (the area under the heading: about 1136 x 400 px)
+      var em = qs.reduce(function (sum, q) {
+        var len = function (x) { return String(x === undefined ? "" : x).length * 0.6; };
+        return sum + 1.2 + (v.task === "compare" ? len(q.a) + len(q.b) + 2.3 : v.task === "add" || v.task === "sub" ? len(q.from) + len(q.d) + len(q.x) + 3.4 :
+          v.task === "place" ? len(q.x) : len(q.x) + 1.8);
+      }, 0);
+      var rfs = [44, 40, 36, 32].filter(function (f) { return em * f + (n - 1) * 24 <= 1120; })[0] || 30;
+      var rrows = rfs > 30 ? 1 : Math.max(1, Math.ceil((em * 30 + (n - 1) * 24) / 1120));
+      var prompt = v.prompt || ask || tx.prompt, hd = heading(prompt, 1136), H = 476 - 16 - hd.h;
+      var lineH = Math.max(150, Math.min(322, H - 16 - rrows * (rfs * 1.3 + 20) - (rrows - 1) * 12));
       return "<div class=\"sl sl-number_line\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || ask || tx.prompt, ctx) + "</div>" +
-        "<div class=\"snl-wrap\"><div" + F.enter(lineIn, 10) + ">" + svg(base(v, ctx) + marks) + "</div>" +
-        (row ? "<div class=\"snl-row\">" + row + "</div>" : "") + "</div></div>";
+        "<div class=\"sl-head\"" + styled(hd.style, F.enter(head, 12)) + ">" + K.show(prompt, ctx) + "</div>" +
+        "<div class=\"snl-wrap\"><div" + F.enter(lineIn, 10) + ">" + svg(base(v, ctx) + marks, row ? lineH : Math.min(322, H)) + "</div>" +
+        (row ? "<div class=\"snl-row\" style=\"font-size:" + rfs + "px\">" + row + "</div>" : "") + "</div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -10904,35 +11400,64 @@
   SLK.components = SLK.components || {};
   var C = SLK.components.order_write = SLK.components.order_write || {};
 
+  // ---- sizes (estimates from the texts: no DOM here) -----------------------------------------------------------
+  function plain(x) { return Array.from(String(x === undefined || x === null ? "" : x).replace(/[\u064b-\u065f\u0670\u0640]/g, "")).length; }
+  function em(x) { return /[\u0600-\u06ff]/.test(String(x)) ? 0.5 : 0.56; }
+  function lines(x, fs, w) { return Math.max(1, Math.ceil(plain(x) * em(x) * fs * 1.05 / w)); }
+  // the heading: 44 px, smaller (down to 36 px) when a long prompt would not fit one line of w px; h = its height
+  function heading(text, w) {
+    var len = plain(text) * (em(text) - 0.04), fs = len * 44 <= w ? 44 : len * 40 <= w ? 40 : 36;
+    return { h: Math.ceil(len * fs / w) * fs * 1.3, style: fs === 44 ? "" : "font-size:" + fs + "px" };
+  }
+  function styled(css, enter) { return !css ? enter : enter ? enter.replace(" style=\"", " style=\"" + css + ";") : " style=\"" + css + "\""; }
+
   C.slide = {
     css: [
-      ".sow-in{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:34px;align-items:center}",
+      /* two halves of the board: the events as large numbered rows, the paragraph card as tall as they are */
+      ".sl-order_write{gap:16px}",
+      ".sow-in{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}",
       ".sow-col{position:relative}",
       ".sow-ev{position:absolute;inset-inline:0;display:flex;align-items:center;gap:14px}",
-      ".sow-ev .sl-card{flex:1;line-height:1.25;padding:8px 18px}",
+      ".sow-ev .sl-card{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;line-height:1.25;padding:var(--sow-p,4px) .7em calc(var(--sow-p,4px) + 2px)}",
       ".sow-ev .sl-badge{flex:none}",
-      ".sow-para{line-height:1.5;font-size:28px;padding:18px 26px}",
-      ".sow-para b{display:block;color:#0b6e60;font-size:.85em;margin-bottom:6px}"
+      ".sow-para{line-height:1.5;padding:20px 28px 22px;border-radius:26px;display:flex;flex-direction:column;justify-content:center}",
+      ".sow-para b{display:block;color:#0b6e60;font-size:.8em;margin-bottom:4px}"
     ].join("\n"),
+
+    // the zoom at which the slide (drawn for the board's area, 1152 x 482 px) fits a w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
       var steps = C.events(v), cards = C.cards(v), n = Math.max(1, steps.length);
       var head = F.ease(F.phase(t, 0, 0.1)), arrive = F.steps(t, cards.length, 0.08, 0.3);
       var move = F.ease(F.phase(t, 0.35, 0.65)), para = F.ease(F.phase(t, 0.7, 0.92));
-      var rowH = Math.min(96, Math.floor(520 / n)), fs = F.size(n, [[4, 30], [6, 26], [8, 22]], 20);
+      // the board's area: about 1136 x 476 px, the heading in it; each half about 554 px wide. The events share the
+      // height (a row up to 132 px), written at the largest size at which the longest one fits its row; the
+      // paragraph at the largest size at which it fits its card
+      var prompt = v.prompt || tx.prompt, hd = heading(prompt, 1136), H = 476 - 16 - hd.h;
+      // (many events: rows closer, cards tighter)
+      var dense = n >= 7, apart = dense ? 6 : 10, pad = dense ? 8 : 14;
+      var rowH = Math.min(132, Math.floor((H + apart) / n)), fs = 20, pfs = 20;
+      for (var f = 46; f >= 20; f -= 2) {
+        if (steps.every(function (s) { return lines(s, f, 554 - 14 - f * 2.9) * f * 1.25 + pad <= rowH - apart; })) { fs = f; break; }
+      }
+      var text = v.model || v.write || "";
+      for (var g = 46; g >= 20; g -= 2) {
+        if (lines(text, g, 554 - 60) * g * 1.5 + (v.model ? g * 1.3 : 0) + 46 <= H) { pfs = g; break; }
+      }
       var evs = cards.map(function (s, i) {
         var k = steps.indexOf(s), y = (i + (k - i) * move) * rowH;
         var op = arrive[i] >= 1 ? "" : "opacity:" + F.n3(arrive[i]) + ";";
-        return "<div class=\"sow-ev\" style=\"" + op + "top:" + F.n3(y) + "px;height:" + (rowH - 10) + "px\">" +
+        return "<div class=\"sow-ev\" style=\"" + op + "top:" + F.n3(y) + "px;height:" + (rowH - apart) + "px\">" +
           "<span class=\"sl-badge\" style=\"opacity:" + F.n3(move) + "\">" + K.show(String(k + 1), ctx) + "</span>" +
-          "<div class=\"sl-card\">" + K.show(s, ctx) + "</div></div>";
+          "<div class=\"sl-card\"><span>" + K.show(s, ctx) + "</span></div></div>";
       }).join("");
-      var card = v.model ? "<b>" + K.esc(tx.model) + "</b>" + K.show(v.model, ctx) : K.show(v.write || "", ctx);
+      var card = "<div>" + (v.model ? "<b>" + K.esc(tx.model) + "</b>" + K.show(v.model, ctx) : K.show(v.write || "", ctx)) + "</div>";
       return "<div class=\"sl sl-order_write\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || tx.prompt, ctx) + "</div>" +
-        "<div class=\"sow-in\"><div class=\"sow-col\" style=\"height:" + (rowH * n) + "px;font-size:" + fs + "px\">" + evs + "</div>" +
-        "<div class=\"sl-card sow-para\" dir=\"auto\"" + F.enter(para, 16) + ">" + card + "</div></div></div>";
+        "<div class=\"sl-head\"" + styled(hd.style, F.enter(head, 12)) + ">" + K.show(prompt, ctx) + "</div>" +
+        "<div class=\"sow-in\"><div class=\"sow-col\" style=\"height:" + (rowH * n - apart) + "px;font-size:" + fs + "px" + (dense ? ";--sow-p:1px" : "") + "\">" + evs + "</div>" +
+        "<div class=\"sl-card sow-para\" dir=\"auto\" style=\"font-size:" + pfs + "px;min-height:" + Math.min(H, rowH * n - apart) + "px" + (para >= 1 ? "" : para <= 0 ? ";opacity:0" : ";opacity:" + F.n3(para) + ";transform:translateY(" + F.n3(16 * (1 - para)) + "px)") + "\">" + card + "</div></div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -11706,19 +12231,32 @@
     return null;
   }
 
+  // ---- sizes (estimates from the texts: no DOM here) -----------------------------------------------------------
+  function plain(x) { return Array.from(String(x === undefined || x === null ? "" : x).replace(/[\u064b-\u065f\u0670\u0640]/g, "")).length; }
+  function em(x) { return /[\u0600-\u06ff]/.test(String(x)) ? 0.48 : 0.55; }
+  function width(x, fs) { return plain(x) * em(x) * fs * 1.05; }
+  function lines(x, fs, w) { return Math.max(1, Math.ceil(width(x, fs) / w)); }
+  function largest(hi, lo, fits) { for (var f = hi; f > lo; f -= 2) if (fits(f)) return f; return lo; }
+
   C.slide = {
     css: [
-      ".sps-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px}",
-      ".sps-text{background:#fff;border:2px solid #e4dccd;border-radius:20px;padding:16px 24px;overflow:hidden;line-height:1.75}",
-      ".sps-text h3{margin:0 0 6px;font-size:1.05em;color:#0b6e60}",
-      ".sps-text p{margin:0 0 .4em}",
+      /* the text on a tall card on the start side, its questions as cards on the other side: both fill the board's
+         height; with no question the text takes the whole board */
+      ".sps-grid{flex:1;min-height:0;display:grid;gap:22px}",
+      ".sps-text{display:flex;flex-direction:column;justify-content:center;padding:18px 28px 20px;border-radius:26px;overflow:hidden}",
+      ".sps-text h3{margin:0 0 .15em;font-size:1.05em;line-height:1.4;color:#0b6e60}",
+      ".sps-text p{margin:0 0 .3em}",
+      ".sps-text p:last-child{margin-bottom:0}",
       ".sps-text mark{background:#fde68a;color:inherit;border-radius:6px;padding:0 .1em;box-shadow:inset 0 -3px 0 #b7791f}",
-      ".sps-qs{display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0;overflow:hidden}",
-      ".sps-q{line-height:1.35}",
-      ".sps-a{display:block;margin-top:6px;font-weight:700;color:#17703c}",
-      ".sps-a.sl-tag{display:inline-block}",
+      ".sps-qs{display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:0}",
+      ".sps-q{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .7em;line-height:1.35;padding:10px 22px 12px}",
+      ".sps-a{margin-inline-start:auto;font-weight:700;color:#17703c}",
+      ".sps-a.sl-tag{display:inline-block;color:#fff;font-size:.82em}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
+
+    // the zoom at which the slide (drawn for the board's area, 1152 x 482 px) fits a w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, w = F.pick(ctx, W);
@@ -11731,22 +12269,47 @@
       });
       var paras = typeof C.paragraphs === "function" ? C.paragraphs(v.text) :
         String(v.text || "").split(/\n+/).map(function (p) { return p.split(/\s+/).filter(Boolean).map(function (x, i) { return { w: x, i: i }; }); });
-      var nWords = paras.reduce(function (a, p) { return a + p.length; }, 0);
-      var fs = F.size(nWords, [[45, 32], [80, 27], [120, 23]], 20);
+      // the board's area is about 1136 x 476 px. The text and the questions share its width (the share that gives
+      // both the largest letters); each is written at the largest size at which it fits its side
+      var ptxt = paras.map(function (p) { return p.map(function (x) { return x.w; }).join(" "); }), lh = ctx.dir === "rtl" ? 1.7 : 1.5;
+      var answers = qs.map(function (q) { return q.kind === "tf" ? (q.answer ? w.yes : w.no) : String(answerOf(q) || ""); });
+      var textSize = function (cw, cap) {
+        return largest(cap || 60, 22, function (f) {
+          var tall = ptxt.reduce(function (a, p) { return a + lines(p, f, cw) * f * lh; }, 0) + (ptxt.length - 1) * f * 0.3;
+          return tall + (v.title ? lines(v.title, f * 1.05, cw) * f * 1.47 + f * 0.16 : 0) <= 476 - 44;
+        });
+      };
+      var askSize = function (cw) {
+        return largest(44, 20, function (f) {
+          var tall = qs.reduce(function (a, q, i) {
+            var one = width(q.ask, f) + width(answers[i], f) + f * 1.6 <= cw; // the answer ends the question's line when both fit
+            return a + (one ? 1 : lines(q.ask, f, cw) + lines(answers[i], f, cw)) * f * 1.35 + 26;
+          }, 0);
+          return tall + (n - 1) * 12 <= 476;
+        });
+      };
+      var share = 1, fs = 0, qfs = 30;
+      if (!n) fs = textSize(1136 - 60, 84);
+      else [0.62, 0.56, 0.5, 0.44, 0.38].forEach(function (sh) {
+        var a = textSize((1136 - 22) * sh - 60), b = askSize((1136 - 22) * (1 - sh) - 48);
+        if (Math.min(a, b * 1.15) > Math.min(fs, qfs * 1.15) || !fs) { fs = a; qfs = b; share = sh; }
+      });
+      // a text of one or two lines is centred on its card
+      var short = !v.title && ptxt.length === 1 && lines(ptxt[0], fs, (n ? (1136 - 22) * share : 1136) - 60) <= 2;
       var text = paras.map(function (p) {
         return "<p>" + p.map(function (x) { return marks[x.i] ? "<mark>" + K.show(x.w, ctx) + "</mark>" : K.show(x.w, ctx); }).join(" ") + "</p>";
       }).join("");
-      var qfs = F.size(n, [[2, 30], [4, 25], [6, 21]], 19);
       var list = qs.map(function (q, i) {
         var a = ps[2 * i], b = ps[2 * i + 1], ans;
         if (q.kind === "tf") ans = "<span class=\"sps-a sl-tag " + (q.answer ? "ok" : "bad") + "\"" + SLK.act.stamp(b) + ">" + K.esc(q.answer ? w.yes : w.no) + "</span>";
         else ans = "<span class=\"sps-a\"" + SLK.act.rise(b, 14) + ">" + K.show(answerOf(q), ctx) + "</span>";
-        return "<div class=\"sl-card sps-q\"" + SLK.act.slide(a, ctx, 50) + ">" + K.show(q.ask, ctx) + ans + "</div>";
+        return "<div class=\"sl-card sps-q\"" + SLK.act.slide(a, ctx, 50) + "><span>" + K.show(q.ask, ctx) + "</span>" + ans + "</div>";
       }).join("");
       return "<div class=\"sl sl-passage\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sps-grid\"><div class=\"sps-text\" style=\"font-size:" + fs + "px\"><div" + F.enter(textIn, 10) + ">" +
+        "<div class=\"sps-grid\" style=\"grid-template-columns:" + (n ? "minmax(0," + Math.round(share * 100) + "fr) minmax(0," + Math.round((1 - share) * 100) + "fr)" : "minmax(0,1fr)") + "\">" +
+        "<div class=\"sl-card sps-text\" style=\"font-size:" + fs + "px;line-height:" + lh + (short ? ";text-align:center" : "") + "\"><div" + F.enter(textIn, 10) + ">" +
         (v.title ? "<h3>" + K.show(v.title, ctx) + "</h3>" : "") + text + "</div></div>" +
-        "<div class=\"sps-qs\" style=\"font-size:" + qfs + "px\">" + list + "</div></div></div>";
+        (n ? "<div class=\"sps-qs\" style=\"font-size:" + qfs + "px\">" + list + "</div>" : "") + "</div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -12247,6 +12810,48 @@
 
   function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
 
+  // ---- sizes (estimates from the texts: no DOM here) -----------------------------------------------------------
+  function plain(x) { return Array.from(String(x === undefined || x === null ? "" : x).replace(/[\u064b-\u065f\u0670\u0640]/g, "")).length; }
+  function wide(x) { return plain(x) * (/[\u0600-\u06ff]/.test(String(x)) ? 0.5 : 0.56); } // em
+  // the table of places at fs px (its heads' chips cf px or more): a column is as wide as its box or as its head's
+  // longest word (a head of two words takes two lines)
+  function table(tx, places, fs, cf0) {
+    var cf = Math.max(0.42 * fs, cf0), w = 0.12 * fs, lines = 1;
+    for (var i = 0; i < places; i++) {
+      var words = String(tx.places[i] || "").split(/\s+/), longest = words.reduce(function (m, x) { return Math.max(m, wide(x)); }, 0);
+      if (words.length > 1) lines = 2;
+      w += Math.max(1.3 * fs + 4, (longest + 0.9) * cf) + 0.12 * fs;
+    }
+    return { w: w, h: lines * cf * 1.2 + 0.3 * cf + 0.12 * fs + 1.35 * fs + 8 };
+  }
+  // what a number is broken up from (its digits, its blocks or its words) in a room of rw px: its height at fs, or
+  // -1 when it does not fit (a row card: beside the table; a tile: over it)
+  function source(q, ctx, fs, tile, rw) {
+    if (q.task === "blocks" && typeof C.blocks === "function") {
+      var a = C.blocks(q.x).attrs;
+      return Math.min((tile ? 2.5 : 2.3) * fs, a.height * rw / a.width);
+    }
+    if (q.task === "number" && typeof C.words === "function") {
+      var f = (tile ? 0.8 : 0.72) * fs, text = C.words(q, ctx);
+      if (text.split(/\s+/).some(function (x) { return wide(x) * f > rw; })) return -1;
+      return Math.max(1, Math.ceil(wide(text) * f * 1.12 / rw)) * f * 1.35;
+    }
+    var d = (tile ? 2.1 : 1.5) * fs;
+    return String(q.x).length * 0.66 * d > rw ? -1 : d * 1.1;
+  }
+  // the largest size at which every number fits a card of cw x ch px, as a row (source = table, each in its half)
+  // or as a tile (source over its table)
+  function largest(qs, tx, places, ctx, tile, cw, ch, cf0) {
+    for (var fs = 96; fs > 22; fs -= 2) {
+      var tb = table(tx, places, fs, cf0), rw = tile ? cw : cw - 1.5 * fs - Math.max(tb.w, (cw - 1.5 * fs) / 2);
+      if (tb.w <= cw && rw > 0 && qs.every(function (q) {
+        var h = source(q, ctx, fs, tile, rw);
+        return h >= 0 && (tile ? h + 1.1 * fs + tb.h : Math.max(h, tb.h)) <= ch;
+      })) return fs;
+    }
+    return 22;
+  }
+
   function one(q, places, P, ctx) {
     var F = SLK.film, K = SLK.kit, tx = C.text(ctx), s = String(q.x), len = s.length, lit = -1, i;
     var ps = [];
@@ -12280,34 +12885,56 @@
 
   C.slide = {
     css: [
-      ".spv-list{flex:1;min-height:0;display:grid;gap:16px 24px;align-content:center}",
-      ".spv-q{display:flex;align-items:center;justify-content:center;gap:.4em;padding:10px 18px;min-width:0}",
-      ".spv-src{display:flex;justify-content:center;align-items:center;min-width:0;flex:0 1 auto}",
+      /* the numbers as large cards that fill the board: rows (number = table) or tiles side by side (number over its table) */
+      ".sl-place_value{gap:14px}",
+      ".spv-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 26px}",
+      ".spv-list{flex:1;min-height:0;display:grid;gap:14px 20px;align-content:stretch}",
+      ".spv-q{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(auto,1fr);align-items:center;justify-items:center;gap:.4em;padding:12px 20px 14px;min-width:0;border-radius:26px}",
+      ".spv-tiles .spv-q{display:flex;flex-direction:column;justify-content:center;gap:.1em}",
+      ".spv-src{display:flex;justify-content:center;align-items:center;min-width:0;max-width:100%}",
       ".spv-x{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;font-size:1.5em;line-height:1.1;display:flex;gap:.06em}",
+      ".spv-tiles .spv-x{font-size:2.1em}",
       ".spv-d{border-bottom:.09em solid;padding:0 .04em;border-radius:.12em .12em 0 0}",
-      ".spv-words{font-size:.72em;line-height:1.35;max-width:11em;font-weight:600}",
-      ".spv-blocks svg{display:block;max-height:3.4em;max-width:7em;width:auto;height:auto}",
+      ".spv-words{font-size:.72em;line-height:1.35;font-weight:600;text-align:center;overflow-wrap:normal}",
+      ".spv-tiles .spv-words{font-size:.8em;max-width:100%}",
+      ".spv-blocks{min-width:0;max-width:100%}",
+      ".spv-blocks svg{display:block;height:2.3em;max-width:100%;width:auto}",
+      ".spv-tiles .spv-blocks svg{height:2.5em}",
       ".spv-blocks.spv-on0 .pv-u,.spv-blocks.spv-on1 .pv-t,.spv-blocks.spv-on2 .pv-h{filter:drop-shadow(0 0 .12em #b45309)}",
       ".spv-blocks.spv-on0 .pv-h,.spv-blocks.spv-on0 .pv-t,.spv-blocks.spv-on1 .pv-h,.spv-blocks.spv-on1 .pv-u,.spv-blocks.spv-on2 .pv-t,.spv-blocks.spv-on2 .pv-u{opacity:.35}",
-      ".spv-eq{font-weight:700;color:#6b6257}",
+      ".spv-eq{font-weight:700;color:#6b6257;line-height:1.1}",
       ".spv-t{border-collapse:separate;border-spacing:.12em 0}",
       ".spv-t th{padding:0 0 .12em;vertical-align:bottom}",
-      ".spv-h{display:block;color:#fff;font-size:.42em;font-weight:700;line-height:1.2;border-radius:.6em;padding:.15em .5em;white-space:nowrap}",
+      ".spv-h{display:block;color:#fff;font-size:max(.42em,var(--spv-cf,20px));font-weight:700;line-height:1.2;border-radius:.6em;padding:.15em .4em;width:min-content;min-width:100%;overflow-wrap:normal;box-shadow:0 5px 8px -5px rgba(60,30,0,.6)}",
       ".spv-t td{width:1.3em;height:1.35em;text-align:center;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;",
-      "border:2px solid #d8cdb9;border-top-width:.12em;border-radius:.16em;color:#0b6e60}",
+      "border:2px solid #d8cdb9;border-top-width:.12em;border-radius:.16em;color:#0b6e60;background:#fff}",
       ".spv-t td span{display:inline-block}",
-      ".spv-lit{background:rgba(183,121,31,.2)}",
-      ".spv-how{font-size:27px;font-weight:600;color:var(--fs-muted,#6b6257);margin-top:-10px}",
+      ".spv-t td.spv-lit,.spv-d.spv-lit{background:rgba(183,121,31,.2)}",
+      ".spv-how{font-size:28px;line-height:1.4;font-weight:600;color:var(--fs-muted,#6b6257)}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
+
+    // the zoom at which the slide (drawn for the board's area, 1152 x 482 px) fits a w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
       if (v.problem || !Array.isArray(v.qs) || !v.qs.length) return F.paperSlide(v, ctx, t);
       var qs = v.qs.slice(0, MAX), n = qs.length, places = Math.max(2, v.places || 2);
       var head = F.ease(F.phase(t, 0, 0.1)), posed = F.ease(F.phase(t, 0.04, 0.16));
-      var cols = n <= 3 ? 1 : 2, fs = n <= 2 ? 54 : n <= 3 ? 44 : 38;
-      if (places >= 5) fs = Math.round(fs * (cols === 2 ? 0.8 : 0.9));
+      // the heading and its hint share a line when they fit; the cards get the board's area under them (about
+      // 1136 px wide): the layout (tiles side by side, or rows in one or two columns) that gives the largest digits
+      var ask = v.prompt || tx.prompt, top = wide(ask) * 44 + (tx.how ? 26 + wide(tx.how) * 28 : 0) <= 1080 ? 1 : 2;
+      var H = 476 - 14 - (top === 1 || !tx.how ? 58 : 100), best = null;
+      // (the heads' chips are 20 px or more; only many numbers of five places get smaller ones, 15 px)
+      [20, 15].forEach(function (cf) {
+        if (best && best.fs >= 28) return;
+        [[true, n <= 4 ? n : 3], [false, 1], [false, 2]].forEach(function (c) {
+          var cols = Math.min(c[1], n), rws = Math.ceil(n / cols);
+          var fs = largest(qs, tx, places, ctx, c[0], (1136 - (cols - 1) * 20) / cols - 46, (H - (rws - 1) * 14) / rws - 30, cf);
+          if (!best || fs > best.fs) best = { fs: fs, cols: cols, tile: c[0], cf: cf };
+        });
+      });
       var a = 0.18, b = 0.96, slot = (b - a) / n;
       var list = qs.map(function (q, k) {
         var P = clamp01((t - a - slot * k) / (slot * 0.94));
@@ -12315,8 +12942,8 @@
       }).join("");
       var how = tx.how ? "<div class=\"spv-how\"" + F.enter(posed, 8) + ">" + K.esc(tx.how) + "</div>" : "";
       return "<div class=\"sl sl-place_value\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || tx.prompt, ctx) + "</div>" + how +
-        "<div class=\"spv-list\" style=\"grid-template-columns:repeat(" + cols + ",minmax(0,1fr));font-size:" + fs + "px\">" + list + "</div></div>";
+        "<div class=\"spv-top\"><div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(ask, ctx) + "</div>" + how + "</div>" +
+        "<div class=\"spv-list" + (best.tile ? " spv-tiles" : "") + "\" style=\"grid-template-columns:repeat(" + best.cols + ",minmax(0,1fr));font-size:" + best.fs + "px" + (best.cf === 20 ? "" : ";--spv-cf:" + best.cf + "px") + "\">" + list + "</div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -12826,24 +13453,55 @@
 
   function n3(x) { return String(Math.round(x * 1000) / 1000); }
 
+  // ---- sizes (estimates from the letters: no DOM here; the text itself is never touched) ------------------------
+  function plain(x) { return Array.from(String(x === undefined || x === null ? "" : x).replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, "")).length; }
+  function largest(hi, lo, fits) { for (var f = hi; f > lo; f -= 2) if (fits(f)) return f; return lo; }
+  // the heading: 44 px, smaller (down to 36 px) when a long prompt would not fit one line of w px; h = its height
+  function heading(text, w) {
+    var len = plain(text) * (/[\u0600-\u06ff]/.test(String(text)) ? 0.46 : 0.52), fs = len * 44 <= w ? 44 : len * 40 <= w ? 40 : 36;
+    return { h: Math.ceil(len * fs / w) * fs * 1.3, style: fs === 44 ? "" : "font-size:" + fs + "px" };
+  }
+  function styled(css, enter) { return !css ? enter : enter ? enter.replace(" style=\"", " style=\"" + css + ";") : " style=\"" + css + "\""; }
+
+  var LH = 1.7, EM = 0.39; // the verses' line height; a letter's mean width (em) in the Qur'an's font
+
   C.slide = {
     css: [
-      ".sqr-card{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:18px 30px}",
-      ".sqr-name{font-family:\"Scheherazade\",serif;font-weight:700;text-align:center;color:#0b6e60}",
-      ".sqr-bas{font-family:\"Scheherazade\",serif;text-align:center;color:#2b2620}",
-      ".sqr-v{font-family:\"Scheherazade\",\"Geeza Pro\",serif;color:#2b2620;margin:0;text-align:right}",
-      ".sqr-n{display:inline-block;min-width:1.4em;padding:0 .15em;border:2px solid #0b6e60;border-radius:999px;font-family:\"Readex\",sans-serif;font-size:.45em;text-align:center;color:#0b6e60;vertical-align:.4em}",
+      /* the card fills the board; the verses as large as it allows: one per line while they are few and short,
+         else flowing one after the other as on a page of the mushaf (each verse still ends with its number) */
+      ".sl-quran{gap:16px}",
+      ".sqr-card{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:0;padding:14px 32px 18px;border-radius:26px}",
+      ".sqr-name{font-family:\"Scheherazade\",serif;font-weight:700;font-size:.72em;line-height:1.5;text-align:center;color:#0b6e60}",
+      ".sqr-bas{font-family:\"Scheherazade\",serif;line-height:" + LH + ";text-align:center;color:#2b2620}",
+      ".sqr-vs{text-align:center;line-height:" + LH + "}",
+      ".sqr-v{font-family:\"Scheherazade\",\"Geeza Pro\",serif;color:#2b2620;margin:0;text-align:center}",
+      ".sqr-flow .sqr-v{display:inline}",
+      ".sqr-flow .sqr-n{margin-left:.7em}",
+      ".sqr-n{display:inline-block;min-width:1.4em;padding:0 .15em;border:2px solid #0b6e60;border-radius:999px;font-family:\"Readex\",sans-serif;font-size:max(.42em,20px);line-height:1.35;text-align:center;color:#0b6e60;vertical-align:.45em}",
       ".sqr-gap{display:inline-block;border-bottom:3px dotted #8c8271;min-width:3em}",
       ".sqr-fill{color:#0b6e60;font-weight:700}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // the zoom at which the slide (drawn for the board's area, 1152 x 482 px) fits a w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
       var w = C.view(v);
       if (w.problem || !w.verses.length) return F.paperSlide(v, ctx, t);
-      var n = w.verses.length, chars = w.verses.reduce(function (s, x) { return s + Array.from(x.text).length; }, 0);
-      var fs = Math.max(22, Math.min(F.size(chars, [[60, 58], [140, 48], [260, 40], [420, 32]], 26), Math.floor(470 / (n + (w.basmala ? 1 : 0)) / 1.9)));
+      var n = w.verses.length;
+      // the board's area is about 1136 x 476 px, the heading in it; the card's text area about 1070 px wide
+      var prompt = w.prompt || tx[w.task] || tx.recite, hd = heading(prompt, 1136);
+      var room = 476 - 16 - hd.h - 36, lens = w.verses.map(function (x) { return plain(x.text) * EM + 1.3; });
+      var top = function (f) { return f * 0.72 * 1.5 + (w.basmala ? f * LH : 0); };
+      var perLine = largest(84, 22, function (f) {
+        return top(f) + lens.reduce(function (a, l) { return a + Math.ceil(l * f * 1.04 / 1070) * f * LH; }, 0) <= room;
+      });
+      var flowing = largest(84, 22, function (f) {
+        return top(f) + Math.ceil(lens.reduce(function (a, l) { return a + l + 0.5; }, 0) * f * 1.1 / 1070) * f * LH <= room;
+      });
+      var flow = flowing > perLine * 1.15, fs = flow ? flowing : perLine;
       var head = F.ease(F.phase(t, 0, 0.1)), ps = F.steps(t, n, 0.12, 0.78), fill = F.ease(F.phase(t, 0.8, 0.95));
       var body = w.verses.map(function (x, i) {
         var line = (w.words[i] || []).map(function (wd) {
@@ -12856,10 +13514,11 @@
           K.esc(K.digits(String(x.n), ctx)) + "</span></p>";
       }).join("");
       return "<div class=\"sl sl-quran\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.prompt || tx[w.task] || tx.recite, ctx) + "</div>" +
+        "<div class=\"sl-head\"" + styled(hd.style, F.enter(head, 12)) + ">" + K.show(prompt, ctx) + "</div>" +
         "<div class=\"sl-card sqr-card\" lang=\"ar\" dir=\"rtl\" style=\"font-size:" + fs + "px\">" +
         "<div class=\"sqr-name\"" + F.enter(head, 8) + ">" + K.esc(w.name) + "</div>" +
-        (w.basmala ? "<div class=\"sqr-bas\"" + F.enter(head, 8) + ">" + K.esc(w.basmala) + "</div>" : "") + body + "</div></div>";
+        (w.basmala ? "<div class=\"sqr-bas\"" + F.enter(head, 8) + ">" + K.esc(w.basmala) + "</div>" : "") +
+        "<div class=\"sqr-vs" + (flow ? " sqr-flow" : "") + "\">" + body + "</div></div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -13522,14 +14181,42 @@
 
   function n3(x) { return String(Math.round(x * 1000) / 1000); }
 
+  // ---- sizes (estimates from the texts: no DOM here) -----------------------------------------------------------
+  function plain(x) { return Array.from(String(x === undefined || x === null ? "" : x).replace(/[\u064b-\u065f\u0670\u0640]/g, "")).length; }
+  function em(x) { return /[\u0600-\u06ff]/.test(String(x)) ? 0.47 : 0.55; }
+  function lines(x, fs, w) { return Math.max(1, Math.ceil(plain(x) * em(x) * fs * 1.05 / w)); }
+  function largest(hi, lo, fits) { for (var f = hi; f > lo; f -= 2) if (fits(f)) return f; return lo; }
+  // the heading: 44 px, smaller (down to 36 px) when a long prompt would not fit one line of w px; h = its height
+  function heading(text, w) {
+    var len = plain(text) * (em(text) - 0.03), fs = len * 44 <= w ? 44 : len * 40 <= w ? 40 : 36;
+    return { h: Math.ceil(len * fs / w) * fs * 1.3, style: fs === 44 ? "" : "font-size:" + fs + "px" };
+  }
+  function styled(css, enter) { return !css ? enter : enter ? enter.replace(" style=\"", " style=\"" + css + ";") : " style=\"" + css + "\""; }
+
   // the oral questions part: each question, then its expected answer, in reading order; all shown at t = 1
   function oral(w, ctx, t, qs) {
     var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
     var head = F.ease(F.phase(t, 0.76, 0.8)), ps = F.steps(t, qs.length * 2, 0.8, 0.96);
-    var fs = F.size(qs.length, [[2, 32], [3, 28], [5, 24]], 22);
+    // the cards fill the board's area under the heading (about 1136 x 390 px): in one column, or in two when that
+    // gives larger letters
+    var n = qs.length, hd = heading(tx.oral, 1136), H = 476 - 16 - hd.h, cols = 1, fs = 0;
+    [1, 2].forEach(function (c) {
+      if (c > n) return;
+      var cw = (1136 - (c - 1) * 20) / c - 52, rws = Math.ceil(n / c);
+      var f = largest(50, 22, function (g) {
+        var tall = 0;
+        for (var r = 0; r < rws; r++) {
+          var row = 0;
+          for (var k = r * c; k < Math.min(n, r * c + c); k++) row = Math.max(row, (lines(qs[k].q, g, cw) + lines(qs[k].a, g, cw)) * g * 1.35 + 4 + 28);
+          tall += row;
+        }
+        return tall + (rws - 1) * 14 <= H;
+      });
+      if (f > fs) { fs = f; cols = c; }
+    });
     return "<div class=\"sl sl-read_aloud\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-      "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.esc(tx.oral) + "</div>" +
-      "<ol class=\"sra-oq\" style=\"font-size:" + fs + "px\">" + qs.map(function (x, i) {
+      "<div class=\"sl-head\"" + styled(hd.style, F.enter(head, 12)) + ">" + K.esc(tx.oral) + "</div>" +
+      "<ol class=\"sra-oq\" style=\"grid-template-columns:repeat(" + cols + ",minmax(0,1fr));font-size:" + fs + "px\">" + qs.map(function (x, i) {
         return "<li class=\"sl-card\"" + F.enter(ps[2 * i], 12) + "><span dir=\"auto\">" + K.show(x.q, ctx) + "</span>" +
           "<b class=\"sra-oqa\" dir=\"auto\"" + F.enter(ps[2 * i + 1], 6) + ">" + K.show(x.a, ctx) + "</b></li>";
       }).join("") + "</ol></div>";
@@ -13537,16 +14224,24 @@
 
   C.slide = {
     css: [
+      /* the text on a page that fills the board, as large as it allows; its title and the goal share the line over it */
+      ".sl-read_aloud{gap:14px}",
       ".sra-wrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px}",
-      ".sra-title{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;text-align:center;color:var(--fs-accent,#0b6e60)}",
-      ".sra-text{line-height:1.75;overflow-wrap:anywhere}",
-      ".sra-text p{margin:0 0 .35em}",
+      ".sra-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 28px}",
+      ".sra-title{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;font-size:1.1em;line-height:1.3;text-align:center;color:var(--fs-accent,#0b6e60)}",
+      ".sra-text{overflow-wrap:anywhere;padding:16px 30px 18px;border-radius:26px}",
+      ".sra-text p{margin:0 0 .3em}",
+      ".sra-text p:last-child{margin-bottom:0}",
       ".sra-w.on{background:rgba(183,121,31,.28);border-radius:.25em;box-shadow:0 0 0 .12em rgba(183,121,31,.28)}",
-      ".sra-oq{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;margin:0;padding:0;list-style:none}",
-      ".sra-oq li{display:flex;flex-direction:column;gap:4px;line-height:1.35}",
+      ".sra-oq{flex:1;min-height:0;display:grid;align-content:center;gap:14px 20px;margin:0;padding:0;list-style:none}",
+      ".sra-oq li{display:flex;flex-direction:column;justify-content:center;gap:4px;line-height:1.35;padding:12px 26px 14px}",
+      ".sra-oq li:last-child:nth-child(odd){grid-column:1/-1}",
       ".sra-oqa{color:#0b6e60}",
-      ".sra-goal{align-self:center;font-size:26px;font-weight:700;color:var(--fs-accent,#0b6e60);border:2px solid currentColor;border-radius:999px;padding:2px 18px}"
+      ".sra-goal{flex:none;font-size:26px;line-height:1.35;font-weight:700;color:var(--fs-accent,#0b6e60);background:#fff;border:2px solid currentColor;border-radius:999px;padding:2px 20px 4px;box-shadow:0 8px 14px -9px rgba(0,60,50,.6)}"
     ].join("\n"),
+
+    // the zoom at which the slide (drawn for the board's area, 1152 x 482 px) fits a w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
@@ -13561,7 +14256,14 @@
       var pin = F.steps(t, paras.length, 0.06, 0.22), from = 0.24, to = qs.length ? 0.72 : 0.92, cur = -1;
       var read = nWords ? (t - from) / (to - from) * nWords : 0; // how many words are read
       if (t > from && t < to) cur = Math.floor(read);
-      var fs = F.size(nWords, [[40, 44], [70, 38], [100, 33], [125, 29]], 26);
+      // the page fills the board's area under the heading (about 1136 px wide): the text at the largest size at
+      // which it fits (its paragraphs' lines, 1076 px wide), the title a little larger over it
+      var prompt = w.prompt || tx.prompt, hd = heading(prompt, 1136), lh = ctx.dir === "rtl" ? 1.65 : 1.5;
+      var ptxt = paras.map(function (p) { return p.map(function (x) { return x.space !== undefined ? x.space : x.word; }).join(""); });
+      var topH = function (f) { return w.title || w.wpm ? Math.max(w.title ? f * 1.1 * 1.3 : 0, w.wpm ? 44 : 0) + 10 : 0; };
+      var fs = largest(60, 22, function (f) {
+        return ptxt.reduce(function (a, p) { return a + lines(p, f, 1076) * f * lh; }, 0) + (ptxt.length - 1) * f * 0.3 + 38 + topH(f) <= 476 - 14 - hd.h;
+      });
       var body = paras.map(function (p, pi) {
         var html = p.map(function (x) {
           if (x.space !== undefined) return K.show(x.space, ctx);
@@ -13574,10 +14276,10 @@
       var goal = w.wpm ? "<div class=\"sra-goal\"" + F.enter(F.ease(F.phase(t, 0.9, 0.98)), 8) + ">" +
         K.esc(K.digits(tx.goal.replace("{n}", w.wpm), ctx)) + "</div>" : "";
       return "<div class=\"sl sl-read_aloud\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.prompt || tx.prompt, ctx) + "</div>" +
+        "<div class=\"sl-head\"" + styled(hd.style, F.enter(head, 12)) + ">" + K.show(prompt, ctx) + "</div>" +
         "<div class=\"sra-wrap\" style=\"font-size:" + fs + "px\">" +
-        (w.title ? "<div class=\"sra-title\" dir=\"auto\"" + F.enter(title, 10) + ">" + K.show(w.title, ctx) + "</div>" : "") +
-        "<div class=\"sra-text\" dir=\"auto\">" + body + "</div>" + goal + "</div></div>";
+        (w.title || goal ? "<div class=\"sra-top\">" + (w.title ? "<div class=\"sra-title\" dir=\"auto\"" + F.enter(title, 10) + ">" + K.show(w.title, ctx) + "</div>" : "") + goal + "</div>" : "") +
+        "<div class=\"sl-card sra-text\" dir=\"auto\" style=\"line-height:" + lh + "\">" + body + "</div></div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -13993,19 +14695,33 @@
 
   var PROMPT = { ar: "أُرَتِّبُ.", fr: "Je range dans l’ordre.", en: "I put them in order." };
 
+  // ---- sizes (estimates from the texts: no DOM here) -----------------------------------------------------------
+  function plain(x) { return Array.from(String(x === undefined || x === null ? "" : x).replace(/[\u064b-\u065f\u0670\u0640]/g, "")).length; }
+  function em(x) { return /[\u0600-\u06ff]/.test(String(x)) ? 0.5 : 0.56; }
+  function lines(x, fs, w) { return Math.max(1, Math.ceil(plain(x) * em(x) * fs * 1.05 / w)); }
+  function word(x) { return String(x).split(/\s+/).reduce(function (m, w) { return Math.max(m, plain(w) * (em(x) - 0.03)); }, 0); } // em
+  // the heading: 44 px, smaller (down to 36 px) when a long prompt would not fit one line of w px; h = its height
+  function heading(text, w) {
+    var len = plain(text) * (em(text) - 0.04), fs = len * 44 <= w ? 44 : len * 40 <= w ? 40 : 36;
+    return { h: Math.ceil(len * fs / w) * fs * 1.3, style: fs === 44 ? "" : "font-size:" + fs + "px" };
+  }
+  function styled(css, enter) { return !css ? enter : enter ? enter.replace(" style=\"", " style=\"" + css + ";") : " style=\"" + css + "\""; }
+
   C.slide = {
     css: [
-      ".ssq-tl{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:18px;position:relative}",
-      ".ssq-track{position:relative;height:12px;border-radius:6px;background:#e4dccd;margin:0 30px}",
-      ".ssq-bar{position:absolute;inset:0;border-radius:6px;background:#0b6e60}",
-      ".ssq-row{display:grid;gap:14px;align-items:start}",
-      ".ssq-step{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}",
+      /* a time line as wide as the board, its dated chips as tall cards under it; a list as large numbered rows */
+      ".sl-sequence{gap:16px}",
+      ".ssq-tl{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;position:relative;container-type:inline-size}",
+      ".ssq-track{position:relative;height:14px;border-radius:7px;background:#e4dccd;box-shadow:inset 0 2px 3px rgba(90,50,10,.22)}",
+      ".ssq-bar{position:absolute;inset:0;border-radius:7px;background:#0b6e60}",
+      ".ssq-row{display:grid;gap:14px;align-items:stretch}",
+      ".ssq-step{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;min-width:0}",
       ".ssq-step .sl-badge{font-size:30px}",
-      ".ssq-step .sl-card{width:100%;line-height:1.3}",
-      ".ssq-ends{display:flex;justify-content:space-between;font-size:26px;font-weight:700;color:#6b6257;margin:0 18px}",
-      ".ssq-list{flex:1;min-height:0;display:grid;gap:12px 28px;align-content:center}",
-      ".ssq-item{display:flex;align-items:center;gap:16px}",
-      ".ssq-item .sl-card{flex:1;line-height:1.3}",
+      ".ssq-step .sl-card{width:100%;flex:1;display:flex;align-items:center;justify-content:center;line-height:1.3;padding:12px .45em 14px;font-weight:600}",
+      ".ssq-ends{display:flex;justify-content:space-between;font-size:26px;line-height:1.3;font-weight:700;color:#6b6257;margin:0 6px}",
+      ".ssq-list{flex:1;min-height:0;display:grid;gap:12px 24px;align-content:center}",
+      ".ssq-item{display:flex;align-items:center;gap:16px;min-width:0}",
+      ".ssq-item .sl-card{flex:1;min-width:0;line-height:1.3;padding:.3em .8em .36em}",
       ".ssq-rip{position:absolute;top:50%;width:46px;height:46px;border-radius:50%;border:5px solid #0b6e60;box-sizing:border-box}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
@@ -14014,40 +14730,64 @@
     // a list shows its steps in order as a worked answer (no question part to hold)
     ask: function (v) { return v && v.timeline ? 0.35 : null; },
 
+    // the zoom at which the slide fits a w x h slot of a layout: it is drawn for the board's area (1152 x 482 px;
+    // a time line also for the narrower board of a question beat, 992 px)
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / (v && v.timeline ? 992 : 1152), h / 482)); },
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act;
       var steps = typeof C.steps === "function" ? C.steps(v) : (v.steps || []), n = steps.length;
       var head = F.ease(F.phase(t, 0, 0.1));
       var ends = typeof C.ends === "function" ? C.ends(v, ctx) : null;
       var num = function (i) { return K.show(String(i + 1), ctx); };
+      // the board's area: about 1136 x 476 px (a question beat keeps a column free: about 976 px wide), the heading in it
+      var prompt = v.prompt || F.pick(ctx, PROMPT), hd = heading(prompt, v.timeline ? 976 : 1136), H = 476 - 16 - hd.h;
       var body;
       if (v.timeline) {
         // the arrow draws itself in the country's direction, then the dated chips drop onto it in order (SLK.act)
         var tdir = SLK.conventions ? SLK.conventions.timelineDir(ctx) : ctx.dir; // the country's way (SLK.conventions)
         var grow = A.win(t, 0.08, 0.34), origin = tdir === "rtl" ? "100% 50%" : "0 50%";
-        var ps = A.stagger(t, n, 0.36, 0.94), fs = F.size(n, [[4, 30], [6, 26], [8, 22]], 19);
+        var ps = A.stagger(t, n, 0.36, 0.94);
+        // the chips' size: the largest at which the longest chip fits its column and the height left under the
+        // line, on the narrow board of a question beat (992 px) and on the full one (1136 px); between the two it
+        // follows the board's width (cqw: the time line is a size container)
+        var room = H - (ends ? 48 : 0) - 28 - 58 - 4;
+        var sizeAt = function (w) {
+          for (var f = 46; f > 20; f -= 2) {
+            var cw = (w - (n - 1) * 14) / Math.max(1, n) - 0.9 * f - 6;
+            if (steps.every(function (s) { return word(s) * f <= cw && lines(s, f, cw) * f * 1.3 + 30 <= room; })) return f;
+          }
+          return 20;
+        };
+        var fs = sizeAt(992), fsWide = Math.max(fs, sizeAt(1136));
         var bar = grow >= 1 ? "transform:scaleX(1);transform-origin:" + origin : "transform:scaleX(" + A.n(A.inOut(grow)) + ");transform-origin:" + origin + ";--a:1";
         var rips = steps.map(function (s, i) {
           var r = A.win(ps[i], 0.55, 1);
           if (r <= 0 || r >= 1) return "";
-          var f = (i + 0.5) / n, x = ((tdir === "rtl" ? 1 - f : f) * 1160 - 30) / 1100 * 100;
+          var fr = (i + 0.5) / n, x = (tdir === "rtl" ? 1 - fr : fr) * 100;
           return "<span class=\"ssq-rip\" aria-hidden=\"true\" style=\"left:" + A.n(x) + "%;transform:translate(-50%,-50%) scale(" + A.n(0.4 + 1.4 * A.ease(r)) +
             ");opacity:" + A.n(1 - r) + "\"></span>";
         }).join("");
         body = "<div class=\"ssq-tl\"" + (tdir !== ctx.dir ? " dir=\"" + K.esc(tdir) + "\"" : "") + ">" +
           (ends ? "<div class=\"ssq-ends\"" + F.enter(F.ease(F.phase(t, 0.04, 0.2)), 8) + "><span>" + K.show(ends.first, ctx) + "</span><span>" + K.show(ends.last, ctx) + "</span></div>" : "") +
           "<div class=\"ssq-track\"><div class=\"ssq-bar\" style=\"" + bar + "\"></div>" + rips + "</div>" +
-          "<div class=\"ssq-row\" style=\"grid-template-columns:repeat(" + Math.max(1, n) + ",minmax(0,1fr));font-size:" + fs + "px\">" +
+          "<div class=\"ssq-row\" style=\"grid-template-columns:repeat(" + Math.max(1, n) + ",minmax(0,1fr));font-size:clamp(" + fs + "px," + A.n(fs / 9.92) + "cqw," + fsWide + "px);min-height:" + Math.round(Math.min(room, fsWide * 7) + 58) + "px\">" +
           steps.map(function (s, i) {
             return "<div class=\"ssq-step\"" + (ps[i] > 0 ? " data-ans=\"1\"" : "") + A.move(ps[i], { y: -64, s: 0.7, fade: 0.25 }) + "><span class=\"sl-badge\"" + (ps[i] > 0 ? A.pop(A.win(ps[i], 0.35, 1), 0.3) : "") + ">" + num(i) + "</span>" +
-              "<div class=\"sl-card\">" + K.show(s, ctx) + "</div></div>";
+              "<div class=\"sl-card\"><span>" + K.show(s, ctx) + "</span></div></div>";
           }).join("") + "</div></div>";
       } else {
-        // the steps come one after the other: the number pops, the card slides in from the reading start
+        // the steps come one after the other: the number pops, the card slides in from the reading start; one column
+        // up to five steps (two from six on), at the largest size at which they fill the board's area
         var pl = A.stagger(t, n, 0.16, 0.92);
-        var rows = n > 5 ? Math.ceil(n / 2) : n, fs2 = F.size(n, [[4, 36], [5, 32], [8, 28], [10, 24]], 21);
+        var two = n > 5, rows = two ? Math.ceil(n / 2) : n, lw = (two ? 556 : 1136) - 16, fs2 = 22;
+        for (var g = 60; g >= 22; g -= 2) {
+          var hs = steps.map(function (s) { return lines(s, g, lw - g * 2.9) * g * 1.3 + g * 0.66 + 4; }), tall = 0;
+          for (var r2 = 0; r2 < rows; r2++) tall += Math.max(hs[r2] || 0, two ? hs[r2 + rows] || 0 : 0);
+          if (tall + (rows - 1) * 12 <= H) { fs2 = g; break; }
+        }
         body = "<div class=\"ssq-list\" style=\"grid-template-rows:repeat(" + Math.max(1, rows) + ",auto);grid-auto-flow:column;" +
-          "grid-template-columns:repeat(" + (n > 5 ? 2 : 1) + ",minmax(0,1fr));font-size:" + fs2 + "px\">" +
+          "grid-template-columns:repeat(" + (two ? 2 : 1) + ",minmax(0,1fr));font-size:" + fs2 + "px\">" +
           steps.map(function (s, i) {
             var p = pl[i];
             return "<div class=\"ssq-item\"" + A.fade(Math.min(1, p * 4)) + "><span class=\"sl-badge\"" + (p > 0 ? A.pop(A.win(p, 0, 0.6), 0.2) : "") + ">" + num(i) + "</span>" +
@@ -14055,7 +14795,7 @@
           }).join("") + "</div>";
       }
       return "<div class=\"sl sl-sequence\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || F.pick(ctx, PROMPT), ctx) + "</div>" + body + "</div>";
+        "<div class=\"sl-head\"" + styled(hd.style, F.enter(head, 12)) + ">" + K.show(prompt, ctx) + "</div>" + body + "</div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -14395,18 +15135,39 @@
   SLK.components = SLK.components || {};
   var C = SLK.components.source_doc = SLK.components.source_doc || {};
 
+  // ---- sizes (estimates from the texts: no DOM here) -----------------------------------------------------------
+  function plain(x) { return Array.from(String(x === undefined || x === null ? "" : x).replace(/[\u064b-\u065f\u0670\u0640]/g, "")).length; }
+  function em(x) { return /[\u0600-\u06ff]/.test(String(x)) ? 0.48 : 0.55; }
+  function lines(x, fs, w) { return Math.max(1, Math.ceil(plain(x) * em(x) * fs * 1.05 / w)); }
+  function largest(hi, lo, fits) { for (var f = hi; f > lo; f -= 2) if (fits(f)) return f; return lo; }
+  // a key's lines of text (its list items, paragraphs or table rows)
+  function blocks(key) {
+    var text = function (h) { return h.replace(/<[^>]*>/g, "").replace(/&[a-z#0-9]+;/g, "x"); };
+    var parts = key.split(/<li|<p[ >]|<tr/).slice(1).map(text).filter(function (x) { return x.trim(); });
+    return parts.length ? parts : [text(key)];
+  }
+  // the key's size beside questions written at f px: a little smaller, 22 px or more while the questions are
+  function keySize(f) { return Math.max(Math.round(f * 0.8), Math.min(f, 22)); }
+
   C.slide = {
     css: [
-      ".ssd-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}",
-      ".ssd-doc{background:#fff;color:#2b2620;border:2px solid #e4dccd;border-radius:20px;padding:16px 24px;overflow:hidden;line-height:1.7}",
-      ".ssd-doc .sd-title{margin:0 0 6px;font-weight:700;color:#0b6e60}",
-      ".ssd-doc .sd-p{margin:0 0 .4em}",
-      ".ssd-doc .sd-credit{margin:.3em 0 0;font-size:.75em;color:#6b6257}",
-      ".ssd-qs{display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:0;overflow:hidden}",
-      ".ssd-q{line-height:1.35}",
+      /* the document on a tall card on the start side, its questions (each with its key on a card) on the other side */
+      ".ssd-grid{flex:1;min-height:0;display:grid;gap:22px}",
+      ".ssd-doc{display:flex;flex-direction:column;justify-content:center;color:#2b2620;border-radius:26px;padding:18px 28px 20px;overflow:hidden;line-height:1.65}",
+      ".ssd-doc .sd-doc{margin:0;padding:0;border:0;border-radius:0;background:none;line-height:inherit}",
+      ".ssd-doc .sd-title{margin:0 0 .15em;font-weight:700;color:#0b6e60}",
+      ".ssd-doc .sd-p{margin:0 0 .3em}",
+      ".ssd-doc .sd-credit{margin:.3em 0 0;font-size:max(.7em,20px);color:#6b6257}",
+      ".ssd-qs{display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:0}",
+      ".ssd-q{line-height:1.35;font-weight:600}",
       ".ssd-n{display:inline-block;min-width:1.5em;margin-inline-end:.35em;border-radius:50%;text-align:center;font-weight:700;background:var(--fs-accent,#0b6e60);color:#fff}",
-      ".ssd-k{margin-top:6px;font-size:.7em;padding:8px 14px;max-height:220px;overflow:hidden}"
+      ".ssd-k{margin-top:6px;font-size:var(--ssd-kf,.8em);font-weight:400;line-height:1.4;padding:8px 18px 10px;max-height:300px;overflow:hidden}",
+      ".ssd-k ul,.ssd-k ol{margin:0;padding:0;list-style:none}",
+      ".ssd-k p{margin:0}"
     ].join("\n"),
+
+    // the zoom at which the slide (drawn for the board's area, 1152 x 482 px) fits a w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
@@ -14414,21 +15175,49 @@
       var parts = v.parts, n = parts.length;
       var docIn = F.ease(F.phase(t, 0, 0.18));
       var qs = F.steps(t, Math.max(1, n), 0.2, 0.68), ks = F.steps(t, Math.max(1, n), 0.7, 0.97);
-      var words = String(v.text || "").split(/\s+/).filter(Boolean).length;
-      var fs = F.size(words, [[40, 30], [80, 25], [120, 21]], 18);
       var docHtml = C.doc(v, ctx) || (v.media && typeof v.media.alt === "string" ?
         "<div class=\"sd-doc\"><p class=\"sd-p\" dir=\"auto\">" + K.show(v.media.alt, ctx) + "</p></div>" : "");
-      var qfs = F.size(n, [[2, 28], [4, 23], [6, 19]], 18);
-      var list = parts.map(function (p, i) {
+      var keys = parts.map(function (p, i) {
         var key = "";
         try { key = SLK.components[p.type].paper.key(p, C.sub(ctx, p.n)); } catch (e) { key = ""; }
+        return key;
+      });
+      // the board's area is about 1136 x 476 px. The document and the questions share its width (the share that
+      // gives both the largest letters); each is written at the largest size at which it fits its side
+      var paras = typeof v.text === "string" && v.text.trim() ? v.text.split(/\n+/).filter(function (p) { return p.trim(); }) :
+        v.media && typeof v.media.alt === "string" && !v.title && !v.credit ? [v.media.alt] : [];
+      var labels = parts.map(function (p) { return C.label(p, ctx); }), kb = keys.map(function (k) { return k ? blocks(k) : []; });
+      var docSize = function (cw) {
+        return largest(56, 22, function (f) {
+          var tall = paras.reduce(function (a, p) { return a + lines(p, f, cw) * f * 1.65 + f * 0.3; }, 0);
+          return tall + (v.title ? lines(v.title, f, cw) * f * 1.65 + f * 0.15 : 0) + (v.credit ? lines(v.credit, Math.max(f * 0.7, 20), cw) * Math.max(f * 0.7, 20) * 1.65 + f * 0.3 : 0) <= 476 - 44;
+        });
+      };
+      var askSize = function (cw) {
+        return largest(40, 18, function (f) {
+          var kf = keySize(f), tall = labels.reduce(function (a, l, i) {
+            return a + lines(l, f, cw - f * 1.9) * f * 1.35 + (kb[i].length ? kb[i].reduce(function (b, x) { return b + lines(x, kf, cw - 40); }, 0) * kf * 1.4 + 28 : 0);
+          }, 0);
+          return tall + (n - 1) * 12 <= 476;
+        });
+      };
+      // (questions that fit at no size get the widest side)
+      var share = 0.5, fs = 0, qfs = 28;
+      [0.6, 0.54, 0.48, 0.42, 0.36].forEach(function (sh) {
+        var a = docSize((1136 - 22) * sh - 60), b = askSize((1136 - 22) * (1 - sh)), was = Math.min(fs, qfs * 1.15), now = Math.min(a, b * 1.15);
+        if (!fs || now > was || now === was && b <= 18) { fs = a; qfs = b; share = sh; }
+      });
+      var list = parts.map(function (p, i) {
+        var key = keys[i];
         return "<div class=\"ssd-q\"" + F.enter(qs[i], 14) + "><span class=\"ssd-n\">" + K.esc(C.num(p.n, ctx)) + "</span>" +
-          "<span dir=\"auto\">" + K.show(C.label(p, ctx), ctx) + "</span>" +
+          "<span dir=\"auto\">" + K.show(labels[i], ctx) + "</span>" +
           (key ? "<div class=\"sl-card ssd-k\"" + F.enter(ks[i], 10) + ">" + key + "</div>" : "") + "</div>";
       }).join("");
+      var enter = F.enter(docIn, 16);
       return "<div class=\"sl sl-source_doc\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"ssd-grid\"><div class=\"ssd-doc\" style=\"font-size:" + fs + "px\"" + F.enter(docIn, 16) + ">" + docHtml + "</div>" +
-        "<div class=\"ssd-qs\" style=\"font-size:" + qfs + "px\">" + list + "</div></div></div>";
+        "<div class=\"ssd-grid\" style=\"grid-template-columns:minmax(0," + Math.round(share * 100) + "fr) minmax(0," + Math.round((1 - share) * 100) + "fr)\">" +
+        "<div class=\"sl-card ssd-doc\" style=\"font-size:" + fs + "px" + (enter ? ";" + enter.slice(8, -1) : "") + "\">" + docHtml + "</div>" +
+        "<div class=\"ssd-qs\" style=\"font-size:" + qfs + "px;--ssd-kf:" + keySize(qfs) + "px\">" + list + "</div></div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -14882,28 +15671,47 @@
   SLK.components = SLK.components || {};
   var C = SLK.components.times_table = SLK.components.times_table || {};
 
+  // the heading: 44 px, smaller (down to 36 px) when a long prompt would not fit one line of w px; h = its height
+  function heading(text, w) {
+    var s = String(text === undefined || text === null ? "" : text), ar = /[\u0600-\u06ff]/.test(s);
+    var len = Array.from(s.replace(/[ً-ٰٟـ]/g, "")).length * (ar ? 0.46 : 0.52), fs = len * 44 <= w ? 44 : len * 40 <= w ? 40 : 36;
+    return { h: Math.ceil(len * fs / w) * fs * 1.3, style: fs === 44 ? "" : "font-size:" + fs + "px" };
+  }
+  function styled(css, enter) { return !css ? enter : enter ? enter.replace(" style=\"", " style=\"" + css + ";") : " style=\"" + css + "\""; }
+
   C.slide = {
     css: [
-      ".stt-facts{flex:1;min-height:0;display:grid;gap:14px 26px;align-content:center;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700}",
-      ".stt-fact{display:flex;align-items:center;justify-content:center;gap:.28em;padding:6px 14px;line-height:1.2}",
+      /* sprint: the facts as large tiles that fill the board (the product is the subject: 80 px and more up to six
+         facts); grid: the table as wide and as tall as the board, on a card */
+      ".sl-times_table{gap:16px}",
+      ".stt-facts{flex:1;min-height:0;display:grid;gap:14px 20px;align-content:stretch;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700}",
+      ".stt-fact{display:flex;align-items:center;justify-content:center;gap:.28em;padding:4px 14px 8px;line-height:1.2;border-radius:26px;min-width:0}",
       ".stt-gap{display:inline-block;min-width:1.6em;text-align:center;border-bottom:.08em dashed #cbbfa9;color:#0b6e60}",
       ".stt-gap.done{border-bottom-style:solid;border-bottom-color:#0b6e60}",
       ".stt-gap span,.stt-grid td span{display:inline-block}",
-      ".stt-lit{background:rgba(183,121,31,.2)}",
+      ".stt-fact.stt-lit{background:#fdf0d5;border-color:#e2b866}",
       ".stt-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}",
-      ".stt-grid{border-collapse:collapse;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;text-align:center}",
-      ".stt-grid th,.stt-grid td{border:2px solid rgba(128,118,100,.5);padding:0 .3em;min-width:2.1em;height:1.3em;line-height:1.2}",
-      ".stt-grid th{color:var(--fs-muted,#6b6257)}",
-      ".stt-grid td.hole{color:var(--fs-accent,#0b6e60);border-style:dashed}",
-      ".stt-grid td.given{opacity:.8}",
+      ".stt-grid{border-collapse:separate;border-spacing:0;overflow:hidden;border:2px solid #d9ccb4;border-radius:22px;background:linear-gradient(180deg,#fff 0%,#fffaf0 100%);box-shadow:0 18px 30px -18px rgba(110,60,10,.42),0 4px 10px -6px rgba(110,60,10,.2);font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;text-align:center;color:#2b2620}",
+      ".stt-grid th,.stt-grid td{border:0 solid rgba(128,118,100,.38);border-right-width:2px;border-bottom-width:2px;padding:0 .3em;height:1.3em;line-height:1.2}",
+      ".stt-grid tr>:last-child{border-right-width:0}",
+      ".stt-grid tr:last-child>*{border-bottom-width:0}",
+      ".stt-grid th{color:#0b6e60;background:#e3f1ec}",
+      ".stt-grid td.hole{color:var(--fs-accent,#0b6e60);background:#fffdf6;box-shadow:inset 0 0 0 2px rgba(203,191,169,.55)}",
+      ".stt-grid td.given{color:rgba(43,38,32,.78)}",
+      ".stt-grid th.stt-lit,.stt-grid td.stt-lit{background:#fbe7bd}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
+
+    // the zoom at which the slide (drawn for the board's area, 1152 x 482 px) fits a w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
       if (v.problem || !Array.isArray(v.qs) || !v.qs.length) return F.paperSlide(v, ctx, t);
       var qs = v.qs, n = qs.length, head = F.ease(F.phase(t, 0, 0.1)), posed = F.ease(F.phase(t, 0.04, 0.16));
       var ps = F.steps(t, n, 0.2, 0.95), cur = -1;
+      // the board's area is about 1136 x 476 px, the heading in it
+      var prompt = v.prompt || tx[v.task] || tx.sprint, hd = heading(prompt, 1136), H = 476 - 16 - hd.h;
       ps.forEach(function (p, i) { if (p > 0 && p < 1) cur = i; });
       var body;
       if (v.task === "grid" && Array.isArray(v.cols)) {
@@ -14921,11 +15729,22 @@
             return "<td class=\"hole" + (hi === cur ? " stt-lit" : "") + "\"><span" + SLK.act.land(ps[hi], 28) + ">" + K.show(String(a * b), ctx) + "</span></td>";
           }).join("") + "</tr>";
         }
-        var gfs = upto <= 5 ? 52 : upto <= 8 ? 44 : 35;
-        body = "<div class=\"stt-wrap\"" + F.enter(posed, 10) + "><table class=\"stt-grid\" dir=\"ltr\" style=\"font-size:" + gfs + "px\">" + hrow + rows + "</table></div>";
+        // the table fills the board's area under the heading: its rows share the height, its
+        // columns the width (a box is never wider than 6 times its digits' size)
+        var nc = v.cols.length + 1, gfs = Math.max(22, Math.min(84, Math.floor((H - 6) / (upto + 1) / 1.3 - 0.5), Math.floor(1100 / nc / 2.3)));
+        var cw = Math.floor(Math.min(1100 / nc, gfs * 6));
+        body = "<div class=\"stt-wrap\"" + F.enter(posed, 10) + "><table class=\"stt-grid\" dir=\"ltr\" style=\"font-size:" + gfs + "px\">" +
+          "<colgroup>" + new Array(nc + 1).join("<col style=\"width:" + cw + "px\">") + "</colgroup>" + hrow + rows + "</table></div>";
       } else {
-        var cols = n <= 4 ? 1 : n <= 8 ? 2 : n <= 15 ? 3 : 4;
-        var fs = n <= 4 ? 60 : n <= 8 ? 50 : n <= 15 ? 40 : 34;
+        // the layout (1 to 4 columns) that gives the largest facts in the board's area under the heading
+        var em = qs.reduce(function (m, q) { return Math.max(m, (String(q.a).length + Math.max(String(q.b).length, q.hide === "b" ? 2.7 : 0) +
+          Math.max(String(q.p).length, q.hide === "b" ? 0 : 2.7)) * 0.62 + 2.5); }, 0);
+        var cols = 1, fs = 0;
+        [1, 2, 3, 4].forEach(function (c) {
+          var rws = Math.ceil(n / c), f = Math.floor(Math.min(((1136 - (c - 1) * 20) / c - 34) / em, ((H - (rws - 1) * 14) / rws - 16) / 1.2, 150));
+          if (c <= n && f > fs) { fs = f; cols = c; }
+        });
+        fs = Math.max(22, fs);
         var facts = qs.map(function (q, i) {
           var ans = String(q.hide === "b" ? q.b : q.p);
           var gap = "<span class=\"stt-gap" + (ps[i] >= 1 ? " done" : "") + "\"><span" + SLK.act.land(ps[i], 28) + ">" + K.show(ans, ctx) + "</span></span>";
@@ -14936,7 +15755,7 @@
         body = "<div class=\"stt-facts\" style=\"grid-template-columns:repeat(" + cols + ",minmax(0,1fr));font-size:" + fs + "px\">" + facts + "</div>";
       }
       return "<div class=\"sl sl-times_table\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || tx[v.task] || tx.sprint, ctx) + "</div>" + body + "</div>";
+        "<div class=\"sl-head\"" + styled(hd.style, F.enter(head, 12)) + ">" + K.show(prompt, ctx) + "</div>" + body + "</div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -15196,22 +16015,46 @@
   SLK.components = SLK.components || {};
   var C = SLK.components.trace_write = SLK.components.trace_write || {};
 
+  // ---- sizes (estimates from the texts: no DOM here) -----------------------------------------------------------
+  function plain(x) { return Array.from(String(x === undefined || x === null ? "" : x).replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, "")).length; }
+  function em(x) { return /[\u0600-\u06ff]/.test(String(x)) ? 0.41 : 0.55; }
+  // the heading: 44 px, smaller (down to 36 px) when a long prompt would not fit one line of w px; h = its height
+  function heading(text, w) {
+    var len = plain(text) * (em(text) + 0.05), fs = len * 44 <= w ? 44 : len * 40 <= w ? 40 : 36;
+    return { h: Math.ceil(len * fs / w) * fs * 1.3, style: fs === 44 ? "" : "font-size:" + fs + "px" };
+  }
+  function styled(css, enter) { return !css ? enter : enter ? enter.replace(" style=\"", " style=\"" + css + ";") : " style=\"" + css + "\""; }
+
+  var LH = 1.8; // the model's line height (room for the vowel marks over and under the line)
+
   C.slide = {
     css: [
-      ".stw-card{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:14px 34px}",
-      ".stw-card .tw-model{font-family:\"Scheherazade\",\"Readex\",serif;margin:0;color:#2b2620}",
-      ".stw-card .tw-row{border-bottom:2px solid rgba(143,169,201,.8)}",
-      ".stw-title{font-family:\"Baloo\",\"Readex\",sans-serif;font-weight:700;text-align:center;color:#0b6e60}"
+      /* the page fills the board; the model lines as large as it allows, each on its ruled line, centred */
+      ".sl-trace_write{gap:16px}",
+      ".stw-card{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:12px 34px 22px;border-radius:26px}",
+      ".stw-card .tw-lines{text-align:center}",
+      ".stw-card .tw-row{margin:0;border-bottom:3px solid rgba(143,169,201,.8)}",
+      ".stw-card .tw-model{font-family:\"Scheherazade\",\"Readex\",serif;font-size:1em;line-height:" + LH + ";margin:0;color:#2b2620}",
+      ".stw-title{font-family:\"Baloo\",\"Readex\",sans-serif;font-weight:700;font-size:max(.5em,30px);line-height:1.4;text-align:center;color:#0b6e60}"
     ].join("\n"),
+    // the zoom at which the slide (drawn for the board's area, 1152 x 482 px) fits a w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
       var w = C.view(v);
       if (w.problem) return F.paperSlide(v, ctx, t);
-      var n = w.lines.length, chars = w.lines.join("").length;
-      var fs = Math.max(26, Math.min(F.size(chars, [[60, 60], [140, 50], [260, 42]], 34), Math.floor(480 / n / 2.1)));
+      var n = w.lines.length;
+      // the board's area is about 1136 x 476 px, the heading in it; the page's text area about 1066 px wide: the
+      // model at the largest size at which every line (and its wraps) fits
+      var prompt = w.prompt || tx.prompt, hd = heading(prompt, 1136), room = 476 - 16 - hd.h - 38, fs = 26;
+      for (var f = 120; f >= 26; f -= 2) {
+        var tall = w.lines.reduce(function (a, l) { return a + Math.max(1, Math.ceil(plain(l) * em(l) * f * 1.06 / 1066)) * f * LH + 3; }, 0);
+        if (tall + (w.title ? Math.max(f * 0.5, 30) * 1.4 : 0) <= room) { fs = f; break; }
+      }
       var head = F.ease(F.phase(t, 0, 0.1)), ps = F.steps(t, n, 0.12, 0.95);
       return "<div class=\"sl sl-trace_write\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.prompt || tx.prompt, ctx) + "</div>" +
+        "<div class=\"sl-head\"" + styled(hd.style, F.enter(head, 12)) + ">" + K.show(prompt, ctx) + "</div>" +
         "<div class=\"sl-card stw-card\" style=\"font-size:" + fs + "px\">" +
         (w.title ? "<div class=\"stw-title\">" + K.show(w.title, ctx) + "</div>" : "") +
         C.draw(w, ctx, { reveal: function (i) { return 0.25 + 0.75 * F.ease(ps[i] === undefined ? 1 : ps[i]); } }) + "</div></div>";
@@ -15685,37 +16528,62 @@
   SLK.components = SLK.components || {};
   var C = SLK.components.transform = SLK.components.transform || {};
 
+  // ---- sizes (estimates from the texts: no DOM here) -----------------------------------------------------------
+  function plain(x) { return Array.from(String(x === undefined || x === null ? "" : x).replace(/[\u064b-\u065f\u0670\u0640]/g, "")).length; }
+  function em(x) { return /[\u0600-\u06ff]/.test(String(x)) ? 0.5 : 0.56; }
+  function lines(x, fs, w) { return Math.max(1, Math.ceil(plain(x) * em(x) * fs * 1.05 / w)); }
+  // the heading: 44 px, smaller (down to 36 px) when a long prompt would not fit one line of w px; h = its height
+  function heading(text, w) {
+    var len = plain(text) * (em(text) - 0.04), fs = len * 44 <= w ? 44 : len * 40 <= w ? 40 : 36;
+    return { h: Math.ceil(len * fs / w) * fs * 1.3, style: fs === 44 ? "" : "font-size:" + fs + "px" };
+  }
+  function styled(css, enter) { return !css ? enter : enter ? enter.replace(" style=\"", " style=\"" + css + ";") : " style=\"" + css + "\""; }
+
   C.slide = {
     css: [
-      ".stf2-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);gap:14px 12px;align-content:center;align-items:center}",
-      ".stf2-h{font-weight:700;color:var(--fs-muted,#6b6257);font-size:.72em;text-align:center;overflow-wrap:anywhere}",
-      ".stf2-grid .sl-card{text-align:center;line-height:1.3}",
-      ".stf2-res{border-color:#0b6e60;color:#0b6e60;font-weight:700}",
-      ".stf2-arrow{height:7px;border-radius:4px;background:var(--fs-accent,#0b6e60);position:relative;margin:0 8px}",
-      ".stf2-arrow i{position:absolute;top:-9px;width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent}",
-      "[dir=ltr] .stf2-arrow i{right:-6px;border-left:18px solid var(--fs-accent,#0b6e60)}",
-      "[dir=rtl] .stf2-arrow i{left:-6px;border-right:18px solid var(--fs-accent,#0b6e60)}",
+      /* the table "from → to" as wide as the board: large cards, the rows share its height */
+      ".sl-transform{gap:14px}",
+      ".stf2-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 140px minmax(0,1fr);gap:var(--stf2-g,14px) 12px;align-content:center;align-items:stretch}",
+      ".stf2-h{font-weight:700;color:var(--fs-muted,#6b6257);font-size:max(.62em,22px);line-height:1.25;text-align:center;overflow-wrap:anywhere}",
+      ".stf2-grid .sl-card{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.3;padding:.16em .6em .22em;font-weight:600}",
+      ".stf2-grid .stf2-res{border-color:#0b6e60;border-width:3px;color:#0b6e60;font-weight:700}",
+      ".stf2-arrow{align-self:center;height:8px;border-radius:4px;background:var(--fs-accent,#0b6e60);position:relative;margin:0 10px}",
+      ".stf2-arrow i{position:absolute;top:-10px;width:0;height:0;border-top:14px solid transparent;border-bottom:14px solid transparent}",
+      "[dir=ltr] .stf2-arrow i{right:-8px;border-left:20px solid var(--fs-accent,#0b6e60)}",
+      "[dir=rtl] .stf2-arrow i{left:-8px;border-right:20px solid var(--fs-accent,#0b6e60)}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
+
+    // the zoom at which the slide (drawn for the board's area, 1152 x 482 px) fits a w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
       var w = typeof C.view === "function" ? C.view(v) : v, rows = Array.isArray(w.rows) ? w.rows : [];
       if (w.problem || !rows.length) return F.paperSlide(v, ctx, t);
       var n = rows.length, ps = F.steps(t, n * 3, 0.18, 0.95), head = F.ease(F.phase(t, 0, 0.1)), heads = F.ease(F.phase(t, 0.06, 0.16));
-      var fs = F.size(n, [[3, 46], [4, 42], [6, 34], [8, 28]], 24), origin = ctx.dir === "rtl" ? "100% 50%" : "0 50%";
+      var origin = ctx.dir === "rtl" ? "100% 50%" : "0 50%";
+      var results = rows.map(function (r) { return typeof C.distinct === "function" ? C.distinct(r.alts || [], w) : (r.alts || []); });
+      // the board's area is about 1136 x 476 px, the heading in it; a card's text about 440 px wide: the words at the
+      // largest size at which every row (and its wraps) fits, the rows closer when they are many
+      var prompt = C.prompt(w, ctx), hd = heading(prompt, 1136), gap = n <= 4 ? 14 : n <= 6 ? 10 : 6, fs = 22;
+      for (var f = 76; f >= 22; f -= 2) {
+        var cw = 486 - f * 1.2 - 8, tall = (w.from || w.to ? Math.max(f * 0.62, 22) * 1.25 + gap : 0) + (n - 1) * gap;
+        rows.forEach(function (r, i) { tall += Math.max(lines(r.base, f, cw), lines(results[i].join(" / "), f, cw)) * f * 1.3 + f * 0.38 + 6; });
+        if (tall <= 476 - 14 - hd.h) { fs = f; break; }
+      }
       var top = (w.from || w.to) ? "<div class=\"stf2-h\"" + F.enter(heads, 8) + ">" + K.show(w.from || "", ctx) + "</div><div></div>" +
         "<div class=\"stf2-h\"" + F.enter(heads, 8) + ">" + K.show(w.to || "", ctx) + "</div>" : "";
       var body = rows.map(function (r, i) {
         var a = ps[3 * i], b = ps[3 * i + 1], c = ps[3 * i + 2];
-        var res = (typeof C.distinct === "function" ? C.distinct(r.alts || [], w) : (r.alts || [])).map(function (x) { return K.show(x, ctx); }).join(" / ");
-        return "<div class=\"sl-card\" dir=\"auto\"" + F.enter(a, 14) + ">" + K.show(r.base, ctx) + "</div>" +
+        var res = results[i].map(function (x) { return K.show(x, ctx); }).join(" / ");
+        return "<div class=\"sl-card\" dir=\"auto\"" + F.enter(a, 14) + "><span>" + K.show(r.base, ctx) + "</span></div>" +
           "<div class=\"stf2-arrow\" style=\"transform:scaleX(" + F.n3(b) + ");transform-origin:" + origin + (a > 0 ? "" : ";opacity:0") + "\"><i></i></div>" +
-          "<div class=\"sl-card stf2-res\" dir=\"auto\"" + SLK.act.slide(c, ctx, 50) + ">" + res + "</div>";
+          "<div class=\"sl-card stf2-res\" dir=\"auto\"" + SLK.act.slide(c, ctx, 50) + "><span>" + res + "</span></div>";
       }).join("");
       return "<div class=\"sl sl-transform\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(C.prompt(w, ctx), ctx) + "</div>" +
-        "<div class=\"stf2-grid\" style=\"font-size:" + fs + "px\">" + top + body + "</div></div>";
+        "<div class=\"sl-head\"" + styled(hd.style, F.enter(head, 12)) + ">" + K.show(prompt, ctx) + "</div>" +
+        "<div class=\"stf2-grid\" style=\"font-size:" + fs + "px;--stf2-g:" + gap + "px\">" + top + body + "</div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -16165,9 +17033,9 @@
 
   C.slide = {
     css: [
-      ".stf-list{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px}",
-      ".stf-row{display:flex;align-items:center;gap:18px}",
-      ".stf-row .sl-card{flex:1;line-height:1.3}",
+      ".stf-list{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px}",
+      ".stf-row{display:flex;align-items:center;gap:20px}",
+      ".stf-row .sl-card{flex:1;line-height:1.4;padding:14px 28px 16px}",
       ".stf-fix{display:block;font-size:.78em;margin-top:4px;color:#17703c;font-weight:600}",
       ".stf-row .sl-tag{min-width:5.2em;text-align:center}",
       SLK.act ? SLK.act.css : ""
@@ -16183,7 +17051,8 @@
       // the sentences slide in from the reading start one after the other (0.14 - 0.6), then (from 0.66, after the
       // question flow asks at 0.63) their verdicts are stamped one by one (SLK.act): no verdict before every sentence
       var A = SLK.act, pa = A.stagger(t, n, 0.14, 0.6), pv = A.stagger(t, n, 0.66, 0.94), head = F.ease(F.phase(t, 0, 0.1));
-      var fs = F.size(n, [[3, 34], [4, 30], [6, 26], [8, 22]], 19);
+      // each sentence is read aloud by the child: large (44 px and more on the 1080p frame up to five sentences)
+      var fs = F.size(n, [[1, 50], [2, 44], [3, 38], [4, 34], [5, 30], [6, 26], [8, 22]], 19);
       var rows = list.map(function (s, i) {
         var a = pa[i], b = pv[i], judged = b >= 0.2;
         var cls = "sl-card" + (judged ? s.answer ? " sl-ok" : " sl-bad" : "");
@@ -16672,11 +17541,17 @@
   SLK.components = SLK.components || {};
   var C = SLK.components.word_order = SLK.components.word_order || {};
 
-  var GAP = 0.4, PAD = 0.9, ROW = 1.9, BETWEEN = 1.2; // em: gap between tiles, tile padding + border, row height, rows apart
+  var GAP = 0.4, PAD = 0.9, ROW = 1.62, BETWEEN = 0.5; // em: gap between tiles, tile padding + border, row height, rows apart
 
   function plainLen(s) { return Array.from(String(s).replace(/[ً-ٰٟـؐ-ؚۖ-ۭ]/g, "")).length; }
   function width(s) { return plainLen(s) * 0.52 + PAD; }
   function n3(x) { return String(Math.round(x * 1000) / 1000); }
+  // the heading: 44 px, smaller (down to 36 px) when a long prompt would not fit one line of w px; h = its height
+  function heading(text, w) {
+    var len = plainLen(text) * (/[\u0600-\u06ff]/.test(String(text)) ? 0.46 : 0.52), fs = len * 44 <= w ? 44 : len * 40 <= w ? 40 : 36;
+    return { h: Math.ceil(len * fs / w) * fs * 1.3, style: fs === 44 ? "" : "font-size:" + fs + "px" };
+  }
+  function styled(css, enter) { return !css ? enter : enter ? enter.replace(" style=\"", " style=\"" + css + ";") : " style=\"" + css + "\""; }
 
   // the tiles of a line in the right order, as indexes into line.tiles (the mixed order)
   function order(v, line) {
@@ -16738,24 +17613,29 @@
       return "<span class=\"swo-slot\"><span class=\"swo-tile swo-move" + (p > 0 && p < 1 ? " flying" : "") + "\"" + style + ">" + K.show(word, ctx) + "</span></span>";
     }).join("");
     var end = line.end ? "<span class=\"swo-end\"" + F.enter(endP, 0) + ">" + K.show(line.end, ctx) + "</span>" : "";
-    return "<div class=\"swo-pair\" dir=\"" + dir + "\"><div class=\"swo-row\">" + top + "</div>" +
+    return "<div class=\"sl-card swo-pair\" dir=\"" + dir + "\"><div class=\"swo-row\">" + top + "</div>" +
       "<div class=\"swo-row swo-to\">" + bottom + end + "</div></div>";
   }
 
   C.slide = {
     css: [
-      ".swo-list{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.9em}",
-      ".swo-in{display:flex;flex-direction:column;gap:1.1em}",
-      ".swo-pair{display:flex;flex-direction:column;gap:" + BETWEEN + "em}",
+      /* each sentence on its own card as wide as the board: its mixed words, and under them the sentence being built */
+      ".sl-word_order{gap:14px}",
+      ".swo-list{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}",
+      ".swo-in{display:flex;flex-direction:column;gap:12px}",
+      ".swo-pair{display:flex;flex-direction:column;gap:" + BETWEEN + "em;padding:12px 16px 14px;border-radius:26px}",
       ".swo-row{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:" + GAP + "em;height:" + ROW + "em}",
-      ".swo-tile{display:inline-block;white-space:nowrap;line-height:1.3;padding:.12em .4em;border-radius:.35em;border:2px solid #e4dccd;",
-      "background:#fffdf8;color:#2b2620;box-shadow:0 4px 10px rgba(60,40,10,.10)}",
-      ".swo-ghost.gone{background:transparent;box-shadow:none;border-style:dashed;color:transparent}",
+      ".swo-tile{display:inline-block;white-space:nowrap;line-height:1.3;padding:.08em .4em .12em;border-radius:.35em;border:2px solid #e4d6bb;",
+      "background:linear-gradient(180deg,#fff 0%,#fff6e3 100%);color:#2b2620;box-shadow:0 7px 12px -6px rgba(110,60,10,.45),inset 0 -3px 0 rgba(214,160,80,.2)}",
+      ".swo-ghost.gone{background:transparent;box-shadow:none;border-style:dashed;border-color:rgba(128,118,100,.4);color:transparent}",
       ".swo-slot{display:inline-block;border-radius:.35em;border:2px dashed rgba(128,118,100,.5)}",
-      ".swo-slot .swo-tile{display:block;margin:-2px;border-color:#0b6e60;font-weight:600}",
-      ".swo-move.flying{box-shadow:0 10px 22px rgba(60,40,10,.22)}",
+      ".swo-slot .swo-tile{display:block;margin:-2px;border-color:#0b6e60;font-weight:600;background:linear-gradient(180deg,#fff 0%,#e9f6f1 100%);box-shadow:0 7px 12px -6px rgba(0,70,60,.5),inset 0 -3px 0 rgba(11,110,96,.16)}",
+      ".swo-slot .swo-move.flying{box-shadow:0 14px 24px -8px rgba(60,40,10,.45)}",
       ".swo-end{font-weight:700;font-size:1.1em;padding:0 .05em}"
     ].join("\n"),
+
+    // the zoom at which the slide (drawn for the board's area, 1152 x 482 px) fits a w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
@@ -16768,15 +17648,18 @@
       var widest = lines.reduce(function (m, l) {
         return Math.max(m, l.tiles.reduce(function (a, x) { return a + width(x) + GAP; }, 0) + 0.6);
       }, 1);
-      var cap = lines.length === 1 ? 56 : lines.length === 2 ? 46 : 36;
-      var fs = Math.max(20, Math.min(cap, Math.floor(1120 / widest)));
+      // the board's area is about 1136 x 476 px, the heading in it: the words at the largest size at which the
+      // widest row fits a card (1090 px) and the cards (two rows of words each) fit the height
+      var prompt = w.prompt || tx.prompt, hd = heading(prompt, 1136), nl = lines.length;
+      var room = 476 - 14 - hd.h - nl * 30 - (nl - 1) * 12;
+      var fs = Math.max(20, Math.min(84, Math.floor(1090 / widest), Math.floor(room / (nl * (2 * ROW + BETWEEN)))));
       var body = lines.map(function (l) {
         var mine = ps.slice(k, k + l.tiles.length), endP = ps[k + l.tiles.length];
         k += l.tiles.length + 1;
         return pair(w, l, mine, endP, ctx);
       }).join("");
       return "<div class=\"sl sl-word_order\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.prompt || tx.prompt, ctx) + "</div>" +
+        "<div class=\"sl-head\"" + styled(hd.style, F.enter(head, 12)) + ">" + K.show(prompt, ctx) + "</div>" +
         "<div class=\"swo-list\" style=\"font-size:" + fs + "px\"><div class=\"swo-in\"" + F.enter(posed, 10) + ">" + body + "</div></div></div>";
     }
   };

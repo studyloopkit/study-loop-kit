@@ -251,6 +251,12 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     if not o.get("style"):
         o["style"] = A.look_for(lesson)
     picked = A.auto_pick(o, lesson, gender, {b["id"]: b["text"] for b in parts["narration"]["beats"]})
+    # the beats' illustrations (contract section 8.22): the unit's art/ folder and the kit's packs, picked by a tag
+    # match on the narration's words when the script names none; a layout per beat comes after (it sees them)
+    import slk_art as ART
+    drawn = ART.auto_art(o, lesson, {b["id"]: b["text"] for b in parts["narration"]["beats"]}, base, gender)
+    # the moments (contract section 8.22): sound words, a count and its sum, a key word, a path between two drawings
+    staged = A.auto_moments(o, lesson, {b["id"]: b["text"] for b in parts["narration"]["beats"]}) if hasattr(A, "auto_moments") else []
     # a layout per beat (contract section 8.21): the rule table, so no two beats in a row look the same
     laid = A.auto_layout(o, lesson)
     rn = F.narration(json.dumps(parts["narration"], ensure_ascii=False), outline=o)
@@ -308,6 +314,13 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     title = o.get("title") or lesson.get("title") or "Film"
     data = {"outline": o, "narration": n, "lesson": page_lesson, "title": title, "lang": lesson.get("lang") or "ar",
             "clips": AV.page_clips(clips, {b["id"]: b["text"] for b in beats}), "pictures": urls, "gender": gender}
+    sprites = ART.used(o, page_lesson)
+    own_art = ART.page_art(sprites, base, odir)
+    if own_art:
+        data["art"] = own_art
+    for nm in ART.missing(sprites, base):
+        lines.append("  - warning art: no picture named «%s» in the unit's art/ folder or in a pack: not shown. fix: put "
+                     "art/%s.png (a transparent background) beside the lesson, or use a name of `python3 slk.py card art`." % (nm, nm))
     extra = page_extra(beats, clips, o, lesson) if page_extra else {}
     data.update(extra or {})
     html = F.page("video", data, title, lesson.get("lang") or "ar", lesson.get("dir") or "rtl")
@@ -323,6 +336,10 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     say("Wrote %s and %s." % (_show(page_path), _show(fj)))
     if picked:
         say("Look %s; effects picked by the rule table: %s." % (o.get("style"), ", ".join("%s %s" % x for x in picked)))
+    if drawn:
+        say("Illustrations picked by their tags: %s." % ", ".join("%s %s" % (bid, "+".join(names)) for bid, names in drawn))
+    if staged:
+        say("Moments: %s." % ", ".join("%s %s" % x for x in staged))
     if laid:
         say("Layouts: %s." % ", ".join("%s %s" % x for x in laid))
     for ln in reci["notes"]:
