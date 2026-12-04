@@ -763,7 +763,10 @@
       var it = map[id];
       if (!it) return;
       var im = mediaList(it.media)[0];
-      if (im && !seen[key(im)]) { seen[key(im)] = true; out.push({ kind: "pic", media: im, item: id }); }
+      // a component that draws the item's picture itself (SLK.kit.ownMedia: a picture diagram writes its labels on it)
+      // gets no plain picture part before it (twin: slk_film.beat_parts)
+      if (im && SLK.kit && SLK.kit.ownMedia && SLK.kit.ownMedia(it)) seen[key(im)] = true;
+      else if (im && !seen[key(im)]) { seen[key(im)] = true; out.push({ kind: "pic", media: im, item: id }); }
       out.push({ kind: "item", id: id });
     });
     return out;

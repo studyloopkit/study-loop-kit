@@ -1,0 +1,4 @@
+/* cloze — the summary view (summary.js), bundled as SLK.components.cloze.summaryCss. --c / --cs: the skill's colours. */
+.smcz-text{margin:0;font-size:.95em;line-height:1.55}
+.smcz-w{color:var(--c);background:var(--cs);padding:0 1mm;border-radius:1mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sm-screen .smcz-w{padding:0 4px;border-radius:4px}

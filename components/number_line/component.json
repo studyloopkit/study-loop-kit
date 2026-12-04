@@ -1,7 +1,7 @@
 {
   "name": "number_line",
   "version": 1,
-  "aliases": ["numberline", "number_strip", "droite_graduee", "graduated_line", "compare_numbers", "comparison"],
+  "aliases": ["numberline", "number_strip", "droite_graduee", "graduated_line", "compare_numbers"],
   "answer": "action",
   "marking": "auto",
   "verb": { "ar": "أَسْتَعْمِلُ الشَّريطَ العَدَدِيّ", "fr": "j’utilise la droite graduée", "en": "I use the number line" },

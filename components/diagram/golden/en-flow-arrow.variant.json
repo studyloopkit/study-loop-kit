@@ -1,0 +1,15 @@
+{
+ "id": "m4#g004",
+ "skill": "S1",
+ "type": "diagram",
+ "kind": "flow",
+ "steps": [
+  "seed",
+  "sprout",
+  "plant with 2 leaves",
+  "flower"
+ ],
+ "arrow": "then",
+ "cycle": false,
+ "item": "m4"
+}

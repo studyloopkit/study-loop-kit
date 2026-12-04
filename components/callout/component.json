@@ -1,0 +1,19 @@
+{
+  "name": "callout",
+  "version": 1,
+  "aliases": ["note", "box", "info_box", "remember", "key_point", "tip", "did_you_know", "definition_box", "encadre", "encadré", "a_retenir", "retenir", "careful"],
+  "answer": "none",
+  "marking": "none",
+  "verb": { "ar": "أَقْرَأُ", "fr": "je lis", "en": "I read" },
+  "schema": {
+    "type": "object",
+    "required": ["text"],
+    "properties": {
+      "kind": { "type": "string", "enum": ["remember", "careful", "tip", "definition", "did_you_know", "example"], "default": "remember" },
+      "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+      "text": { "type": "string", "minLength": 1, "maxLength": 300 }
+    }
+  },
+  "card": "Callout: a coloured box the child READS (never a question, never scored): the summary's boxes, an app card, a film slide.\nkind: remember (the rule to keep, أَتَذَكَّرُ) · careful (the right fact against a common mistake: \"X، لا Y\") · tip (a way to remember) · definition · did_you_know · example.\ntext: 1-2 short sentences (≤ 40 words) in the book's words; no question, no blank.\ntitle: optional; the box says the kind's own word (أَتَذَكَّرُ, À retenir…) without it; for a definition, title = the term.\nmedia (optional): a book picture shown small in the box.\nAdd 1-3 per lesson, in the skill they belong to; never instead of the practice items. A skill's \"traps\" already print as careful boxes.",
+  "example": {"id": "k1", "skill": "S1", "type": "callout", "kind": "remember", "text": "الآثارُ هِيَ ما تَرَكَهُ الإِنْسانُ القَديمُ: أَدَواتٌ وَعِظامٌ وَنُقوشٌ."}
+}

@@ -1,0 +1,2 @@
+{"about": "callouts on a book picture: no picture address in the golden, so no summary view (the picture is the point) and the sheet view lists the labels", "seed": "g005", "lang": "ar", "dir": "rtl",
+ "item": {"id": "m5", "skill": "S1", "type": "diagram", "kind": "picture", "title": "أَجْزاءُ النَّبْتَة", "media": {"image": "sources/p21.jpg", "alt": "نَبْتَةٌ في أُصيص", "crop": [5, 10, 60, 70], "size": [1200, 1600]}, "spots": {"الزَّهْرَة": [50, 12], "الوَرَقَة": [70, 45], "السّاق": [48, 60], "الجُذور": [50, 92]}}}

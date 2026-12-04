@@ -1,0 +1,2 @@
+{"about": "a French map with 6 branches, some without details (3 rows on each side)", "seed": "g002", "lang": "fr", "dir": "ltr",
+ "item": {"id": "m2", "skill": "S1", "type": "diagram", "kind": "map", "centre": "Les saisons", "branches": {"printemps": ["mars", "avril", "mai"], "été": ["juin"], "automne": [], "hiver": ["décembre"], "la pluie": [], "la neige": []}}}

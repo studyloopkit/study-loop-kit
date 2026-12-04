@@ -337,7 +337,8 @@ def _easiest(reg: Dict[str, Any], avoid: List[Any]) -> Optional[str]:
     for n in EASE:
         if n in reg and n not in avoid:
             return n
-    names = sorted(n for n in reg if n != "fact" and n not in avoid)
+    # never a display-only component (contract section 4): its items are read, not answered
+    names = sorted(n for n in reg if n != "fact" and n not in avoid and _answer_of(n, reg) != "none")
     return names[0] if names else None
 
 
@@ -479,7 +480,8 @@ def requests(state: Any, now: Any = None, opts: Optional[Dict[str, Any]] = None)
                 comps: List[str] = []
                 for i in x["itemIds"]:
                     it = x["items"][i]
-                    if it.get("skill") == sid and it.get("type") != "fact" and it.get("type") not in comps:
+                    if (it.get("skill") == sid and it.get("type") != "fact" and _answer_of(it.get("type"), reg) != "none"
+                            and it.get("type") not in comps):
                         comps.append(it.get("type"))
                 right: List[Any] = []
                 after = -1 if lw is None else lw

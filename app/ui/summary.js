@@ -92,7 +92,8 @@
     if (!d || d.getElementById("slk-summary-css")) return;
     var st = d.createElement("style");
     st.id = "slk-summary-css";
-    st.textContent = (SLK.summary ? SLK.summary.css : "") + "\n" + UI_CSS;
+    // the core's styles and every component's summary.css (the views are plug-ins, contract §4)
+    st.textContent = (SLK.summary ? (typeof SLK.summary.styles === "function" ? SLK.summary.styles() : SLK.summary.css) : "") + "\n" + UI_CSS;
     d.head.appendChild(st);
   }
 
@@ -111,7 +112,7 @@
   // its pages move to the front, the empty ones dropped, and every footer is numbered again "n / m".
   function prepend(target, lesson, built, opts) {
     opts = opts || {};
-    var d = SLK.summary.data(lesson);
+    var d = SLK.summary.data(lesson, { g: opts.g || null, assetUrl: opts.assetUrl || null });
     var blocks = SLK.summary.blocks(d, { g: opts.g || null, assetUrl: opts.assetUrl || null });
     var holder = target.ownerDocument.createElement("div");
     holder.setAttribute("data-summary", "1");
@@ -204,7 +205,9 @@
     close(true);
     injectCss();
     markSeen(lessonId);
-    var lang = appLang(), d = SLK.summary.data(L);
+    // the book pictures (items' media, contract §8.13) through the app's own addresses for this lesson
+    var au = SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(L) : null;
+    var lang = appLang(), d = SLK.summary.data(L, { g: appG(), assetUrl: au });
     var over = el("div", "smu-over");
     over.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
     over.setAttribute("role", "dialog");
@@ -220,7 +223,7 @@
     bar.appendChild(pdfB);
     over.appendChild(bar);
     var body = el("div", "smu-body");
-    body.innerHTML = SLK.summary.html(d, { g: appG(), screen: true }); // built from escaped text only (SLK.summary)
+    body.innerHTML = SLK.summary.html(d, { g: appG(), screen: true, assetUrl: au }); // built from escaped text only (SLK.summary)
     var docEl = body.firstChild;
     docEl.classList.add("sm-screen");
     Array.prototype.forEach.call(docEl.querySelectorAll(".sm-skill.sm-first"), function (sec, k) {
@@ -247,7 +250,8 @@
     var g = appG();
     return SLK.app.openSheet(lessonId, "review", { seed: freshSeed(), job: SLK.summary.jobName(L),
       before: function (target, built, lesson) {
-        return prepend(target, lesson, built, { g: g }).then(function (r) { return r.pages; });
+        var au = SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(lesson) : null;
+        return prepend(target, lesson, built, { g: g, assetUrl: au }).then(function (r) { return r.pages; });
       } });
   }
 
@@ -330,7 +334,7 @@
     if (target && target.parentNode && !sheetOnly) {
       var phone = doc.createElement("div");
       phone.className = "smu-phone";
-      phone.innerHTML = SLK.summary.html(SLK.summary.data(L), { screen: true, assetUrl: assetUrl }); // escaped text only (SLK.summary)
+      phone.innerHTML = SLK.summary.html(SLK.summary.data(L, { assetUrl: assetUrl }), { screen: true, assetUrl: assetUrl }); // escaped text only (SLK.summary)
       if (phone.firstChild) phone.firstChild.classList.add("sm-screen");
       target.parentNode.insertBefore(phone, target);
     }

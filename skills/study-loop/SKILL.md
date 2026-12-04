@@ -38,6 +38,7 @@ Set up or update: KIT/SETUP.md (step 6: update).
 2. `python3 slk.py card --index`, `card --lesson`, `card <names>` (adding: `card --for <lesson.json>`). Write
    ONE `lesson.json` in the unit: every skill on the pages, the book's own words, 2+ question types per skill
    (mix sorting/matching, choice, true/false, fill-in: the test sheet takes a different type for each skill).
+   Add 1-3 `callout`s; a book scheme or map: 1 `diagram`.
 3. `python3 slk.py card script`; write `film-script.json`: 6–10 beats, every skill. Every beat SHOWS something: its
    items, or the book's picture (tools, map, engraving): `"media": {"image": "sources/<photo>", "crop": [x, y, w,
    h]}`, ALWAYS cropped to the one picture, % of the photo. One sentence per part: pictures first, then items.

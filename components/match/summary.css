@@ -1,0 +1,8 @@
+/* match — the summary view (summary.js), bundled as SLK.components.match.summaryCss. --c / --cs: the skill's colours. */
+.sm-cols{display:flex;gap:2mm;align-items:center;margin:0 0 .8mm;font-family:var(--ui,sans-serif);font-size:.7em;color:var(--c);font-weight:700}
+.sm-plist{margin:0;display:flex;flex-wrap:wrap;gap:.8mm 1.2mm;font-size:.9em;line-height:1.45}
+.sm-pair{display:inline-flex;align-items:baseline;gap:1.2mm;padding:.2mm 2.2mm;background:var(--cs);border-radius:2mm}
+.sm-pair b{color:var(--c)}
+.sm-fold .sm-pair{margin:0 0 6px}
+.sm-screen .sm-plist{gap:8px}
+.sm-screen .sm-pair{padding:2px 12px;border-radius:16px}

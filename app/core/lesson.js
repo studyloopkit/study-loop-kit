@@ -284,6 +284,23 @@
     return null;
   }
 
+  // an alias that names one of the component's own values ("tip", "did_you_know", "definition_box" for a callout's
+  // kind) also gives that value to the field the item left out (twin: slk_lesson._alias_fill)
+  function aliasFill(it, was, comp, p, repairs) {
+    var props = comp && U.isObject(comp.schema) && U.isObject(comp.schema.properties) ? comp.schema.properties : {}, low = normType(was);
+    Object.keys(props).forEach(function (k) {
+      var en = U.isObject(props[k]) && Array.isArray(props[k].enum) ? props[k].enum : null;
+      if (!en || U.has(it, k)) return;
+      for (var i = 0; i < en.length; i++) {
+        if (typeof en[i] === "string" && (low === en[i] || low.indexOf(en[i] + "_") === 0)) {
+          it[k] = en[i];
+          repairs.push({ kind: "alias", path: S.joinKey(p, k), note: k + " \"" + en[i] + "\" taken from the type \"" + was + "\"" });
+          return;
+        }
+      }
+    });
+  }
+
   function itemSchema(comp) {
     var cs = comp && U.isObject(comp.schema) ? comp.schema : {};
     var out = {};
@@ -721,7 +738,9 @@
         if (resolved !== null) {
           if (resolved !== it.type) {
             result.repairs.push({ kind: "alias", path: S.joinKey(p, "type"), note: "type \"" + it.type + "\" read as \"" + resolved + "\"" });
+            var was = it.type;
             it.type = resolved;
+            aliasFill(it, was, registry[resolved], p, result.repairs);
           }
           comp = registry[resolved];
         }
@@ -784,15 +803,34 @@
       }
     });
 
-    // lint (warnings only): letters glued to a blank, then texts repeated across items
+    // lint (warnings only): letters glued to a blank, then texts repeated across items (display-only items, read and
+    // never answered, may repeat a question's words: a diagram names the groups of a classify), then skills with
+    // nothing to practise
     lintList.forEach(function (x) { lintGlued(x.item, x.index, x.comp, result.warnings); });
-    lintRepeats(lintList, result.warnings);
+    lintRepeats(lintList.filter(function (x) { return !isDisplay(x.comp); }), result.warnings);
+    lintDisplayOnly(skills, lesson.skills, lintList, result.warnings);
 
     lesson.skills = skills;
     lesson.items = outItems;
     result.lesson = lesson;
     result.ok = result.accepted.length > 0;
     return result;
+  }
+
+  // A display-only component (contract §4): "answer" and "marking" are "none"; its items are read (the app's card,
+  // the film's slide, the summary's box), never answered, scored, scheduled or printed on a sheet.
+  function isDisplay(comp) { return U.isObject(comp) && comp.answer === "none"; }
+
+  // a skill whose accepted items are all display-only has nothing to practise or check (the scheduler skips them)
+  function lintDisplayOnly(skills, all, list, warnings) {
+    skills.forEach(function (sk) {
+      var mine = list.filter(function (x) { return x.item.skill === sk.id; });
+      if (!mine.length || !mine.every(function (x) { return isDisplay(x.comp); })) return;
+      var types = [];
+      mine.forEach(function (x) { if (types.indexOf(x.item.type) < 0) types.push(x.item.type); });
+      warnings.push({ id: null, path: S.joinIndex("skills", all.indexOf(sk)),
+        note: "skill \"" + sk.id + "\" has only items to read (" + types.join(", ") + "): nothing to practise or check; add at least one question" });
+    });
   }
 
   // Text for "Copy the fix request" (plan D4): what a model must send back.
@@ -827,6 +865,7 @@
     fixRequest: fixRequest,
     media: media,
     resolveType: function (name, registry) { return resolveType(name, toRegistry(registry)); },
+    isDisplay: isDisplay,
     itemSchema: itemSchema,
     registry: toRegistry,
     withDefaults: function (item, comp) { return S.check(itemSchema(comp), item, { defaults: true }).value; },

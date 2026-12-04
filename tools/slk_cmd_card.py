@@ -52,8 +52,8 @@ LESSON_FORMAT = """LESSON FILE: one JSON object, nothing else.
  "license":"CC-BY-SA-4.0","authors":["…"],"reviewed_by_teacher":false,
  "skills":[{"id":"S1","name":"…","pages":"8-9","teacher_wording":"…","traps":["…"]}],"items":[…]}
 - id: country/grade/subject/unit, [a-z0-9-]; one subject per lesson. version: semver from 1.0.0.
-- One skill per thing the teacher tests (name, pages, teacher's words, traps, optional "summary":
-  1-3 sentences); 2+ item types each.
+- One skill per thing the teacher tests (name, pages, teacher's words, traps as "X, not Y",
+  optional "summary": 1-3 sentences); 2+ item types each.
 - Item ids unique. Western digits unless "digits":"eastern". No real names, styling or "needs".
 - Then: python3 slk.py check lesson.json; fix every line it lists."""
 

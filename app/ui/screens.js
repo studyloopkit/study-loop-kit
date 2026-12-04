@@ -429,6 +429,10 @@
   function $(id) { return doc.getElementById(id); }
   function t(key, vars) { return SLK.i18n.t(A.lang, key, vars, A.g); }
   function num(s) { return SLK.digits.show(String(s), "western"); }
+  // the lesson's questions: a display-only item (a callout, a diagram: read, never answered, contract §4) is not one
+  function questionCount(L) {
+    return ((L && L.items) || []).filter(function (it) { return it && !(SLK.kit.display && SLK.kit.display(it.type)); }).length;
+  }
   function now() { return Date.now(); }
 
   function h(tag, a, kids) {
@@ -1098,7 +1102,7 @@
       v.appendChild(h("section", "card demo-card", [
         h("p", { cls: "badge", text: t("demo") }),
         own("h2", "lesson-title", r.lesson.title, r.lesson),
-        h("p", { cls: "muted", text: num(t("n_questions", { n: r.accepted.length })) }),
+        h("p", { cls: "muted", text: num(t("n_questions", { n: questionCount(r.lesson) })) }),
         btn(t("first_try"), "btn-primary btn-big", function () {
           var res = keepLesson(r, {});
           if (res.ok !== false) startSession({ lesson: r.lesson.id });
@@ -1475,7 +1479,7 @@
       function reset() { area.textContent = ""; }
       if (demo) card.appendChild(h("span", { cls: "badge", text: t("demo") }));
       card.appendChild(own("h2", "lesson-title", L.title || L.id, L));
-      card.appendChild(h("p", { cls: "muted", text: num(t("n_questions", { n: (L.items || []).length })) }));
+      card.appendChild(h("p", { cls: "muted", text: num(t("n_questions", { n: questionCount(L) })) }));
       card.appendChild(h("div", "row", [
         btn(t("start"), "btn-primary", function () { startSession({ lesson: x.id }); }),
         btn(t("print"), "btn-print", function () {

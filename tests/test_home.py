@@ -268,11 +268,18 @@ class HomePage(unittest.TestCase):
             self.assertIn("hidden", a, "a GitHub link stays hidden until app/config.js names the repository")
 
     def test_every_module_is_shown(self):
+        """Every module with its front-page picture (assets/home/modules/<name>.webp) is shown in the 3 languages, and
+        every picture is a module's. A module just made by `slk.py component new` is the author's own until they add
+        its picture and its card here (CONTRIBUTING.md): it must not fail the tests it was made to pass."""
         text, _ = scan()
         comps = sorted(d for d in os.listdir(os.path.join(ROOT, "components"))
                        if os.path.isfile(os.path.join(ROOT, "components", d, "component.json")))
+        thumbs = sorted(f[:-5] for f in os.listdir(os.path.join(ROOT, "assets", "home", "modules")) if f.endswith(".webp"))
+        self.assertGreaterEqual(len(thumbs), 25)
+        for c in thumbs:
+            self.assertIn(c, comps, "assets/home/modules/%s.webp shows no module" % c)
         for c in comps:
-            self.assertEqual(text.count('src="assets/home/modules/%s.webp"' % c), 3, c)
+            self.assertEqual(text.count('src="assets/home/modules/%s.webp"' % c), 3 if c in thumbs else 0, c)
         for d in os.listdir(os.path.join(ROOT, "film", "styles")):
             self.assertEqual(text.count('src="assets/home/film/look-%s.webp"' % d), 3, d)
 
@@ -397,11 +404,11 @@ class HomePage(unittest.TestCase):
             outside = sec.replace(hand[0], "").replace(term, "")
             for bad in ("git clone", zip_url, "inbox/", "Python 3.9", "slk.py", "AGENTS.md", "CLAUDE.md"):
                 self.assertNotIn(bad, outside, (lang, bad))
-            # the terminal: the parent's one message, then the assistant does the setup, the lesson and opens the app
+            # the terminal: the parent's one message, then the assistant runs setup, writes the lesson and makes the whole pack
             order = ["SETUP.md", "git clone --depth 1 https://github.com/studyloopkit/study-loop-kit ~/StudyLoop",
-                     "python3 slk.py install", "skills/study-loop/SKILL.md", "python3 slk.py check", "OK",
-                     "python3 slk.py serve subjects/history", "Study Loop app: http://127.0.0.1:8765/app/",
-                     "open http://127.0.0.1:8765/app/"]
+                     "slk.py setup", "SETUP OK", "skills/study-loop/SKILL.md", "slk.py check", "  OK</span>",
+                     "film-script.json", "slk.py make subjects/history/t2-u1", "summary.pdf, check.pdf, check-key.pdf",
+                     "PACK OK subjects/history/t2-u1/index.html"]
             pos = [term.index(o) for o in order]
             self.assertEqual(pos, sorted(pos), lang)
             self.assertLess(term.index('class="u"'), pos[0])  # the parent speaks first

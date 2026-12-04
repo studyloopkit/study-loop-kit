@@ -100,6 +100,9 @@ def page(lesson: Dict[str, Any], seed: str, now: str, assets: Dict[str, str], mo
     direction = lesson.get("dir") if lesson.get("dir") in ("rtl", "ltr") else ("rtl" if lang == "ar" else "ltr")
     used = sorted(set(it.get("type") for it in (lesson.get("items") or [])
                       if isinstance(it, dict) and isinstance(it.get("type"), str)))
+    # the lesson's components, the ones that draw a block at the top of every summary (the lesson map), and the one
+    # that draws the skills' traps ("callout", named by app/core/summary.js; cut out when it is not installed)
+    used = sorted(set(used) | set(F.summary_top_components()) | {"callout"})
     texts = [(rel, F.components_js(used) if rel == "app/components.js" else F._read(rel)) for rel in PAGE_SCRIPTS]
     scripts = "\n".join("<script>/* %s */\n%s</script>" % (rel, F._safe_script(src)) for rel, src in texts)
     kicker, print_word = WORDS[lang]

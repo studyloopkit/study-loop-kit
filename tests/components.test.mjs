@@ -2,8 +2,9 @@
 //
 // Every components/<name>/ folder with a component.json is found and checked; a new folder needs no edit here:
 //   component.json has the contract's shape · the example is a valid item · paper/play functions exist ·
-//   sample is deterministic for a seed · golden/<case>.json -> <case>.paper.html, .key.html, .variant.json match ·
-//   paper.render / key escape lesson text ('<img onerror>' items) · the bundle holds the same specs.
+//   sample is deterministic for a seed · golden/<case>.json -> <case>.paper.html, .key.html, .variant.json (and
+//   .summary.html with a summary.js) match · paper.render / key and the summary view escape lesson text ('<img
+//   onerror>' items) · summary.js / summary.css follow the contract · the bundle holds the same specs.
 // Plus the shared pieces: app/core/*.js (SLK.kit is app/core/kit.js), app/ui/i18n.js, paper.js (pure parts), the demo lesson.
 //
 //   SLK_UPDATE_GOLDEN=1 node tests/run.mjs            rewrite every golden output (then review the diff!)
@@ -152,7 +153,9 @@ for (const c of components()) {
     const r = S.lesson.load(lessonWith([c.spec.example]), { [name]: c.spec });
     assert.deepEqual(plain(r.rejected), [], JSON.stringify(plain(r.rejected)));
     assert.deepEqual(plain(r.accepted), [c.spec.example.id]);
-    assert.deepEqual(plain(r.warnings), [], "the example uses only fields of the schema");
+    // a display-only example alone makes a skill with nothing to practise: that warning on the skill is expected
+    const warns = plain(r.warnings).filter((w) => !(c.spec.answer === "none" && /^skills\[/.test(w.path || "")));
+    assert.deepEqual(warns, [], "the example uses only fields of the schema");
   });
 
   test(`${name}: registers paper.render, paper.key, play.mount (and sample when present)`, () => {
@@ -193,6 +196,62 @@ for (const c of components()) {
     }
     const built = S.paper.build(Object.assign(lessonWith([]), { title: "<img src=x onerror=1>", id: "a/b/c/d" }), [v], { seed: "e5c4" });
     assert.ok(!/<img/i.test(built.sheet.join("") + built.adult.join("")));
+    // the summary view (summary.js), on paper and on screen, RTL and LTR
+    if (S.components[name].summary) {
+      for (const lang of ["ar", "fr", "en"]) for (const screen of [false, true]) {
+        const html = S.summary.view(r.lesson.items[0], { lang, dir: lang === "ar" ? "rtl" : "ltr", screen });
+        assert.ok(!/<img/i.test(html) && !/<script/i.test(html), "summary view, no raw markup in " + lang + ": " + html.slice(0, 300));
+        assert.ok(!/="[^"]*<[^"]*"/.test(html));
+        if (html) assert.ok(/&lt;img/.test(html), "the summary view shows the text, escaped");
+      }
+    }
+  });
+
+  test(`${name}: the summary escapes the picture paths and captions too (with a device that has the pictures)`, () => {
+    if (!S.components[name].summary) return;
+    const evil = hostile(c.spec.example, c.spec);
+    evil.media = { image: "sources/p1.jpg", crop: [10, 10, 60, 50], size: [800, 600], alt: "<img src=x onerror=alert(7)>\"'&" };
+    const r = S.lesson.load(lessonWith([evil]), { [name]: c.spec });
+    assert.equal(r.lesson.items.length, 1, JSON.stringify(plain(r.rejected)));
+    const assetUrl = (p) => "blob:" + p + "\"><b onclick=1>x";
+    const bad = (html) => /<img[^>]*onerror/i.test(html) || /<b onclick/i.test(html) || /<script/i.test(html) || /="[^"]*<[^"]*"/.test(html);
+    for (const lang of ["ar", "fr", "en"]) for (const screen of [false, true]) {
+      const dir = lang === "ar" ? "rtl" : "ltr";
+      const one = S.summary.view(r.lesson.items[0], { lang, dir, screen, assetUrl });
+      assert.ok(!bad(one), "summary view, " + lang + ": " + one.slice(0, 300));
+      const L = Object.assign({}, r.lesson, { lang, dir, title: "<img src=x onerror=alert(8)>" });
+      const all = S.summary.html(S.summary.data(L, { assetUrl }), { screen, assetUrl });
+      assert.ok(!bad(all), "whole summary, " + lang + ": " + all.slice(0, 300));
+    }
+  });
+
+  test(`${name}: summary.js and summary.css (optional) are bundled and follow the contract`, () => {
+    const hasJs = fs.existsSync(path.join(c.dir, "summary.js")), hasCss = fs.existsSync(path.join(c.dir, "summary.css"));
+    const sm = S.components[name].summary;
+    if (hasJs) {
+      assert.ok(sm && typeof sm.render === "function", "summary.js sets SLK.components." + name + ".summary.render");
+      if ("always" in sm) assert.equal(typeof sm.always, "boolean");
+      if ("spare" in sm) assert.equal(typeof sm.spare, "boolean");
+      assert.ok(!(sm.always && sm.spare), "a view is `always` or `spare`, not both");
+      if ("max" in sm) assert.ok(Number.isInteger(sm.max) && sm.max >= 1 && sm.max <= 20, "summary.max: 1-20");
+      if (c.spec.summary_top) assert.equal(typeof sm.top, "function", "summary_top: true needs summary.top(d, ctx)");
+      assert.equal(typeof B.components[name].summary.render, "function", "the bundle holds summary.js: run python3 slk.py bundle");
+      // the example's view: a string, null or the {html, …} the contract allows
+      const ex = S.lesson.load(lessonWith([c.spec.example]), { [name]: c.spec }).lesson.items[0];
+      const r = sm.render(S.lesson.withDefaults(ex, c.spec), S.summary.ctx({ lang: "ar", dir: "rtl", digits: "western" }, {}));
+      if (r !== null) {
+        assert.equal(typeof r.html, "string");
+        for (const k of Object.keys(r)) assert.ok(["html", "caption", "size", "cls", "speech", "place", "media"].includes(k), "unknown key " + k);
+        if (r.size !== undefined) assert.ok(["s", "m", "l"].includes(r.size));
+        if (r.place !== undefined) assert.ok(["start", "end"].includes(r.place));
+        if (r.speech !== undefined) assert.ok(Array.isArray(r.speech) && r.speech.every((x) => typeof x === "string"));
+        if (r.cls !== undefined) assert.match(r.cls, /^[a-z][a-z0-9 _-]*$/i);
+      }
+    } else assert.ok(!sm, "summary set without summary.js");
+    if (hasCss) {
+      const css = fs.readFileSync(path.join(c.dir, "summary.css"), "utf8");
+      assert.equal(B.components[name].summaryCss.trim(), css.trim(), "app/components.js is stale: run python3 slk.py bundle");
+    } else assert.equal(B.components[name].summaryCss, undefined);
   });
 
   const gdir = path.join(c.dir, "golden");
@@ -222,6 +281,11 @@ for (const c of components()) {
         key: S.components[name].paper.key(v, ctx) + "\n"
       };
       const files = { variant: base + ".variant.json", paper: base + ".paper.html", key: base + ".key.html" };
+      // the summary view (summary.js, on paper; "" = no view for this item), as SLK.summary places it
+      if (S.components[name].summary) {
+        got.summary = S.summary.view(r.lesson.items[0], { lang: g.lang, dir: g.dir, digits: g.digits || "western" }) + "\n";
+        files.summary = base + ".summary.html";
+      }
       for (const k of Object.keys(files)) {
         const p = path.join(gdir, files[k]);
         if (updating(name) || !fs.existsSync(p)) {

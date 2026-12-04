@@ -1,0 +1,2 @@
+{"about": "an English flow with a word on every arrow, eastern digits asked in LTR (the numbers follow the lesson)", "seed": "g004", "lang": "en", "dir": "ltr", "digits": "eastern",
+ "item": {"id": "m4", "skill": "S1", "type": "diagram", "kind": "flow", "steps": ["seed", "sprout", "plant with 2 leaves", "flower"], "arrow": "then"}}

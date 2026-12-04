@@ -596,7 +596,10 @@ def check_pack(root: str, rel: str, profiles: Dict[str, Any], reg: Dict[str, Any
         "curriculum": cur, "grade": grade, "subject": subject, "unit": unit,
         "unit_title": u.get("title") if u is not None and _is_str(u.get("title")) else None,
         "skills": len([s for s in les.get("skills") or [] if _is_obj(s)]),
-        "items": len(accepted), "types": types, "license": les["license"],
+        # questions only: a display-only item (a callout, a diagram: read, never answered) is no question
+        "items": len([it for it in les.get("items") or [] if _is_obj(it) and it.get("id") in accepted
+                      and not L.is_display(reg.get(it.get("type")) if _is_str(it.get("type")) else None)]),
+        "types": types, "license": les["license"],
         "reviewed_by_teacher": les.get("reviewed_by_teacher") is True,
         "bytes": len(raw), "link": bool(lk.get("ok")), "assets": len(assets), "path": rel,
     }

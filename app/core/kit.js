@@ -22,6 +22,24 @@
  *                                no size -> the whole photo. opts: {box: [w, h] px (fitted inside: the film), maxH: a
  *                                CSS length (default "8cm": the sheets, the app), cls}. Inline styles only: it needs no
  *                                stylesheet. "" without a url.
+ * SLK.kit.callouts(media, url, spots, opts?)  a book picture with CALLOUTS (contract §8.13, §4 summary view): a dot on
+ *                                each spot and a leader line to its label, in a column beside the picture (spots on the
+ *                                left half to the left, the others to the right), labels kept apart. media = {image,
+ *                                crop?, size?, alt?} (an item's media, or {image, alt} for a label_image picture);
+ *                                spots = [{x, y, text}] in percent of the part shown (the crop); opts = {ctx (digits),
+ *                                width: the picture's share of the line (default "52%"), maxH (default "70mm"),
+ *                                color (default var(--c, #0b6e60)), cls}. Every text escaped; physical sides (a
+ *                                picture has no reading direction), each label dir="auto". A crop with no size cannot
+ *                                be placed exactly: the whole photo and a numbered list instead. "" without a url.
+ * SLK.kit.ownMedia(item)         true when the item's component draws the item's own `media` itself (component.json
+ *                                "own_media": {field: [values]}, every listed field holding one of its values: a picture
+ *                                diagram writes its labels on it): the play shell, the film and the summary do not show
+ *                                that picture again (twin: slk_lesson.own_media)
+ * SLK.kit.samePicture(a, b)      two media are the same picture: the same image and crops that overlap by half or more
+ *                                (intersection over union >= 0.5; no crop = the whole photo). The summary shows each once
+ * SLK.kit.display(type)          true for a display-only component ("answer": "none", contract §4): its items are
+ *                                read (the app's card, the film's slide, the summary's box), never answered, scored,
+ *                                scheduled or printed on a sheet
  * SLK.kit.lessonKey(lesson)      the lesson id for answer records; a lesson without a usable id gets a stable
  *                                stand-in "local/untitled/<hash of the title>", so answers are still saved
  *                                (an id that breaks the id pattern is kept as written; the loader lists it)
@@ -140,6 +158,86 @@
       "<img src=\"" + esc(url) + "\" alt=\"\" style=\"" + inner + "\"></span>";
   }
 
+  function clamp(x) { x = +x; return isFinite(x) ? Math.max(0, Math.min(100, x)) : 0; }
+  // labels on one side, top to bottom, at least `gap` percent apart and inside 0-100
+  function spread(list, gap) {
+    list.sort(function (a, b) { return a.y - b.y; });
+    var at = list.map(function (s) { return s.y; });
+    for (var i = 1; i < at.length; i++) at[i] = Math.max(at[i], at[i - 1] + gap);
+    var over = at.length ? at[at.length - 1] - (100 - gap / 2) : 0;
+    if (over > 0) at = at.map(function (y) { return y - over; });
+    for (var j = at.length - 2; j >= 0; j--) at[j] = Math.min(at[j], at[j + 1] - gap);
+    var under = at.length ? gap / 2 - at[0] : 0;
+    if (under > 0) at = at.map(function (y) { return y + under; });
+    list.forEach(function (s, k) { s.ly = at[k]; });
+    return list;
+  }
+  function callouts(m, url, spots, opts) {
+    opts = opts || {};
+    if (!m || typeof m !== "object" || !url) return "";
+    var c = opts.ctx || null, color = typeof opts.color === "string" ? esc(opts.color) : "var(--c, #0b6e60)";
+    var show = function (x) { return esc(digits(x, c)); };
+    var list = (Array.isArray(spots) ? spots : []).filter(function (s) { return s && typeof s.text === "string" && s.text; })
+      .map(function (s, i) { return { x: clamp(s.x), y: clamp(s.y), text: s.text, n: i + 1 }; });
+    var crop = goodCrop(m.crop), z = goodSize(m.size), alt = typeof m.alt === "string" ? esc(m.alt) : "";
+    var cls = "slk-callouts" + (opts.cls ? " " + esc(opts.cls) : "");
+    if (crop && !z) { // the crop cannot be drawn exactly: the photo and a numbered list
+      return "<div class=\"" + cls + "\">" + picture(m, url, { maxH: opts.maxH || "70mm" }) + "<ol style=\"margin:1mm 0 0;padding-inline-start:5mm\">" +
+        list.map(function (s) { return "<li dir=\"auto\">" + show(s.text) + "</li>"; }).join("") + "</ol></div>";
+    }
+    var pw = z ? (crop ? crop[2] / 100 * z[0] : z[0]) : 0, ph = z ? (crop ? crop[3] / 100 * z[1] : z[1]) : 0;
+    var maxH = typeof opts.maxH === "string" ? opts.maxH : "70mm", share = typeof opts.width === "string" ? opts.width : "52%";
+    var left = spread(list.filter(function (s) { return s.x < 50; }), 0), right = spread(list.filter(function (s) { return s.x >= 50; }), 0);
+    var gapL = Math.min(14, 100 / (left.length + 1)), gapR = Math.min(14, 100 / (right.length + 1));
+    spread(left, gapL); spread(right, gapR);
+    var box = pw > 0 && ph > 0 ? "width:min(" + share + ",calc(" + maxH + " * " + num(pw / ph) + "));aspect-ratio:" + num(pw) + " / " + num(ph) : "width:" + share;
+    var img = crop && z
+      ? "<img src=\"" + esc(url) + "\" alt=\"\" style=\"position:absolute;display:block;max-width:none;max-height:none;margin:0;width:" + num(10000 / crop[2]) +
+        "%;height:" + num(10000 / crop[3]) + "%;left:" + num(-crop[0] / crop[2] * 100) + "%;top:" + num(-crop[1] / crop[3] * 100) + "%\">"
+      : "<img src=\"" + esc(url) + "\" alt=\"\" style=\"display:block;width:100%;height:" + (pw > 0 ? "100%" : "auto") + ";margin:0;object-fit:fill\">";
+    var clip = crop && z ? "position:absolute;inset:0;overflow:hidden" : (pw > 0 ? "position:absolute;inset:0;overflow:hidden" : "position:relative;overflow:hidden");
+    var lines = list.map(function (s) {
+      var lx = s.x < 50 ? -3 : 103;
+      return "<line x1=\"" + num(s.x) + "\" y1=\"" + num(s.y) + "\" x2=\"" + lx + "\" y2=\"" + num(s.ly) + "\" vector-effect=\"non-scaling-stroke\"/>";
+    }).join("");
+    var marks = list.map(function (s) {
+      return "<span aria-hidden=\"true\" style=\"position:absolute;left:" + num(s.x) + "%;top:" + num(s.y) + "%;width:.6em;height:.6em;margin:-.3em 0 0 -.3em;border-radius:50%;background:" +
+        color + ";box-shadow:0 0 0 .12em #fff;-webkit-print-color-adjust:exact;print-color-adjust:exact\"></span>";
+    }).join("");
+    var labels = list.map(function (s) {
+      var side = s.x < 50 ? "right:104%;text-align:right" : "left:104%;text-align:left";
+      return "<span dir=\"auto\" style=\"position:absolute;top:" + num(s.ly) + "%;" + side + ";transform:translateY(-50%);width:max-content;max-width:88%;" +
+        "font-size:.82em;line-height:1.2;font-weight:700;color:" + color + "\">" + show(s.text) + "</span>";
+    }).join("");
+    return "<figure class=\"" + cls + "\" role=\"img\" aria-label=\"" + alt + "\" style=\"margin:1mm 0;padding:0\">" +
+      "<span dir=\"ltr\" style=\"position:relative;display:block;margin:0 auto;" + box + "\">" +
+      "<span style=\"" + clip + ";display:block;border-radius:1.5mm;box-shadow:0 0 0 .3mm #d8cfc0\">" + img + "</span>" +
+      "<svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\" style=\"position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;" +
+      "stroke:" + color + ";stroke-width:1.2px;fill:none\">" + lines + "</svg>" + marks + labels + "</span></figure>";
+  }
+
+  function ownMedia(item) {
+    var sp = item && typeof item === "object" && typeof item.type === "string" ? spec(item.type) : null, om = sp && sp.own_media;
+    if (!om || typeof om !== "object" || Array.isArray(om) || !item.media || typeof item.media !== "object") return false;
+    var keys = Object.keys(om);
+    return keys.length > 0 && keys.every(function (k) { return Array.isArray(om[k]) && om[k].indexOf(item[k]) >= 0; });
+  }
+
+  function samePicture(a, b) {
+    if (!a || !b || typeof a !== "object" || typeof b !== "object" || typeof a.image !== "string" || a.image !== b.image) return false;
+    var p = goodCrop(a.crop) || [0, 0, 100, 100], q = goodCrop(b.crop) || [0, 0, 100, 100];
+    var w = Math.min(p[0] + p[2], q[0] + q[2]) - Math.max(p[0], q[0]), h = Math.min(p[1] + p[3], q[1] + q[3]) - Math.max(p[1], q[1]);
+    if (w <= 0 || h <= 0) return false;
+    var inter = w * h, union = p[2] * p[3] + q[2] * q[3] - inter;
+    return union > 0 && inter / union >= 0.5;
+  }
+
+  function display(type) {
+    var sp = typeof type === "string" ? spec(type) : null;
+    return !!(sp && sp.answer === "none");
+  }
+
   SLK.kit = { esc: esc, digits: digits, show: function (s, c) { return esc(digits(s, c)); },
-    seed: seed, variant: variant, ctx: ctx, spec: spec, check: check, lessonKey: lessonKey, picture: picture };
+    seed: seed, variant: variant, ctx: ctx, spec: spec, check: check, lessonKey: lessonKey, picture: picture, callouts: callouts, display: display,
+    ownMedia: ownMedia, samePicture: samePicture };
 })(typeof globalThis !== "undefined" ? globalThis : this);

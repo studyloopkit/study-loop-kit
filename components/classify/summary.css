@@ -1,0 +1,6 @@
+/* classify — the summary view (summary.js), bundled as SLK.components.classify.summaryCss. --c / --cs: the skill's colours. */
+.sm-group{margin:0 0 .8mm;padding:.4mm 2.5mm;background:var(--cs);border-radius:2mm;font-size:.9em;line-height:1.45}
+.sm-gname{color:var(--c)}.sm-gname::after{content:":"}
+.sm-members span+span::before{content:" · ";color:#8a8174}
+.sm-fold .sm-mi+.sm-mi::before{content:" · ";color:#8a8174}
+.sm-screen .sm-group{padding:6px 12px;border-radius:10px;margin-bottom:8px}

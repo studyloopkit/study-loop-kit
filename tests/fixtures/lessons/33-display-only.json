@@ -1,0 +1,127 @@
+{
+ "name": "33-display-only",
+ "about": "display-only components (\"answer\": \"none\", contract §4) are read, never answered: their texts may repeat a question's words (no repeat warning), and a skill made only of them has nothing to practise (a warning on the skill)",
+ "registry": {
+  "note": {
+   "name": "note",
+   "answer": "none",
+   "marking": "none",
+   "schema": {
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "remember",
+       "careful"
+      ],
+      "default": "remember"
+     },
+     "text": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "pick": {
+   "name": "pick",
+   "answer": "selected",
+   "marking": "auto",
+   "schema": {
+    "type": "object",
+    "required": [
+     "question",
+     "options",
+     "answer"
+    ],
+    "properties": {
+     "question": {
+      "type": "string"
+     },
+     "options": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+       "type": "string"
+      }
+     },
+     "answer": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ },
+ "input": {
+  "slk": 1,
+  "kind": "lesson",
+  "id": "xx/1/test/display",
+  "version": "1.0.0",
+  "title": "Display only",
+  "lang": "en",
+  "dir": "ltr",
+  "skills": [
+   {
+    "id": "S1",
+    "name": "Read only"
+   },
+   {
+    "id": "S2",
+    "name": "Read and answer"
+   }
+  ],
+  "items": [
+   {
+    "id": "n1",
+    "skill": "S1",
+    "type": "note",
+    "text": "Tools, bones and engravings tell us about the past."
+   },
+   {
+    "id": "n2",
+    "skill": "S1",
+    "type": "note",
+    "kind": "careful",
+    "text": "A legend is not a written source."
+   },
+   {
+    "id": "n3",
+    "skill": "S2",
+    "type": "note",
+    "text": "Which trace tells us how people hunted long ago?"
+   },
+   {
+    "id": "p1",
+    "skill": "S2",
+    "type": "pick",
+    "question": "Which trace tells us how people hunted long ago?",
+    "options": [
+     "a stone axe",
+     "a phone"
+    ],
+    "answer": "a stone axe"
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "n1",
+   "n2",
+   "n3",
+   "p1"
+  ],
+  "rejected": [],
+  "rejected_errors": [],
+  "repairs": [],
+  "errors": [],
+  "warnings": [
+   "skills[0]"
+  ],
+  "items": {}
+ }
+}

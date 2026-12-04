@@ -1,0 +1,9 @@
+/* chain — the summary view (summary.js), bundled as SLK.components.chain.summaryCss. --c / --cs: the skill's colours. */
+.smch-row{display:flex;flex-wrap:wrap;align-items:center;gap:1.2mm .6mm;margin:0}
+.smch-step{display:inline-block;padding:.4mm 2.4mm;border:.3mm solid var(--c);border-radius:2mm;background:var(--cs);font-size:.9em;line-height:1.35;font-weight:700;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.smch-pair{display:inline-flex;align-items:center;gap:.6mm}
+.smch-link{display:inline-flex;flex-direction:column;align-items:center;line-height:1;color:var(--c);min-width:6mm;padding:0 .4mm}
+.smch-link small{font-family:var(--ui,sans-serif);font-size:.62em;white-space:nowrap;margin-bottom:.3mm}
+.smch-link b{font-size:1.15em;font-family:var(--ui,sans-serif)}
+.sm-screen .smch-row,.sm-screen .smch-pair{gap:8px 4px}
+.sm-screen .smch-step{padding:3px 12px;border-width:2px;border-radius:12px}

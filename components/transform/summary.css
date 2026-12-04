@@ -1,0 +1,8 @@
+/* transform — the summary view (summary.js), bundled as SLK.components.transform.summaryCss. --c / --cs: the skill's colours. */
+.smtf-grid{border-collapse:collapse;font-size:.9em;line-height:1.4;max-width:100%}
+.smtf-grid th{padding:.3mm 2.5mm;background:var(--cs);color:var(--c);font-family:var(--ui,sans-serif);font-size:.8em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.smtf-grid td{padding:.2mm 2.5mm;border-bottom:.2mm dotted #cfc6b8;overflow-wrap:anywhere}
+.smtf-grid td b{color:var(--c)}
+.smtf-grid .smtf-ar{padding:0 .5mm;background:none;color:#8a8174;font-family:var(--ui,sans-serif);text-align:center}
+.smtf-more{margin:0 0 6px}.smtf-more b{color:var(--c)}
+.sm-screen .smtf-grid th,.sm-screen .smtf-grid td{padding:4px 10px}

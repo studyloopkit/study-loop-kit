@@ -8,10 +8,11 @@
 It also writes app/filmkit.js from film/styles/<name>/ and film/effects/<name>/ (the film's looks and effects,
 tools/slk_filmkit.py, film/README.md); --check covers it too.
 
-Each components/<name>/ folder holds component.json, and paper.js, play.js, optional sample.js, slide.js, other
-*.js files and style.css. The bundle is one classic script: a short prelude (SLK.components, SLK.specs,
-SLK.componentSchema, SLK.currencies from the curriculum profiles), then per component its component.json as SLK.specs[name], its style.css as a string, and
-its JS files verbatim (sample, paper, play, slide, then the rest by name), and last SLK.cards = {lesson, all}: the
+Each components/<name>/ folder holds component.json, and paper.js, play.js, optional sample.js, slide.js,
+summary.js, other *.js files, style.css and summary.css. The bundle is one classic script: a short prelude (SLK.components, SLK.specs,
+SLK.componentSchema, SLK.currencies from the curriculum profiles), then per component its component.json as SLK.specs[name], its style.css as a string
+(SLK.components[name].css), its summary.css as SLK.components[name].summaryCss, and
+its JS files verbatim (sample, paper, play, slide, then the rest by name: summary.js among them), and last SLK.cards = {lesson, all}: the
 texts of `card --lesson` and `card --all`, which the app copies for "Make one with my assistant" (plan G1). Folders whose name starts with "_" or
 "." are skipped. The output depends only on the files, so it is identical on every machine.
 """
@@ -43,8 +44,8 @@ COMPONENT_SCHEMA: Dict[str, Any] = {
         "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,31}$"},
         "version": {"type": "integer", "minimum": 1},
         "aliases": {"type": "array", "items": {"type": "string", "minLength": 1}},
-        "answer": {"type": "string", "enum": ["selected", "produced", "action"]},
-        "marking": {"type": "string", "enum": ["auto", "boxes", "by_hand"]},
+        "answer": {"type": "string", "enum": ["selected", "produced", "action", "none"]},
+        "marking": {"type": "string", "enum": ["auto", "boxes", "by_hand", "none"]},
         "verb": {"type": "object", "required": ["ar", "fr", "en"], "properties": {
             "ar": {"type": "string", "minLength": 1},
             "fr": {"type": "string", "minLength": 1},
@@ -61,6 +62,9 @@ COMPONENT_SCHEMA: Dict[str, Any] = {
             "types": {"type": "array", "items": {"type": "string", "minLength": 1}},
             "fix": {"type": "string", "minLength": 1}}}},
         "listen": {"type": "boolean"},
+        "summary_top": {"type": "boolean"},
+        "own_media": {"type": "object", "minProperties": 1, "additionalProperties": {
+            "type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}},
         "card": {"type": "string", "minLength": 40, "maxLength": 1600},
         "example": {"type": "object", "required": ["id", "skill", "type"]},
     },
@@ -87,7 +91,7 @@ SPEC_BLOCK = """(function (root) {
   SLK.specs[%s] = %s;
   var c = SLK.components[%s] = SLK.components[%s] || {};
   c.spec = SLK.specs[%s];
-  c.css = %s;
+  c.css = %s;%s
 })(typeof globalThis !== "undefined" ? globalThis : this);
 """
 
@@ -152,10 +156,44 @@ def check_spec(folder_name: str, folder: str, spec: Any) -> List[str]:
         ex = spec.get("example")
         if isinstance(ex, dict) and ex.get("type") != spec.get("name"):
             probs.append('example "type" must be "%s"' % spec.get("name"))
+        # a display-only component (contract section 4): nothing to answer and nothing to mark, both "none" or neither
+        if (spec.get("answer") == "none") != (spec.get("marking") == "none"):
+            probs.append('"answer" and "marking" are both "none" (a display-only component: read, never answered) or neither is')
+        if spec.get("summary_top") is True and "summary.js" not in os.listdir(folder):
+            probs.append('"summary_top": true needs a summary.js with summary.top(d, ctx)')
+        om, sch = spec.get("own_media"), spec.get("schema")
+        props = sch.get("properties") if isinstance(sch, dict) and isinstance(sch.get("properties"), dict) else {}
+        if isinstance(om, dict):
+            for k in om:
+                if k not in props:
+                    probs.append('"own_media" names "%s", which is not a field of the schema' % k)
     have = set(os.listdir(folder))
     for f in REQUIRED_JS:
         if f not in have:
             probs.append("missing %s" % f)
+    return probs
+
+
+def alias_clashes(specs: List[Any]) -> List[str]:
+    """An alias names ONE component: never another component's name or one of its aliases (the loaders take the
+    first match, so a clash silently turns an item into the wrong component)."""
+    import slk_lesson as L  # here: the loader's own normalisation of a type name
+    owner: Dict[str, str] = {}
+    for sp in specs:
+        if isinstance(sp.get("name"), str):
+            owner[L._norm_type(sp["name"])] = sp["name"]
+    probs: List[str] = []
+    for sp in specs:
+        name = sp.get("name")
+        for a in sp.get("aliases") or []:
+            if not isinstance(a, str):
+                continue
+            k = L._norm_type(a)
+            if k in owner and owner[k] != name:
+                probs.append('%s: the alias "%s" is already %s of %s: remove it from one of them' % (
+                    name, a, "the name" if k == L._norm_type(owner[k]) else "an alias", owner[k]))
+            else:
+                owner.setdefault(k, name)
     return probs
 
 
@@ -199,16 +237,19 @@ def bundle_text(cdir: str = COMPONENTS_DIR) -> Tuple[str, List[str]]:
             specs.append(spec)
         css_path = os.path.join(folder, "style.css")
         css = _read(css_path) if os.path.isfile(css_path) else ""
+        sum_path = os.path.join(folder, "summary.css")
+        sum_css = ("\n  c.summaryCss = %s;" % _js(_read(sum_path))) if os.path.isfile(sum_path) else ""
         q = _js(name)
         parts.append("\n/* ================================================================ %s */\n" % name)
-        parts.append("/* components/%s/component.json + style.css */\n" % name)
-        parts.append(SPEC_BLOCK % (q, _js(spec, 2).replace("\n", "\n  "), q, q, q, _js(css)))
+        parts.append("/* components/%s/component.json + style.css%s */\n" % (name, " + summary.css" if sum_css else ""))
+        parts.append(SPEC_BLOCK % (q, _js(spec, 2).replace("\n", "\n  "), q, q, q, _js(css), sum_css))
         for f in js_files(folder):
             if "*/" in f:
                 problems.append("%s: rename %s (no '*/' in file names)" % (name, f))
                 continue
             parts.append("\n/* components/%s/%s */\n" % (name, f))
             parts.append(_read(os.path.join(folder, f)))
+    problems += alias_clashes(specs)
     head = HEADER % (", ".join(names) if names else "(none)")
     prelude = PRELUDE % (_js(COMPONENT_SCHEMA), _js(currencies()))
     if not problems:

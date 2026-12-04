@@ -1,0 +1,32 @@
+{
+  "name": "diagram",
+  "version": 1,
+  "aliases": ["concept_map", "mind_map", "map", "scheme", "flow", "flowchart", "flow_chart", "carte_mentale", "schéma", "carte_heuristique", "picture_callouts"],
+  "answer": "none",
+  "marking": "none",
+  "summary_top": true,
+  "own_media": { "kind": ["picture"] },
+  "verb": { "ar": "أَقْرَأُ المُخَطَّط", "fr": "je lis le schéma", "en": "I read the diagram" },
+  "schema": {
+    "type": "object",
+    "required": ["kind"],
+    "properties": {
+      "kind": { "type": "string", "enum": ["map", "flow", "picture"] },
+      "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+      "centre": { "type": "string", "minLength": 1, "maxLength": 80 },
+      "branches": {
+        "type": "object", "minProperties": 2,
+        "additionalProperties": { "type": "array", "maxItems": 4, "items": { "type": "string", "minLength": 1, "maxLength": 60 } }
+      },
+      "steps": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 80 } },
+      "arrow": { "type": "string", "minLength": 1, "maxLength": 40 },
+      "cycle": { "type": "boolean", "default": false },
+      "spots": {
+        "type": "object", "minProperties": 2,
+        "additionalProperties": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0, "maximum": 100 } }
+      }
+    }
+  },
+  "card": "Diagram: a scheme the child READS (never a question, never scored), drawn by the app: summary, app card, film slide.\nkind \"map\": centre (≤ 5 words) + branches {\"branch\": [\"detail\", …]}: 2-8 branches (≤ 5 words), 0-4 details each (≤ 4 words).\nkind \"flow\": steps: 2-8 short texts IN ARROW ORDER; arrow: optional word on every arrow; cycle: true when the last step leads back to the first.\nkind \"picture\": the item's media (a book picture and its crop) + spots {\"label\": [x, y]}: 2-8 labels, x, y = % of the crop from its LEFT and TOP edge.\ntitle: optional caption (the book's heading for the scheme). Copy the book's words; each text once.\nOne per lesson when the book shows a map, a classification, a cycle or a labelled picture. To ASK the labels use label_image; to ask an order, sequence or chain.",
+  "example": {"id": "m1", "skill": "S1", "type": "diagram", "kind": "map", "title": "أَنْواعُ الآثارِ", "centre": "الآثار", "branches": {"أَدَوات": ["فُؤوسٌ حَجَرِيَّة", "أَوانٍ فَخّارِيَّة"], "عِظام": ["عِظامُ الإِنْسانِ القَديم"], "نُقوش": ["رُسومٌ عَلى الصُّخور"]}}
+}

@@ -1,0 +1,5 @@
+/* word_order — the summary view (summary.js), bundled as SLK.components.word_order.summaryCss. --c / --cs: the skill's colours. */
+.smwo-list{margin:0;padding:0;list-style:none;font-size:.92em;line-height:1.45}
+.smwo-list li{margin:0 0 .5mm;padding:.2mm 2.5mm;border-inline-start:.8mm solid var(--c);background:var(--cs);border-radius:1mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.smwo-more{margin:0 0 6px}
+.sm-screen .smwo-list li{padding:4px 12px;margin-bottom:6px;border-inline-start-width:4px}

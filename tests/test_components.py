@@ -59,7 +59,9 @@ class TestComponentFolders(unittest.TestCase):
                 r = L.load(lesson_with([spec["example"]]), {name: spec})
                 self.assertEqual(r["rejected"], [], json.dumps(r["rejected"], ensure_ascii=False))
                 self.assertEqual(r["accepted"], [spec["example"]["id"]])
-                self.assertEqual(r["warnings"], [])
+                # a display-only example alone leaves its skill nothing to practise: that warning on the skill is expected
+                warns = [w for w in r["warnings"] if not (L.is_display(spec) and str(w.get("path") or "").startswith("skills["))]
+                self.assertEqual(warns, [])
                 self.assertIn(name, reg)
                 self.assertTrue(os.path.isdir(os.path.join(folder, "golden")), "golden/ cases are required")
 
@@ -73,6 +75,31 @@ class TestComponentFolders(unittest.TestCase):
         self.assertIn("card", text)
         self.assertIn("answer", text)
         self.assertIn("folder", text)
+
+    def test_display_only_and_summary_top(self):
+        # a display-only component (contract section 4): "answer" and "marking" both "none", or neither
+        name, folder = next((n, f) for n, f in components() if not L.is_display(BUNDLE.read_spec(f)))
+        spec = BUNDLE.read_spec(folder)
+        self.assertEqual(BUNDLE.check_spec(name, folder, dict(spec, answer="none", marking="none")), [])
+        half = "\n".join(BUNDLE.check_spec(name, folder, dict(spec, answer="none")))
+        self.assertIn("display-only", half)
+        self.assertTrue(L.is_display(dict(spec, answer="none")))
+        self.assertFalse(L.is_display(spec))
+        # "summary_top": true needs a summary.js
+        nosum = next(f for n, f in components() if not os.path.isfile(os.path.join(f, "summary.js")))
+        nname = os.path.basename(nosum)
+        top = "\n".join(BUNDLE.check_spec(nname, nosum, dict(BUNDLE.read_spec(nosum), summary_top=True)))
+        self.assertIn("summary_top", top)
+
+    def test_summary_css_is_bundled(self):
+        text, probs = BUNDLE.bundle_text()
+        self.assertEqual(probs, [])
+        for name, folder in components():
+            if os.path.isfile(os.path.join(folder, "summary.css")):
+                self.assertIn("/* components/%s/component.json + style.css + summary.css */" % name, text)
+                self.assertIn("c.summaryCss = ", text.split("/* ================================================================ %s */" % name)[1].split("/* ====")[0])
+            if os.path.isfile(os.path.join(folder, "summary.js")):
+                self.assertIn("/* components/%s/summary.js */" % name, text)
 
 
 class TestCards(unittest.TestCase):

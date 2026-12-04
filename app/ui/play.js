@@ -20,7 +20,10 @@
  *              what the component reports when it is "oral_only" or "unknown" > "none"
  *     by       what the component reports when it is "parent_tap" or "parent_override", else "auto"
  *   An item whose component fails to draw is skipped and listed in results.problems (plan §15.2).
- *   item.media is drawn above the item: the picture when assetUrl gives an address, else its description.
+ *   item.media is drawn above the item: the picture when assetUrl gives an address, else its description; not when
+ *   the component draws it itself (SLK.kit.ownMedia(item): component.json "own_media", a picture diagram, contract §4).
+ *   A display-only item ("answer": "none", contract §4; the scheduler never picks one) is shown with "Next" at once,
+ *   without help buttons, and nothing is recorded.
  *
  * Read-aloud, three levels (plan §4.3), each falling back to the next; all three record support "read_aloud":
  *   1. SLK.play.voices: providers {available(variant, ctx) -> bool, speak(variant, ctx, el) -> Promise|void, stop()?} —
@@ -199,7 +202,8 @@
 
       var card = el(doc, "div", "play-card");
       var pic = media(v, ctx);
-      if (pic) card.appendChild(pic);
+      // a component that draws the item's picture itself (SLK.kit.ownMedia: "own_media", e.g. a picture diagram) is not repeated
+      if (pic && !(SLK.kit.ownMedia && SLK.kit.ownMedia(v))) card.appendChild(pic);
       var item = el(doc, "div", "play-item");
       card.appendChild(item);
       if (index === introAt) {
@@ -315,6 +319,7 @@
       function report(r) {
         if (reported || !alive) return;
         reported = true;
+        if (spec.answer === "none") { next.hidden = false; return; } // a display-only item: read, never recorded
         r = r || {};
         var max = typeof r.max === "number" && isFinite(r.max) && r.max > 0 ? r.max : 1;
         var score = typeof r.score === "number" && isFinite(r.score) ? Math.max(0, Math.min(max, r.score)) : (r.correct ? max : 0);
@@ -365,6 +370,8 @@
       try {
         if (!comp || !comp.play || typeof comp.play.mount !== "function") throw new Error("no play view for " + v.type);
         current = comp.play.mount(item, v, ctx, report) || null;
+        // a display-only item (a callout, a diagram; contract §4) is read, never answered: no help, no record, "Next"
+        if (spec.answer === "none") { results.total--; tools.hidden = true; next.hidden = false; }
       } catch (e) {
         results.problems.push({ item: v.id, error: String(e && e.message || e) });
         item.textContent = "";

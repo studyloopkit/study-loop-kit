@@ -86,8 +86,10 @@ The repository address used by the Offer and Report forms is set in one place, `
 
 ## Add a component
 
-A component is **one folder**, `components/<name>/`. Nothing outside the folder names it. Start by copying
-`components/classify/`. The full guide is [`components/README.md`](components/README.md); in short:
+A component is **one folder**, `components/<name>/`. Nothing outside the folder names it. Start it with
+`python3 slk.py component new <name>` (add `--display` for a box the child only reads): a working folder that
+passes the tests at once, with ONE drawing (`draw.js`) reused by the sheet, the app, the film and the lesson
+summary. The full guide, with "Your first module in 10 minutes", is [`components/README.md`](components/README.md); in short:
 
 | File | Holds |
 |---|---|
@@ -95,7 +97,9 @@ A component is **one folder**, `components/<name>/`. Nothing outside the folder 
 | `paper.js` | `paper.render(v, ctx)` and `paper.key(v, ctx)`: HTML strings, no DOM |
 | `play.js` | `play.mount(el, v, ctx, report)`: the interactive version, inside `el` only |
 | `sample.js` | optional: a fresh variant each time, from `rng` only |
-| `style.css` | optional; rules prefixed with your own class |
+| `slide.js` | `slide.render(v, ctx, t)`: its slide in the film (every component has one) |
+| `summary.js` | optional: its revision view in the lesson summary (the answer shown; a table, a chain, a labelled picture) |
+| `style.css` | optional; rules prefixed with your own class (`summary.css`: the summary view's) |
 | `golden/<case>.json` | the example cases the tests render and keep |
 
 Then:
@@ -107,7 +111,8 @@ SLK_UPDATE_GOLDEN=<name> node tests/run.mjs   # write your goldens, then read th
 ```
 
 The acceptance test of a component: a cheap model given only `python3 slk.py card <name>` writes a valid item on
-the first try.
+the first try. To list it on the front page, add `assets/home/modules/<name>.webp` (its film slide at t = 1) and its
+card in the three languages of `index.html`; `tests/test_home.py` then checks it is shown in all three.
 
 ## Add a film look or effect
 

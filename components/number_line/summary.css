@@ -1,0 +1,8 @@
+/* number_line — the summary view (summary.js), bundled as SLK.components.number_line.summaryCss. --c / --cs: the skill's colours. */
+.smnl-say{margin:0 0 .6mm;font-weight:700;color:var(--c)}
+.smnl-line{max-width:105mm;break-inside:avoid}
+.smnl-line .nl-svg{display:block;width:100%;height:auto;overflow:visible}
+.smnl-line .nl-mark path,.smnl-line .nl-mark text,.smnl-line .smnl-jump,.smnl-line .smnl-dot{fill:var(--c)}
+.smnl-line .smnl-arc,.smnl-line .smnl-from{stroke:var(--c)}
+.smnl-worked{margin:.4mm 0 0;font-weight:700;text-align:center;max-width:105mm}
+.sm-screen .smnl-line,.sm-screen .smnl-worked{max-width:100%}

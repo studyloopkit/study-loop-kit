@@ -1,0 +1,2 @@
+{"about": "a small did-you-know box with a picture: no picture address in the golden, so the box alone (the core's strip would show it)", "seed": "g004", "lang": "en", "dir": "ltr",
+ "item": {"id": "k4", "skill": "S1", "type": "callout", "kind": "did_you_know", "title": "Did you know?", "text": "Some cave paintings are more than 10000 years old.", "media": {"image": "sources/p12.jpg", "alt": "a cave painting", "crop": [10, 20, 50, 40]}}}

@@ -347,6 +347,24 @@ def resolve_type(name: Any, registry: Dict[str, Any]) -> Optional[str]:
     return None
 
 
+def _alias_fill(it: dict, was: str, comp: Any, p: str, repairs: List[dict]) -> None:
+    """An alias that names one of the component's own values ("tip", "did_you_know", "definition_box" for a callout's
+    kind) also gives that value to the field the item left out (twin: aliasFill in lesson.js)."""
+    sch = comp.get("schema") if isinstance(comp, dict) else None
+    props = sch.get("properties") if isinstance(sch, dict) and isinstance(sch.get("properties"), dict) else {}
+    low = _norm_type(was)
+    for k in S.js_keys(props):
+        en = props[k].get("enum") if isinstance(props[k], dict) else None
+        if not isinstance(en, list) or k in it:
+            continue
+        for v in en:
+            if isinstance(v, str) and (low == v or low.startswith(v + "_")):
+                it[k] = v
+                repairs.append({"kind": "alias", "path": S.join_key(p, k),
+                                "note": k + ' "' + v + '" taken from the type "' + was + '"'})
+                break
+
+
 def item_schema(comp: Optional[dict]) -> Dict[str, Any]:
     cs = comp.get("schema") if isinstance(comp, dict) and isinstance(comp.get("schema"), dict) else {}
     out: Dict[str, Any] = {}
@@ -860,7 +878,9 @@ def load(inp: Any, registry: Any = None, defaults: bool = False) -> Dict[str, An
                 if resolved != it["type"]:
                     result["repairs"].append({"kind": "alias", "path": S.join_key(p, "type"),
                                               "note": 'type "' + it["type"] + '" read as "' + resolved + '"'})
+                    was = it["type"]
                     it["type"] = resolved
+                    _alias_fill(it, was, registry[resolved], p, result["repairs"])
                 comp = registry[resolved]
 
         errs: List[dict] = []
@@ -918,16 +938,49 @@ def load(inp: Any, registry: Any = None, defaults: bool = False) -> Dict[str, An
             out_items.append(chk["value"] if defaults else it)
             lint_list.append({"item": it, "index": i, "comp": comp})
 
-    # lint (warnings only): letters glued to a blank, then texts repeated across items
+    # lint (warnings only): letters glued to a blank, then texts repeated across items (display-only items may repeat a
+    # question's words), then skills with nothing to practise (same as lesson.js)
     for x in lint_list:
         _lint_glued(x["item"], x["index"], x["comp"], result["warnings"])
-    _lint_repeats(lint_list, result["warnings"])
+    _lint_repeats([x for x in lint_list if not is_display(x["comp"])], result["warnings"])
+    _lint_display_only(skills, lesson["skills"], lint_list, result["warnings"])
 
     lesson["skills"] = skills
     lesson["items"] = out_items
     result["lesson"] = lesson
     result["ok"] = len(result["accepted"]) > 0
     return result
+
+
+def is_display(comp: Any) -> bool:
+    """A display-only component (contract section 4): "answer" and "marking" are "none"; its items are read, never
+    answered, scored, scheduled or printed on a sheet. Same as SLK.lesson.isDisplay."""
+    return isinstance(comp, dict) and comp.get("answer") == "none"
+
+
+def own_media(comp: Any, item: Any) -> bool:
+    """The item's component draws the item's own "media" itself (component.json "own_media": {field: [values]}, every
+    listed field holding one of its values; contract section 4): the film and the summary do not show that picture
+    again. Same as SLK.kit.ownMedia."""
+    om = comp.get("own_media") if isinstance(comp, dict) else None
+    if not isinstance(om, dict) or not om or not isinstance(item, dict) or not isinstance(item.get("media"), dict):
+        return False
+    return all(isinstance(v, list) and item.get(k) in v for k, v in om.items())
+
+
+def _lint_display_only(skills: List[dict], all_skills: List[Any], lst: List[dict], warnings: List[dict]) -> None:
+    for sk in skills:
+        mine = [x for x in lst if x["item"].get("skill") == sk["id"]]
+        if not mine or not all(is_display(x["comp"]) for x in mine):
+            continue
+        types: List[str] = []
+        for x in mine:
+            if x["item"]["type"] not in types:
+                types.append(x["item"]["type"])
+        k = next(i for i, s in enumerate(all_skills) if s is sk)
+        warnings.append({"id": None, "path": S.join_index("skills", k),
+                         "note": 'skill "%s" has only items to read (%s): nothing to practise or check; add at least one question'
+                                 % (sk["id"], ", ".join(types))})
 
 
 def fix_request(result: Optional[Dict[str, Any]]) -> str:

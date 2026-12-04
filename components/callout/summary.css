@@ -1,0 +1,20 @@
+/* callout — the box (draw.js), one stylesheet everywhere: the summary (bundled as summaryCss), the app's card
+ * (play.js adds it to the component's css) and the film's slide (slide.js starts from it). Colours per kind. */
+.c-callout{--co:#3446a0;--cos:#eef0fb;display:flex;align-items:flex-start;gap:2mm;margin:.6mm 0;padding:1mm 2.5mm;border:.3mm solid var(--co);border-inline-start-width:1.4mm;border-radius:2mm;background:var(--cos);line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
+.c-callout.co-k-remember{--co:#3446a0;--cos:#eef0fb}
+.c-callout.co-k-careful{--co:#a0580b;--cos:#fff6e6}
+.c-callout.co-k-tip{--co:#2e6b2a;--cos:#edf6ea}
+.c-callout.co-k-definition{--co:#0b6e60;--cos:#e6f4f1}
+.c-callout.co-k-did_you_know{--co:#6d3a9c;--cos:#f4edfa}
+.c-callout.co-k-example{--co:#5b5248;--cos:#f6f2ea}
+.co-ic{flex:none;width:1.15em;height:1.15em;margin-top:.15em;fill:var(--co);color:var(--co)}
+.co-body{flex:1;min-width:0}
+.co-line,.co-text{margin:0;font-size:.92em}
+.co-multi{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4mm}.co-multi .co-head{flex:none}
+.co-list{flex:1 1 60%;min-width:0;margin:0;padding-inline-start:4mm;font-size:.92em}.co-list li{margin:0}
+.co-block .co-list{padding-inline-start:5mm}
+.co-head{color:var(--co);font-family:var(--ui,sans-serif);font-size:.86em;font-weight:700}
+.co-block .co-head{margin:0 0 .5mm;font-size:.95em}
+.co-pic{flex:0 0 28%;max-width:28%}.co-pic .slk-pic{border-radius:1.5mm}
+.sm-screen .c-callout{gap:10px;padding:6px 12px;border-width:1.5px;border-inline-start-width:6px;border-radius:10px}
+.sm-screen .co-pic{flex-basis:34%;max-width:34%}

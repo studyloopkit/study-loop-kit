@@ -1,0 +1,2 @@
+{"about": "an Arabic cycle (the water cycle): arrows right to left, the way back to the first step at the end", "seed": "g003", "lang": "ar", "dir": "rtl",
+ "item": {"id": "m3", "skill": "S1", "type": "diagram", "kind": "flow", "title": "دَوْرَةُ الماءِ في الطَّبيعَة", "steps": ["التَّبَخُّر", "التَّكاثُف", "التَّساقُط", "الجَرَيان"], "cycle": true}}

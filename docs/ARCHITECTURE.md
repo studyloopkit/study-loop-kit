@@ -162,7 +162,39 @@ Rules:
 }
 ```
 
-Optional keys: `"listen": false` hides the play shell's Listen button for the component (`read_aloud`: the device
+**Display-only components** (`"answer": "none"` and `"marking": "none"`, both or neither; `slk.py bundle` refuses
+one without the other): items that are READ, never answered: a callout box, a diagram. The same item is a card in the
+app, a slide in the film and a box in the summary. Such an item is never scheduled (`SLK.scheduler` skips it in
+sessions and in both sheet recipes), never printed on a sheet (`SLK.paper.build` leaves it out, points too), never
+recorded (the play shell, if handed one, shows it with *Next* and no help buttons, and ignores `report`), never
+suggested to the assistant as a practice format (`SLK.exchange` / `slk_exchange.py`), and its texts may repeat a
+question's words (the loaders' repeat lint skips it). Both loaders warn (`skills[k]`) on a skill whose accepted items
+are all display-only: nothing to practise or check (fixture `tests/fixtures/lessons/33-display-only.json`). The
+predicate is `SLK.kit.display(type)` / `SLK.lesson.isDisplay(spec)` / `slk_lesson.is_display(spec)`. A display-only
+component still ships `paper.js` (`render` = the box as it would print, `key` = "": goldens and the film's fallback),
+`play.js` (`mount` draws the card; it need not call `report`), `slide.js` and, normally, `summary.js`.
+
+**The two display-only components** (Stage 11; tests `tests/callout_diagram.test.mjs`, `tests/test_callout_diagram.py`):
+`callout` (`kind` remember · careful · tip · definition · did_you_know · example, `text`, optional `title` and `media`:
+a coloured box with a drawn icon; the kind's own word as heading, «اِنْتَبِهْ/اِنْتَبِهي» and «هَلْ تَعْلَمُ/تَعْلَمينَ» by
+the child's gender) and `diagram` (`kind` map: `centre` + `branches` {name: [details]}, 2-8; flow: `steps` 2-8, `arrow`,
+`cycle`; picture: the item's `media` + `spots` {label: [x, y]} drawn with `SLK.kit.callouts`). Each draws ONCE, in its
+`draw.js` (`SLK.components.callout.box`, `SLK.components.diagram.map/flow/picture`), and every place reuses it: the
+summary's view, the app's card, the film's slide (revealed in reading order) and `paper.render`. Their `summary.css` is
+the one stylesheet of the box or drawing: `play.js` puts it in front of the component's `css` (the app) and `slide.css`
+starts from it (the film). The concept map needs no measuring: a 3-column CSS grid of equal half-rows (the reading side
+first, RTL mirrored) with the curved lines in an SVG in % under the boxes; under 560 px it stacks. A component that
+draws its item's `media` itself says so in component.json, `"own_media": {field: [values]}` (diagram:
+`{"kind": ["picture"]}`), read by `SLK.kit.ownMedia(item)` and `slk_lesson.own_media(comp, item)`: the play shell
+does not draw the picture above the card, the film shows no plain picture part before its slide (`parts`,
+`slk_film.beat_parts`: film-check counts the same parts) and the summary keeps that picture for it.
+
+Optional keys: `"own_media"` (above); `"aliases"` each name ONE component (`slk.py bundle` refuses an alias that is
+another component's name or alias; an alias that equals a value of one of the schema's `enum` fields, or starts with
+it and "_", also fills that field when the item left it out: `"type": "tip"` is a callout of `"kind": "tip"`, a
+repair both loaders list); `"summary_top": true` (the component's `summary.top(d, ctx)` draws a block under the summary's title
+for EVERY lesson, the lesson map; the summary page then loads the component even when the lesson has no item of it;
+it needs a `summary.js`); `"listen": false` hides the play shell's Listen button for the component (`read_aloud`: the device
 must not read a timed text to the child; Quran text, `quran: true`, is never read by the device either);
 `"checks"`, rules across fields that the schema subset cannot say, run by both loaders on items
 that passed their schema: `{"rule": "one_of", "field": "answer", "in": "options", "key": "text"}` (every answer
@@ -203,11 +235,21 @@ look-behind, inline flags, empty classes, a lone `{ } ]`, unknown escapes) is an
 | `paper.missing(variant, ctx) -> string or null` | optional: why the item cannot be printed here (`label_image`: its picture is not on this device). The paper shell (`SLK.paper.unprintable`) then leaves it off the sheet, its points and the sheet record, and names the file to the parent. |
 | `play.mount(el, variant, ctx, report)` | builds the interactive version inside `el`. Calls `report({correct: bool, score, max, response, detail, support?, by?})` exactly once per attempt; may allow a retry (the shell decides). `support` `oral_only`/`unknown` and `by` `parent_tap`/`parent_override` are kept by the shell (an adult judged a spoken answer); otherwise the shell records `by: auto` and the help it saw (`hint` > `read_aloud` > the component's > `none`). Must work with touch and mouse, RTL, 360 px wide. Must clean up nothing global. |
 | `css` | optional `style.css`, bundled as the string `SLK.components.<name>.css`; `break-before: avoid` keeps a part with the one before it when the paper shell splits a block taller than a page. |
+| `summary.render(item, ctx) -> {html, caption?, size?, cls?, speech?, place?, media?} \| null` | optional (`summary.js`, + optional `summary.css`, bundled as the string `SLK.components.<name>.summaryCss`): the REVISION view of the item in the lesson summary (§8.9): the answer shown, compact, no interaction, pure, every lesson text escaped (`SLK.kit.show(text, ctx)`), printable on A4 and readable at 360 px. `item` is the lesson's item with its schema defaults (not a variant: the summary shows the whole item, no random draw). `ctx` = `SLK.kit.ctx` (`lang, dir, digits, g, t, assetUrl`) + `screen` (true on screen: lists may fold their rest with `ctx.more`; false on paper, where `more` gives ""), `words(key)` (the summary's own words: `more`, `example`, `order`, `trap`, `practise`), `more(list, one)`, `arrow` ("←" in RTL, "→" in LTR), `gap(text)` (true for a text with a gap `…` `...` `__` `{}`: a question, not a fact), `picture(media, {maxH})` (`SLK.kit.picture` with the page's address; "" when the picture is not on the device or the summary already showed it), `shown(media)` (true when the summary already showed that picture: ask it before drawing a picture another way, e.g. `SLK.kit.callouts`), `limits` (`members` 3, `pairs` 4, `more` 9, `steps` 20). Return null when there is nothing worth revising (a gap, too little data, a picture that is missing and is the whole point). The result: `html` (the inner HTML; the core wraps it in `<div class="sm-view <cls> [sm-sz-s\|sm-sz-l]" data-item="<id>">` with the `caption` as `<p class="sm-cap">` first, escaped by the core), `caption` (plain text, usually `item.prompt`), `size` (`s` small: consecutive small views share a row; `m` default; `l` wide: a diagram), `cls` (wrapper classes, `[A-Za-z][A-Za-z0-9 _-]*`; default `sm-x-<name>`), `speech` (plain-text lines the device voice reads after the caption), `place` (`start`: right under the skill's name, before its facts; `end`: after its practice lines, before its traps; default: after the facts), `media: true` (the view drew the item's own `media` picture itself: the summary does not repeat it). Optional on the same object: `always: true` (shown outside the skill's budget, up to `max`, default 3: orders to learn, display items, a labelled picture), `spare: true` (only takes a place the skill's other views left: a filled-in text, true sentences) and `top(d, ctx) -> {html} \| null` (with `"summary_top": true`: a block under the title, from the summary data `d` = `SLK.summary.data`; `d.skills[k].views[j].src` is the item). Prefix your classes (`.c-<name>`, `.xx-…`, or the `sm-` ones a moved view kept); colours from the skill: `var(--c)` (strong) and `var(--cs)` (soft). Shared drawing: `SLK.kit.callouts(media, url, spots, opts)` (a book picture with dots, leader lines and labels beside it). Tests: `golden/<case>.summary.html` (`SLK.summary.view(item, {lang, dir, digits})`, "" = no view), the hostile-text test (paper and screen, ar/fr/en), the return shape. A component without `summary.js` does not appear in the summary (its items still count for the skill's "practise" line). |
 | `slide.render(variant, ctx, t) -> html string` | for the film page (§8.7), in every component (a test checks): the item on a 1280 × 720 stage, revealed step by step as `t` goes 0 → 1 (the answer shown at 1); a pure function of `t` (seek-safe), every text escaped, `dir`/`lang` on its root; `slide.css` its own styles. Without it the film shows the paper view, scaled, with the key from `t` = 0.65. |
 
 A component is **one folder**. Nothing outside the folder names it, except generated files (`app/components.js`,
 generated cards, gallery). Real components live in `components/<name>/`; `tests/fixtures/components/*.json` are
 frozen test fixtures for the loader and are never edited to follow a real component. `python3 slk.py bundle` regenerates `app/components.js`; a test fails if it is stale.
+
+**Starting one** (Stage 11): `python3 slk.py component new <name> [--display]` (`tools/slk_cmd_component.py`)
+writes a working folder (component.json with card and example; `draw.js` = `C.draw(v, ctx, opts)`, the ONE drawing
+that `paper.js`, `play.js`, `slide.js` and `summary.js` reuse; `sample.js` for a question; `style.css`,
+`summary.css`; `golden/ar-example.json` and `fr-example.json`), refuses a taken name or another component's alias,
+then bundles and writes the golden outputs, so every test passes before the author changes a line
+(`tests/test_component_new.py` checks it in a scratch copy of the kit). Walkthrough: `components/README.md`
+"Your first module in 10 minutes". Summary views reuse their component's own drawing: `compare` the key's table,
+`number_line` the sheet's `C.line`, `label_image` the shared `SLK.kit.callouts` (a callout diagram).
 
 **Acceptance gate for every component:** `python3 slk.py card <name>` prints the card; a model given only that
 card produces a valid item on the first try (checked by a reviewer agent with a cheap model).
@@ -790,6 +832,42 @@ static page's start) · `tools/slk_cmd_summary.py`; `SLK.native.print` (`app/ui/
   ever cut; `slk.py summary` prints the lesson's problems first. A lesson with `reviewed_by_teacher` not true says so
   under its title («لَمْ يُراجِعْ مُعَلِّمٌ هذا الدَّرْسَ بَعْد…»). Book pages: each range in its own `<bdi dir="ltr">`,
   joined by «، » in Arabic. Colours come from the theme (6, by skill position), never the lesson.
+- **Pluggable views** (Stage 11): the core names no component except `fact` (the facts list) and `callout` (the
+  traps). It asks each item's component for its `summary.render` (§4); `sequence`, `classify` and `match` moved
+  into `components/<name>/summary.js` + `summary.css` with the same HTML. Views of the other components: `compare`
+  (the filled table, a broken row left out), `chain` (cards and arrows in the reading direction, the arrow word on
+  each), `label_image` (`always`, one a skill, wide: the picture with every name on its spot, dot + leader line,
+  by `SLK.kit.callouts`; the names alone when the picture is not here), `number_line` (the line with 3 ticks read,
+  or for add / sub one worked jump and «370 + 30 = 400»), `transform` (the rule as a small table), and the `spare`
+  ones `cloze` (the text filled in, the words marked), `truefalse` (only true sentences and corrections) and
+  `word_order` (model sentences). Checked by `tests/summary_views.test.mjs` and every component's goldens. **The rule** per skill, in lesson order:
+  first every view of an `always` component (up to its `max`; `sequence` 5), then the other components' views, one per
+  component, at most 1 for a skill that has fact items, 2 for one that has none; a `spare` component's view (`cloze`,
+  `truefalse`, `word_order`: a filled-in text says less than a table or a chain) only takes a place the others left,
+  at most one a skill, and never when half of its words or more (light stems: Arabic «و»/«ال» in front, a tanween
+  alif or ة at the end) are already in the skill's summary, facts or traps;
+  the chosen views keep lesson order; a view that throws is left out and listed in `data.problems`. `place` and `size` order and group them (start views, facts, views, practise, end
+  views, traps). **Traps**: when a `callout` component with a summary view is installed, ALL the skill's traps are ONE box
+  drawn by it as `{id: "<skill>-traps", type: "callout", kind: "careful", title: «اِنْتَبِهْ/اِنْتَبِهي/اِنْتِباه», text:
+  the traps joined by "\n"}` (a callout's text of several lines is a short list); else one «اِنْتَبِهْ» line each. A
+  trap is written as the right fact against the mistake («…، لا …», "X, not Y"): the box shows it as a rule. **Top blocks**: every component with `"summary_top": true` draws `summary.top(d, ctx)` under the
+  title, in name order (the lesson map), not for an empty summary. **The lesson map** is `diagram`'s `summary.top`:
+  the title in the centre, each skill a branch (its number and colour), with up to 3 key words of at most 24 letters
+  from what the lesson already says (`d.skills[k].items` = the skill's items: its fact terms that are not questions, a
+  definition callout's title, its map diagram's branches, the names on a picture, its classify groups not named by
+  what they are not, the left side of its pairs, the short right answers of its choices; never the title or the
+  skill's name again; each key word kept whole on a line); none for a lesson with fewer than 2 skills, at most 8. `slk.py summary` loads `callout` (the traps) and every `summary_top` component for every lesson. `SLK.summary.styles()` = the core CSS + every
+  component's `summaryCss`; `SLK.summary.view(item, opts)` = one item's placed view (the goldens);
+  `SLK.summary.kinds()` = the components with a view. `data(lesson, {g, assetUrl})` decides which views show (with
+  the page's picture addresses), `blocks` draws them again with the page's own ctx (screen or paper).
+- **Book pictures** (Stage 11, §8.13): the `media` of a skill's items show beside the skill: a fact's above its term
+  (42 mm), the others in a strip under the skill's name (at most 3, 30 mm on paper, 150 px on screen, `.sm-pics`
+  `.sm-fig`, the `alt` as caption), each picture ONCE in the whole summary: the same image with crops overlapping by
+  half or more (`SLK.kit.samePicture`, intersection over union >= 0.5) is one picture; an item whose component draws
+  its own picture (`own_media`) has it first (reserved before anything is drawn), the others get "" from
+  `ctx.picture` (a callout then shows its box alone, a second picture diagram its labels as a list); a view that drew
+  its own returns `media: true`. A picture with no address (not on this device) is left out silently. The app's overlay and
+  the PDF use `SLK.app.assetUrlFor(lesson)`, the static page its embedded pictures.
 - **Blocks**: the header, then each skill as small blocks (its name with its first part, then each fact, view and
   line), so `SLK.paper.layout` packs the A4 pages and splits nothing silently (history: 2 pages, maths: 1).
 - **In the app**: Lessons → «المُلَخَّص» (an overlay, 20-23 px type, a Listen button per skill read by
@@ -1232,6 +1310,7 @@ Every command runs from any folder (`python3 /full/path/StudyLoop/slk.py …`): 
 | `registry build` · `registry check` · `registry files` | the shared lessons: `packs/index.json`, `site/index.html`, `site/coverage.html`, `site/shared.js`; `files` lists what of `packs/` may be published (§8.2) |
 | `storyboard <outline> [--lesson F] [-o F] [--check]` · `video <outline> <narration> [--no-storyboard] [--mix F] [--make-voice [--dry-run]]` | the film's storyboard page; the film page and `film.json` (§8.7); `card outline` / `card narration` print their cards; `card film_reply` the reply's `films` (§8.12) |
 | `summary <lesson> [-o FILE] [--seed S] [--pdf]` | the lesson summary + a practice sheet + its key as one static page that prints to PDF from any browser (§8.9); `--pdf` also writes the PDF (§8.13) |
+| `component new <name> [--display] [--no-goldens]` | start a component (§4 "Starting one"): a working folder that passes the tests at once, bundled, its golden outputs written |
 | `ci [--list]` | everything CI runs (§8.2) |
 | `apk [--release] [--hosted] [--check] [--prepare] [--capacitor DIR] [--online] [--clean]` | maintainers: build the Android app into `dist/study-loop-<version>[-debug].apk`, or check that its web copy equals the sources (§8.5, `docs/ANDROID.md`) |
 

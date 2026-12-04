@@ -1,8 +1,9 @@
 # Start with your AI assistant on a computer
 
 With a coding assistant (Claude Code, Codex, Antigravity, Cursor…) you send one message and the assistant does
-everything: it downloads Study Loop, sets it up, writes and checks the lesson and opens the app in your browser. You
-type no command and open no folder. The steps it follows are in
+everything: it downloads Study Loop, sets it up, then from the photos of the book makes the lesson's whole pack (the
+lesson in the app, its film, the summary and the test to print) and opens it in your browser. You type no command,
+open no folder and answer no question about options. The steps it follows are in
 [SETUP.md](https://github.com/studyloopkit/study-loop-kit/blob/main/SETUP.md).
 
 <div dir="rtl">
@@ -39,9 +40,13 @@ type no command and open no folder. The steps it follows are in
 ## ما يفعله المساعد
 
 1. ينزّل حلقة المراجعة في مجلّد على حاسوبكم اسمه `StudyLoop`، ويجعل مهاراتها متاحة لمساعدكم في كلّ مرّة.
-2. يقرأ الصور، ويكتب ملفّ درس واحدًا، ويتحقّق منه حتّى يصير سليمًا.
-3. يشغّل التطبيق على الحاسوب ويفتحه في متصفّحكم. تجدون الدرس في «دُروسٌ في هذا المُجَلَّد»، ثمّ «لِنَبْدَأ».
-4. يقول لكم في جملة أو جملتين ما تفعلونه بعد ذلك.
+2. يقرأ الصور، ويكتب الدرس ونصّ الفيلم، ويتحقّق منهما حتّى يصيرا سليمين.
+3. يصنع حزمة الدرس كاملةً دون أن يسألكم شيئًا: الدرس في التطبيق، وفيلم الدرس بصور الكتاب نفسها (بصوت مسجَّل إن
+   كان مفتاح الصوت موجودًا، وإلّا بصوت الجهاز)، والملخّص، وورقة الاختبار التشخيصيّ مع تصحيحها (سؤال لكلّ جزء من
+   الدرس، بنوع مختلف لكلّ جزء) ملفّاتِ PDF جاهزة للطباعة، وصفحةً واحدة للدرس تجمعها كلّها. يفتح هذه الصفحة في
+   متصفّحكم؛ وتجدون الدرس أيضًا في التطبيق في «دُروسٌ في هذا المُجَلَّد»، ثمّ «لِنَبْدَأ».
+4. يقول لكم في رسالة قصيرة ما صار جاهزًا وما تفعلونه بعد ذلك: اطبعوا الاختبار، يجيب عنه طفلكم وحده، ثمّ أرسلوا
+   صوره. لوحة الفيلم أوّلًا، أو مظهر آخر، أو صوت آخر: اطلبوها فقط إن أردتم.
 
 ## درس جاهز من المعرض
 
@@ -51,15 +56,16 @@ type no command and open no folder. The steps it follows are in
 
 ## ثمّ تدور الحلقة، والمساعد معكم
 
-- **ورقة مطبوعة:** ورقة التطبيق نفسه («وَرَقَةُ تَدْريب»). أو قولوا *اصنع صفحة الملخّص والورقة*: يكتب المساعد
-  صفحة فيها الملخّص وورقة تدرّب وتصحيحها، تُطبع PDF من المتصفّح.
-- **فيلم الدرس:** قولوا *اصنع فيلم الدرس*. يكتب المساعد مخطّطًا تعتمدونه، ثمّ صفحة الفيلم بمظهر تختارونه: سبورة،
-  دفتر، متحف…
-- **تصحيح الأجوبة بالصور:** في التطبيق «تَصْحيحُها» ثمّ صوّروا الورقة المحلولة، ثمّ «أَرْسِلْ إِلى مُساعِدي» ثمّ
-  «حِفْظٌ في مِلَفّ». اسحبوا الملفّ إلى المحادثة. يصحّح المساعد سؤالًا سؤالًا، ويكتب جوابه في ملفّ تفتحونه في التطبيق
-  بـ «فَتْحُ مِلَفّ».
-- **فيلم لطفلكم وتمارين جديدة:** حين تصل الأخطاء، يطلب التطبيق فيلمًا قصيرًا على أخطاء طفلكم بالضبط وتمارين جديدة.
-  بالطريقة نفسها: ملفّ من التطبيق تسحبونه إلى المحادثة. والحلقة تستمرّ.
+- **ورقة مطبوعة:** الملخّص وورقة الاختبار وتصحيحها جاهزة للطباعة في صفحة الدرس. وهناك أيضًا ورقة التطبيق نفسه
+  («وَرَقَةُ تَدْريب»)، أو قولوا *اصنع صفحة الملخّص والورقة*: يكتب المساعد صفحة فيها الملخّص وورقة تدرّب جديدة
+  وتصحيحها.
+- **فيلم الدرس:** يصل مع الحزمة. تريدون لوحة الفيلم أوّلًا لتعتمدوها، أو مظهرًا آخر (سبورة، دفتر، متحف…)؟ قولوا
+  *اصنع فيلم الدرس* واذكروا ما تريدون.
+- **تصحيح الأجوبة بالصور:** بعد الاختبار، أرسلوا صور الورقة المحلولة في المحادثة. يصحّح المساعد سؤالًا سؤالًا.
+  أو من التطبيق: «تَصْحيحُها» ثمّ صوّروا الورقة المحلولة، ثمّ «أَرْسِلْ إِلى مُساعِدي» ثمّ «حِفْظٌ في مِلَفّ»، واسحبوا
+  الملفّ إلى المحادثة؛ ويكتب جوابه في ملفّ تفتحونه في التطبيق بـ «فَتْحُ مِلَفّ».
+- **فيلم لطفلكم وتمارين جديدة:** مع التصحيح يصنع المساعد فيلمًا قصيرًا على أخطاء طفلكم بالضبط وتمارين جديدة عليها،
+  ويجدّد صفحة الدرس. والحلقة تستمرّ.
 - **التدرّب على الهاتف:** قولوا *صِلِ الهاتِف* (connect the phone) والهاتف على شبكة Wi-Fi نفسها: يظهر رمز يمسحه
   التطبيق، ثمّ تصل الملفّات إلى الحاسوب وتعود الأجوبة دون نسخ ولصق.
 
@@ -75,7 +81,7 @@ type no command and open no folder. The steps it follows are in
 
 ## في المرّة القادمة
 
-يبقى التطبيق مفتوحًا ما دامت المحادثة مفتوحة. في المرّة القادمة افتحوا مساعدكم (في أيّ مجلّد) وقولوا
+يبقى التطبيق يعمل بعد انتهاء المحادثة، حتّى يُعاد تشغيل الحاسوب. في المرّة القادمة افتحوا مساعدكم (في أيّ مجلّد) وقولوا
 *افتح حلقة المراجعة*، أو اطلبوا مباشرة: المهارات مثبّتة، وهي تدلّ المساعد على مجلّد `StudyLoop`. ولنسخة أحدث قولوا
 *حدِّثْ حلقة المراجعة*: يحدّثها دون أن يمسّ دروسكم وصوركم.
 
@@ -92,12 +98,14 @@ type no command and open no folder. The steps it follows are in
 ```bash
 git clone https://github.com/studyloopkit/study-loop-kit ~/StudyLoop
 cd ~/StudyLoop
+python3 slk.py setup                      # التجهيز كلّه: المهارات ثمّ الفحص، حتّى SETUP OK
 python3 slk.py install                    # المهارات لـ Claude Code وCodex وCursor وAntigravity
-python3 slk.py check subjects/<المادّة>/lesson.json
+python3 slk.py check subjects/<المادّة>/<الوحدة>/lesson.json
+python3 slk.py make subjects/<المادّة>/<الوحدة>   # الحزمة كاملة: الفيلم، ملفّات PDF، صفحة الدرس، التطبيق
 python3 slk.py serve subjects/<المادّة>    # التطبيق: http://127.0.0.1:8765/app/
 ```
 
-يكتب المساعد الدروس في `subjects/<المادّة>/`، ويضع ما ترسلونه من ملفّات في `inbox/`؛ يتجاهلهما git، فلا يخرجان من حاسوبكم.
+يكتب المساعد الدروس في `subjects/<المادّة>/<الوحدة>/`، ويضع ما ترسلونه من ملفّات في `inbox/`؛ يتجاهلهما git، فلا يخرجان من حاسوبكم.
 
 يضع `python3 slk.py install` المهارات حيث يقرؤها كلّ مساعد: `~/.claude/skills` (Claude Code)، و`~/.agents/skills`
 (Codex وCursor)، و`~/.gemini/config/skills` (Antigravity). ودونها يكفي فتح المجلّد في المساعد: يقرأ `AGENTS.md`
@@ -140,10 +148,15 @@ notes à la main), ou dites-lui où elles sont, par exemple *les photos sont dan
 
 1. Il télécharge Study Loop dans un dossier `StudyLoop` de votre ordinateur, et rend ses compétences disponibles
    pour votre assistant, à chaque fois.
-2. Il lit les photos, écrit un seul fichier de leçon et le vérifie jusqu’à ce qu’il soit juste.
-3. Il lance l’application sur l’ordinateur et l’ouvre dans votre navigateur. La leçon est dans
-   « Leçons de ce dossier », puis « Commencer ».
-4. Il vous dit en une ou deux phrases quoi faire ensuite.
+2. Il lit les photos, écrit la leçon et le texte du film, et les vérifie jusqu’à ce qu’ils soient justes.
+3. Il fait tout le paquet de la leçon, sans rien vous demander : la leçon dans l’application, le film de la leçon avec
+   les images du livre (une voix enregistrée si la clé de voix est déjà là, sinon la voix de l’appareil), le résumé
+   et la fiche du test diagnostique avec son corrigé (une question par partie de la leçon, d’un type différent pour
+   chaque partie), en PDF prêts à imprimer, et une seule page de la leçon qui les réunit. Il ouvre cette page dans
+   votre navigateur ; la leçon est aussi dans l’application, dans « Leçons de ce dossier », puis « Commencer ».
+4. Il vous dit en un court message ce qui est prêt et quoi faire ensuite : imprimez le test, votre enfant y répond
+   seul, puis envoyez-en les photos. Le storyboard d’abord, une autre allure, une autre voix : seulement si vous le
+   demandez.
 
 ## Une leçon prête de la galerie
 
@@ -154,18 +167,17 @@ conversation.
 
 ## Puis la boucle tourne, avec votre assistant
 
-- **Une fiche imprimée :** la fiche de l’application (« Fiche d’exercices »). Ou dites *fais la page du résumé et la
-  fiche* : l’assistant fait une page avec le résumé, une fiche et son corrigé, à imprimer en PDF depuis le
-  navigateur.
-- **Le film de la leçon :** dites *fais le film de la leçon*. L’assistant écrit un plan que vous validez, puis la
-  page du film dans le style choisi : tableau, cahier, musée…
-- **Corriger avec des photos :** dans l’application, « Corriger », photographiez la fiche remplie, puis
-  « Envoyer à mon assistant » et « Enregistrer dans un fichier ». Glissez le fichier dans la conversation.
-  L’assistant corrige question par question et écrit sa réponse dans un fichier, à ouvrir dans l’application avec
-  « Ouvrir un fichier ».
-- **Un film pour votre enfant et de nouveaux exercices :** quand les erreurs sont là, l’application demande un court
-  film sur ses erreurs exactes et des exercices nouveaux. De la même façon : un fichier de l’application glissé dans
-  la conversation. Et la boucle continue.
+- **Une fiche imprimée :** le résumé, la fiche du test et son corrigé sont prêts à imprimer sur la page de la leçon.
+  Il y a aussi la fiche de l’application (« Fiche d’exercices »), ou dites *fais la page du résumé et la fiche* :
+  l’assistant fait une page avec le résumé, une nouvelle fiche et son corrigé.
+- **Le film de la leçon :** il arrive avec le paquet. Le storyboard d’abord, pour le valider, ou une autre allure
+  (tableau, cahier, musée…) ? Dites *fais le film de la leçon* et ce que vous voulez.
+- **Corriger avec des photos :** après le test, envoyez les photos de la fiche remplie dans la conversation.
+  L’assistant corrige question par question. Ou depuis l’application : « Corriger », photographiez la fiche remplie,
+  puis « Envoyer à mon assistant » et « Enregistrer dans un fichier », et glissez le fichier dans la conversation ;
+  il écrit sa réponse dans un fichier, à ouvrir dans l’application avec « Ouvrir un fichier ».
+- **Un film pour votre enfant et de nouveaux exercices :** avec la correction, l’assistant fait un court film sur ses
+  erreurs exactes et des exercices nouveaux, et refait la page de la leçon. Et la boucle continue.
 - **S’entraîner sur le téléphone :** dites *connecte le téléphone* (connect the phone), le téléphone sur le même
   Wi-Fi : un code s’affiche, l’application le scanne, puis les fichiers vont sur l’ordinateur et les réponses
   reviennent sans copier-coller.
@@ -182,7 +194,7 @@ conversation.
 
 ## La prochaine fois
 
-L’application reste ouverte tant que la conversation est ouverte. La prochaine fois, ouvrez votre assistant (dans
+L’application continue de tourner après la conversation, jusqu’au redémarrage de l’ordinateur. La prochaine fois, ouvrez votre assistant (dans
 n’importe quel dossier) et dites *ouvre Study Loop*, ou demandez directement : les compétences sont installées et
 indiquent à l’assistant le dossier `StudyLoop`. Pour une version plus récente, dites *mets à jour Study Loop* : il la met à jour sans toucher à vos
 leçons ni à vos photos.
@@ -202,12 +214,14 @@ récent) :
 ```bash
 git clone https://github.com/studyloopkit/study-loop-kit ~/StudyLoop
 cd ~/StudyLoop
+python3 slk.py setup                      # toute l’installation : les compétences, puis le contrôle, jusqu’à SETUP OK
 python3 slk.py install                    # les compétences, pour Claude Code, Codex, Cursor, Antigravity
-python3 slk.py check subjects/<matière>/lesson.json
+python3 slk.py check subjects/<matière>/<unité>/lesson.json
+python3 slk.py make subjects/<matière>/<unité>   # tout le paquet : film, PDF, page de la leçon, application
 python3 slk.py serve subjects/<matière>   # l’application : http://127.0.0.1:8765/app/
 ```
 
-L’assistant écrit les leçons dans `subjects/<matière>/` et met les fichiers que vous lui donnez dans `inbox/` : git
+L’assistant écrit les leçons dans `subjects/<matière>/<unité>/` et met les fichiers que vous lui donnez dans `inbox/` : git
 les ignore, ils ne quittent pas votre ordinateur.
 
 `python3 slk.py install` met les compétences là où chaque assistant les lit : `~/.claude/skills` (Claude Code),
@@ -248,10 +262,14 @@ notes), or tell it where they are, for example *the photos are in Downloads*. So
 
 1. It downloads Study Loop into a `StudyLoop` folder on your computer and makes its skills available to your
    assistant, every time.
-2. It reads the photos, writes one lesson file and checks it until it is right.
-3. It starts the app on the computer and opens it in your browser. The lesson is under «Lessons in this folder»,
-   then «Start».
-4. It tells you in a sentence or two what to do next.
+2. It reads the photos, writes the lesson and the film's words, and checks them until they are right.
+3. It makes the lesson's whole pack, with no questions: the lesson in the app, the lesson film with the book's own
+   pictures (a recorded voice if a voice key is already there, else the device's voice), the summary and the
+   diagnostic test with its key (one question for each part of the lesson, a different kind for each part), as PDF
+   files ready to print, and one page for the lesson that brings them together. It opens that page in your browser;
+   the lesson is also in the app, under «Lessons in this folder», then «Start».
+4. It tells you in one short message what is ready and what to do next: print the test, your child answers it
+   alone, then send its photos. The storyboard first, another look, another voice: only if you ask.
 
 ## A ready lesson from the gallery
 
@@ -262,16 +280,17 @@ conversation.
 
 ## Then the loop goes round, with your assistant
 
-- **A printed sheet:** the app's own sheet («Practice sheet»). Or say *make the summary page and the sheet*: the
-  assistant makes one page with the summary, a practice sheet and its key, printed to PDF from the browser.
-- **The lesson film:** say *make the lesson film*. The assistant writes an outline for you to approve, then the film
-  page in the look you pick: chalkboard, notebook, museum…
-- **Marks from photos:** in the app, «Mark it», photograph the answered sheet, then «Send to my assistant» and
-  «Save as a file». Drag the file into the conversation. The assistant marks it number by number and writes its
-  answer in a file you open in the app with «Open a file».
-- **A film for your child and new practice:** once the mistakes are in, the app asks for a short film on your child's
-  exact mistakes and fresh questions. The same way: a file from the app, dragged into the conversation. And the loop
-  goes on.
+- **A printed sheet:** the summary, the test sheet and its key are ready to print on the lesson's page. There is
+  also the app's own sheet («Practice sheet»), or say *make the summary page and the sheet*: the assistant makes one
+  page with the summary, a new practice sheet and its key.
+- **The lesson film:** it comes with the pack. The storyboard first, to approve, or another look (chalkboard,
+  notebook, museum…)? Say *make the lesson film* and what you want.
+- **Marks from photos:** after the test, send the photos of the answered sheet in the conversation. The assistant
+  marks it number by number. Or from the app: «Mark it», photograph the answered sheet, then «Send to my assistant»
+  and «Save as a file», and drag the file into the conversation; it writes its answer in a file you open in the app
+  with «Open a file».
+- **A film for your child and new practice:** with the marks, the assistant makes a short film on your child's exact
+  mistakes and fresh questions, and makes the lesson's page again. And the loop goes on.
 - **Practise on the phone:** say *connect the phone* with the phone on the same Wi-Fi: a code shows, the app scans it,
   then files go to the computer and answers come back with no copy and paste.
 
@@ -287,7 +306,7 @@ conversation.
 
 ## Next time
 
-The app stays open while the conversation is open. Next time, open your assistant (in any folder) and say *open
+The app keeps running after the conversation, until the computer restarts. Next time, open your assistant (in any folder) and say *open
 Study Loop*, or just ask: the skills are installed and tell the assistant where the `StudyLoop` folder is. For a
 newer version, say *update Study Loop*: it updates it without touching your lessons or photos.
 
@@ -305,12 +324,14 @@ or newer):
 ```bash
 git clone https://github.com/studyloopkit/study-loop-kit ~/StudyLoop
 cd ~/StudyLoop
+python3 slk.py setup                      # the whole setup: the skills, then the check, until SETUP OK
 python3 slk.py install                    # the skills, for Claude Code, Codex, Cursor, Antigravity
-python3 slk.py check subjects/<subject>/lesson.json
+python3 slk.py check subjects/<subject>/<unit>/lesson.json
+python3 slk.py make subjects/<subject>/<unit>   # the whole pack: film, PDFs, the lesson's page, the app
 python3 slk.py serve subjects/<subject>   # the app: http://127.0.0.1:8765/app/
 ```
 
-The assistant writes lessons in `subjects/<subject>/` and puts the files you give it in `inbox/`: git ignores both,
+The assistant writes lessons in `subjects/<subject>/<unit>/` and puts the files you give it in `inbox/`: git ignores both,
 so they never leave your computer.
 
 `python3 slk.py install` puts the skills where each assistant reads them: `~/.claude/skills` (Claude Code),

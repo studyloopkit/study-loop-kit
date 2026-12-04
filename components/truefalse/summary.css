@@ -1,0 +1,6 @@
+/* truefalse — the summary view (summary.js), bundled as SLK.components.truefalse.summaryCss. --c / --cs: the skill's colours. */
+.smtfx-list{margin:0;padding:0;list-style:none;font-size:.92em;line-height:1.45}
+.smtfx-list li{display:flex;gap:1.5mm;align-items:baseline;margin:0 0 .4mm}
+.smtfx-ok{flex:none;color:var(--c);font-family:var(--ui,sans-serif);font-weight:700}
+.smtfx-more{margin:0 0 6px}
+.sm-screen .smtfx-list li{gap:8px;margin-bottom:6px}

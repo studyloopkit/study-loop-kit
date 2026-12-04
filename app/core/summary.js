@@ -1,42 +1,72 @@
-/* Study Loop Kit — the lesson summary «مُلَخَّصُ الدَّرْس» (Stage 8). Pure: no DOM, no storage, no network.
+/* Study Loop Kit — the lesson summary «مُلَخَّصُ الدَّرْس» (Stage 8, pluggable views Stage 11). Pure: no DOM, no
+ * storage, no network.
  *
  * Built from the lesson itself, with no new writing: the title, then per skill (lesson order) its name, its book
- * pages, its optional "summary" (1-3 sentences the assistant may write in the lesson file), its fact items
- * (front = the term or question, back = the meaning, example) and its "traps" as a gentle «اِنْتَبِهْ» line.
+ * pages, its optional "summary" (1-3 sentences the assistant may write in the lesson file), the book pictures of its
+ * items, its fact items (front = the term or question, back = the meaning, example), the VIEWS its other items draw,
+ * and its "traps" as a gentle «اِنْتَبِهْ» line.
  *
- * THE RULE for the other items (said once here, in docs/ARCHITECTURE.md §8.9 and on nothing else):
- *   only texts with no gap (…, ..., __, {…}: those are questions, not facts) are shown. Per skill, in lesson order:
- *   every `sequence` (up to 5) as one compact line of its steps in order (an order the child learns: the months,
- *   the parts of the day; the practice sheet asks for them); then the first `classify` and the first `match` — at
- *   most 1 of these for a skill that has fact items, 2 for one that has none: a classify shows each group with 3
- *   examples, a match its first 4 pairs (the rest sit behind "more" on screen; never on paper). A skill with no
- *   fact item and no view shows what the child practises instead: the teacher's words, else the first 3
- *   instructions of its items. A skill's "summary" is at most 400 letters (longer: cut at a word, with …).
+ * VIEWS ARE PLUG-INS (contract docs/ARCHITECTURE.md §4 "summary view", §8.9). The core names no component: an item
+ * shows in the summary when its component ships `summary.js`:
+ *   SLK.components.<name>.summary = {
+ *     render(item, ctx) -> {html, caption?, size?: "s"|"m"|"l", cls?, speech?: [text], place?: "start"|"end",
+ *                           media?: true} | null,
+ *     always?: true, max?: n,          // shown outside the skill's budget, up to max (default 3) per skill
+ *     spare?: true,                    // takes only a place the skill's other views left (cloze, truefalse, word_order)
+ *     top?(d, ctx) -> {html} | null     // with "summary_top": true in component.json: a block under the title
+ *   }
+ * THE RULE (said once here, in docs/ARCHITECTURE.md §8.9 and on nothing else): per skill, in lesson order, first
+ *   every view of an `always` component (up to its `max`: sequence 5, the orders the child learns; display items),
+ *   then the views of the other components, one per component, at most 1 for a skill that has fact items and 2 for
+ *   one that has none; a `spare` component's view only takes a place the others left (all in lesson order). A
+ *   view decides itself when it has nothing to show (null): the moved views keep the rule that
+ *   texts with a gap (…, ..., __, {…}) are questions, not facts (ctx.gap). A skill with no fact item and no view
+ *   shows what the child practises instead: the teacher's words, else the first 3 instructions of its items. A
+ *   skill's "summary" is at most 400 letters (longer: cut at a word, with …).
+ * BOOK PICTURES (§8.13): the `media` of the skill's items, each picture once in the whole summary (SLK.kit.samePicture:
+ *   the same image with crops overlapping by half or more is one picture), a fact's above its term, at most 3 others
+ *   in a strip under the skill's name with their `alt` as caption. An item whose component draws its picture itself
+ *   (SLK.kit.ownMedia: a picture diagram with its labels) has that picture first: nothing else draws it before. A view
+ *   draws pictures only through ctx.picture (it gives "" for a picture already shown; ctx.shown(media) asks first)
+ *   and returns `media: true` when it drew its item's own. A picture with no address (not on this device) is left out
+ *   silently.
+ * TRAPS: a skill's traps are ONE careful box (the callout component, one line per trap) at the skill's end.
+ * SPARE VIEWS: at most one a skill, and none that mostly repeats what the skill already says (its summary, facts,
+ *   traps: half of its words or more, compared on light stems): the summary stays short.
  *
- * SLK.summary.data(lesson, {g}) -> {id, version, title, lang, dir, digits, skills: [{id, name, pages, summary,
- *   color, facts: [{item, term, meaning, example}], traps: [text], views: [{kind: "sequence", item, caption,
- *   steps, timeline, ends} | {kind: "classify", item, caption, groups: [{name, members}]} | {kind: "match", item,
- *   caption, columns, pairs: [[a, b]]}], practise: [text]}], empty}     empty: nothing at all to show
- * SLK.summary.blocks(data, {g}) -> [html]    the header, then each skill as small blocks (its head with its first
- *   part, then each fact, view and line), so the paper shell packs the A4 pages tightly; every lesson text escaped
- * SLK.summary.html(data, {g}) -> html         the blocks in one <div class="sm-doc"> (the screen view)
+ * SLK.summary.data(lesson, {g, assetUrl}) -> {id, version, title, lang, dir, digits, reviewed, skills: [{id, name,
+ *   pages, summary, color, facts: [{item, term, meaning, example, media?}], pictures: [{item, media}], views: [{kind,
+ *   item, caption, size, speech, place, src}], traps: [text], practise: [text], items: [the skill's items]}], empty,
+ *   problems: [{item, error}]}
+ *   (kind = the item's component; src = the item, drawn again by blocks with the page's ctx)
+ * SLK.summary.blocks(data, {g, screen, assetUrl}) -> [html]  the header, then the lesson-wide blocks (`top`), then
+ *   each skill as small blocks (its head with its first part, then each fact, view and line), so the paper shell
+ *   packs the A4 pages tightly; every lesson text escaped
+ * SLK.summary.html(data, {g, screen, assetUrl}) -> html     the blocks in one <div class="sm-doc"> (the screen view)
+ * SLK.summary.view(item, {lang, dir, digits, g, screen, assetUrl}) -> html | ""   one item's view as the summary
+ *   places it (the components' golden `<case>.summary.html`); "" when its component draws none
+ * SLK.summary.ctx(d, opts) -> the ctx a view gets: SLK.kit.ctx + {screen, words(key), more(list, one), arrow,
+ *   gap(text), picture(media, opts), shown(media), limits}
  * SLK.summary.speech(data, k, lang) -> text  what the device voice reads for skill k (k = -1: the whole summary),
  *   numbers as words (SLK.voice.spoken when loaded)
  * SLK.summary.words(lang, key, g) -> text     the summary's own few words, in the lesson's language (ar, fr, en)
  * SLK.summary.jobName(lesson) -> "الحَدَثُ وَالمَكانُ وَالزَّمان - مُلَخَّصُ الدَّرْس"   the print job's and the PDF's name
  * SLK.summary.minutes(data) -> the minutes a child needs to read it (60 words a minute, at least 1)
+ * SLK.summary.kinds() -> the names of the components that draw a summary view (sorted)
  * blocks/html opts.screen: the rest of long lists behind «المَزيد» (never on paper)
- * SLK.summary.css -> the summary's styles (screen and A4), added once by the page that shows it
+ * SLK.summary.css -> the core's styles; SLK.summary.styles() -> them + every component's summary.css (bundled as
+ *   SLK.components.<name>.summaryCss), added once by the page that shows the summary
  */
 (function (root) {
   "use strict";
   var SLK = root.SLK = root.SLK || {};
 
-  var KINDS = ["sequence", "classify", "match"];
   var COLORS = 6;
-  var MAX_MEMBERS = 3, MAX_PAIRS = 4, MAX_MORE = 9, MAX_STEPS = 20, MAX_PRACTISE = 3, MAX_SEQ = 5, SUMMARY_MAX = 400;
+  var MAX_MEMBERS = 3, MAX_PAIRS = 4, MAX_MORE = 9, MAX_STEPS = 20, MAX_PRACTISE = 3, MAX_ALWAYS = 3, SUMMARY_MAX = 400;
+  var MAX_PICS = 3;
   var WPM = 60; // a Year-3 child reading to revise: about 60 words a minute (the Home card's minutes)
   var GAP = /…|\.\.\.|_{2,}|[{}]/;
+  var SIZES = { s: 1, m: 1, l: 1 };
 
   var WORDS = {
     ar: { kicker: "مُلَخَّصُ الدَّرْس", pages: "صَفَحاتُ الكِتاب", example: "مِثال", order: "التَّرْتيب", more: "المَزيد",
@@ -53,8 +83,8 @@
 
   function isObj(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
   function str(v) { return typeof v === "string" ? v.replace(/^\s+|\s+$/g, "") : ""; }
-  function text(v) { return typeof v === "string" ? str(v) : isObj(v) && typeof v.text === "string" ? str(v.text) : ""; }
   function lang2(l) { var s = String(l || "").slice(0, 2).toLowerCase(); return WORDS[s] ? s : "en"; }
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 
   function words(lang, key, g) {
     var L = WORDS[lang2(lang)], w = L[key];
@@ -62,95 +92,7 @@
     return typeof w === "string" ? w : key;
   }
 
-  // ------------------------------------------------------------------ data
-
-  function view(it) {
-    var caption = str(it.prompt);
-    if (it.type === "sequence") {
-      var steps = (Array.isArray(it.steps) ? it.steps : []).map(text).filter(Boolean).slice(0, MAX_STEPS);
-      if (steps.length < 2 || steps.some(function (s) { return GAP.test(s); })) return null;
-      var ends = Array.isArray(it.ends) && it.ends.length === 2 && text(it.ends[0]) && text(it.ends[1]) ? [text(it.ends[0]), text(it.ends[1])] : null;
-      return { kind: "sequence", item: it.id, caption: caption, steps: steps, timeline: it.timeline === true, ends: ends };
-    }
-    if (it.type === "classify") {
-      if (!isObj(it.groups)) return null;
-      var groups = [], bad = false;
-      Object.keys(it.groups).forEach(function (name) {
-        var list = Array.isArray(it.groups[name]) ? it.groups[name].map(text).filter(Boolean) : [];
-        if (GAP.test(name) || list.some(function (s) { return GAP.test(s); })) bad = true;
-        if (str(name) && list.length) groups.push({ name: str(name), members: list.slice(0, MAX_MEMBERS), more: list.slice(MAX_MEMBERS, MAX_MEMBERS + MAX_MORE) });
-      });
-      return bad || groups.length < 2 ? null : { kind: "classify", item: it.id, caption: caption, groups: groups };
-    }
-    if (it.type === "match") {
-      var pairs = [], gap = false;
-      (Array.isArray(it.pairs) ? it.pairs : []).forEach(function (p) {
-        if (!Array.isArray(p) || p.length !== 2) return;
-        var a = text(p[0]), b = text(p[1]);
-        if (GAP.test(a) || GAP.test(b)) gap = true;
-        if (a && b) pairs.push([a, b]);
-      });
-      if (gap || pairs.length < 2) return null;
-      var cols = Array.isArray(it.columns) && it.columns.length === 2 && text(it.columns[0]) && text(it.columns[1]) ? [text(it.columns[0]), text(it.columns[1])] : null;
-      return { kind: "match", item: it.id, caption: caption, columns: cols, pairs: pairs.slice(0, MAX_PAIRS), more: pairs.slice(MAX_PAIRS, MAX_PAIRS + MAX_MORE) };
-    }
-    return null;
-  }
-
-  function data(lesson) {
-    var L = isObj(lesson) ? lesson : {};
-    var lang = str(L.lang) || "ar";
-    var out = { id: str(L.id), version: str(L.version), title: str(L.title), lang: lang, reviewed: L.reviewed_by_teacher === true,
-      dir: L.dir === "ltr" || L.dir === "rtl" ? L.dir : (/^(ar|fa|ur|he)/.test(lang) ? "rtl" : "ltr"),
-      digits: L.digits === "eastern" ? "eastern" : "western", skills: [], empty: true };
-    var items = (Array.isArray(L.items) ? L.items : []).filter(function (it) { return isObj(it) && typeof it.type === "string"; });
-    var seen = Object.create(null);
-    (Array.isArray(L.skills) ? L.skills : []).forEach(function (s) {
-      if (!isObj(s) || !str(s.id) || !str(s.name) || seen[s.id]) return;
-      seen[s.id] = true;
-      var own = items.filter(function (it) { return it.skill === s.id; });
-      var facts = own.filter(function (it) { return it.type === "fact" && str(it.front) && str(it.back); }).map(function (it) {
-        var f = { item: it.id, term: str(it.front), meaning: str(it.back), example: str(it.example) || null };
-        // the book's picture of the fact (item.media, contract §8.13), drawn when the page has its address
-        if (isObj(it.media) && str(it.media.image)) f.media = it.media;
-        return f;
-      });
-      // every gap-free sequence (an order to learn), then the first classify and match (1 with facts, else 2)
-      var views = [], kinds = Object.create(null), max = facts.length ? 1 : 2, others = 0, seqs = 0;
-      own.forEach(function (it) {
-        if (it.type !== "sequence" || seqs >= MAX_SEQ) return;
-        var v = view(it);
-        if (v) { seqs++; views.push(v); }
-      });
-      own.forEach(function (it) {
-        if (others >= max || kinds[it.type] || it.type === "sequence" || KINDS.indexOf(it.type) < 0) return;
-        var v = view(it);
-        if (v) { kinds[it.type] = true; others++; views.push(v); }
-      });
-      var practise = [];
-      if (!facts.length && !views.length) {
-        if (str(s.teacher_wording)) practise.push(str(s.teacher_wording));
-        else own.forEach(function (it) {
-          var p = str(it.prompt);
-          if (p && !GAP.test(p) && practise.length < MAX_PRACTISE && practise.indexOf(p) < 0) practise.push(p);
-        });
-      }
-      var pages = typeof s.pages === "number" && isFinite(s.pages) ? String(s.pages) : str(s.pages);
-      var sum = str(s.summary);
-      if (Array.from(sum).length > SUMMARY_MAX) { // the loader refuses it (maxLength); the summary still never overflows a page
-        var cut = Array.from(sum).slice(0, SUMMARY_MAX).join(""), sp = cut.lastIndexOf(" ");
-        sum = (sp > SUMMARY_MAX * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s،,.;:]+$/, "") + "…";
-      }
-      var sk = { id: s.id, name: str(s.name), pages: pages || null, summary: sum || null,
-        color: out.skills.length % COLORS, facts: facts,
-        traps: (Array.isArray(s.traps) ? s.traps : []).map(str).filter(Boolean), views: views, practise: practise };
-      if (sk.summary || facts.length || views.length || sk.traps.length || practise.length) out.empty = false;
-      out.skills.push(sk);
-    });
-    return out;
-  }
-
-  // ------------------------------------------------------------------ HTML (every lesson text escaped)
+  // ------------------------------------------------------------------ HTML helpers (every lesson text escaped)
 
   function esc(s) {
     if (SLK.kit && SLK.kit.esc) return SLK.kit.esc(s);
@@ -171,32 +113,194 @@
       list.map(one).join("") + "</details>";
   }
 
-  function viewHtml(v, d, screen) {
-    var cap = v.caption ? "<p class=\"sm-cap\">" + show(v.caption, d) + "</p>" : "";
-    if (v.kind === "sequence") {
-      var ends = v.ends ? "<p class=\"sm-ends\"><span>" + show(v.ends[0], d) + "</span><span class=\"sm-arrow\" aria-hidden=\"true\">" +
-        (d.dir === "rtl" ? "←" : "→") + "</span><span>" + show(v.ends[1], d) + "</span></p>" : "";
-      return "<div class=\"sm-view sm-seq" + (v.timeline ? " sm-timeline" : "") + "\" data-item=\"" + esc(v.item) + "\">" + cap + ends +
-        "<ol class=\"sm-steps\">" + v.steps.map(function (s) { return "<li><span dir=\"auto\">" + show(s, d) + "</span></li>"; }).join("") + "</ol></div>";
-    }
-    if (v.kind === "classify") {
-      return "<div class=\"sm-view sm-groups\" data-item=\"" + esc(v.item) + "\">" + cap + v.groups.map(function (g) {
-        return "<p class=\"sm-group\"><b class=\"sm-gname\" dir=\"auto\">" + show(g.name, d) + "</b> <span class=\"sm-members\">" +
-          g.members.map(function (m) { return "<span dir=\"auto\">" + show(m, d) + "</span>"; }).join("") + "</span>" +
-          moreHtml(g.more, d, screen, function (m) { return "<span class=\"sm-mi\" dir=\"auto\">" + show(m, d) + "</span>"; }) + "</p>";
-      }).join("") + "</div>";
-    }
-    var cols = v.columns ? "<p class=\"sm-cols\"><span>" + show(v.columns[0], d) + "</span><span class=\"sm-arrow\" aria-hidden=\"true\">" +
-      (d.dir === "rtl" ? "←" : "→") + "</span><span>" + show(v.columns[1], d) + "</span></p>" : "";
-    return "<div class=\"sm-view sm-pairs\" data-item=\"" + esc(v.item) + "\">" + cap + cols + "<p class=\"sm-plist\">" +
-      v.pairs.map(function (p) {
-        return "<span class=\"sm-pair\"><b dir=\"auto\">" + show(p[0], d) + "</b><span class=\"sm-arrow\" aria-hidden=\"true\">" +
-          (d.dir === "rtl" ? "←" : "→") + "</span><span dir=\"auto\">" + show(p[1], d) + "</span></span>";
-      }).join("") + "</p>" + moreHtml(v.more, d, screen, function (p) {
-        return "<span class=\"sm-pair\"><b dir=\"auto\">" + show(p[0], d) + "</b><span class=\"sm-arrow\" aria-hidden=\"true\">" +
-          (d.dir === "rtl" ? "←" : "→") + "</span><span dir=\"auto\">" + show(p[1], d) + "</span></span>";
-      }) + "</div>";
+  // ------------------------------------------------------------------ the views (components' summary.js)
+
+  function plugin(type) {
+    var c = SLK.components && typeof type === "string" && own(SLK.components, type) ? SLK.components[type] : null;
+    return c && isObj(c.summary) && typeof c.summary.render === "function" ? c.summary : null;
   }
+
+  function kinds() {
+    return Object.keys(SLK.components || {}).filter(function (n) { return !!plugin(n); }).sort();
+  }
+
+  // the ctx a view gets: SLK.kit.ctx (lang, dir, digits, g, t, assetUrl) and the summary's own helpers
+  function viewCtx(d, opts) {
+    opts = opts || {};
+    var g = opts.g === "m" || opts.g === "f" ? opts.g : null, screen = !!opts.screen;
+    var au = typeof opts.assetUrl === "function" ? opts.assetUrl : null;
+    var base = SLK.kit && SLK.kit.ctx ? SLK.kit.ctx({ lang: d.lang, dir: d.dir, digits: d.digits, g: g, assetUrl: au }) :
+      { lang: d.lang, dir: d.dir, digits: d.digits, g: g, assetUrl: au, t: function (k) { return k; } };
+    base.screen = screen;
+    base.words = function (key) { return words(d.lang, key, g); };
+    base.more = function (list, one) { return moreHtml(list, d, screen, one); };
+    base.arrow = d.dir === "rtl" ? "←" : "→";
+    base.gap = function (s) { return GAP.test(String(s === null || s === undefined ? "" : s)); };
+    // the pictures drawn so far (blocks: each once in the whole summary) and the ones reserved for the item that
+    // draws them itself (SLK.kit.ownMedia); base.item = the item being drawn (set by the core)
+    var drawn = [], reserved = [], same = SLK.kit && SLK.kit.samePicture ? SLK.kit.samePicture : function (a, b) { return picKey(a) === picKey(b); };
+    base.item = null;
+    base.shown = function (media) {
+      if (!opts.once || !isObj(media)) return false;
+      return drawn.some(function (m) { return same(m, media); }) ||
+        reserved.some(function (r) { return r.item !== base.item && same(r.media, media); });
+    };
+    base.picture = function (media, o) {
+      var url = isObj(media) && typeof media.image === "string" && au ? au(media.image) : null;
+      if (!url || base.shown(media)) return "";
+      var h = SLK.kit && SLK.kit.picture ? SLK.kit.picture(media, url, o || { maxH: screen ? "200px" : "42mm" }) : "";
+      if (h && opts.once) drawn.push(media);
+      return h;
+    };
+    base._drew = function (media) { if (opts.once && isObj(media)) drawn.push(media); };
+    base._reserve = function (media, item) {
+      if (opts.once && isObj(media) && !reserved.some(function (r) { return same(r.media, media); })) reserved.push({ media: media, item: item });
+    };
+    base.limits = { members: MAX_MEMBERS, pairs: MAX_PAIRS, more: MAX_MORE, steps: MAX_STEPS };
+    return base;
+  }
+
+  function withDefaults(it) {
+    var sp = SLK.specs && own(SLK.specs, it.type) ? SLK.specs[it.type] : null;
+    if (!sp || !SLK.lesson || typeof SLK.lesson.withDefaults !== "function") return it;
+    try { var v = SLK.lesson.withDefaults(it, sp); return isObj(v) ? v : it; } catch (e) { return it; }
+  }
+
+  // one item's view, or null; a view that throws is left out and listed in problems
+  function render(it, ctx, problems) {
+    var p = plugin(it.type);
+    if (!p) return null;
+    var r;
+    ctx.item = it.id;
+    try { r = p.render(withDefaults(it), ctx); } catch (e) {
+      if (problems) problems.push({ item: it.id, error: String(e && e.message || e) });
+      return null;
+    }
+    return isObj(r) && typeof r.html === "string" && r.html ? r : null;
+  }
+
+  function wrap(v, r, d) {
+    var size = typeof r.size === "string" && own(SIZES, r.size) ? r.size : "m";
+    var cls = typeof r.cls === "string" && /^[a-z][a-z0-9 _-]*$/i.test(r.cls) ? r.cls : "sm-x-" + String(v.kind).replace(/[^a-z0-9_]/g, "");
+    var cap = typeof r.caption === "string" && str(r.caption) ? "<p class=\"sm-cap\">" + show(str(r.caption), d) + "</p>" : "";
+    return "<div class=\"sm-view " + esc(cls) + (size === "m" ? "" : " sm-sz-" + size) + "\" data-item=\"" + esc(v.item) + "\">" + cap + r.html + "</div>";
+  }
+
+  // ------------------------------------------------------------------ data
+
+  function picKey(m) { return String(m.image) + "|" + (Array.isArray(m.crop) ? m.crop.join(",") : ""); }
+
+  // the words of a text, to compare (vowel marks, tatweel, punctuation and case dropped)
+  // (a light stem: Arabic "و"/"ال" in front, a tanween alif or ة at the end; a Latin plural s)
+  function stem(w) {
+    if (/[\u0600-\u06ff]/.test(w)) {
+      w = w.replace(/[أإآ]/g, "ا").replace(/ة$/, "ه").replace(/ى$/, "ي");
+      if (w.length > 3) w = w.replace(/^[وف]/, "");
+      if (w.length > 4) w = w.replace(/^(ال|بال|لل|كال)/, "");
+      if (w.length > 3) w = w.replace(/(ا|ه|ات)$/, "");
+      return w;
+    }
+    return w.length > 3 ? w.replace(/(es|s)$/, "") : w;
+  }
+  function wordsOf(t) {
+    return String(t || "").toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+      .replace(/[.,،؛;:!?؟«»"'()\[\]{}…\u2013\u2014\/·*_-]+/g, " ").split(/\s+/).filter(function (w) { return w.length > 1; }).map(stem);
+  }
+  var REPEAT = 0.5;
+  // a spare view that mostly says again what the skill already says (60% of its words or more): left out
+  function repeats(r, known) {
+    var said = wordsOf((Array.isArray(r.speech) && r.speech.length ? r.speech.join(" ") : String(r.html).replace(/<[^>]*>/g, " ")));
+    if (!said.length) return false;
+    var have = Object.create(null);
+    known.forEach(function (w) { have[w] = true; });
+    return said.filter(function (w) { return have[w]; }).length / said.length >= REPEAT;
+  }
+
+  function data(lesson, opts) {
+    var L = isObj(lesson) ? lesson : {};
+    var lang = str(L.lang) || "ar";
+    var out = { id: str(L.id), version: str(L.version), title: str(L.title), lang: lang, reviewed: L.reviewed_by_teacher === true,
+      dir: L.dir === "ltr" || L.dir === "rtl" ? L.dir : (/^(ar|fa|ur|he)/.test(lang) ? "rtl" : "ltr"),
+      digits: L.digits === "eastern" ? "eastern" : "western", skills: [], empty: true, problems: [] };
+    var ctx = viewCtx(out, { g: opts && opts.g, assetUrl: opts && opts.assetUrl, screen: false });
+    var items = (Array.isArray(L.items) ? L.items : []).filter(function (it) { return isObj(it) && typeof it.type === "string"; });
+    var seen = Object.create(null);
+    (Array.isArray(L.skills) ? L.skills : []).forEach(function (s) {
+      if (!isObj(s) || !str(s.id) || !str(s.name) || seen[s.id]) return;
+      seen[s.id] = true;
+      var mine = items.filter(function (it) { return it.skill === s.id; });
+      var facts = mine.filter(function (it) { return it.type === "fact" && str(it.front) && str(it.back); }).map(function (it) {
+        var f = { item: it.id, term: str(it.front), meaning: str(it.back), example: str(it.example) || null };
+        // the book's picture of the fact (item.media, contract §8.13), drawn when the page has its address
+        if (isObj(it.media) && str(it.media.image)) f.media = it.media;
+        return f;
+      });
+      // the other items' pictures (each once in the skill; blocks keeps each once in the whole summary)
+      var pictures = [], pk = Object.create(null);
+      mine.forEach(function (it) {
+        if (it.type === "fact" || !isObj(it.media) || !str(it.media.image) || pk[picKey(it.media)]) return;
+        pk[picKey(it.media)] = true;
+        pictures.push({ item: it.id, media: it.media });
+      });
+      // the views: every view of an `always` component (up to its max), then one per component within the budget
+      var views = [], kindsSeen = Object.create(null), max = facts.length ? 1 : 2, others = 0, count = Object.create(null);
+      function add(it, r) {
+        views.push({ kind: it.type, item: it.id, caption: str(r.caption), size: own(SIZES, r.size) ? r.size : "m",
+          speech: (Array.isArray(r.speech) ? r.speech : []).filter(function (x) { return typeof x === "string" && x; }),
+          place: r.place === "start" || r.place === "end" ? r.place : null, src: it });
+      }
+      mine.forEach(function (it) {
+        var p = it.type === "fact" ? null : plugin(it.type);
+        if (!p || !p.always) return;
+        var cap = typeof p.max === "number" && p.max >= 1 ? Math.floor(p.max) : MAX_ALWAYS;
+        if ((count[it.type] || 0) >= cap) return;
+        var r = render(it, ctx, out.problems);
+        if (r) { count[it.type] = (count[it.type] || 0) + 1; add(it, r); }
+      });
+      // `spare` views (a filled-in text, true sentences, model sentences: useful, but a table or a chain says more)
+      // only take a place the other views left (C, Stage 11), and not when they mostly repeat the skill's own words
+      var spares = 0; // at most one spare view a skill
+      var known = wordsOf([str(s.summary)].concat(facts.map(function (f) { return f.term + " " + f.meaning; }),
+        (Array.isArray(s.traps) ? s.traps : []).map(str)).join(" "));
+      [false, true].forEach(function (spare) {
+        mine.forEach(function (it) {
+          var p = it.type === "fact" ? null : plugin(it.type);
+          if (!p || p.always || !!p.spare !== spare || others >= max || kindsSeen[it.type] || (spare && spares)) return;
+          var r = render(it, ctx, out.problems);
+          if (r && spare && repeats(r, known)) return;
+          if (r) { kindsSeen[it.type] = true; others++; if (spare) spares++; add(it, r); }
+        });
+      });
+      if (views.length > 1) { // shown in lesson order, whatever pass chose them
+        var order = mine.map(function (it) { return it.id; });
+        var alw = views.filter(function (v) { return plugin(v.kind) && plugin(v.kind).always; }), rest = views.filter(function (v) { return alw.indexOf(v) < 0; });
+        rest.sort(function (a, b) { return order.indexOf(a.item) - order.indexOf(b.item); });
+        views = alw.concat(rest);
+      }
+      var practise = [];
+      if (!facts.length && !views.length) {
+        if (str(s.teacher_wording)) practise.push(str(s.teacher_wording));
+        else mine.forEach(function (it) {
+          var p = str(it.prompt);
+          if (p && !GAP.test(p) && practise.length < MAX_PRACTISE && practise.indexOf(p) < 0) practise.push(p);
+        });
+      }
+      var pages = typeof s.pages === "number" && isFinite(s.pages) ? String(s.pages) : str(s.pages);
+      var sum = str(s.summary);
+      if (Array.from(sum).length > SUMMARY_MAX) { // the loader refuses it (maxLength); the summary still never overflows a page
+        var cut = Array.from(sum).slice(0, SUMMARY_MAX).join(""), sp = cut.lastIndexOf(" ");
+        sum = (sp > SUMMARY_MAX * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s،,.;:]+$/, "") + "…";
+      }
+      var sk = { id: s.id, name: str(s.name), pages: pages || null, summary: sum || null,
+        color: out.skills.length % COLORS, facts: facts, pictures: pictures,
+        traps: (Array.isArray(s.traps) ? s.traps : []).map(str).filter(Boolean), views: views, practise: practise, items: mine };
+      if (sk.summary || facts.length || views.length || sk.traps.length || practise.length) out.empty = false;
+      out.skills.push(sk);
+    });
+    return out;
+  }
+
+  // ------------------------------------------------------------------ HTML
 
   // A skill is several small blocks (its head with the first part, then each fact, view, line on its own), all with
   // the skill's colour, so the paper shell packs the pages tightly and never leaves a heading alone at a page foot.
@@ -206,22 +310,54 @@
     return parts.map(function (x) { return "<bdi dir=\"ltr\">" + show(x, d) + "</bdi>"; }).join(/^ar/.test(d.lang) ? "، " : ", ");
   }
 
-  function skillParts(s, k, d, g, screen, assetUrl) {
-    var parts = [];
+  // the skill's traps: through a component that draws them (a "careful" callout, §8.9) when one is installed, else
+  // the «اِنْتَبِهْ» line
+  var TRAP_AS = { type: "callout", kind: "careful" };
+
+  function skillParts(s, k, d, g, ctx) {
+    var parts = [], start = [], end = [], screen = ctx.screen;
     s.facts.forEach(function (f) {
-      var url = f.media && typeof assetUrl === "function" ? assetUrl(f.media.image) : null;
-      var pic = url && SLK.kit && SLK.kit.picture ? SLK.kit.picture(f.media, url, { maxH: screen ? "200px" : "42mm" }) : "";
+      ctx.item = f.item;
+      var pic = f.media ? ctx.picture(f.media, { maxH: screen ? "200px" : "42mm" }) : "";
       parts.push("<div class=\"sm-fact\" data-item=\"" + esc(f.item) + "\">" + (pic ? "<figure class=\"sm-pic\">" + pic + "</figure>" : "") +
         "<p class=\"sm-term\" dir=\"auto\">" + show(f.term, d) + "</p>" +
         "<p class=\"sm-meaning\" dir=\"auto\">" + show(f.meaning, d) + "</p>" +
         (f.example ? "<p class=\"sm-ex\"><b>" + esc(words(d.lang, "example")) + ":</b> <span dir=\"auto\">" + show(f.example, d) + "</span></p>" : "") +
         "</div>");
     });
-    s.views.forEach(function (v) { parts.push(viewHtml(v, d, screen)); });
+    var row = null; // consecutive small views share one block
+    s.views.forEach(function (v) {
+      var r = v.src ? render(v.src, ctx, null) : null;
+      if (!r) return;
+      if (r.media === true && v.src && isObj(v.src.media) && typeof v.src.media.image === "string" && !ctx.shown(v.src.media)) ctx._drew(v.src.media);
+      var html = wrap(v, r, d), small = r.size === "s"; // this page's own drawing decides (a box whose picture was shown is small)
+      var list = v.place === "start" ? start : v.place === "end" ? end : parts;
+      if (small && row && row.list === list) { list[row.at] = list[row.at].replace(/<\/div>$/, html + "</div>"); return; }
+      if (small) { row = { list: list, at: list.length }; list.push("<div class=\"sm-row\">" + html + "</div>"); return; }
+      row = null;
+      list.push(html);
+    });
+    // the book pictures of the skill's other items, each once in the summary, in a strip under the skill's name
+    var strip = [];
+    s.pictures.forEach(function (p) {
+      if (strip.length >= MAX_PICS) return;
+      ctx.item = p.item;
+      var pic = ctx.picture(p.media, { maxH: screen ? "150px" : "30mm" });
+      if (!pic) return;
+      var alt = str(p.media.alt);
+      strip.push("<figure class=\"sm-fig\" data-item=\"" + esc(p.item) + "\">" + pic + (alt ? "<figcaption dir=\"auto\">" + show(alt, d) + "</figcaption>" : "") + "</figure>");
+    });
+    if (strip.length) start.unshift("<div class=\"sm-pics\">" + strip.join("") + "</div>");
+    parts = start.concat(parts);
     s.practise.forEach(function (p) {
       parts.push("<p class=\"sm-do\"><b>" + esc(words(d.lang, "practise")) + ":</b> <span dir=\"auto\">" + show(p, d) + "</span></p>");
     });
-    s.traps.forEach(function (t) {
+    parts = parts.concat(end);
+    // all the skill's traps in ONE careful box, a line each (the callout draws a text's lines as a list)
+    var trapView = plugin(TRAP_AS.type), trapBox = trapView && s.traps.length ? render({ id: s.id + "-traps", skill: s.id, type: TRAP_AS.type,
+      kind: TRAP_AS.kind, text: s.traps.join("\n"), title: words(d.lang, "trap", g) }, ctx, null) : null;
+    if (trapBox) parts.push(wrap({ kind: TRAP_AS.type, item: s.id + "-traps" }, trapBox, d));
+    else s.traps.forEach(function (t) {
       parts.push("<p class=\"sm-trap\"><b>" + esc(words(d.lang, "trap", g)) + ":</b> <span dir=\"auto\">" + show(t, d) + "</span></p>");
     });
     var head = "<h2 class=\"sm-name\"><span class=\"sm-n\">" + esc(SLK.digits && SLK.digits.show ? SLK.digits.show(String(k + 1), d.digits) : String(k + 1)) +
@@ -235,20 +371,52 @@
     });
   }
 
+  // the lesson-wide blocks under the title: every component with "summary_top": true in component.json and a
+  // summary.top(d, ctx) (the lesson map), in name order
+  function topBlocks(d, ctx) {
+    var out = [];
+    kinds().forEach(function (n) {
+      var p = plugin(n), sp = SLK.specs && own(SLK.specs, n) ? SLK.specs[n] : null;
+      if (!p || typeof p.top !== "function" || !sp || sp.summary_top !== true) return;
+      var r;
+      try { r = p.top(d, ctx); } catch (e) { if (Array.isArray(d.problems)) d.problems.push({ item: null, error: n + ": " + String(e && e.message || e) }); return; }
+      if (isObj(r) && typeof r.html === "string" && r.html) out.push("<section class=\"sm-top sm-top-" + esc(n) + "\">" + r.html + "</section>");
+    });
+    return out;
+  }
+
   function blocks(d, opts) {
-    var g = opts && (opts.g === "m" || opts.g === "f") ? opts.g : null, screen = !!(opts && opts.screen);
+    var g = opts && (opts.g === "m" || opts.g === "f") ? opts.g : null;
+    var ctx = viewCtx(d, { g: g, screen: !!(opts && opts.screen), assetUrl: opts && opts.assetUrl, once: true });
+    // a picture an item draws itself (a picture diagram with its labels) is kept for it: nothing draws it before
+    d.skills.forEach(function (s) {
+      (s.views || []).forEach(function (v) {
+        if (v.src && SLK.kit && SLK.kit.ownMedia && SLK.kit.ownMedia(v.src)) ctx._reserve(v.src.media, v.item);
+      });
+    });
     // a lesson no teacher has reviewed says so to the parent (the summary and the PDF repeat its texts as facts)
     var out = ["<header class=\"sm-head\"><p class=\"sm-kicker\">" + esc(words(d.lang, "kicker")) + "</p>" +
       "<h1 dir=\"auto\">" + show(d.title || d.id, d) + "</h1>" +
       (d.reviewed ? "" : "<p class=\"sm-unrev\">" + esc(words(d.lang, "unreviewed")) + "</p>") + "</header>"];
-    var au = opts && typeof opts.assetUrl === "function" ? opts.assetUrl : null;
-    d.skills.forEach(function (s, k) { out = out.concat(skillParts(s, k, d, g, screen, au)); });
+    if (!d.empty) out = out.concat(topBlocks(d, ctx));
+    d.skills.forEach(function (s, k) { out = out.concat(skillParts(s, k, d, g, ctx)); });
     if (d.empty) out.push("<p class=\"sm-empty\">" + esc(words(d.lang, "empty")) + "</p>");
     return out;
   }
 
   function html(d, opts) {
     return "<div class=\"sm-doc\" dir=\"" + esc(d.dir) + "\" lang=\"" + esc(d.lang) + "\">" + blocks(d, opts).join("") + "</div>";
+  }
+
+  // one item's view as the summary places it ("" when its component draws none): the components' goldens
+  function view(item, opts) {
+    opts = opts || {};
+    if (!isObj(item) || typeof item.type !== "string") return "";
+    var lang = str(opts.lang) || "ar";
+    var d = { lang: lang, dir: opts.dir === "ltr" || opts.dir === "rtl" ? opts.dir : (/^(ar|fa|ur|he)/.test(lang) ? "rtl" : "ltr"),
+      digits: opts.digits === "eastern" ? "eastern" : "western" };
+    var r = render(item, viewCtx(d, opts), null);
+    return r ? wrap({ kind: item.type, item: item.id }, r, d) : "";
   }
 
   // ------------------------------------------------------------------ what the device voice reads
@@ -265,9 +433,7 @@
       });
       s.views.forEach(function (v) {
         if (v.caption) lines.push(v.caption);
-        if (v.kind === "sequence") lines.push(v.steps.join("، "));
-        else if (v.kind === "classify") v.groups.forEach(function (g) { lines.push(g.name + ": " + g.members.join("، ")); });
-        else v.pairs.forEach(function (p) { lines.push(p[0] + ": " + p[1]); });
+        (v.speech || []).forEach(function (x) { lines.push(x); });
       });
       s.practise.forEach(function (p) { lines.push(p); });
       s.traps.forEach(function (t) { lines.push(words(L, "trap") + ": " + t); });
@@ -322,27 +488,30 @@
     ".sm-ex{margin:0;font-size:.88em;color:#3d362c}.sm-ex b,.sm-do b{font-family:var(--ui,sans-serif);font-size:.8em;color:#6b6257}",
     ".sm-view{margin:0;padding:1mm 0 .5mm}",
     ".sm-cap{margin:0 0 .8mm;font-size:.85em;color:#3d362c}",
-    ".sm-ends,.sm-cols{display:flex;gap:2mm;align-items:center;margin:0 0 .8mm;font-family:var(--ui,sans-serif);font-size:.7em;color:var(--c);font-weight:700}",
-    ".sm-steps{display:flex;flex-wrap:wrap;gap:1.2mm;margin:0;padding:0;list-style:none;counter-reset:st}",
-    ".sm-steps li{counter-increment:st;display:inline-flex;align-items:baseline;gap:1.2mm;padding:.2mm 2.2mm;border:.3mm solid var(--c);border-radius:4mm;background:#fff;font-size:.9em;line-height:1.4}",
-    ".sm-steps li::before{content:counter(st);font-family:var(--ui,sans-serif);font-size:.72em;font-weight:700;color:var(--c)}",
-    ".sm-group{margin:0 0 .8mm;padding:.4mm 2.5mm;background:var(--cs);border-radius:2mm;font-size:.9em;line-height:1.45}",
-    ".sm-gname{color:var(--c)}.sm-gname::after{content:\":\"}",
-    ".sm-members span+span::before{content:\" · \";color:#8a8174}",
-    ".sm-plist{margin:0;display:flex;flex-wrap:wrap;gap:.8mm 1.2mm;font-size:.9em;line-height:1.45}",
-    ".sm-pair{display:inline-flex;align-items:baseline;gap:1.2mm;padding:.2mm 2.2mm;background:var(--cs);border-radius:2mm}",
-    ".sm-pair b{color:var(--c)}.sm-arrow{color:#8a8174;font-family:var(--ui,sans-serif)}",
+    ".sm-arrow{color:#8a8174;font-family:var(--ui,sans-serif)}",
+    /* the book pictures of a skill (a strip under its name), small views side by side, wide views, the top blocks */
+    ".sm-pics{display:flex;flex-wrap:wrap;gap:2mm 3mm;align-items:flex-start;margin:.5mm 0 1.5mm}",
+    ".sm-fig{margin:0;flex:0 0 31%;min-width:0;text-align:center}.sm-fig .slk-pic{border-radius:1.5mm;box-shadow:0 0 0 .3mm #d8cfc0}",
+    ".sm-fig figcaption{margin:.6mm 0 0;font-family:var(--ui,sans-serif);font-size:.66em;line-height:1.3;color:#5b5248}",
+    ".sm-row{display:flex;flex-wrap:wrap;gap:0 4mm}.sm-row>.sm-view{flex:1 1 40%;min-width:0}",
+    ".sm-sz-l{padding:1.5mm 0 1mm}",
+    ".sm-top{margin:0 0 3.5mm}",
+    ".sm-screen .sm-pics{gap:10px 12px;margin:4px 0 10px}.sm-screen .sm-fig{flex-basis:46%}",
+    ".sm-screen .sm-row{gap:0 16px}.sm-screen .sm-row>.sm-view{flex-basis:260px}",
     ".sm-do{margin:0;padding:.8mm 0}",
     ".sm-trap{margin:.8mm 0 0;padding:.6mm 2.5mm;border:.3mm dashed #b7791f;border-radius:2mm;background:#fff8e8;font-size:.9em}",
     ".sm-trap b{color:#8a5a12;font-family:var(--ui,sans-serif);font-size:.85em}",
     ".sm-empty{color:#6b6257}",
     ".sm-unrev{margin:1.5mm 0 0;padding:.8mm 2.5mm;border-radius:2mm;background:#f4efe6;color:#5b5248;font-family:var(--ui,sans-serif);font-size:.66em}",
-    ".sm-fold{margin:4px 0 0}.sm-fold summary{cursor:pointer;color:var(--c);font-family:var(--ui,sans-serif);font-size:.85em;font-weight:700;min-height:44px;display:flex;align-items:center}",
-    ".sm-fold .sm-mi+.sm-mi::before{content:\" · \";color:#8a8174}.sm-fold .sm-pair{margin:0 0 6px}",
+    ".sm-fold{margin:4px 0 0}.sm-fold summary{cursor:pointer;color:var(--c);font-family:var(--ui,sans-serif);font-size:.85em;font-weight:700;min-height:44px;display:flex;align-items:center;gap:.35em}",
     "@media print{.sm-fold{display:none}}",
     /* on paper (the A4 pages of SLK.paper.layout): a little smaller than a sheet so the summary takes 1-2 pages */
     ".paper-pages[data-summary] .page-flow,.paper-pages .page-summary .page-flow{font-size:11.5pt;line-height:1.42}",
     ".paper-pages[data-summary][lang^=\"ar\"] .page-flow,.paper-pages[lang^=\"ar\"] .page-summary .page-flow{font-size:13pt;line-height:1.5}",
+    /* the paper shell's second try (.p-tight, kept only when it saves a page: no page holding a lone tail) */
+    ".paper-pages[data-summary] .p-tight .page-flow,.paper-pages .page-summary.p-tight .page-flow{font-size:10.6pt;line-height:1.3}",
+    ".paper-pages[data-summary][lang^=\"ar\"] .p-tight .page-flow,.paper-pages[lang^=\"ar\"] .page-summary.p-tight .page-flow{font-size:12pt;line-height:1.36}",
+    ".p-tight .sm-head{margin-bottom:2.5mm}.p-tight .sm-top{margin-bottom:2.5mm}.p-tight .sm-skill.sm-last{margin-bottom:2.5mm}",
     /* on screen: large type, readable at 360 px */
     ".sm-screen{font-size:20px;line-height:1.6;color:#2b2620}",
     ".sm-screen[lang^=\"ar\"]{font-family:var(--book,serif);font-size:23px}",
@@ -354,15 +523,23 @@
     ".sm-screen .sm-pages{margin-bottom:8px}",
     ".sm-screen .sm-fact{padding:6px 0 8px}",
     ".sm-screen .sm-view{padding:8px 0 4px}",
-    ".sm-screen .sm-steps,.sm-screen .sm-plist{gap:8px}",
-    ".sm-screen .sm-steps li,.sm-screen .sm-pair{padding:2px 12px;border-radius:16px}",
-    ".sm-screen .sm-steps li{border-width:2px}",
-    ".sm-screen .sm-group,.sm-screen .sm-sum,.sm-screen .sm-trap{padding:6px 12px;border-radius:10px;margin-bottom:8px}",
+    ".sm-screen .sm-sum,.sm-screen .sm-trap{padding:6px 12px;border-radius:10px;margin-bottom:8px}",
     ".sm-screen .sm-trap{border-width:2px;margin-top:8px}",
-    ".sm-screen .sm-pair,.sm-screen .sm-group{overflow-wrap:anywhere}"
+    ".sm-screen .sm-view{overflow-wrap:anywhere}"
   ].join("\n");
 
-  SLK.summary = { data: data, blocks: blocks, html: html, speech: speech, words: words, jobName: jobName, minutes: minutes, css: CSS,
-    rule: { kinds: KINDS.slice(), members: MAX_MEMBERS, pairs: MAX_PAIRS, more: MAX_MORE, steps: MAX_STEPS, sequences: MAX_SEQ,
+  // the core's styles + every component's summary.css (bundled as SLK.components.<name>.summaryCss), in name order
+  function styles() {
+    var out = [CSS];
+    Object.keys(SLK.components || {}).sort().forEach(function (n) {
+      var c = SLK.components[n];
+      if (c && typeof c.summaryCss === "string" && c.summaryCss) out.push("/* " + n + " summary */\n" + c.summaryCss);
+    });
+    return out.join("\n");
+  }
+
+  SLK.summary = { data: data, blocks: blocks, html: html, view: view, ctx: viewCtx, kinds: kinds, speech: speech, words: words,
+    jobName: jobName, minutes: minutes, css: CSS, styles: styles,
+    rule: { members: MAX_MEMBERS, pairs: MAX_PAIRS, more: MAX_MORE, steps: MAX_STEPS, always: MAX_ALWAYS, pictures: MAX_PICS,
       practise: MAX_PRACTISE, summary: SUMMARY_MAX, wpm: WPM } };
 })(typeof globalThis !== "undefined" ? globalThis : this);

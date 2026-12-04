@@ -151,3 +151,24 @@ class SkillSummaryField(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SummaryTopComponents(unittest.TestCase):
+    """A component with "summary_top": true (the lesson map) goes into every summary page, even when the lesson has
+    no item of it: read from app/components.js (contract section 4)."""
+
+    def test_detects_summary_top_in_the_bundle(self):
+        import slk_film as F
+        real = F._read
+        spec = lambda name, top: ('\n/* ================================================================ %s */\n'
+                                  '/* components/%s/component.json + style.css */\n(function (root) {\n  "use strict";\n'
+                                  '  var SLK = root.SLK;\n  SLK.specs["%s"] = {\n    "name": "%s",%s\n    "card": "x"\n  };\n'
+                                  '  var c = SLK.components["%s"] = SLK.components["%s"] || {};\n})(this);\n'
+                                  % (name, name, name, name, '\n    "summary_top": true,' if top else "", name, name))
+        fake = "/* prelude */\n" + spec("aa", False) + spec("diagram", True) + spec("zz", False) + "\n/* the model cards */\n"
+        try:
+            F._read = lambda rel: fake if rel == "app/components.js" else real(rel)
+            self.assertEqual(F.summary_top_components(), ["diagram"])
+        finally:
+            F._read = real
+        self.assertIsInstance(F.summary_top_components(), list)

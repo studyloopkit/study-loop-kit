@@ -16,10 +16,10 @@ The app's own buttons are written «like this», or in **bold** in the English p
 
 **الحلقة: درسًا بعد درس**
 تمرّ الحلقة بهذه الخطوات، وتعرضها «الرَّئيسِيَّة» شريطًا صغيرًا للدرس الحاليّ: علامة ✓ لما انتهى، والخطوة الحاليّة بارزة.
-1. مصادر الدرس: صوّروا صفحات الكتاب وأرسلوها إلى مساعدكم فيكتب الدرس، أو افتحوا درسًا جاهزًا.
+1. مصادر الدرس: صوّروا صفحات الكتاب وأرسلوها إلى مساعدكم فيكتب الدرس، أو افتحوا درسًا جاهزًا. ومساعدٌ على الحاسوب يصنع الحزمة كاملةً دفعةً واحدة دون أن يسألكم شيئًا: الدرس في التطبيق، وفيلم الدرس بصور الكتاب نفسها، والملخّص وورقة الاختبار مع تصحيحها جاهزةً للطباعة، وصفحةً واحدة للدرس تجمعها كلّها ويفتحها لكم.
 2. فيلم الدرس: في درس جديد تقترح بطاقةٌ مشاهدةَ فيلم الدرس، أو طلبَه من مساعدكم إن لم يصل بعد (يذهب الطلب مع «أَرْسِلْ إِلى مُساعِدي»). في البطاقة نفسها: «قِراءَةُ المُلَخَّص»، و«طِباعَةُ وَرَقَةِ الاِخْتِبار»، أو «بِدونِ فيلْمٍ الآن». بعد مشاهدة الفيلم تصير البطاقة «الخُطْوَةُ التّالِيَة: الاِخْتِبارُ التَّشْخيصِيّ».
-3. الاختبار التشخيصيّ: أوّل جلسة تسأل سؤالًا واحدًا لكلّ جزء من الدرس، لنعرف ما يعرفه طفلكم من قبل. لا علامة فيه. أو على الورقة المطبوعة.
-4. التصحيح: المسوا الأجوبة الخاطئة، أو صوّروا الورقة وأرسلوا الصور إلى مساعدكم، ثم «أَلْصِقِ الجَواب».
+3. الاختبار التشخيصيّ: أوّل جلسة تسأل سؤالًا واحدًا لكلّ جزء من الدرس، لنعرف ما يعرفه طفلكم من قبل، ولكلّ جزء نوعٌ مختلف من الأسئلة حين يسمح الدرس بذلك. لا علامة فيه. أو على الورقة المطبوعة.
+4. التصحيح: المسوا الأجوبة الخاطئة، أو صوّروا الورقة وأرسلوا الصور إلى مساعدكم، ثم «أَلْصِقِ الجَواب». ومع مساعدٍ على الحاسوب يكفي أن ترسلوا صور الورقة المحلولة في المحادثة: يصحّحها، ويصنع الفيلم الخاصّ والتمارين الجديدة (الخطوة 5)، ويجدّد صفحة الدرس.
 5. فيلم خاصّ وتمارين (المُعالَجَة): أرسلوا النتائج بـ«أَرْسِلْ إِلى مُساعِدي» (الزرّ في الشريط نفسه)، ثم ألصقوا جوابه. من الأخطاء يكتب المساعد تمارين جديدة وفيلمًا قصيرًا على ما أخطأ فيه طفلكم فقط (بلا اسمه). تظهر بطاقة «فيلْمٌ خاصٌّ بِطِفْلِكُم»: شاهدوه معه، ثم ابدؤوا الجلسة كالعادة.
 6. المراجعة، والحلقة تستمرّ: يعود التطبيق إلى كلّ جزء في موعده. إذا ظهرت أخطاء جديدة تبدأ جولة ثانية من الخطوة 5.
 لا تريدون الأفلام الخاصّة؟ «الإِعْدادات» ثم «أَفْلامٌ خاصَّةٌ بِطِفْلِكُم بَعْدَ التَّصْحيح». الأفلام تبقى على هذا الجهاز فقط.
@@ -73,11 +73,13 @@ The app's own buttons are written «like this», or in **bold** in the English p
 
 **آخر الأسبوع:** افتحوا «التَّقَدُّم»: لكلّ جزء من الدَّرس ما أُجيب عنه وحده وما أُجيب عنه بمساعدة، وموعد المراجعة القادمة.
 
-**مُلخَّص الدّرس وملفّ PDF:** في «الدُّروس»، «المُلَخَّص» يعرض كلّ جزء من الدرس بخطّ كبير (التعاريف، والترتيب الذي يُحفَظ كالشهور، والأمثلة، و«اِنْتَبِهْ»)، و«المَزيد» يفتح بقيّة الأمثلة، و«اِسْتِماع» يقرؤه بصوت الجهاز. قبل أوّل حصّة تقترحه بطاقة الدرس الجديد في «الرَّئيسِيَّة» (انظروا «الحلقة» أعلاه). «وَرَقَةُ تَدْريب» تطبع ورقة التمارين وحدها؛ «المُلَخَّصُ + وَرَقَة (PDF)» يجهّز المُلخَّص ثم ورقة تمارين جديدة ثم مفتاح الإجابة في صفحة وحدها: اختاروا «حفظ بصيغة PDF» أو الطابعة (يحمل الملفّ اسم الدرس). ثم صحّحوا الورقة كالعادة من «الرَّئيسِيَّة». إن ظهر «لَمْ يُراجِعْ مُعَلِّمٌ هذا الدَّرْسَ بَعْد» فتأكّدوا من القواعد بالكتاب، وأخبروا مساعدكم بأيّ خطأ.
+**مُلخَّص الدّرس وملفّ PDF:** في «الدُّروس»، «المُلَخَّص» يعرض كلّ جزء من الدرس بخطّ كبير (التعاريف، والترتيب الذي يُحفَظ كالشهور، والأمثلة، و«اِنْتَبِهْ»)، و«المَزيد» يفتح بقيّة الأمثلة، و«اِسْتِماع» يقرؤه بصوت الجهاز. في أعلاه خريطة الدرس، وبجانب كلّ جزء صور الكتاب، ومربّعات (تذكّر، انتبه، نصيحة، تعريف، هل تعلم، مثال)، ومخطّطات (خريطة مفاهيم، أسهم، صورة بأسماء أجزائها)، وكلّ تمرين يُراجَع على شكله: خطّ زمنيّ، مجموعات، أزواج، جدول مقارنة، سلسلة سبب ونتيجة… قبل أوّل حصّة تقترحه بطاقة الدرس الجديد في «الرَّئيسِيَّة» (انظروا «الحلقة» أعلاه). «وَرَقَةُ تَدْريب» تطبع ورقة التمارين وحدها؛ «المُلَخَّصُ + وَرَقَة (PDF)» يجهّز المُلخَّص ثم ورقة تمارين جديدة ثم مفتاح الإجابة في صفحة وحدها، ثم تنفتح نافذة الطباعة: الطابعة، أو ملفّ PDF يحمل اسم الدرس. ثم صحّحوا الورقة كالعادة من «الرَّئيسِيَّة». ومع مساعدٍ على الحاسوب يصل الملخّص وورقة الاختبار وتصحيحها ملفّاتِ PDF جاهزة في صفحة الدرس؛ وإن لم يجد على الحاسوب متصفّحًا يصنعها، فافتحوا كلّ ورقة واختاروا «طباعة» ثم «حفظ بصيغة PDF». إن ظهر «لَمْ يُراجِعْ مُعَلِّمٌ هذا الدَّرْسَ بَعْد» فتأكّدوا من القواعد بالكتاب، وأخبروا مساعدكم بأيّ خطأ.
 
-**فيلمٌ قصير (اختياريّ):** اطلبوه من مساعدكم. يرسل أوّلًا «لَوْحَةَ الفيلْم»: صورة لكلّ مشهد ومدّته. احذفوا أو رتّبوا («قَبْلُ» / «بَعْدُ»)، و«طَويلٌ جِدًّا»، وملاحظة قصيرة، ثم «مُوافَقَة» و«نَسْخٌ لِمُساعِدي» وألصقوا الأسطر في المحادثة. المدّة تقديرٌ تقريبيّ؛ و«تَكْبيرُ الصّورَة» (⤢) يكبّر صورة المشهد. بعدها يكتب الكلام للمشاهد الباقية فقط، ويظهر زرّ «🎬 الفيلْم» تحت الدرس. على الهاتف: «مِلْءُ الشّاشَة» (⛶) أو أديروا الهاتف لتكبر الصورة؛ يبقى النصّ تحت الصورة ولا يغطّيها. للفيلم شكل (سبّورة، دفتر، متحف…) وحركات قليلة؛ تجدونها كلّها في `site/film.html`.
+**فيلم الدرس:** يصنعه مساعدكم على الحاسوب مع الدرس دون أن يسألكم: مشاهد قصيرة فيها صور الكتاب نفسها والنصّ مكتوبًا تحتها، بصوت مسجَّل إن كان مفتاح الصوت موجودًا، وإلّا بصوت الجهاز. يظهر زرّ «🎬 الفيلْم» تحت الدرس. على الهاتف: «مِلْءُ الشّاشَة» (⛶) أو أديروا الهاتف لتكبر الصورة؛ يبقى النصّ تحت الصورة ولا يغطّيها. وإن أردتم للفيلم شكلًا آخر (سبّورة، دفتر، متحف…) مع حركات قليلة فاطلبوه؛ تجدونها كلّها في `site/film.html`.
 
-**الفيلم الإبداعيّ (اختياريّ):** إن طلبتم مشاهد يرسمها المساعد بيده، تظهر في اللوحة خانة «فيلْمٌ إِبْداعِيّ» فيها «عَمَلٌ إِضافِيٌّ قَصيرٌ لِمُساعِدِكُم» ومدّته، وزرّان: «نَعَم، أَسْمَحُ بِها» أو «لا، الشَّرائِحُ العادِيَّةُ تَكْفي»؛ لا تعمل «مُوافَقَة» قبل الاختيار. المشهد الذي لم يُكتب بعد يظهر كبطاقة «مَشْهَدٌ يَرْسُمُهُ مُساعِدُكُم». وإن وصلكم فيلم فيه مشاهد خاصّة، يسألكم التطبيق أوّلًا: «أَعْرِضُ المَشاهِدَ الخاصَّة» أو «الشَّرائِحُ العادِيَّةُ فَقَط». كلّ مشهد يعمل معزولًا بلا إنترنت، وإن لم ينجح تظهر الشريحة العاديّة.
+**لَوْحَةُ الفيلم أوّلًا (اختياريّ، عند الطلب):** إن طلبتموها، يرسل مساعدكم «لَوْحَةَ الفيلْم»: صورة لكلّ مشهد ومدّته. احذفوا أو رتّبوا («قَبْلُ» / «بَعْدُ»)، و«طَويلٌ جِدًّا»، وملاحظة قصيرة، ثم «مُوافَقَة» و«نَسْخٌ لِمُساعِدي» وألصقوا الأسطر في المحادثة. المدّة تقديرٌ تقريبيّ؛ و«تَكْبيرُ الصّورَة» (⤢) يكبّر صورة المشهد. بعدها يكتب الكلام للمشاهد الباقية فقط.
+
+**الفيلم الإبداعيّ (اختياريّ، عند الطلب):** إن طلبتم مشاهد يرسمها المساعد بيده، تظهر في اللوحة خانة «فيلْمٌ إِبْداعِيّ» فيها «عَمَلٌ إِضافِيٌّ قَصيرٌ لِمُساعِدِكُم» ومدّته، وزرّان: «نَعَم، أَسْمَحُ بِها» أو «لا، الشَّرائِحُ العادِيَّةُ تَكْفي»؛ لا تعمل «مُوافَقَة» قبل الاختيار. المشهد الذي لم يُكتب بعد يظهر كبطاقة «مَشْهَدٌ يَرْسُمُهُ مُساعِدُكُم». وإن وصلكم فيلم فيه مشاهد خاصّة، يسألكم التطبيق أوّلًا: «أَعْرِضُ المَشاهِدَ الخاصَّة» أو «الشَّرائِحُ العادِيَّةُ فَقَط». كلّ مشهد يعمل معزولًا بلا إنترنت، وإن لم ينجح تظهر الشريحة العاديّة.
 
 **نقل النصّ والقراءة بصوت مرتفع:** بعد «انْتَهَيْتُ» يعطيكم الطفل الهاتف؛ اضغطوا مطوَّلًا على «لِلْكَبير: اِضْغَطْ مُطَوَّلًا هُنا» ثم اختاروا «صَحيح ✓» أو «لَيْسَ بَعْد». في القراءة: «اِبْدَأْ»، المسوا الكلمات الخاطئة، «تَوَقَّفْ»، ثم اضغطوا مطوَّلًا للحفظ (قراءة أقصر من 10 ثوانٍ لا تُحسب).
 
@@ -97,15 +99,20 @@ The app's own buttons are written «like this», or in **bold** in the English p
 L’accueil montre la leçon en cours sur une petite bande : une coche pour chaque étape finie, l’étape du moment en
 évidence.
 1. Les sources de la leçon : photographiez les pages du livre et envoyez-les à votre assistant, qui écrit la leçon ;
-   ou ouvrez une leçon toute faite.
+   ou ouvrez une leçon toute faite. Un assistant sur ordinateur fait tout le paquet d’un coup, sans rien vous
+   demander : la leçon dans l’application, le film de la leçon avec les images du livre, le résumé et la fiche du test
+   avec son corrigé prêts à imprimer, et une seule page de la leçon qui les réunit, qu’il vous ouvre.
 2. Le film de la leçon : pour une nouvelle leçon, une carte propose de regarder son film, ou de le demander à votre
    assistant s’il n’existe pas encore (la demande part avec « Envoyer à mon assistant »). Sur la même carte : lire le
    résumé, « Imprimer la fiche du test », ou « Sans film pour l’instant ». Le film vu, la carte devient « Prochaine
    étape : le test diagnostique ».
 3. Le test diagnostique : la première séance pose une question par partie de la leçon, pour voir ce que votre enfant
-   sait déjà. Sans note. Ou sur la fiche imprimée.
+   sait déjà, avec un type de question différent pour chaque partie quand la leçon le permet. Sans note. Ou sur la
+   fiche imprimée.
 4. La correction : touchez les réponses fausses, ou photographiez la fiche et envoyez les photos à votre assistant,
-   puis « Coller la réponse ».
+   puis « Coller la réponse ». Avec un assistant sur ordinateur, il suffit d’envoyer les photos de la fiche remplie
+   dans la conversation : il la corrige, fait le film pour votre enfant et les nouveaux exercices (étape 5), et refait
+   la page de la leçon.
 5. Un film pour votre enfant et des exercices (le rattrapage) : envoyez les résultats avec « Envoyer à mon assistant »
    (le bouton est sur la bande), puis collez sa réponse. À partir des erreurs, l’assistant écrit de nouveaux exercices et un
    court film sur ce que votre enfant a manqué, rien d’autre (jamais son prénom). La carte « Un film pour votre
@@ -188,21 +195,30 @@ la date du prochain contrôle.
 
 **Résumé et PDF :** dans « Leçons », « Résumé » montre chaque partie de la leçon en grand (définitions, ordres à
 retenir comme les mois, exemples, pièges) ; « La suite » ouvre les autres exemples ; « Écouter » la fait lire par la
-voix de l’appareil ; avant la première séance, la carte de la nouvelle leçon le propose sur l’accueil (voir « La boucle »
+voix de l’appareil. En haut, la carte de la leçon ; à côté de chaque partie, les images du livre ; des encadrés (à
+retenir, attention, astuce, définition, le savais-tu, exemple), des schémas (carte des idées, flèches, image avec ses
+légendes) et chaque exercice revu à sa façon : frise, groupes, paires, tableau, chaîne de causes… Avant la première
+séance, la carte de la nouvelle leçon le propose sur l’accueil (voir « La boucle »
 plus haut). « Fiche d’exercices » imprime la fiche seule ; « Résumé + fiche (PDF) » prépare le
-résumé, une fiche nouvelle, puis le corrigé sur sa propre page : choisissez « Enregistrer au format PDF » ou
-l’imprimante (le fichier porte le nom de la leçon), puis corrigez la fiche depuis l’accueil. Si « Aucun enseignant
+résumé, une fiche nouvelle, puis le corrigé sur sa propre page, et ouvre la fenêtre d’impression : l’imprimante, ou
+un fichier PDF au nom de la leçon ; puis corrigez la fiche depuis l’accueil. Avec un assistant sur ordinateur, le
+résumé, la fiche du test et son corrigé arrivent en PDF tout prêts sur la page de la leçon ; s’il n’a pas trouvé de
+navigateur pour les faire, ouvrez chaque fiche, « Imprimer », puis « Enregistrer au format PDF ». Si « Aucun enseignant
 n’a encore relu cette leçon » s’affiche, vérifiez les règles dans le livre et signalez toute erreur à votre assistant.
 
-**Un petit film (facultatif) :** demandez-le à votre assistant. Il envoie d’abord le « Storyboard du film » : une
-image par scène et sa durée. Retirez ou rangez (« Plus tôt » / « Plus tard »), « Trop long », un mot court, puis
-« Approuver » et « Copier pour mon assistant », et collez les lignes dans la conversation. Il écrit ensuite le texte
-des scènes gardées seulement ; un bouton « 🎬 Le film » apparaît sous la leçon. Les durées sont une estimation ;
-« Agrandir l’image » (⤢) montre une scène en grand. Sur le téléphone : « Plein écran » (⛶) ou tournez le téléphone ;
-le texte reste sous l’image, sans la cacher. Un film a une allure (tableau, cahier, musée…) et quelques effets : tous
-sont dans `site/film.html`.
+**Le film de la leçon :** votre assistant sur ordinateur le fait avec la leçon, sans rien demander : de courtes scènes
+avec les images du livre et le texte écrit dessous, une voix enregistrée si la clé de voix est déjà là, sinon la voix
+de l’appareil. Un bouton « 🎬 Le film » apparaît sous la leçon. Sur le téléphone : « Plein écran » (⛶) ou tournez le
+téléphone ; le texte reste sous l’image, sans la cacher. Une autre allure pour le film (tableau, cahier, musée…) avec
+quelques effets ? Demandez-la : toutes sont dans `site/film.html`.
 
-**Film créatif (facultatif) :** si vous demandez des scènes dessinées à la main, le storyboard montre « Film créatif »
+**Le storyboard d’abord (facultatif, sur demande) :** si vous le demandez, votre assistant envoie le « Storyboard du
+film » : une image par scène et sa durée. Retirez ou rangez (« Plus tôt » / « Plus tard »), « Trop long », un mot
+court, puis « Approuver » et « Copier pour mon assistant », et collez les lignes dans la conversation. Il écrit
+ensuite le texte des scènes gardées seulement. Les durées sont une estimation ; « Agrandir l’image » (⤢) montre une
+scène en grand.
+
+**Film créatif (facultatif, sur demande) :** si vous demandez des scènes dessinées à la main, le storyboard montre « Film créatif »
 avec « Un petit travail en plus pour votre assistant » et sa durée, et deux boutons : « Oui, je les autorise » ou
 « Non, les diapositives suffisent » ; « Approuver » attend votre choix. Une scène pas encore écrite est une carte « Une
 scène que votre assistant dessine ». Un film reçu avec des scènes spéciales demande d’abord : « Montrer les scènes
@@ -225,15 +241,19 @@ les mots mal lus, « Stop », puis un appui long pour enregistrer (une lecture d
 **The loop: lesson after lesson**
 Home shows the current lesson on a small strip: a tick for each step done, the current step highlighted.
 1. The lesson's sources: take photos of the book pages and send them to your assistant, who writes the lesson; or
-   open a ready-made lesson.
+   open a ready-made lesson. An assistant on a computer makes the whole pack at once, with no questions: the lesson
+   in the app, the lesson film with the book's own pictures, the summary and the test sheet with its key ready to
+   print, and one page for the lesson that brings them together, opened for you.
 2. The lesson film: for a new lesson a card offers **Watch the lesson film**, or **Ask your assistant for the lesson
    film** when there is none yet (the request goes with **Send to my assistant**). The same card has **Read the
    summary**, **Print the test sheet** and **No film for now**. Once the film is watched, the card becomes **Next:
    the diagnostic test**.
 3. The diagnostic test: the first session asks one question for each part of the lesson, to see what your child
-   already knows. No grade. Or on the printed sheet.
+   already knows, with a different kind of question for each part when the lesson allows it. No grade. Or on the
+   printed sheet.
 4. The marks: tap the wrong answers, or take photos of the sheet and send them to your assistant, then
-   **Paste the answer**.
+   **Paste the answer**. With an assistant on a computer, just send the photos of the answered sheet in the chat: it
+   marks it, makes the film for your child and the new practice (step 5), and makes the lesson's page again.
 5. A film made for your child, and practice (catch-up): send the results with **Send to my assistant** (the button
    is on the strip), then paste its reply. From the mistakes, your assistant writes new questions and a short
    film on what your child got wrong, nothing else (never your child's name). The card **A film made for your
@@ -311,20 +331,29 @@ the day of the next check.
 
 **Summary and PDF:** under **Lessons**, **Summary** shows each part of the lesson in large type (meanings, orders to
 learn such as the months, examples, traps); **More** opens the other examples; **Listen** reads it with the device
-voice; before the first session the new lesson's card on Home offers it (see *The loop* above).
+voice. At the top, a map of the lesson; beside each part, the book's pictures; boxes (remember, careful, tip,
+definition, did you know, example), diagrams (a map of ideas, arrows, a picture with its labels) and each exercise
+revised in its own shape: a timeline, groups, pairs, a table, a chain of causes… Before the first session the new
+lesson's card on Home offers it (see *The loop* above).
 **Practice sheet** prints the sheet alone; **Summary + sheet (PDF)** prepares the summary, a new practice sheet, then
-its answer key on a page of its own: choose "Save as PDF" or the printer (the file is named after the lesson), then
-mark the sheet from Home as usual. If it says **No teacher has reviewed this lesson yet**, check the rules in the
+its answer key on a page of its own, and opens the print window: the printer, or a PDF file named after the lesson;
+then mark the sheet from Home as usual. With an assistant on a computer, the summary, the test sheet and its key come
+as ready PDF files on the lesson's page; if it found no browser to make them, open each sheet, choose "Print", then
+"Save as PDF". If it says **No teacher has reviewed this lesson yet**, check the rules in the
 book and tell your assistant about any mistake.
 
-**A short film (optional):** ask your assistant. It first sends the **Film storyboard**: a picture of each beat and
-its length. Remove or reorder (**Earlier** / **Later**), **Too long**, a short comment, then **Approve** and **Copy
-for my assistant**, and paste the lines in the chat. It then writes the words for the kept beats only; a **🎬 Film**
-button appears under the lesson. The lengths are an estimate; **Enlarge the picture** (⤢) shows a beat full width.
-On a phone: **Full screen** (⛶), or turn the phone sideways; the words stay under the picture, never over it. A film
-has a look (chalkboard, notebook, museum…) and a few effects: all of them are in `site/film.html`.
+**The lesson film:** your assistant on a computer makes it with the lesson, with no questions: short scenes with the
+book's own pictures and the words written under them, a recorded voice if the voice key is already there, else the
+device's voice. A **🎬 Film** button appears under the lesson. On a phone: **Full screen** (⛶), or turn the phone
+sideways; the words stay under the picture, never over it. Another look for the film (chalkboard, notebook, museum…)
+with a few effects? Ask for it: all of them are in `site/film.html`.
 
-**Creative film (optional):** if you ask for scenes drawn by hand, the storyboard shows **Creative film** with **A
+**The storyboard first (optional, on request):** if you ask for it, your assistant sends the **Film storyboard**: a
+picture of each beat and its length. Remove or reorder (**Earlier** / **Later**), **Too long**, a short comment, then
+**Approve** and **Copy for my assistant**, and paste the lines in the chat. It then writes the words for the kept
+beats only. The lengths are an estimate; **Enlarge the picture** (⤢) shows a beat full width.
+
+**Creative film (optional, on request):** if you ask for scenes drawn by hand, the storyboard shows **Creative film** with **A
 little more work for your assistant** and how long, and two buttons: **Yes, I allow them** or **No, the usual slides
 are enough**; **Approve** waits for your choice. A scene not written yet is a card, **A scene your assistant draws**.
 A film you receive with special scenes asks first: **Show the special scenes** or **Only the usual slides**. Each

@@ -257,7 +257,8 @@
 
   function easiest(reg, avoid) {
     for (var i = 0; i < EASE.length; i++) if (has(reg, EASE[i]) && avoid.indexOf(EASE[i]) < 0) return EASE[i];
-    var names = Object.keys(reg).filter(function (n) { return n !== "fact" && avoid.indexOf(n) < 0; }).sort();
+    // never a display-only component (contract §4): its items are read, not answered
+    var names = Object.keys(reg).filter(function (n) { return n !== "fact" && avoid.indexOf(n) < 0 && answerOf(n, reg) !== "none"; }).sort();
     return names.length ? names[0] : null;
   }
 
@@ -352,7 +353,10 @@
           q = { kind: "items", lesson: x.L.id, skill: sid, component: comp, count: 5 };
         } else if (b === null) {
           var comps = [];
-          x.itemIds.forEach(function (id) { var it = x.items[id]; if (it.skill === sid && it.type !== "fact" && comps.indexOf(it.type) < 0) comps.push(it.type); });
+          x.itemIds.forEach(function (id) {
+            var it = x.items[id];
+            if (it.skill === sid && it.type !== "fact" && answerOf(it.type, reg) !== "none" && comps.indexOf(it.type) < 0) comps.push(it.type);
+          });
           var rightComps = [], after = lw === null ? -1 : lw;
           att.forEach(function (ev) {
             var t = E().parseTime(ev.t);

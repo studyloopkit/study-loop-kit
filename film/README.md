@@ -1,8 +1,10 @@
 # Film looks and effects: how to add one
 
 A film's **look** (style) and a beat's **effect** are each **one folder**. Nothing else names them: `python3 slk.py
-bundle` finds them, the tests check them, the gallery shows them, and an outline only writes their name (a cheap model
-spends a few tokens; a strong model, or you, builds the module once). Contract: `docs/ARCHITECTURE.md` §8.10.
+bundle` finds them, the tests check them, the gallery shows them, and a film script (`film-script.json`, which
+`slk.py make` turns into the lesson's default film) or an outline only writes their name (a cheap model spends a few
+tokens; a strong model, or you, builds the module once). The default film uses the `clean` look; another look, and a
+storyboard to approve first, come only when the parent asks. Contract: `docs/ARCHITECTURE.md` §8.10.
 
 ```json
 {"slk":1,"kind":"outline","lesson":"…","style":"museum","beats":[
@@ -10,7 +12,7 @@ spends a few tokens; a strong model, or you, builds the module once). Contract: 
   {"id":"b2","intent":"…","items":["a7"],"effect":"push_in"}]}
 ```
 
-An unknown name or a bad param is dropped with a warning (`slk.py storyboard` / `video` print it, the app's loader
+An unknown name or a bad param is dropped with a warning (`slk.py film`, `storyboard` and `video` print it, the app's loader
 lists it): the film plays its default look (`clean`) or the beat plays without an effect. Never a crash.
 `python3 slk.py card effects` lists every module with its params in one line each; `site/film.html`
 (`python3 slk.py film-gallery`) plays them all.

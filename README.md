@@ -18,15 +18,22 @@ Everything your child does stays on your device. Nothing to install.
 >    follow its SETUP.md file, then help me make a lesson for my child.*
 > 3. Give it photos of the book pages when it asks (drag them into the chat, or say which folder they are in).
 >
-> Asked to set up or update Study Loop, an assistant follows [`SETUP.md`](SETUP.md): it puts the kit in `~/StudyLoop`,
-> asks before installing Python if needed, runs `python3 slk.py install`, writes and checks the lesson, then starts
-> `python3 slk.py serve subjects/<subject>` and opens the address. By hand: `git clone` this repository, then the same
-> two commands.
+> It then makes the **whole pack of the lesson**, with no questions: the lesson in the app, a short film that shows
+> the book's own pictures (captions; a recorded voice when a voice key is already there, else the device's voice),
+> the summary and the diagnostic test with its key, ready to print as PDF files, and one page for the lesson that
+> links them all, opened for you. A storyboard first, another look, a voice or an MP4: only if you ask.
+>
+> Asked to set up or update Study Loop, an assistant follows [`SETUP.md`](SETUP.md): one command,
+> `python3 slk.py setup` (the kit in `~/StudyLoop`, the skills, then `doctor`), until it says `SETUP OK`; it asks
+> before installing Python if needed. From the book photos it writes `lesson.json` and `film-script.json`, then runs
+> `python3 slk.py make subjects/<subject>/<unit>`, which checks the lesson and makes the film, the PDFs, the unit's
+> `index.html` and the app, and opens the page. By hand: `git clone` this repository, then the same two commands.
 > The whole path, in Arabic, French and English: [`docs/ASSISTANT.md`](docs/ASSISTANT.md).
 
 **The loop.** Each lesson goes round the same way: the lesson's sources (photos of the book) → the lesson film →
-a diagnostic test (one question for each part of the lesson) → the answers marked, by taps or by photos sent to your
-assistant → a short film made for your child on the mistakes, plus new practice → review, and the loop goes on.
+a diagnostic test (one question for each part of the lesson, a different kind of question for each part) → the
+answers marked, by taps or by photos sent to your assistant → a short film made for your child on the mistakes, plus
+new practice (the lesson's page is made again with them) → review, and the loop goes on.
 Home shows where the lesson is on a small strip; a film for your child can be turned off in **Settings**.
 
 <div dir="rtl">
@@ -77,15 +84,23 @@ Home shows where the lesson is on a small strip; a film for your child can be tu
 - **More kinds of questions:** put words in order, transform a word, a comparison table, copy a text with less help
   each time (an adult presses and holds to mark it), a timed reading aloud, label a picture, a food chain, and the
   sheet's own instructions (circle, underline, cross out, colour, extract, join, number, as the teacher writes them).
-  The word box of a fill-in text shrinks as the child succeeds.
-- **A short film of a lesson:** the assistant sends a storyboard to approve, then a film page (captions always on,
-  full screen on a phone), in a look (chalkboard, notebook, museum…) with a few effects (a stamp, a kashida, a train
-  of dates…): see them all in `site/film.html`; add your own with one folder (`film/README.md`).
+  The word box of a fill-in text shrinks as the child succeeds. Two kinds are only to read, never marked: a box
+  (`callout`) and a diagram (`diagram`).
+- **A short film of a lesson:** made with the lesson, with no questions: a film page (captions always on, full
+  screen on a phone) that shows the book's own pictures, cropped to each one. Only if you ask: a storyboard to approve
+  first, another look (chalkboard, notebook, museum…) with a few effects (a stamp, a kashida, a train of dates…), a
+  recorded voice or an MP4: see the looks and effects in `site/film.html`; add your own with one folder
+  (`film/README.md`).
 - **Creative films (opt-in):** the assistant may draw a few special scenes by hand; you see the extra work first and
   answer yes or no; each scene runs closed off (no internet) and only after your yes on this device.
 - **Lesson summary and PDF:** **Lessons** → **Summary** shows the lesson's facts, orders to learn, traps and examples in
-  large type (the device voice can read it); **Summary + sheet (PDF)** gives the summary, a new practice sheet and its
-  key, ready to print; `slk.py summary` makes the same page on a computer (it reads well on a phone too).
+  large type (the device voice can read it): a map of the lesson at the top, the book's pictures beside each part,
+  boxes to remember (remember, careful, tip, definition, did you know, example), diagrams (a concept map, arrows, a
+  picture with its labels) and each kind of question's own revision view (a timeline, groups, pairs, a table, a
+  chain of causes…). **Summary + sheet (PDF)** gives the summary, a new practice sheet and its key, ready to print;
+  `slk.py summary` makes the same page on a computer (it reads well on a phone too), and `slk.py make` prints the
+  summary and the test to PDF files with a Chrome, Edge, Chromium or Brave already on the computer (else pages that
+  print from any browser).
 - **Lessons shared by families:** the first screen's **Find a lesson for my child's class** (or **Lessons** →
   *Lessons for my child's class*) lists them by subject and class; tap one, then **Start**, or **Add it and start
   later**. A link ending in `#open=<lesson id>` opens the same *Add this lesson?*. The gallery (`site/index.html`)
@@ -138,7 +153,9 @@ photos of the book pages. Copy the answer, then **I received a lesson** and past
 mistake, the app still loads the rest and offers *Copy the fix request*.
 
 **On a laptop with a coding assistant** (Claude Code, Codex, Antigravity, Cursor…): paste the one message of the
-quick start above; the assistant follows [`SETUP.md`](SETUP.md) and does the rest. Opened in this folder, an assistant
+quick start above; the assistant follows [`SETUP.md`](SETUP.md) and does the rest. After the test, send it the photos
+of the answered sheet: it marks them, makes a film for your child and new practice on what went wrong, and makes the
+lesson's page again. Opened in this folder, an assistant
 reads `AGENTS.md` (Claude Code: `CLAUDE.md`) and starts with the `study-loop` skill; book photos and app files can go in
 the chat or in **[`inbox/`](inbox/README.md)**. Step by step: [`docs/ASSISTANT.md`](docs/ASSISTANT.md).
 
@@ -171,10 +188,18 @@ python3 slk.py install --check
 
 | Command | Does |
 |---|---|
+| `python3 slk.py setup` | the whole setup from a kit just downloaded: is this the parent's own computer, the kit in `~/StudyLoop`, the skills, then `doctor`; ends with `SETUP OK` |
+| `python3 slk.py doctor` | is everything ready (Python, the kit's files, the skills where each assistant reads them, the app; a browser for PDFs and a voice key are notes): `ALL OK`, or one `fix:` line per problem |
+| `python3 slk.py make subjects/<subject>/<unit> [--photos …]` | the complete pack after the assistant wrote `lesson.json` + `film-script.json`: lesson check, film with the book's pictures, film check, `summary.pdf`, `check.pdf` + `check-key.pdf`, the unit's `index.html`, the app, opened; ends with `PACK OK` |
+| `python3 slk.py app [subjects/<subject>]` | "open Study Loop": the app started in the background (it outlives the assistant's session) and opened; returns at once |
+| `python3 slk.py film <film-script.json>` | the default film alone from one script (no storyboard): `film.json` + `film.html` |
+| `python3 slk.py film-check <film.json \| unit>` | is the film ready: empty beats, missing pictures, long captions; `frames/sheet.png` and stills to look at |
+| `python3 slk.py sheet <lesson> [--pdf]` | a sheet alone with its key (default: the diagnostic test, one question per skill, mixed kinds): `check.html`, with `--pdf` `check.pdf` + `check-key.pdf` |
+| `python3 slk.py component new <name> [--display]` | a new kind of question (or, with `--display`, a box to read) that already passes the tests: [`components/README.md`](components/README.md) |
 | `python3 slk.py serve [dir]` | the app on `127.0.0.1`, reading lessons from `dir` and saving answers there |
 | `python3 slk.py serve --lan [dir]` | the same, plus a QR code: the phone on the same Wi-Fi scans it once (a photo of the code, read on the phone), then *Send to the laptop* puts its file in `dir/inbox/` and *Get the answer from the laptop* takes the reply from `dir/outbox/`; the large code at the `http://127.0.0.1:…/lan/?k=…` address the terminal prints |
 | `python3 slk.py check <lesson>` | checks a lesson, with the app's own checks when Node is installed; `--fix-request` prints the text for the assistant |
-| `python3 slk.py storyboard <outline>` / `video <outline> <narration>` | a lesson film's storyboard page, then the film page (no rendering) |
+| `python3 slk.py storyboard <outline>` / `video <outline> <narration>` | only when the parent asks for a storyboard first: its page to approve, then the film page (no rendering) |
 | `python3 slk.py film-gallery` | `site/film.html`: every film look and effect, moving, with the name to write in an outline |
 | `python3 slk.py scene-check <outline> [--frames DIR]` | a creative film's hand-made scenes run as the app runs them (a Chrome on the computer), with frames to look at |
 | `python3 slk.py summary <lesson> [-o file.html]` (or `pdf`) | the lesson summary + a practice sheet + its key as one page that prints to PDF from any browser |

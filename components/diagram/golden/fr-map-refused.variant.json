@@ -1,0 +1,17 @@
+{
+ "id": "m6#g006",
+ "skill": "S1",
+ "type": "diagram",
+ "kind": "map",
+ "branches": {
+  "a": [
+   "b"
+  ],
+  "c": [
+   "d"
+  ]
+ },
+ "cycle": false,
+ "problem": "a map diagram needs \"centre\" and 2-8 \"branches\"",
+ "item": "m6"
+}

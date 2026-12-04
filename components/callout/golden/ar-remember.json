@@ -1,0 +1,2 @@
+{"about": "a remember box in Arabic: the kind's own word as heading (no title), placed under the skill's name in the summary", "seed": "g001", "lang": "ar", "dir": "rtl", "digits": "western",
+ "item": {"id": "k1", "skill": "S1", "type": "callout", "kind": "remember", "text": "الآثارُ هِيَ ما تَرَكَهُ الإِنْسانُ القَديمُ مُنْذُ 5000 سَنَة."}}

@@ -1,0 +1,4 @@
+/* diagram — the app's card (the drawing's own rules are summary.css; play.js puts them in front of these). */
+.dg-play{font-size:1.05em}.dg-play .dg-title{font-size:1.1em}
+.dg-play .dg-centre{padding:8px 16px;border-radius:14px}.dg-play .dg-br{padding:4px 12px 6px;border-width:2px;border-radius:12px;margin:5px 0}
+.dg-play .dg-step{padding:4px 12px;border-width:2px;border-radius:12px}.dg-play .dg-arw{width:32px;height:14px}

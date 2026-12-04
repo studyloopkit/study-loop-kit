@@ -1,0 +1,19 @@
+{
+ "id": "k4#g004",
+ "skill": "S1",
+ "type": "callout",
+ "kind": "did_you_know",
+ "title": "Did you know?",
+ "text": "Some cave paintings are more than 10000 years old.",
+ "media": {
+  "image": "sources/p12.jpg",
+  "alt": "a cave painting",
+  "crop": [
+   10,
+   20,
+   50,
+   40
+  ]
+ },
+ "item": "k4"
+}

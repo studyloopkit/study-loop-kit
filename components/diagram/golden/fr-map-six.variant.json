@@ -1,0 +1,25 @@
+{
+ "id": "m2#g002",
+ "skill": "S1",
+ "type": "diagram",
+ "kind": "map",
+ "centre": "Les saisons",
+ "branches": {
+  "printemps": [
+   "mars",
+   "avril",
+   "mai"
+  ],
+  "été": [
+   "juin"
+  ],
+  "automne": [],
+  "hiver": [
+   "décembre"
+  ],
+  "la pluie": [],
+  "la neige": []
+ },
+ "cycle": false,
+ "item": "m2"
+}

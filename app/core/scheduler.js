@@ -16,6 +16,8 @@
  *            perSkill          most items of one skill in one session (default 3; a "check" sheet: 1 or 2)
  *            weights           {component: exam-format weight}, overrides the defaults below
  *            components        list of component names the app can show; items of other types are never picked
+ *                              (items of a display-only component, "answer": "none" in its spec, are never picked:
+ *                              they are read, not answered; contract §4)
  *            extra             true: when room is left, early practice of secure skills that are not due yet
  *            recipe            sheet only: "check" | "review" (default)}
  *
@@ -174,7 +176,7 @@
       var bySkill = Object.create(null), seenItem = Object.create(null);
       L.items.forEach(function (it, ii) {
         if (!isObj(it) || !str(it.id) || !str(it.skill) || !str(it.type) || seenItem[it.id]) return;
-        if (!(it.skill in skillPos) || (known && known.indexOf(it.type) < 0)) return;
+        if (!(it.skill in skillPos) || (known && known.indexOf(it.type) < 0) || answerOf(it.type) === "none") return;
         seenItem[it.id] = true;
         (bySkill[it.skill] = bySkill[it.skill] || []).push({ id: it.id, type: it.type, idx: ii });
       });

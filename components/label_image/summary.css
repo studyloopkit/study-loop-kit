@@ -1,0 +1,13 @@
+/* label_image — the summary view (summary.js), bundled as SLK.components.label_image.summaryCss. --c / --cs: the skill's colours.
+   The picture, dots, leader lines and labels come from SLK.kit.callouts (inline geometry); only the frame is here. */
+.smli-fig{break-inside:avoid}
+.smli-box .sm-cap{text-align:center}
+.smli-names{margin:0;display:flex;flex-wrap:wrap;gap:.8mm 1.2mm;font-size:.9em;line-height:1.45}
+.smli-names span{padding:.2mm 2.2mm;border:.3mm solid var(--c);border-radius:2mm;background:#fff;color:var(--c);font-weight:700}
+.sm-screen .smli-names{gap:8px}
+.sm-screen .smli-names span{padding:2px 12px;border-radius:12px;border-width:2px}
+.smli-narrow{display:none}
+.smli-legend{margin:1mm 0 0;padding:0;list-style:none;counter-reset:li;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85em}
+.smli-legend li{counter-increment:li;display:inline-flex;gap:6px;align-items:baseline}
+.smli-legend li::before{content:counter(li);display:inline-flex;align-items:center;justify-content:center;min-width:1.4em;height:1.4em;border-radius:50%;background:var(--c,#0b6e60);color:#fff;font-family:var(--ui,sans-serif);font-size:.8em;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media (max-width:560px){.smli-wide{display:none}.smli-narrow{display:block}}

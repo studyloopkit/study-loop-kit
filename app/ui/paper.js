@@ -84,6 +84,8 @@
     var keys = [], n = 0;
 
     variants.forEach(function (v) {
+      // a display-only item (a callout, a diagram: read, never answered, contract §4) is never a question on a sheet
+      if (k.display && k.display(v.type)) return;
       // an item its component cannot print here (a label picture missing on this device) is left out, points too
       var miss = unprintable(v, { assetUrl: opts.assetUrl, lesson: lesson });
       if (miss) { out.problems.push({ item: v.id, error: miss, missing: true }); return; }
@@ -434,8 +436,11 @@
     return {
       recipe: o.recipe === "check" ? "check" : "review",
       lesson: o.lesson || null,
-      items: variants.map(function (v, k) {
-        var row = (rows && rows[k]) || {};
+      // a display-only variant (a callout, a diagram) is never on a sheet (build skips it): nothing to record
+      items: variants.map(function (v, k) { return { v: v, row: (rows && rows[k]) || {} }; }).filter(function (x) {
+        return !(x.v && SLK.kit && SLK.kit.display && SLK.kit.display(x.v.type));
+      }).map(function (x) {
+        var v = x.v, row = x.row;
         var r = { lesson: row.lesson || o.lesson || null, item: v.id, skill: v.skill, type: v.type, max: pointsOf(v) };
         // a variant that knows its own answer kind (a cloze printed with its word box: "selected") keeps it on paper
         if (v.response === "selected" || v.response === "produced" || v.response === "action") r.response = v.response;

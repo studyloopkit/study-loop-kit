@@ -48,22 +48,35 @@ test("summary: the history lesson — per skill its facts, its orders to learn, 
   }
   assert.deepEqual(d.skills.map((s) => s.traps), plain(HISTORY.skills.map((s) => s.traps)));
   assert.deepEqual(d.skills.map((s) => s.practise.length), [0, 0, 0, 0]);
-  const seq = d.skills[3].views[0];
-  assert.deepEqual(seq.steps, plain(HISTORY.items.find((it) => it.id === "d1").steps), "every step, in order");
-  assert.equal(seq.timeline, true);
-  assert.deepEqual(seq.ends, ["الأَقْدَم", "الأَحْدَث"]);
-  const cl = d.skills[0].views[0];
-  assert.ok(cl.groups.every((g) => g.members.length <= 3), "a group shows 3 examples (the rest behind «more» on screen)");
-  assert.ok(cl.groups.some((g) => g.more.length > 0));
+  // the views come from the components' summary.js (the core names none): sequence, classify and match here
+  const seq = d.skills[3].views[0], d1 = HISTORY.items.find((it) => it.id === "d1");
+  assert.deepEqual(seq.speech, [d1.steps.join("، ")], "every step, in order");
+  assert.equal(seq.src.id, "d1");
+  const seqHtml = S.summary.view(d1, { lang: "ar" });
+  assert.ok(seqHtml.startsWith('<div class="sm-view sm-seq sm-timeline" data-item="d1">'), seqHtml.slice(0, 120));
+  assert.ok(seqHtml.includes("<span>الأَقْدَم</span>") && seqHtml.includes("<span>الأَحْدَث</span>"), "the end names");
+  assert.equal((seqHtml.match(/<li>/g) || []).length, d1.steps.length);
+  const cl = d.skills[0].views[0], a1 = HISTORY.items.find((it) => it.id === "a1");
+  assert.ok(cl.speech.every((line) => line.split("، ").length <= 3), "a group shows 3 examples (the rest behind «more» on screen)");
+  assert.ok(Object.values(a1.groups).some((g) => g.length > 3));
+  assert.deepEqual(plain(S.summary.kinds()).filter((n) => ["sequence", "classify", "match"].includes(n)), ["classify", "match", "sequence"]);
   const screen = S.summary.html(S.summary.data(HISTORY), { screen: true }), paper = S.summary.blocks(S.summary.data(HISTORY), {}).join("");
   assert.match(screen, /<details class="sm-fold"><summary>المَزيد/);
   assert.ok(!/sm-fold/.test(paper), "never on paper");
   assert.match(paper, /class="sm-unrev"/, "a lesson no teacher reviewed says so");
-  assert.equal(cl.groups.length, 4);
+  assert.equal(cl.speech.length, 4);
 });
 
 test("summary: a lesson with no fact item is still a useful page (the teacher's words, the traps)", () => {
-  const d = plain(S.summary.data(MATH));
+  // each skill draws its number line (number_line/summary.js: the line read, or one worked jump), so no practise line
+  const dl = plain(S.summary.data(MATH));
+  assert.deepEqual(dl.skills.map((s) => s.views.map((v) => v.kind + ":" + v.item)), [["number_line:a4"], ["number_line:b1"], ["number_line:c3"], ["number_line:d3"]]);
+  assert.deepEqual(dl.skills.map((s) => s.practise), [[], [], [], []]);
+  assert.deepEqual(dl.skills[2].views[0].speech, ["مِنْ 300 إِلى 500، كُلُّ خُطْوَةٍ = 10", dl.skills[2].views[0].speech[1]]);
+  assert.match(dl.skills[2].views[0].speech[1], /^\d+ \+ \d+ = \d+$/, "one worked jump");
+  // without its number lines (components with no summary view): the teacher's words
+  const BARE = Object.assign({}, MATH, { items: MATH.items.filter((it) => it.type !== "number_line") });
+  const d = plain(S.summary.data(BARE));
   assert.equal(d.empty, false);
   for (const [k, s] of d.skills.entries()) {
     assert.deepEqual(s.facts, []);
@@ -73,10 +86,17 @@ test("summary: a lesson with no fact item is still a useful page (the teacher's 
   }
   const html = S.summary.html(d);
   assert.equal((html.match(/class="sm-do"/g) || []).length, 4);
-  assert.equal((html.match(/class="sm-trap"/g) || []).length, 7);
+  // each trap is a "careful" callout box (components/callout, §8.9), with the trap's text and the «اِنْتِباه» heading
+  // ONE careful box a skill, its traps a line each (a list when there are several)
+  const withTraps = MATH.skills.filter((s) => (s.traps || []).length);
+  assert.equal((html.match(/<div class="sm-view co-sm co-sm-careful" data-item="S\d-traps">/g) || []).length, withTraps.length);
+  assert.equal((html.match(/class="c-callout co-k-careful"/g) || []).length, withTraps.length);
+  assert.equal((html.match(/<li dir="auto">/g) || []).length, withTraps.filter((s) => s.traps.length > 1).reduce((a, s) => a + s.traps.length, 0));
+  assert.ok(!html.includes("class=\"sm-trap\""), "no plain trap line once the callout is installed");
+  for (const s of MATH.skills) for (const t of s.traps) assert.ok(html.includes(S.kit.show(t, { digits: "western" })), "the trap's own text");
   // without teacher's words: the first 3 instructions of its items, never one with a gap
   const L = { slk: 1, kind: "lesson", id: "x/y/z/w", title: "T", lang: "en", skills: [{ id: "S1", name: "Adding" }], items: [
-    { id: "a", skill: "S1", type: "cloze", prompt: "I fill the … gap", text: "2 + 2 = {4}" },
+    { id: "a", skill: "S1", type: "choice", prompt: "I fill the … gap", question: "2 + 2 = …", options: ["4", "5"], answer: "4" },
     { id: "b", skill: "S1", type: "choice", prompt: "I choose", question: "q", options: ["x", "y"], answer: "x" },
     { id: "c", skill: "S1", type: "choice", prompt: "I choose", question: "q", options: ["x", "y"], answer: "x" },
     { id: "d", skill: "S1", type: "truefalse", prompt: "I say true or false" }] };
@@ -125,9 +145,12 @@ test("summary: blocks are the page-break structure — the header, then each ski
   const d = S.summary.data(HISTORY);
   const blocks = S.summary.blocks(d, { g: "m" });
   assert.match(blocks[0], /^<header class="sm-head">/);
-  const parts = d.skills.map((s) => s.facts.length + s.views.length + s.traps.length + s.practise.length);
-  assert.equal(blocks.length, 1 + parts.reduce((a, b) => a + b, 0));
-  let k = 1;
+  // then the lesson map (components/diagram summary.top: the title, each skill a branch with its colour)
+  assert.match(blocks[1], /^<section class="sm-top sm-top-diagram">/);
+  d.skills.forEach((s) => assert.ok(blocks[1].includes("sm-c" + s.color) && blocks[1].includes(S.kit.show(s.name, d)), "the map names skill " + s.id));
+  const parts = d.skills.map((s) => s.facts.length + s.views.length + (s.traps.length ? 1 : 0) + s.practise.length);
+  assert.equal(blocks.length, 2 + parts.reduce((a, b) => a + b, 0));
+  let k = 2;
   d.skills.forEach((s, i) => {
     const mine = blocks.slice(k, k + parts[i]);
     k += parts[i];
@@ -138,10 +161,11 @@ test("summary: blocks are the page-break structure — the header, then each ski
     });
     assert.ok(/sm-fact|sm-view|sm-do|sm-trap/.test(mine[0]), "a heading never stands alone");
   });
-  // the trap line follows the child's gender in Arabic; neutral without one
-  assert.ok(blocks.join("").includes("اِنْتَبِهْ:"));
-  assert.ok(S.summary.blocks(d, { g: "f" }).join("").includes("اِنْتَبِهي:"));
-  assert.ok(S.summary.blocks(d).join("").includes("اِنْتِباه:"));
+  // the trap's heading (a careful callout) follows the child's gender in Arabic; neutral without one
+  const head = (w) => '<b class="co-head" dir="auto">' + w + ":</b>";
+  assert.ok(blocks.join("").includes(head("اِنْتَبِهْ")));
+  assert.ok(S.summary.blocks(d, { g: "f" }).join("").includes(head("اِنْتَبِهي")));
+  assert.ok(S.summary.blocks(d).join("").includes(head("اِنْتِباه")));
   // Western digits unless the lesson says eastern
   const east = S.summary.html(S.summary.data(Object.assign({}, HISTORY, { digits: "eastern" })));
   assert.ok(east.includes("١٩٤٥") && !east.includes("1945"));

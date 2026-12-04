@@ -727,11 +727,13 @@ def sentences(text: Any) -> List[str]:
     return [x for x in (L.trim(y) for y in found) if x != ""]
 
 
-def beat_parts(beat: Dict[str, Any], items: Dict[str, Any]) -> List[Dict[str, Any]]:
+def beat_parts(beat: Dict[str, Any], items: Dict[str, Any], reg: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     """What a beat shows, in order (twin of parts in app/core/film.js): its pictures, then each item (an item's own
-    picture just before it), each picture once -> [{"kind": "pic", "image"} | {"kind": "item", "id"}]"""
+    picture just before it, unless its component draws it itself: own_media, a picture diagram), each picture once
+    -> [{"kind": "pic", "image"} | {"kind": "item", "id"}]. reg: the components (default: the kit's)."""
     out: List[Dict[str, Any]] = []
     seen = set()
+    reg = reg if isinstance(reg, dict) else registry()
 
     def key(m: Dict[str, Any]) -> str:
         c = m.get("crop")
@@ -746,7 +748,9 @@ def beat_parts(beat: Dict[str, Any], items: Dict[str, Any]) -> List[Dict[str, An
         if not isinstance(it, dict):
             continue
         ms = media_list(it.get("media"))
-        if ms and key(ms[0]) not in seen:
+        if ms and L.own_media(reg.get(it.get("type")) if isinstance(it.get("type"), str) else None, it):
+            seen.add(key(ms[0]))  # drawn by the item's own slide, with its labels
+        elif ms and key(ms[0]) not in seen:
             seen.add(key(ms[0]))
             out.append({"kind": "pic", "image": ms[0]["image"], "item": i})
         out.append({"kind": "item", "id": i})
@@ -851,6 +855,22 @@ def components_js(names: Optional[List[str]] = None) -> str:
         if m.group(1) in names:
             out.append(src[m.start():stop])
     return "".join(out) + "\n"
+
+
+def summary_top_components() -> List[str]:
+    """The components whose component.json says "summary_top": true (they draw a block at the top of every lesson's
+    summary, the lesson map), read from app/components.js: a summary page loads them even when the lesson has no item
+    of theirs (contract section 4)."""
+    src = _read("app/components.js")
+    marks = list(_MARK.finditer(src))
+    out = []
+    for i, m in enumerate(marks):
+        stop = marks[i + 1].start() if i + 1 < len(marks) else len(src)
+        head = src[m.end():min(stop, m.end() + 200000)]
+        spec_end = head.find("\n  var c = SLK.components[")
+        if spec_end >= 0 and re.search(r'\n    "summary_top": true[,\n]', head[:spec_end]):
+            out.append(m.group(1))
+    return out
 
 
 def page(kind: str, data: Dict[str, Any], title: str, lang: str, direction: str) -> str:

@@ -1,0 +1,2 @@
+{"about": "a map without its centre is refused by the app's loader (the sample's problem), with a sentence for the model", "seed": "g006", "lang": "fr", "dir": "ltr", "refused": true,
+ "item": {"id": "m6", "skill": "S1", "type": "diagram", "kind": "map", "branches": {"a": ["b"], "c": ["d"]}}}

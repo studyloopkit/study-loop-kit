@@ -120,6 +120,7 @@ def check(film_path: str, lesson_path: Optional[str] = None, strict: bool = Fals
     lang = V.lesson_lang(lesson)
     used: List[str] = []
     shown: List[Any] = []  # (beat id, media) of every book picture, once per image + crop
+    reg = F.registry()
     total = 0.0
     for i, b in enumerate(beats):
         its = [x for x in b.get("items") or [] if x in items]
@@ -132,7 +133,7 @@ def check(film_path: str, lesson_path: Optional[str] = None, strict: bool = Fals
             k = (m["image"], json.dumps(m.get("crop")))
             if k not in [(x[1]["image"], json.dumps(x[1].get("crop"))) for x in shown]:
                 shown.append((b["id"], m))
-        parts = F.beat_parts(b, items)
+        parts = F.beat_parts(b, items, reg)
         said = F.sentences(b["text"])
         if len(parts) >= 2 and len(said) != len(parts):
             what = ", ".join("picture" if p["kind"] == "pic" else "item " + p["id"] for p in parts)
