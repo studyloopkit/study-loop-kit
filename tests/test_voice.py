@@ -216,6 +216,20 @@ class Queue(unittest.TestCase):
             self.assertNotEqual(b[44:48], b"RIFF")
         self.assertEqual(waits, [21.0, 21.0, 21.0])
 
+    def test_a_take_that_runs_on_is_recorded_again_then_never_kept(self):
+        def long_take(sec):
+            return V.wav(gen({"rate": 8000, "segments": [["sil", 200, 40, 0], ["tone", sec * 1000, 9000, 31],
+                                                          ["sil", 1200, 40, 0]]}), 8000)
+        one = [{"spoken": "السَّطْرُ الأَوَّل", "lang": "ar"}]
+        self.assertTrue(V.too_long(30.0, "السَّطْرُ الأَوَّل"))
+        self.assertFalse(V.too_long(11.0, " ".join(["كَلِمَة"] * 24)), "24 words in 11 s is a good take")
+        self.assertTrue(V.too_long(163.0, " ".join(["كَلِمَة"] * 24)), "the review film's 163 s take")
+        res, store, calls, _ = self.run_queue([ok(long_take(30)), ok(take(1))], lines=one)
+        self.assertEqual((res["made"], res["requests"], res["failed"], len(store)), (1, 2, [], 1))
+        self.assertEqual(len(res["too_long"]), 1)
+        res, store, calls, _ = self.run_queue([ok(long_take(30)), ok(long_take(30))], lines=one)
+        self.assertEqual((res["made"], res["requests"], len(res["failed"]), len(store)), (0, 2, 1, 0))
+
     def test_daily_chain_and_resume(self):
         lines = [{"spoken": "سَطْرٌ رَقْمُ " + V.words(i + 1, "ar"), "lang": "ar"} for i in range(30)]
         res, store, calls, _ = self.run_queue([ok(take(5)), ok(take(5)), DAILY, ok(take(2)), DAILY, DAILY], lines=lines)

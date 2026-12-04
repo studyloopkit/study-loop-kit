@@ -206,6 +206,21 @@ test("F2 queue: three lines in one request, split into three clips; the key only
   assert.deepEqual(plain(res.splits), [{ lines: 3, ok: true, found: 3, reason: null }]);
 });
 
+test("F2 queue: a take that runs on (silence, repeated words) is recorded again once, then never kept", async () => {
+  const long = () => V.wav(gen({ rate: RATE, segments: [["sil", 200, 40], ["tone", 30000, 9000, 31], ["sil", 1200, 40]] }), RATE);
+  const one = [{ spoken: "السَّطْرُ الأَوَّل", lang: "ar" }];
+  assert.ok(V.tooLong(30, one[0].spoken));
+  assert.ok(!V.tooLong(11, Array(24).fill("كَلِمَة").join(" ")));
+  assert.ok(V.tooLong(163, Array(24).fill("كَلِمَة").join(" ")));
+  let m = mock([ok(long()), ok(take(1))]), st = memStore();
+  let res = await V.makeClips({ lines: one, key: FAKE_KEY, fetch: m.fetch, have: st.have, save: st.save, sleep: () => Promise.resolve() });
+  assert.deepEqual([res.made, res.requests, res.failed.length, res.tooLong.length], [1, 2, 0, 1]);
+  m = mock([ok(long()), ok(long())]); st = memStore();
+  res = await V.makeClips({ lines: one, key: FAKE_KEY, fetch: m.fetch, have: st.have, save: st.save, sleep: () => Promise.resolve() });
+  assert.deepEqual([res.made, res.requests, res.failed.length], [0, 2, 1]);
+  assert.equal(st.A.list("clip/").length, 0);
+});
+
 test("F2 queue: a take whose pieces do not match the lines is asked again one line per request (raw PCM wrapped once)", async () => {
   const pcm1 = take(1, { raw: true });
   const m = mock([ok(take(2)), ok(pcm1, "audio/L16;rate=8000"), ok(take(1)), ok(take(1))]), st = memStore();

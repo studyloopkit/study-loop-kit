@@ -1051,6 +1051,13 @@ def retry_delay(text: Any) -> Optional[int]:
 
 # ------------------------------------------------------------------ the queue (command line: synchronous)
 
+def too_long(seconds: float, spoken: str) -> bool:
+    """A clip far longer than its words could take: the voice went on (a long silence, or words repeated). A slow
+    reader says about 2 words a second; 3 times that, plus a margin, is never a good take."""
+    words = len([w for w in re.split(r"\s+", spoken or "") if w])
+    return seconds > max(20.0, 3.0 * (words / 2.0 + 1.0))
+
+
 def make_clips(lines_in: List[Dict[str, Any]], voice: str, have: Callable[[str], bool],
                save: Callable[[str, bytes, Dict[str, Any]], Dict[str, Any]],
                post: Callable[[str, Dict[str, Any]], Any], sleep: Callable[[float], None],
@@ -1169,7 +1176,17 @@ def make_clips(lines_in: List[Dict[str, Any]], voice: str, have: Callable[[str],
             res["failed"].append(miss[0]["key"])
             continue
         pieces = parts["pieces"]
-        for l, piece in zip(miss, pieces):
+        long_ = [l for l, piece in zip(miss, pieces) if too_long(read_wav(piece).get("duration", 0.0), l["spoken"])]
+        if long_:
+            # a take the voice ran on: recorded again once, alone; still too long, never kept (the device voice reads it)
+            again = [l for l in long_ if not l.get("again")]
+            res["failed"] += [l["key"] for l in long_ if l.get("again")]
+            queue = [[dict(l, again=True)] for l in again] + queue
+            res.setdefault("too_long", []).extend(l["key"] for l in long_)
+            keep = [(l, piece) for l, piece in zip(miss, pieces) if l not in long_]
+        else:
+            keep = list(zip(miss, pieces))
+        for l, piece in keep:
             got = save(l["key"], piece, {"text": l["spoken"], "voice": voice, "lang": l["lang"], "model": r["model"]})
             if got and got.get("ok") is False:
                 if got.get("code") == "quota":

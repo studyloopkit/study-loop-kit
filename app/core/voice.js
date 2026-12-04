@@ -851,6 +851,13 @@
 
   // ------------------------------------------------------------------ the queue
 
+  // a clip far longer than its words could take: the voice went on (a long silence, or words repeated); a slow
+  // reader says about 2 words a second, 3 times that plus a margin is never a good take (Python: too_long)
+  function tooLong(seconds, spoken) {
+    var words = String(spoken || "").split(/\s+/).filter(Boolean).length;
+    return seconds > Math.max(20, 3 * (words / 2 + 1));
+  }
+
   function makeClips(o) {
     o = o || {};
     var voice = o.voice || DEFAULT_VOICE, chain = Array.isArray(o.models) && o.models.length ? o.models.slice() : MODELS.slice();
@@ -961,9 +968,16 @@
           }
           // one line that is silent or not a WAV is never kept as a clip (it would play nothing, and never be remade)
           if (!parts.ok) { res.failed.push(miss[0].key); return step(false); }
-          var pieces = parts.pieces;
+          var pieces = parts.pieces, keep = [];
+          // a take the voice ran on (tooLong): recorded again once, alone; still too long, never kept
+          miss.forEach(function (l, i) {
+            if (!tooLong(readWav(pieces[i]).duration || 0, l.spoken)) { keep.push([l, pieces[i]]); return; }
+            (res.tooLong = res.tooLong || []).push(l.key);
+            if (l.again) res.failed.push(l.key);
+            else queue.unshift({ lines: [Object.assign({}, l, { again: true })] });
+          });
           var chainP = Promise.resolve(true);
-          miss.forEach(function (l, i) { chainP = chainP.then(function (go) { return go && !res.stop ? save(l, pieces[i], r.model) : false; }); });
+          keep.forEach(function (k) { chainP = chainP.then(function (go) { return go && !res.stop ? save(k[0], k[1], r.model) : false; }); });
           return chainP.then(function () { return step(false); });
         });
       });
@@ -1047,7 +1061,7 @@
     words: words, spoken: spoken, lines: lines, speechText: speechText, lessonLines: lessonLines,
     hash16: hash16, clipKey: clipKey, prompt: prompt, request: request, url: url,
     fromB64: fromB64, toB64: toB64, isWav: isWav, toWav: toWav, readWav: readWav, wav: wav, audioOf: audioOf,
-    split: split, batches: batches, errorKind: errorKind, retryDelay: retryDelay, makeClips: makeClips,
+    split: split, batches: batches, errorKind: errorKind, retryDelay: retryDelay, makeClips: makeClips, tooLong: tooLong,
     withClips: withClips, withoutAudio: withoutAudio, clipsOf: clipsOf, pacificDay: pacificDay, playable: playable
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
