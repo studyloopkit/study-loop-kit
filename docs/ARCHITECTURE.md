@@ -2019,7 +2019,8 @@ updated `tests/avatars.test.mjs`, `filmqa.test.mjs`, `test_filmqa.py`, every lay
   stays with an effect that has its own room.
 - **film-qa's standards** (`slk_cmd_film_qa.findings`; the page measures `roles` (the smallest size by role: rule,
   question, option, big; `QA_ROLES` in app/ui/film.js, or `data-qa="<role>"` on a component's element), `cover` (the
-  share of the area the main content's box covers), `up` (a book picture's frame px per photo px)): `small_text`
+  share of the area the content was given on this beat, without a big host's or a question's column, that the main
+  content's box covers), `up` (a book picture's frame px per photo px)): `small_text`
   under 24 px; `small_rule` under 56 for one card (44 for a rule over 130 letters, or two cards and more); `small_question` under 52, its
   options under 44 (33 when more than four); `small_key` under 120; `sparse_board` when the content's box covers less
   than 35 % of the area as the narration ends; `upscaled_picture` over 1.25; `caption` under 30 px or 7:1 (the pill

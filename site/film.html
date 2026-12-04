@@ -29773,6 +29773,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     // every word), as a share of the board's area (SLK.film.AREA: 100 % = the whole area)
     var A = SLK.film.AREA || { x: 56, y: 78, w: 1168, h: 496 };
     var ar = { l: sr.left + A.x * k, t: sr.top + A.y * k, r: sr.left + (A.x + A.w) * k, b: sr.top + (A.y + A.h) * k }, bb = null;
+    // the column the scene gave a big host or a question's ring is not the content's to fill: 100 % = the area the
+    // content was given on this beat (the board's own .fs-area), never more than the whole area
+    var fa = stage.querySelector(".fs-board .fs-area"), fr = fa ? fa.getBoundingClientRect() : null;
+    if (fr && fr.width > 200 * k && fr.height > 200 * k) ar = { l: Math.max(ar.l, fr.left), t: Math.max(ar.t, fr.top), r: Math.min(ar.r, fr.right), b: Math.min(ar.b, fr.bottom) };
     var grow = function (r) {
       var l = Math.max(ar.l, r.left), t = Math.max(ar.t, r.top), rr = Math.min(ar.r, r.right), b = Math.min(ar.b, r.bottom);
       if (rr - l < 2 || b - t < 2) return;
