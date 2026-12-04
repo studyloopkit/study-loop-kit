@@ -1,0 +1,9 @@
+/* quran — the summary's view: the verses on a soft band of the skill's colour */
+.qr-sum { border-inline-start: 4px solid var(--c, #0b6e60); background: var(--cs, #eef7f3); border-radius: 10px; padding: 4px 12px; }
+.qr-sum .qr-head { justify-content: flex-start; }
+.qr-sum .qr-name { font-family: "Scheherazade", serif; color: var(--c, #0b6e60); }
+.qr-sum .qr-text { font-family: "Scheherazade", "Geeza Pro", serif; }
+.qr-sum .qr-bas { margin: 0; text-align: center; }
+.qr-sum .qr-v { margin: 0; font-size: 1.25em; line-height: 1.9; }
+.qr-sum .qr-n { display: inline-block; min-width: 1.4em; padding: 0 .15em; border: 1px solid var(--c, #0b6e60); border-radius: 999px;
+  font-family: var(--ui, sans-serif); font-size: .55em; text-align: center; vertical-align: .35em; color: var(--c, #0b6e60); }

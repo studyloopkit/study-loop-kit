@@ -1,0 +1,80 @@
+{
+ "id": "s3#g3",
+ "skill": "S1",
+ "type": "source_doc",
+ "media": {
+  "image": "sources/p12.jpg",
+  "alt": "A timeline: school starts, autumn holiday, winter holiday"
+ },
+ "prompt": "I look at the picture, then I answer.",
+ "questions": [
+  {
+   "type": "sequence",
+   "prompt": "I put the events in order.",
+   "steps": [
+    "school starts",
+    "autumn holiday",
+    "winter holiday"
+   ]
+  },
+  {
+   "type": "classify",
+   "prompt": "I sort the events.",
+   "groups": {
+    "school": [
+     "first day of school",
+     "end-of-term test"
+    ],
+    "family": [
+     "my birthday",
+     "a wedding"
+    ]
+   },
+   "show": 2
+  }
+ ],
+ "parts": [
+  {
+   "id": "s3.q1#g3",
+   "skill": "S1",
+   "type": "sequence",
+   "prompt": "I put the events in order.",
+   "show": 5,
+   "timeline": false,
+   "steps": [
+    "school starts",
+    "autumn holiday",
+    "winter holiday"
+   ],
+   "order": [
+    "autumn holiday",
+    "school starts",
+    "winter holiday"
+   ],
+   "item": "s3.q1",
+   "n": 1
+  },
+  {
+   "id": "s3.q2#g3",
+   "skill": "S1",
+   "type": "classify",
+   "prompt": "I sort the events.",
+   "show": 2,
+   "groups": {
+    "school": [
+     "first day of school"
+    ],
+    "family": [
+     "my birthday"
+    ]
+   },
+   "order": [
+    "first day of school",
+    "my birthday"
+   ],
+   "item": "s3.q2",
+   "n": 2
+  }
+ ],
+ "item": "s3"
+}

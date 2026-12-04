@@ -1,0 +1,13 @@
+{
+ "about": "Arabic, fully vowelled definitions of a history lesson the teacher wants written: hollow grey letters, one writing line each, the default checklist",
+ "seed": "tw01",
+ "lang": "ar",
+ "dir": "rtl",
+ "item": {
+  "id": "w1",
+  "skill": "S1",
+  "type": "trace_write",
+  "title": "تَعْريفُ الزَّمَن",
+  "text": "الزَّمَنُ هُوَ الوَقْتُ القَصيرُ.\nالزَّمانُ هُوَ الوَقْتُ الطَّويلُ."
+ }
+}

@@ -1,0 +1,17 @@
+/* source_doc — bundled as SLK.components.source_doc.css. The document box and the numbered questions (number drawn
+   by CSS from data-n, so the paper shell may cut between questions). Prefixed classes (.c-source_doc, .sd-). */
+.c-source_doc .sd-prompt { margin: 0 0 .3em; font-weight: 700; }
+.sd-doc { margin: 0 0 .5em; padding: .5em .8em; border: .4mm solid #8c8271; border-radius: 3mm; background: #fbf8f2; line-height: 1.7; }
+.sd-doc .sd-title { margin: 0 0 .2em; font-weight: 700; }
+.sd-doc .sd-p { margin: 0 0 .3em; }
+.sd-doc .sd-credit { margin: .2em 0 0; font-size: .85em; color: #5b5348; }
+.sd-q { position: relative; padding-inline-start: 8mm; margin: 0 0 .5em; }
+.sd-q::before { content: attr(data-n); position: absolute; inset-inline-start: 0; top: .1em; width: 6mm; height: 6mm; line-height: 6mm;
+  border-radius: 50%; border: .3mm solid currentColor; text-align: center; font-weight: 700; font-size: .85em; }
+.sd-paper .sd-q:first-of-type { break-before: avoid; }
+.sd-fail, .sd-warn { color: var(--bad-ink, #a3370a); font-weight: 700; margin: 0 0 .3em; }
+.sd-play { display: flex; flex-direction: column; gap: 14px; }
+.sd-play .sd-doc { padding: 10px 14px; border-radius: 14px; border: 2px solid var(--line, #d8cfbf); background: var(--card, #fff); }
+.sd-play .sd-q { padding-inline-start: 36px; }
+.sd-play .sd-q::before { width: 26px; height: 26px; line-height: 26px; }
+.sd-status { margin: 0; font-weight: 700; color: var(--muted, #5b5348); }

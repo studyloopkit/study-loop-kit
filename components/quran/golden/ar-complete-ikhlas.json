@@ -1,0 +1,14 @@
+{
+ "about": "Arabic, task complete: سورة الإخلاص with 3 hidden words drawn by the seed (dotted gaps; the key shows them in bold)",
+ "seed": "ikh1",
+ "lang": "ar",
+ "dir": "rtl",
+ "item": {
+  "id": "q2",
+  "skill": "S1",
+  "type": "quran",
+  "surah": 112,
+  "task": "complete",
+  "blanks": 3
+ }
+}

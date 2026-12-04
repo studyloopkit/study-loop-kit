@@ -211,6 +211,7 @@ python3 slk.py install --check
 | `python3 slk.py film-gallery` | `site/film.html`: every film look and effect, moving, with the name to write in an outline |
 | `python3 slk.py scene-check <outline> [--frames DIR]` | a creative film's hand-made scenes run as the app runs them (a Chrome on the computer), with frames to look at |
 | `python3 slk.py summary <lesson> [-o file.html]` (or `pdf`) | the lesson summary + a practice sheet + its key as one page that prints to PDF from any browser |
+| `python3 slk.py summary --subject <s>` · `exam <s>` · `writing <lesson>` (each `--pdf`) | the subject's one-page summary; a mock exam in the real exam's format with its key; the tracing and writing sheet |
 | `python3 slk.py card …` | the short cards a model reads: `<names>`, `--for <lesson>`, `--items <lesson>`, `--index`, `--lesson`, `--all` |
 | `python3 slk.py pack` / `unpack` | make or read a `.slkpack` lesson file (with pictures) |
 | `python3 slk.py voice <lesson>` | the lesson's read-aloud clips with a Gemini key (`--dry-run`: what it costs); then `pack --with-audio` |

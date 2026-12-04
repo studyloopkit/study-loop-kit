@@ -1,0 +1,6 @@
+/* order_write — the summary view (summary.js), bundled as SLK.components.order_write.summaryCss. --c / --cs: the skill's colours. */
+.smow-steps{display:flex;flex-wrap:wrap;gap:1.2mm;margin:0;padding:0;list-style:none;counter-reset:ow}
+.smow-steps li{counter-increment:ow;display:inline-flex;align-items:baseline;gap:1.2mm;padding:.2mm 2.2mm;border:.3mm solid var(--c);border-radius:4mm;background:#fff;font-size:.9em;line-height:1.4}
+.smow-steps li::before{content:counter(ow);font-family:var(--ui,sans-serif);font-size:.72em;font-weight:700;color:var(--c)}
+.sm-screen .smow-steps{gap:8px}
+.sm-screen .smow-steps li{padding:2px 12px;border-radius:16px;border-width:2px}

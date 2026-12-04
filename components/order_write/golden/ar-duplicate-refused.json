@@ -1,0 +1,19 @@
+{
+ "about": "Arabic, the same event written twice: refused (two equal cards cannot be put in order)",
+ "seed": "g0ld",
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "ow4",
+  "skill": "S1",
+  "type": "order_write",
+  "events": [
+   "عيدُ الاِسْتِقْلالِ",
+   "اِنْدِلاعُ الثَّوْرَةِ",
+   "عيدُ الاِسْتِقْلالِ"
+  ],
+  "write": "أَكْتُبُ جُمْلَتَيْنِ عَنْ هذَيْنِ الحَدَثَيْن."
+ },
+ "refused": true
+}

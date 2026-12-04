@@ -1,0 +1,14 @@
+{
+ "about": "English lesson, task recite, verses 1-3 of an-Nas: the basmala heading before verse 1",
+ "seed": "n4s3",
+ "lang": "en",
+ "dir": "ltr",
+ "item": {
+  "id": "q4",
+  "skill": "S1",
+  "type": "quran",
+  "surah": 114,
+  "from": 1,
+  "to": 3
+ }
+}

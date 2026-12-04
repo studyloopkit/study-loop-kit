@@ -1,0 +1,15 @@
+{
+ "about": "Arabic, task write: سورة التكاثر, the teacher's «مكتوبة»: grey verses to write over, a line under each; the text from the bundled Tanzil text",
+ "seed": "t4k0",
+ "lang": "ar",
+ "dir": "rtl",
+ "item": {
+  "id": "q1",
+  "skill": "S1",
+  "type": "quran",
+  "surah": 102,
+  "from": 1,
+  "to": 8,
+  "task": "write"
+ }
+}

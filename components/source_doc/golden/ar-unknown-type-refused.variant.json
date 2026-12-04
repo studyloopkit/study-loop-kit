@@ -1,0 +1,45 @@
+{
+ "id": "s4#g4",
+ "skill": "S1",
+ "type": "source_doc",
+ "text": "نَحْتَفِلُ بِعيدِ الاِسْتِقْلالِ يَوْمَ 5 جويلِيَة.",
+ "questions": [
+  {
+   "type": "truefalse",
+   "true": [
+    "عيدُ الاِسْتِقْلالِ يَوْمَ 5 جويلِيَة"
+   ],
+   "false": [
+    "عيدُ الاِسْتِقْلالِ يَوْمَ 1 نوفَمْبَر"
+   ],
+   "show": 2
+  },
+  {
+   "type": "essay_question",
+   "question": "ماذا نَفْعَلُ؟"
+  }
+ ],
+ "parts": [
+  {
+   "id": "s4.q1#g4",
+   "skill": "S1",
+   "type": "truefalse",
+   "show": 2,
+   "rewrite": false,
+   "statements": [
+    {
+     "text": "عيدُ الاِسْتِقْلالِ يَوْمَ 5 جويلِيَة",
+     "answer": true
+    },
+    {
+     "text": "عيدُ الاِسْتِقْلالِ يَوْمَ 1 نوفَمْبَر",
+     "answer": false
+    }
+   ],
+   "item": "s4.q1",
+   "n": 1
+  }
+ ],
+ "problem": "question 2 has the type \"essay_question\", which is not a question kind of the kit",
+ "item": "s4"
+}

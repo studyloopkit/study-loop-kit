@@ -1,0 +1,28 @@
+{
+  "name": "quran",
+  "version": 1,
+  "aliases": ["surah", "sura", "sourate", "ayat", "quran_text", "quran_verses", "tilawa", "hifz"],
+  "answer": "produced",
+  "marking": "by_hand",
+  "listen": false,
+  "verb": {
+    "ar": "أَتْلو وَأَكْتُبُ القُرْآن",
+    "fr": "je récite et j’écris le Coran",
+    "en": "I recite and write the Qur'an"
+  },
+  "schema": {
+    "type": "object",
+    "required": ["surah"],
+    "properties": {
+      "surah": { "type": "integer", "minimum": 1, "maximum": 114 },
+      "from": { "type": "integer", "minimum": 1, "maximum": 286, "default": 1 },
+      "to": { "type": "integer", "minimum": 1, "maximum": 286 },
+      "task": { "type": "string", "enum": ["recite", "complete", "write"], "default": "recite" },
+      "blanks": { "type": "integer", "minimum": 1, "maximum": 8, "default": 3 },
+      "prompt": { "type": "string", "minLength": 1, "maxLength": 160 },
+      "reciter": { "type": "string", "minLength": 1, "maxLength": 80 }
+    }
+  },
+  "card": "Qur'an verses, exact and fully vowelled: the kit fills in the verified text (Tanzil, Uthmani); the item names the surah and the verses ONLY.\nsurah: 1 (al-Fatiha) or 78-114 (Juz' 'Amma), the surahs bundled; from / to: the first and last verse (default: the whole surah).\ntask: \"recite\" (default: from memory, an adult listens), \"complete\" (blanks: 1-8 words hidden, the child writes them), \"write\" (trace, then copy: 10 verses at most; the teacher's «مكتوبة»).\nprompt: optional instruction, first person («أَتْلو السّورَةَ مِنْ حِفْظي»). reciter: optional name of the recitation a film will use (credited; the audio comes later).\nNEVER type a verse into any item (cloze, choice, copy_text, fact…) nor take it from a book picture: `check` refuses both. No media on this item.\nQuestions ABOUT a surah (its meaning, its lessons) are other items: they name «سُورَةُ التَّكاثُرِ» and the verse numbers, never the verse itself.\nRespect: no picture of Allah, of the Prophet ﷺ or of angels, anywhere in a lesson; write ﷺ after the Prophet's name and «قالَ اللهُ تَعالى»;\nno joke, game, score race or sticker on a verse. The device never reads a verse aloud; no digits inside a verse.",
+  "example": { "id": "q1", "skill": "S1", "type": "quran", "surah": 102, "from": 1, "to": 8, "task": "write", "prompt": "أَكْتُبُ فَوْقَ الآياتِ، ثُمَّ أَنْقُلُها عَلى السَّطْرِ تَحْتَها." }
+}

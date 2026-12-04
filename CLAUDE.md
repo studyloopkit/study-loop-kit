@@ -33,6 +33,8 @@ folder: no `cd … &&` chains, no shell variables (they may be refused). A `subj
 - `python3 slk.py serve [dir]`: the app on 127.0.0.1 in a terminal (runs until stopped; for the parent use `app`,
   which never dies with your session)
 - `python3 slk.py summary <lesson.json>`: the summary + a practice sheet + its key, one page that prints to PDF
+- `python3 slk.py summary --subject <s>` · `exam <s>` · `writing <lesson.json>` (each `--pdf`): the subject's one-page
+  summary, a mock exam with its key, the writing sheet (`skills/study-loop/references/papers.md`)
 - `python3 slk.py install [--dry-run|--copy|--project DIR|--uninstall|--check]`: the skills for Claude Code, Codex,
   Cursor and Antigravity (`~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills`)
 - Older tools: `python3 tools/validate_plan.py <spec.json>` first, then `tools/build_pdf.py`, `mark_exam.py`,

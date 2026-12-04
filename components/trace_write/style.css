@@ -1,0 +1,30 @@
+/* trace_write — the writing sheet (A4) and its card in the app. The model uses the book font so vowel marks print
+   clearly; the traced letters are hollow (grey outline, no fill) so the child's pencil shows on them; each writing
+   line stays with its model line (break-before: avoid). Prefix: .tw- */
+.c-trace_write .tw-q { margin: 0 0 .3em; font-weight: 700; }
+.c-trace_write .tw-title { margin: 0 0 .2em; font-weight: 700; text-align: center; color: var(--accent, #0d7a6b); }
+.tw-row { margin: 0 0 1.5mm; }
+.tw-model { margin: 0; font-family: var(--book, "Scheherazade", serif); font-size: 1.45em; line-height: 2.05; }
+.tw-trace { color: transparent; -webkit-text-stroke: .55px #8e877c; font-size: 1.9em; line-height: 1.85; letter-spacing: .01em; }
+[lang="fr"] .tw-trace, [lang="en"] .tw-trace, .tw-lines[dir="ltr"] .tw-trace { font-family: var(--ui, "Readex", sans-serif); font-weight: 400; }
+.tw-wl { display: block; height: 12mm; border-bottom: .3mm solid #8fa9c9; background: linear-gradient(to bottom, transparent 55%, #e3eaf4 55%, #e3eaf4 calc(55% + .2mm), transparent calc(55% + .2mm)); break-before: avoid; }
+.tw-check { margin-top: 2mm; padding: 1.5mm 3mm; border: .3mm solid #cfe3dc; background: #f1f8f5; border-radius: 3mm; break-before: avoid; }
+.tw-ch { margin: 0 0 .2em; font-weight: 700; font-size: .95em; }
+.tw-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25em 1.2em; font-size: .9em; }
+.tw-checks li { display: flex; align-items: center; gap: .35em; }
+.tw-box { display: inline-block; width: 4mm; height: 4mm; border: .35mm solid #5b5348; border-radius: .8mm; flex: none; }
+.tw-key .tw-model { font-size: 1.2em; line-height: 1.8; }
+.tw-hint { margin: .2em 0 0; font-size: .85em; color: var(--muted, #5b5348); }
+.tw-warn { color: var(--bad-ink, #a3370a); font-weight: 700; margin: 0 0 .3em; }
+/* play */
+.tw-play { display: flex; flex-direction: column; gap: 12px; }
+.tw-play .tw-model { padding: 6px 12px; border-radius: 14px; background: var(--card, #fff); border: 2px solid var(--line, #d8cfbf); }
+.tw-play .tw-checks { flex-direction: column; font-size: 1em; }
+.tw-play .tw-checks label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.tw-play .tw-checks input { width: 24px; height: 24px; }
+.tw-judge { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: var(--soft, #f4efe6); }
+.tw-row2 { display: flex; gap: 10px; }
+.tw-btn { flex: 1; font: inherit; font-family: var(--ui, sans-serif); font-weight: 700; min-height: 52px; border-radius: 14px; padding: 8px 16px;
+  border: 2px solid var(--line, #d8cfbf); background: var(--card, #fff); color: var(--ink, #2b2620); cursor: pointer; touch-action: manipulation; }
+.tw-btn:focus-visible, .tw-play input:focus-visible { outline: 3px solid var(--accent, #0d7a6b); outline-offset: 2px; }
+.tw-how { margin: 0; font-family: var(--ui, sans-serif); color: var(--muted, #5b5348); }

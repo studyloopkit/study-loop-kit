@@ -328,6 +328,9 @@ def run(args: argparse.Namespace) -> int:
             elif r is None and n.strip().lower() in ("plan", "library"):  # the revision plan (tools/slk_library.py)
                 import slk_library
                 extra.append(slk_library.PLAN_CARD)
+            elif r is None and n.strip().lower() in ("exam", "exam_file", "mock_exam"):  # the mock exam (tools/slk_papers.py)
+                import slk_papers
+                extra.append(slk_papers.EXAM_CARD)
             elif r is None and n.strip().lower() in ("outline", "narration", "effects", "script"):
                 import slk_film
                 extra.append(slk_film.CARDS[n.strip().lower()])

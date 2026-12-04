@@ -1,0 +1,21 @@
+{
+ "id": "ow2#g0ld",
+ "skill": "S1",
+ "type": "order_write",
+ "events": [
+  "Je mets la graine dans la terre.",
+  "J’arrose la graine.",
+  "La tige sort de la terre.",
+  "Les feuilles poussent."
+ ],
+ "write": "J’écris un petit paragraphe qui raconte comment pousse la plante, dans l’ordre.",
+ "lines": 4,
+ "timeline": false,
+ "order": [
+  "J’arrose la graine.",
+  "Les feuilles poussent.",
+  "La tige sort de la terre.",
+  "Je mets la graine dans la terre."
+ ],
+ "item": "ow2"
+}

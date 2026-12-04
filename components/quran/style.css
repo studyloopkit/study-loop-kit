@@ -1,0 +1,41 @@
+/* quran — the verses on paper and in the app. The Qur'an font is the kit's Scheherazade (Uthmani marks), always
+   right to left; the verse numbers sit in a small circle. Write: hollow grey letters to write over, then a line. */
+.c-quran .qr-q { margin: 0 0 .3em; font-weight: 700; }
+.qr-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .2em .8em; margin: 0 0 .3em; }
+.qr-name { font-family: "Scheherazade", var(--book, serif); font-size: 1.35em; color: var(--accent, #0d7a6b); }
+.qr-range { font-size: .9em; color: var(--muted, #5b5348); }
+.qr-text { font-family: "Scheherazade", "Geeza Pro", var(--book, serif); text-align: right; }
+.qr-bas { margin: 0 0 .2em; text-align: center; font-size: 1.25em; line-height: 1.9;
+  border: .3mm solid #cfe3dc; background: #f1f8f5; border-radius: 3mm; padding: 0 .4em; }
+.qr-v { margin: 0; font-size: 1.45em; line-height: 2.15; }
+.qr-n { display: inline-flex; align-items: center; justify-content: center; min-width: 1.45em; height: 1.45em; padding: 0 .15em;
+  border: .35mm solid var(--accent, #0d7a6b); border-radius: 999px; font-family: var(--ui, sans-serif); font-size: .5em;
+  vertical-align: .35em; color: var(--accent, #0d7a6b); }
+.qr-gap { display: inline-block; height: 1em; border-bottom: 2px dotted currentColor; vertical-align: baseline; opacity: .7; }
+.qr-was { color: var(--accent, #0d7a6b); }
+.qr-trace .qr-t { color: transparent; -webkit-text-stroke: .6px #8a8378; font-size: 1.25em; }
+.qr-trace { line-height: 2.3; }
+.qr-wl { display: block; height: 9mm; border-bottom: .3mm solid #8fa9c9; break-before: avoid; }
+.qr-check { display: flex; flex-wrap: wrap; align-items: center; gap: .3em 1em; margin-top: 2mm; padding: 1.5mm 3mm; font-size: .9em;
+  border: .3mm solid #cfe3dc; background: #f1f8f5; border-radius: 3mm; break-before: avoid; }
+.qr-check span { display: inline-flex; align-items: center; gap: .3em; }
+.qr-box { display: inline-block; width: 4mm; height: 4mm; border: .35mm solid #5b5348; border-radius: .8mm; }
+.qr-src { margin: .4em 0 0; font-size: .75em; color: var(--muted, #5b5348); text-align: left; }
+.qr-warn { color: var(--bad-ink, #a3370a); font-weight: 700; margin: 0; }
+.qr-key .qr-v { font-size: 1.2em; line-height: 1.9; }
+
+/* play */
+.qr-play { display: flex; flex-direction: column; gap: 12px; }
+.qr-play .qr-v { font-size: 1.5em; }
+.qr-play input.qr-in { font: inherit; font-family: "Scheherazade", var(--book, serif); font-size: .9em; width: 6.5em; min-height: 44px;
+  border: 2px solid var(--line, #d8cfbf); border-radius: 10px; padding: 0 .3em; text-align: center; }
+.qr-play input.qr-ok { border-color: var(--ok, #1f8a4c); }
+.qr-play input.qr-bad { border-color: var(--mid, #b7791f); }
+.qr-btn { font: inherit; font-family: var(--ui, sans-serif); font-weight: 700; min-height: 48px; border-radius: 14px; padding: 8px 16px;
+  border: 2px solid var(--line, #d8cfbf); background: var(--card, #fff); color: var(--ink, #2b2620); cursor: pointer; touch-action: manipulation; }
+.qr-btn.qr-main { border: 0; background: var(--accent, #0d7a6b); color: #fff; }
+.qr-row { display: flex; gap: 10px; }
+.qr-row .qr-btn { flex: 1; }
+.qr-judge { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: var(--soft, #f4efe6); }
+.qr-how { margin: 0; font-family: var(--ui, sans-serif); color: var(--muted, #5b5348); }
+.qr-btn:focus-visible, .qr-play input:focus-visible { outline: 3px solid var(--accent, #0d7a6b); outline-offset: 2px; }

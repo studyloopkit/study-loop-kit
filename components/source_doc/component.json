@@ -1,0 +1,86 @@
+{
+  "name": "source_doc",
+  "version": 1,
+  "aliases": [
+    "source_questions",
+    "document_questions",
+    "sanad_questions",
+    "situation",
+    "wadia",
+    "doc_questions"
+  ],
+  "answer": "produced",
+  "marking": "by_hand",
+  "verb": {
+    "ar": "أَقْرَأُ السَّنَدَ ثُمَّ أُجيبُ",
+    "fr": "je lis le document puis je réponds",
+    "en": "I read the document, then I answer"
+  },
+  "schema": {
+    "type": "object",
+    "required": [
+      "questions"
+    ],
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 1200
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "questions": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 6,
+        "items": {
+          "type": "object",
+          "minProperties": 1
+        }
+      }
+    }
+  },
+  "card": "A document (an exam's «السَّنَد»: short text or book picture) then 1-6 numbered questions of other kinds on it.\ntext: the document, ≤ 120 words, \\n = new paragraph; or no text and the book picture as the item's media (with its alt); at least one of the two.\ntitle: optional («السَّنَدُ 1», «Document 1»). credit: optional source line. prompt: optional instruction («أَقْرَأُ السَّنَدَ جَيِّدًا ثُمَّ أُجيبُ»).\nquestions: 1-6 objects, each a whole question of another kind WITHOUT id and skill: {\"type\": \"truefalse\", …that kind's own fields}\n  (truefalse, cloze, choice, match, classify, sequence, …: read their cards). Never source_doc, callout or diagram inside,\n  no media inside (the picture goes on the document). Each question is checked like an item of its own kind.\nThe answers are in the document; first person (أُكْمِلُ, je complète); Western digits; marked by the adult, question by question.",
+  "example": {
+    "id": "s1",
+    "skill": "S1",
+    "type": "source_doc",
+    "title": "السَّنَدُ 1",
+    "text": "وُلِدَتْ مَرْيَمُ يَوْمَ 6 أَفْريل 2018. دَخَلَتِ المَدْرَسَةَ سَنَةَ 2024، وَتَحْتَفِلُ مَعَ عائِلَتِها بِعيدِ الفِطْرِ.",
+    "questions": [
+      {
+        "type": "truefalse",
+        "true": [
+          "وُلِدَتْ مَرْيَمُ سَنَةَ 2018"
+        ],
+        "false": [
+          [
+            "دَخَلَتْ مَرْيَمُ المَدْرَسَةَ سَنَةَ 2018",
+            "دَخَلَتْ مَرْيَمُ المَدْرَسَةَ سَنَةَ 2024"
+          ]
+        ],
+        "show": 2
+      },
+      {
+        "type": "cloze",
+        "text": "عيدُ الفِطْرِ حَدَثٌ {دينِيٌّ}.",
+        "bank": [
+          "وَطَنِيٌّ"
+        ]
+      }
+    ]
+  }
+}

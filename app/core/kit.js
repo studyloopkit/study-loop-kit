@@ -15,7 +15,9 @@
  * SLK.kit.spec(name)             component.json of a component (from app/components.js)
  * SLK.kit.check(item, path, lesson?)  the loader's extra check (SLK.lesson.load opts.check): asks the component itself,
  *                                by drawing one variant; a variant with "problem" makes the item rejected, so the
- *                                fix request lists it ("37 of 40 ready") instead of the child meeting a skipped item
+ *                                fix request lists it ("37 of 40 ready") instead of the child meeting a skipped item;
+ *                                then every component's optional lint(item, lesson) on every item (quran: no Qur'an
+ *                                text typed into another kind; twin of the check in slk.py, tools/slk_quran.py)
  * SLK.kit.picture(media, url, opts?)  a book picture as HTML (contract §8.13): the whole photo, or only its crop box
  *                                ([x, y, w, h] in percent) drawn by CSS: a box with the crop's own proportions
  *                                (media.size = [W, H] px, written by slk.py make) and the photo moved inside it;
@@ -113,13 +115,28 @@
   }
 
   // lesson (optional, SLK.lesson.load passes it): an item that names another item of its lesson is drawn with it
+  // Then every component's optional lint(item, lesson) -> a sentence or null, run on EVERY item of the lesson (the
+  // quran component refuses Qur'an text typed into another item kind or taken from a book picture)
   function check(item, path, lesson) {
-    var comp = SLK.components[item.type];
-    if (!comp || typeof comp.sample !== "function") return [];
-    var v = variant(item, "chk0", lesson && typeof lesson === "object" ? { lesson: lesson } : null);
-    if (!v || typeof v.problem !== "string" || !v.problem) return [];
-    return [{ path: path, rule: "component", expected: "an item the app can show", got: v.problem,
-      fix: "Correct this item: " + v.problem + "." }];
+    var comp = SLK.components[item.type], out = [];
+    if (comp && typeof comp.sample === "function") {
+      var v = variant(item, "chk0", lesson && typeof lesson === "object" ? { lesson: lesson } : null);
+      if (v && typeof v.problem === "string" && v.problem) {
+        out.push({ path: path, rule: "component", expected: "an item the app can show", got: v.problem,
+          fix: "Correct this item: " + v.problem + "." });
+      }
+    }
+    Object.keys(SLK.components || {}).sort().forEach(function (name) {
+      var c = SLK.components[name];
+      if (out.length || !c || typeof c.lint !== "function") return;
+      var m = null;
+      try { m = c.lint(item, lesson); } catch (e) { m = null; }
+      if (typeof m === "string" && m) {
+        out.push({ path: path, rule: "component", expected: "an item without " + name + " text",
+          got: "a " + item.type + " item holding " + name + " text", fix: m + "." });
+      }
+    });
+    return out;
   }
 
   function lessonKey(lesson) {

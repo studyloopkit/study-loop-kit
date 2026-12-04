@@ -41,10 +41,19 @@
         "type": "integer",
         "minimum": 10,
         "maximum": 250
+      },
+      "questions": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
       }
     }
   },
-  "card": "Read aloud: the child reads a short text aloud; an adult times it and taps the words read wrong.\nThe app shows the time and the words read right per minute; no sound is recorded, and the app never reads the text out.\ntext: 30-150 words (the app refuses fewer or more) from the book or in its style, at the child's level, fully vowelled in Arabic; \\n = new paragraph.\ntitle: optional. wpm: optional goal in words per minute for this grade (often 40-80 in grade 3).",
+  "card": "Read aloud: the child reads a short text aloud; an adult times it and taps the words read wrong.\nThe app shows the time and the words read right per minute; no sound is recorded, and the app never reads the text out.\ntext: 30-150 words (the app refuses fewer or more) from the book or in its style, at the child's level, fully vowelled in Arabic; \\n = new paragraph.\ntitle: optional. wpm: optional goal in words per minute for this grade (often 40-80 in grade 3).\nquestions: optional ORAL questions the adult asks after the reading (an exam's read-aloud part): {\"question\": \"expected answer\"},\n  1-5 entries, each ≤ 160 characters, answers found in the text; one point each on the sheet, the adult marks them.",
   "example": {
     "id": "r1",
     "skill": "S2",

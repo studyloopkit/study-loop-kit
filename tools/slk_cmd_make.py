@@ -193,6 +193,7 @@ WORDS = {
            "focus": "فيلْمٌ لِطِفْلِكَ", "focus_sub": "بَعْدَ الاِخْتِبار: ما يُصَحِّحُهُ", "summary": "اِطْبَعِ المُلَخَّص",
            "summary_sub": "المُلَخَّصُ + وَرَقَةُ تَدْريب + الحَلّ", "check": "اِطْبَعِ الاِخْتِبار",
            "check_sub": "سُؤالٌ لِكُلِّ مَهارَة: يُجيبُ الطِّفْلُ وَحْدَهُ", "key": "حَلُّ الاِخْتِبارِ (لِلْوَلِيّ)",
+           "writing": "اِطْبَعْ وَرَقَةَ الكِتابَة", "writing_sub": "حُروفٌ رَمادِيَّةٌ يَخُطُّ فَوْقَها، ثُمَّ يَنْقُلُ عَلى السُّطور",
            "html": "(صَفْحَةٌ تُطْبَع)", "next": "بَعْدَ الاِخْتِبار: صَوِّرِ الوَرَقَةَ وَأَرْسِلْها إِلى مُساعِدِك.",
            "app_off": "التَّطْبيقُ غَيْرُ مَفْتوحٍ الآن: قُلْ لِمُساعِدِك «اِفْتَحْ حَلْقَةَ المُراجَعَة».",
            "app_dead": "إِنْ لَمْ يَنْفَتِحْ: قُلْ لِمُساعِدِك «اِفْتَحْ حَلْقَةَ المُراجَعَة»."},
@@ -201,6 +202,7 @@ WORDS = {
            "focus": "Le film pour votre enfant", "focus_sub": "après le test : ce qu'il faut corriger", "summary": "Imprimer le résumé",
            "summary_sub": "résumé + fiche d'entraînement + corrigé", "check": "Imprimer le test",
            "check_sub": "une question par compétence, l'enfant répond seul", "key": "Corrigé du test (parent)",
+           "writing": "Imprimer la fiche d'écriture", "writing_sub": "des lettres grises à repasser, puis à recopier",
            "html": "(page à imprimer)", "next": "Après le test : photographiez la feuille et envoyez-la à votre assistant.",
            "app_off": "L'application n'est pas ouverte : dites à votre assistant « ouvre Study Loop ».",
            "app_dead": "Si elle ne s'ouvre pas : dites à votre assistant « ouvre Study Loop »."},
@@ -209,6 +211,7 @@ WORDS = {
            "focus": "The film for your child", "focus_sub": "after the test: what to fix", "summary": "Print the summary",
            "summary_sub": "summary + practice sheet + answers", "check": "Print the test",
            "check_sub": "one question per skill, the child answers alone", "key": "Test answers (for you)",
+           "writing": "Print the writing sheet", "writing_sub": "grey letters to trace, then to copy on the lines",
            "html": "(page to print)", "next": "After the test: take a photo of the sheet and send it to your assistant.",
            "app_off": "The app is not open now: tell your assistant \"open Study Loop\".",
            "app_dead": "If it does not open, tell your assistant: \"open Study Loop\"."},
@@ -236,7 +239,7 @@ def index_html(lesson: Dict[str, Any], files: Dict[str, Optional[str]], app_url:
     row("🎯", w["focus"], w["focus_sub"], files.get("focus"))
     row("🎬", w["film"], w["film_sub"], files.get("film"))
     for key, label, sub in (("summary", w["summary"], w["summary_sub"]), ("check", w["check"], w["check_sub"]),
-                            ("check_key", w["key"], "")):
+                            ("check_key", w["key"], ""), ("writing", w["writing"], w["writing_sub"])):
         href = files.get(key)
         row("🖨" if key != "check_key" else "🔑", label, sub, href, w["html"] if href and href.endswith(".html") else "")
     off = "" if app_url else '<p class="note">%s</p>' % H.escape(w["app_off"])
@@ -701,6 +704,21 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
         step("printables", True, "the .html pages that print (%s)" % why)
         say("No PDF files (%s): summary.html and check.html print from any browser (Print, then Save as PDF)." % why)
 
+    # 5b the writing sheet, when the plan (or the teacher's words) says the lesson is written («مكتوبة»)
+    writing_file = None
+    try:
+        import slk_papers as PP
+        if PP.wants_writing(lesson_path):
+            wr = PP.writing(lesson_path, out=os.path.join(unit, "writing.html"), pdf=bool(browser))
+            if wr["html"]:
+                writing_file = "writing.pdf" if wr.get("pdf") else "writing.html"
+                res["files"]["writing"] = wr.get("pdf") or wr["html"]
+                step("writing", True, "%s (the teacher wants it written: %d part(s) to trace and copy)" % (writing_file, wr["items"]))
+            else:
+                say("  - writing sheet: %s" % wr["note"])
+    except Exception as exc:  # the writing sheet never stops the pack
+        say("  - writing sheet: %s" % exc)
+
     # 6 serve (before the index, so the index links the app's address)
     app_url = None
     if not args.no_serve:
@@ -720,7 +738,8 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
     files = {"film": "film.html" if film_ok else None, "focus": "focus.html" if res["files"].get("focus") else None,
              "summary": "summary.pdf" if res["files"].get("summary_pdf") else "summary.html",
              "check": "check.pdf" if res["files"].get("check_pdf") else "check.html",
-             "check_key": "check-key.pdf" if res["files"].get("check_key_pdf") else ("check.html?part=key" if not browser else None)}
+             "check_key": "check-key.pdf" if res["files"].get("check_key_pdf") else ("check.html?part=key" if not browser else None),
+             "writing": writing_file}
     idx = os.path.join(unit, "index.html")
     with open(idx, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(index_html(lesson, files, app_url, unit))

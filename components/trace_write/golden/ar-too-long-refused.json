@@ -1,0 +1,13 @@
+{
+ "about": "Arabic, one line over 60 letters: refused (one short line to trace at a time)",
+ "seed": "tw05",
+ "lang": "ar",
+ "dir": "rtl",
+ "refused": true,
+ "item": {
+  "id": "w5",
+  "skill": "S1",
+  "type": "trace_write",
+  "text": "الحَدَثُ هُوَ كُلُّ شَيْءٍ وَقَعَ في حَياتي أَوْ في حَياةِ عائِلَتي أَوْ في حَياةِ وَطَني وَبَقِيَ في ذاكِرَتي وَذاكِرَةِ النّاسِ"
+ }
+}

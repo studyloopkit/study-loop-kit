@@ -45,8 +45,24 @@
     v.words = C.count(v);
     if (v.words < C.MIN_WORDS) v.problem = "the text has " + v.words + " words: write " + C.MIN_WORDS + "-150 words, enough for a timed reading";
     else if (v.words > 150) v.problem = "the text has " + v.words + " words: keep it to 150 words or fewer (cut it into two items)";
+    if (!v.problem && v.questions !== undefined) {
+      var qs = C.questions(v);
+      if (qs.length > C.MAX_QUESTIONS) v.problem = "give " + C.MAX_QUESTIONS + " oral questions at most (" + qs.length + " given)";
+      else if (qs.some(function (q) { return q.q.length > 160; })) v.problem = "write each oral question in 160 characters or fewer";
+    }
     if (rng && rng.seed !== undefined && rng.seed !== null) v.id = item.id + "#" + rng.seed;
     return v;
+  };
+
+  // the oral questions the adult asks after the reading: [{q, a}] in the order written ([] without any)
+  C.MAX_QUESTIONS = 5;
+  C.questions = function (v) {
+    var o = v && v.questions, out = [];
+    if (!o || typeof o !== "object" || Array.isArray(o)) return out;
+    Object.keys(o).forEach(function (k) {
+      if (typeof o[k] === "string" && k.trim() && o[k].trim()) out.push({ q: k, a: o[k] });
+    });
+    return out;
   };
 
   C.view = function (v) { return v && v.drawn ? v : C.sample(v || {}, null); };
@@ -72,6 +88,9 @@
   var TEXT = {
     ar: {
       prompt: "أَقْرَأُ النَّصَّ بِصَوْتٍ مُرْتَفِع.",
+      oral: "أَسْئِلَةٌ شَفَهِيَّة (يَطْرَحُها الكَبير)", expected: "الجَوابُ المُنْتَظَر:",
+      oralHow: "لِلْكَبير: اِطْرَحِ السُّؤالَ بِصَوْتٍ مُرْتَفِع، ثُمَّ اُحْكُمْ عَلى الجَواب.", qRight: "صَحيح ✓", qNot: "لَيْسَ بَعْد",
+      reading: "القِراءَة", oralDone: "انْتَهَتِ الأَسْئِلَةُ الشَّفَهِيَّة.",
       adult: "لِلْكَبير: اِلْمِسْ «اِبْدَأْ» حينَ تَبْدَأُ القِراءَة، ثُمَّ اِلْمِسْ كُلَّ كَلِمَةٍ قُرِئَتْ خَطَأً، ثُمَّ «تَوَقَّفْ».",
       start: "اِبْدَأْ", stop: "تَوَقَّفْ",
       modeWrong: "✗ كَلِمَةٌ خاطِئَة", modeEnd: "⏹ آخِرُ كَلِمَةٍ قُرِئَت",
@@ -89,6 +108,9 @@
     },
     fr: {
       prompt: "Je lis le texte à voix haute.",
+      oral: "Questions orales (l’adulte les pose)", expected: "Réponse attendue :",
+      oralHow: "Pour l’adulte : posez la question à voix haute, puis jugez la réponse.", qRight: "Juste ✓", qNot: "Pas encore",
+      reading: "La lecture", oralDone: "Les questions orales sont finies.",
       adult: "Pour l’adulte : touchez « Départ » quand la lecture commence, touchez chaque mot mal lu, puis « Stop ».",
       start: "Départ", stop: "Stop",
       modeWrong: "✗ Mot mal lu", modeEnd: "⏹ Dernier mot lu",
@@ -104,6 +126,9 @@
     },
     en: {
       prompt: "I read the text aloud.",
+      oral: "Oral questions (the adult asks)", expected: "Expected answer:",
+      oralHow: "For the adult: ask the question aloud, then judge the answer.", qRight: "Right ✓", qNot: "Not yet",
+      reading: "The reading", oralDone: "The oral questions are done.",
       adult: "For the adult: tap “Start” when the reading begins, tap each word read wrong, then “Stop”.",
       start: "Start", stop: "Stop",
       modeWrong: "✗ Word read wrong", modeEnd: "⏹ Last word read",

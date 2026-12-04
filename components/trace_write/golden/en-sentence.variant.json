@@ -1,0 +1,12 @@
+{
+ "id": "w4#tw04",
+ "skill": "S1",
+ "type": "trace_write",
+ "text": "The heart pumps blood all around the body.",
+ "copies": 1,
+ "drawn": true,
+ "lines": [
+  "The heart pumps blood all around the body."
+ ],
+ "item": "w4"
+}

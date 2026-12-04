@@ -101,11 +101,38 @@ def _picture_size(path: str) -> Any:
     return None
 
 
+def _quran_check(text: str, result: Dict[str, Any]) -> None:
+    """Qur'an text typed into an item of another kind, or taken from a book picture, is refused (the twin of the quran
+    component's lint, which the app's loader runs too): the verses come from the kit's verified text only."""
+    try:
+        import slk_lesson
+        import slk_quran
+        data = slk_quran.load()
+    except (ImportError, OSError, ValueError):
+        return
+    raw = slk_lesson.parse(text).get("value")
+    where = {}
+    if isinstance(raw, dict) and isinstance(raw.get("items"), list):
+        for k, x in enumerate(raw["items"]):
+            if isinstance(x, dict) and isinstance(x.get("id"), str):
+                where.setdefault(x["id"], k)
+    for it in list((result["lesson"] or {}).get("items") or []):
+        if not isinstance(it, dict) or it.get("id") not in result["accepted"]:
+            continue
+        m = slk_quran.lint(it, data)
+        if m:
+            i = where.get(it["id"], -1)
+            _reject(result, it["id"], i, it.get("type"), [{"path": "items[%d]" % i, "rule": "component",
+                                                          "expected": "an item without quran text",
+                                                          "got": "a %s item holding quran text" % it.get("type"), "fix": m + "."}])
+
+
 def _app_checks(text: str, result: Dict[str, Any], lesson_path: Any) -> None:
     """What only the app's loader sees, so `check` says OK only for items the child's app really shows:
     1. each component's own sample() problems (tools/app_check.mjs runs the app's loader with Node);
     2. a label_image picture that is not next to the lesson file (the app would skip the item)."""
     accepted = set(result["accepted"])
+    _quran_check(text, result)
     if lesson_path:
         import slk_lesson
         base = os.path.dirname(os.path.abspath(lesson_path))

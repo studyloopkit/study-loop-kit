@@ -420,8 +420,12 @@ def needs(lesson: Dict[str, Any], registry: Any) -> Dict[str, int]:
     reg = L.to_registry(registry or {})
     names: List[str] = []
     for it in lesson.get("items") or []:
-        if isinstance(it, dict) and isinstance(it.get("type"), str):
-            n = L.resolve_type(it["type"], reg)
+        if not isinstance(it, dict):
+            continue
+        # an item's own type, and the types of the questions it holds (source_doc "questions": [{"type": …}])
+        types = [it.get("type")] + [x.get("type") for v in it.values() if isinstance(v, list) for x in v if isinstance(x, dict)]
+        for t in types:
+            n = L.resolve_type(t, reg) if isinstance(t, str) else None
             if n and n not in names:
                 names.append(n)
     names.sort()

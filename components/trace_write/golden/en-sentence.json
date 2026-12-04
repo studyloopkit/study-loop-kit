@@ -1,0 +1,12 @@
+{
+ "about": "English, one sentence, the default checklist",
+ "seed": "tw04",
+ "lang": "en",
+ "dir": "ltr",
+ "item": {
+  "id": "w4",
+  "skill": "S1",
+  "type": "trace_write",
+  "text": "The heart pumps blood all around the body."
+ }
+}
