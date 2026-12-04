@@ -43,6 +43,7 @@ export function filmResults(SLK = S) {
     const c = readJson(path.join(FIX, f));
     if (c.kind === "words") { out[f] = c.cases.map((s) => SLK.film.words(s)); continue; }
     if (c.kind === "sentences") { out[f] = c.cases.map((s) => SLK.film.sentences(s)); continue; }
+    if (c.kind === "gender") { out[f] = ["f", "m", null].map((g) => c.cases.map((s) => SLK.film.gendered(s, g))); continue; }
     const lesson = c.lesson ? lessonAt(c.lesson) : null;
     const r = c.kind === "outline" ? SLK.film.outline(c.input, { lesson, registry: reg }) : SLK.film.narration(c.input, { outline: c.outline });
     const res = { result: plain(r) };
@@ -58,6 +59,7 @@ test("film fixtures: outline and narration checks give what each fixture expects
     const c = readJson(path.join(FIX, f));
     if (!c.expect) continue;
     if (c.kind === "sentences") { assert.deepEqual(JSON.parse(JSON.stringify(got[f])), c.expect, f); continue; }
+    if (c.kind === "gender") { assert.deepEqual(JSON.parse(JSON.stringify(got[f])), [c.expect.f, c.expect.m, c.expect.n], f); continue; }
     const r = got[f].result, e = c.expect;
     assert.equal(r.ok, e.ok, f + " ok");
     assert.deepEqual(r.accepted, e.accepted, f + " accepted");

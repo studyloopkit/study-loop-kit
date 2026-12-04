@@ -1,0 +1,9 @@
+{"slk": 1, "kind": "lesson", "id": "xx/3ap/islamic/takathur", "version": "1.0.0", "title": "سورَةُ التَّكاثُرِ", "lang": "ar", "dir": "rtl",
+ "subject": "islamic", "license": "CC-BY-SA-4.0", "authors": ["Study Loop kit tests"],
+ "skills": [{"id": "S1", "name": "أَتْلو سورَةَ التَّكاثُرِ", "pages": "74"}, {"id": "S2", "name": "أَعْرِفُ الأَذانَ", "pages": "43"}],
+ "items": [
+  {"id": "q1", "skill": "S1", "type": "quran", "surah": 102, "from": 1, "to": 8, "task": "recite"},
+  {"id": "k1", "skill": "S1", "type": "callout", "kind": "remember", "text": "سورَةُ التَّكاثُرِ مَكِّيَّةٌ، آياتُها ثَمانٍ."},
+  {"id": "b1", "skill": "S1", "type": "choice", "question": "كَمْ آيَةً في سورَةِ التَّكاثُرِ؟", "options": ["8", "5", "11"], "answer": "8"},
+  {"id": "k2", "skill": "S2", "type": "callout", "kind": "remember", "text": "الأَذانُ نِداءٌ لِلصَّلاةِ."}
+ ]}

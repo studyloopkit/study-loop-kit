@@ -15,6 +15,9 @@
  *   thinking time and a chime when the star pops. Sparse: by priority (chime, clicks, shimmer, effect sounds, pop,
  *   the beat whoosh), a cue is dropped when another is within GAP s or when the 10 s around it would hold more than
  *   DENSITY cues a second (a countdown's clicks count as one cue).
+ *   Never under a recitation or the adhan: a beat that shows a Qur'an item, carries a recitation or speaks of the
+ *   adhan (hushed) gets no cue at all, not even its whoosh (the religious rules, contract §8.18).
+ * SLK.filmSfx.hushed(beat, lesson) -> true | false
  * SLK.filmSfx.synth(name) -> [sample] (−1..1) at RATE; SLK.filmSfx.SOUNDS, RATE, REF, LEVEL
  */
 (function (root) {
@@ -32,6 +35,19 @@
   function kitOf(opts) {
     var k = isObj(opts) && isObj(opts.kit) ? opts.kit : SLK.filmkit;
     return isObj(k) && isObj(k.effects) ? k.effects : {};
+  }
+
+  // a beat no sound plays under (twin: hushed in tools/slk_sfx.py): a Qur'an item, a recitation, the adhan
+  var ADHAN = /(اذان|يؤذن|مؤذن|adhan|adhân|azan|appel à la prière|call to prayer)/i;
+  function bare(s) {
+    return String(s || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "").replace(/[أإآٱ]/g, "ا");
+  }
+  function hushed(b, lesson) {
+    if (!isObj(b)) return false;
+    if (b.recitation) return true;
+    var items = isObj(lesson) && Array.isArray(lesson.items) ? lesson.items : [];
+    var quran = (b.items || []).some(function (id) { return items.some(function (it) { return isObj(it) && it.id === id && it.type === "quran"; }); });
+    return quran || ADHAN.test(bare(b.text));
   }
 
   function cues(beats, lesson, durations, opts) {
@@ -65,6 +81,7 @@
         for (var c = 0; c < Math.round(q.think); c++) cand.push({ t: start + base + c, sound: "click", gain: 0, pri: 2, beat: b.id, group: group });
         cand.push({ t: start + base + q.think + q.reveal * 0.3 + 0.05, sound: "chime", gain: 0, pri: 1, beat: b.id });
       }
+      if (hushed(b, lesson)) cand = cand.filter(function (c) { return c.beat !== b.id; });
       start += d;
     });
     cand.forEach(function (c, i) { c.t = r3(c.t); c.i = i; });
@@ -188,5 +205,5 @@
     return cache[name].slice();
   }
 
-  SLK.filmSfx = { cues: cues, synth: synth, SOUNDS: SOUNDS.slice(), RATE: RATE, REF: REF, LEVEL: LEVEL, GAP: GAP, DENSITY: DENSITY, OFFSET: OFFSET };
+  SLK.filmSfx = { cues: cues, hushed: hushed, synth: synth, SOUNDS: SOUNDS.slice(), RATE: RATE, REF: REF, LEVEL: LEVEL, GAP: GAP, DENSITY: DENSITY, OFFSET: OFFSET };
 })(typeof globalThis !== "undefined" ? globalThis : this);

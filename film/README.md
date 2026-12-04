@@ -4,7 +4,16 @@ A film's **look** (style) and a beat's **effect** are each **one folder**. Nothi
 bundle` finds them, the tests check them, the gallery shows them, and a film script (`film-script.json`, which
 `slk.py make` turns into the lesson's default film) or an outline only writes their name (a cheap model spends a few
 tokens; a strong model, or you, builds the module once). The default film uses the `clean` look; another look, and a
-storyboard to approve first, come only when the parent asks. Contract: `docs/ARCHITECTURE.md` §8.10.
+storyboard to approve first, come only when the parent asks. Contract: `docs/ARCHITECTURE.md` §8.10, §8.18.
+
+**What `make` picks by itself** (`tools/slk_filmauto.py`, when the script names no style and no effect): the look of
+the subject (history `museum`, arabic `notebook`, math `chalkboard`, others `clean`) and one effect on at most half
+the beats, never a question beat: `parts_map` on the title of a long film, `part_banner` (or `wipe` / `page_turn`) on
+each part's first beat, `timeline_train` on a timeline, `heartbeat` / `walk_trail` where the lesson is about the pulse
+or moving, `ken_burns` on a picture-only beat, `highlight` on a rule's title, `stamp` on the recap. A new effect that
+should join the table: add its rule to `auto_pick` with a test (`tests/test_teach.py`). An effect's texts may hold a
+word said to the child in both forms, `{girl|boy|unknown}`: make picks the child's. No effect sound plays under a
+recitation or the adhan (`hushed`), and no effect may draw the Prophet ﷺ, a prophet or an angel.
 
 ```json
 {"slk":1,"kind":"outline","lesson":"…","style":"museum","beats":[

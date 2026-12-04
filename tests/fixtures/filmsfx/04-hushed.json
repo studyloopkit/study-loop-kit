@@ -1,0 +1,12 @@
+{
+ "about": "no sound under a recitation or the adhan: the quran beat and the beat about the adhan get no cue, not even their whoosh",
+ "lesson": "tests/fixtures/teach/islamic.lesson.json",
+ "beats": [
+  {"id": "t", "items": [], "text": "سورَةُ التَّكاثُرِ."},
+  {"id": "k", "items": ["k1"], "text": "سورَةٌ مَكِّيَّةٌ."},
+  {"id": "q", "items": ["q1"], "text": "نَسْتَمِعُ إِلى السّورَةِ."},
+  {"id": "a", "items": ["k2"], "text": "نَسْمَعُ الأَذانَ فَنُرَدِّدُ."},
+  {"id": "b", "items": ["b1"], "text": "كَمْ آيَةً فيها؟"}
+ ],
+ "base": [4.0, 6.0, 12.0, 6.0, 6.0]
+}

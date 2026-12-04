@@ -2,7 +2,8 @@
  * (play.js adds it to the component's css) and the film's slide (slide.js starts from it). Colours per kind. */
 .c-callout{--co:#3446a0;--cos:#eef0fb;display:flex;align-items:flex-start;gap:2mm;margin:.6mm 0;padding:1mm 2.5mm;border:.3mm solid var(--co);border-inline-start-width:1.4mm;border-radius:2mm;background:var(--cos);line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
 .c-callout.co-k-remember{--co:#3446a0;--cos:#eef0fb}
-.c-callout.co-k-careful{--co:#a0580b;--cos:#fff6e6}
+.c-callout.co-k-trick{--co:#8a5a00;--cos:#fff3c2}
+.c-callout.co-k-careful{--co:#b3264d;--cos:#ffe9ef}
 .c-callout.co-k-tip{--co:#2e6b2a;--cos:#edf6ea}
 .c-callout.co-k-definition{--co:#0b6e60;--cos:#e6f4f1}
 .c-callout.co-k-did_you_know{--co:#6d3a9c;--cos:#f4edfa}

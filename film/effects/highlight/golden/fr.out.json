@@ -1,0 +1,27 @@
+{
+ "p": [
+  0,
+  0.5,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "Le pouls se prend au <span class=\"fx-highlight-w fx-highlight-c0\"><span class=\"fx-highlight-t\">poignet</span></span> ou au <span class=\"fx-highlight-w fx-highlight-c1\"><span class=\"fx-highlight-t\">cou</span></span>",
+   "cls": "fx-highlight",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "Le pouls se prend au <span class=\"fx-highlight-w fx-highlight-c0 fx-highlight-on\"><i class=\"fx-highlight-mark\" aria-hidden=\"true\"></i><span class=\"fx-highlight-t\">poignet</span><b class=\"fx-highlight-tag\" dir=\"auto\">où ?</b></span> ou au <span class=\"fx-highlight-w fx-highlight-c1\"><span class=\"fx-highlight-t\">cou</span></span>",
+   "cls": "fx-highlight",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "Le pouls se prend au <span class=\"fx-highlight-w fx-highlight-c0 fx-highlight-on\"><i class=\"fx-highlight-mark\" aria-hidden=\"true\"></i><span class=\"fx-highlight-t\">poignet</span><b class=\"fx-highlight-tag\" dir=\"auto\">où ?</b></span> ou au <span class=\"fx-highlight-w fx-highlight-c1 fx-highlight-on\"><i class=\"fx-highlight-mark\" aria-hidden=\"true\"></i><span class=\"fx-highlight-t\">cou</span></span>",
+   "cls": "fx-highlight",
+   "bg": ""
+  }
+ ]
+}

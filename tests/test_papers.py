@@ -91,6 +91,9 @@ class Exam(Kit):
         self.assertEqual(data["exercises"][-1]["item"]["type"], "order_write", "the exam file's items come last")
         self.assertIn("SLK.papers", html)
         self.assertEqual(r["html"], os.path.join(self.kit, "subjects", "history", "exam.html"))
+        # the footer names the subject in the sheet's language, never its id
+        self.assertTrue(data["code"].startswith(data["subject"] + " · "), data["code"])
+        self.assertNotIn("history", data["code"])
 
     def test_no_lesson(self):
         r = P.exam("history", kit=self.kit)

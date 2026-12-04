@@ -1,0 +1,7 @@
+{
+ "about": "highlight in French (left to right, two words, one tag)",
+ "lang": "fr",
+ "text": "Le pouls se prend au poignet ou au cou",
+ "params": { "words": ["poignet", "cou"], "tags": ["où ?"] },
+ "p": [0, 0.5, 1]
+}

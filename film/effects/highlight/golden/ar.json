@@ -1,0 +1,7 @@
+{
+ "about": "highlight: the event, the place and the time of a sentence (Arabic, tags)",
+ "lang": "ar",
+ "text": "يَوْمَ الأَحَدِ دَخَلْتُ المَدْرَسَةَ لِأَوَّلِ مَرَّةٍ",
+ "params": { "words": ["دَخَلْتُ", "المَدْرَسَةَ", "الأَحَدِ"], "tags": ["ماذا؟", "أَيْنَ؟", "مَتى؟"] },
+ "p": [0, 0.2, 0.5, 0.8, 1]
+}

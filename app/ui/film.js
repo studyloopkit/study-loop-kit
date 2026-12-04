@@ -582,6 +582,9 @@
     opts = opts || {};
     injectCss();
     var F = SLK.film, K = SLK.kit, lesson = data.lesson || {}, rawBeats = data.beats || [], beats = rawBeats;
+    // a word said to the child in both forms («{girl|boy|unknown}», a film made outside make): the child's form
+    var g0 = opts.gender === "f" || opts.gender === "m" ? opts.gender : null;
+    if (F.gendered) rawBeats = beats = rawBeats.map(function (b) { return b && typeof b.text === "string" && b.text.indexOf("|") >= 0 ? Object.assign({}, b, { text: F.gendered(b.text, g0) }) : b; });
     // creative mode (contract §8.11): a beat's own scene only when the film is creative and its code passes the checks;
     // opts.scenes "ask" (the app, for a film whose scenes the parent has not answered on this device): none runs
     // before the parent's yes (the gate above the stage)
@@ -757,7 +760,9 @@
         if (html !== S.html) { box._stage.innerHTML = html; S.html = html; }
       }
       // the caption follows the narration (a question beat's thinking time keeps its last words)
-      var c = K.digits(F.captionAt(chunks[i], S.plans[i] ? Math.min(1, t * d / Math.max(0.5, S.base[i])) : t), ctx);
+      // a recitation (a quran beat with its recording) shows its credit, never the narration under the verses
+      var cr = clips[beats[i].id] && S.modes[i] === "clip" && typeof clips[beats[i].id].credit === "string" ? clips[beats[i].id].credit : "";
+      var c = cr ? "🎧 " + cr : K.digits(F.captionAt(chunks[i], S.plans[i] ? Math.min(1, t * d / Math.max(0.5, S.base[i])) : t), ctx);
       if (c !== S.cap) { cap.textContent = c; S.cap = c; }
       fill.style.width = (((S.tl.starts[i] + Math.min(S.sec, d)) / S.tl.total) * 100).toFixed(2) + "%";
       pos.textContent = num((i + 1) + " / " + beats.length);
@@ -955,10 +960,92 @@
 
   // ?sheet=1 on a film page: every part of every beat (its pictures, then its items) at rest, small, with the beat's id
   // and its caption's first words, on one page (slk.py film-check photographs it for the assistant to look at)
+  // ------------------------------------------------------------------ does a crop cut through lines of text?
+  // edgeCut(gray, W, H, crop) -> {top, bottom, left, right}: 0 clean, 1 likely, 2 sure (pure; film-check's cut_text).
+  // gray: the whole photo's luminance (0-255, W x H, row by row); crop: [x, y, w, h] in percent. Along each edge of the
+  // crop (inside the photo), a stroke "crosses" where ink sits on both sides of the edge; text on paper gives several
+  // short crossings and almost no mid tones (a photograph or a coloured drawing has many), so a crop inside a
+  // picture's frame is never called a cut.
+  function edgeCut(gray, W, H, crop, debug) {
+    var out = { top: 0, bottom: 0, left: 0, right: 0 };
+    if (!gray || !(W > 20) || !(H > 20) || !Array.isArray(crop) || crop.length !== 4) return out;
+    var x0 = Math.round(crop[0] / 100 * W), y0 = Math.round(crop[1] / 100 * H);
+    var x1 = Math.round((crop[0] + crop[2]) / 100 * W) - 1, y1 = Math.round((crop[1] + crop[3]) / 100 * H) - 1;
+    x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(W - 1, x1); y1 = Math.min(H - 1, y1);
+    if (x1 - x0 < 16 || y1 - y0 < 16) return out;
+    // the paper's level: a high percentile of the crop's pixels
+    var hist = new Array(256).fill(0), n = 0, step = Math.max(1, Math.floor((x1 - x0) * (y1 - y0) / 40000));
+    for (var i = 0; i < (x1 - x0 + 1) * (y1 - y0 + 1); i += step) {
+      var yy = y0 + Math.floor(i / (x1 - x0 + 1)), xx = x0 + i % (x1 - x0 + 1);
+      hist[gray[yy * W + xx]]++; n++;
+    }
+    var acc = 0, paper = 255;
+    for (var v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= n * 0.2) { paper = v; break; } }
+    if (paper < 120) return out; // a dark photo: no paper, no text lines
+    var inkT = paper * 0.62, papT = paper * 0.86;
+    function px(x, y) { return gray[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))]; }
+    // one edge: positions along it (a, b), the edge's coordinate e and the outward direction d (-1 | +1), vertical?
+    function edge(a, b, e, d, vertical, limit) {
+      if (d < 0 ? e - 12 < 0 : e + 12 > limit) return 0; // the photo ends here: nothing outside to cut
+      var len = b - a + 1, cross = [], band = { i: [0, 0, 0], o: [0, 0, 0] };
+      for (var t = a; t <= b; t++) {
+        var inI = false, outI = false;
+        for (var q = 0; q < 3; q++) {
+          if ((vertical ? px(e - d * q, t) : px(t, e - d * q)) < inkT) inI = true;
+          if ((vertical ? px(e + d * (q + 1), t) : px(t, e + d * (q + 1))) < inkT) outI = true;
+        }
+        cross.push(inI && outI);
+        // the tones of a band 4-12 px inside and outside the edge: ink, mid tones, paper
+        for (var r = 4; r <= 12; r += 2) {
+          [["i", -r], ["o", r]].forEach(function (s2) {
+            var w = vertical ? px(e + d * s2[1], t) : px(t, e + d * s2[1]);
+            band[s2[0]][w < inkT ? 0 : w < papT ? 1 : 2]++;
+          });
+        }
+      }
+      var runs = [], on = 0, gap = 0, covered = 0;
+      for (var j = 0; j < cross.length; j++) {
+        if (cross[j]) { covered++; if (!on) runs.push(0); runs[runs.length - 1]++; on = 1; gap = 0; }
+        else if (on && ++gap > 1) on = 0;
+      }
+      var tot = band.i[0] + band.i[1] + band.i[2] || 1, f = function (k, x) { return band[k][x] / tot; };
+      var sorted = runs.slice().sort(function (x, y) { return x - y; }), med = sorted.length ? sorted[sorted.length >> 1] : 0;
+      // text on paper on both sides: mostly paper, few mid tones (a photograph or a coloured drawing has many), little
+      // ink; and strokes cross the edge in several short runs
+      var cover = covered / len, ink = f("i", 0), mid = f("i", 1), pap = f("i", 2), omid = f("o", 1), opap = f("o", 2);
+      if (debug) stats.push({ runs: runs.length, med: med, cover: Math.round(cover * 1000) / 1000, i: band.i, o: band.o });
+      if (runs.length >= 4 && med <= 6 && cover >= 0.03 && cover <= 0.35 && pap >= 0.6 && mid <= 0.2 && ink <= 0.3 && opap >= 0.7 && omid <= 0.2) return 2;
+      if (runs.length >= 4 && med <= 10 && cover >= 0.02 && cover <= 0.5 && pap >= 0.5 && mid <= 0.2 && ink <= 0.3 && opap >= 0.5) return 1;
+      return 0;
+    }
+    var stats = [];
+    out.left = edge(y0, y1, x0, -1, true, W - 1);
+    out.right = edge(y0, y1, x1, 1, true, W - 1);
+    out.top = edge(x0, x1, y0, -1, false, H - 1);
+    out.bottom = edge(x0, x1, y1, 1, false, H - 1);
+    if (debug) out.stats = stats;
+    return out;
+  }
+  // the photo of an <img> as luminance, its long side at most 900 px (a canvas; null when the page may not read it)
+  function grayOf(im) {
+    try {
+      var W = im.naturalWidth, H = im.naturalHeight, z = Math.min(1, 900 / Math.max(W, H));
+      var w = Math.max(1, Math.round(W * z)), h = Math.max(1, Math.round(H * z));
+      var cv = doc.createElement("canvas");
+      cv.width = w; cv.height = h;
+      var g = cv.getContext("2d");
+      g.drawImage(im, 0, 0, w, h);
+      var d = g.getImageData(0, 0, w, h).data, out = new Uint8Array(w * h);
+      for (var i = 0; i < w * h; i++) out[i] = Math.round(0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2]);
+      return { gray: out, W: w, H: h };
+    } catch (e) { return null; }
+  }
+
   function contactSheet(mount, beats, P) {
     injectCss();
     var F = SLK.film, K = SLK.kit, lesson = P.lesson || {}, pics = isObj(P.pictures) ? P.pictures : {};
     var ctx = F.ctx(lesson, null, function (p) { return Object.prototype.hasOwnProperty.call(pics, p) ? pics[p] : null; });
+    ctx.g = P.gender === "f" || P.gender === "m" ? P.gender : null; // the labels as the player shows them
     var look = F.look ? F.look(P.outline && P.outline.style) : "clean", title = P.title || lesson.title || "";
     var grid = el("div", "fu-sheet fs-" + look + "-page");
     grid.setAttribute("dir", "ltr");
@@ -979,6 +1066,9 @@
         cell.setAttribute("data-part", String(k + 1));
         cell.setAttribute("data-at", String(Math.round(t * 10000) / 10000));
         cell.setAttribute("data-kind", sp.parts[k] ? sp.parts[k].kind : (b.recap ? "recap" : "title"));
+        if (sp.parts[k] && sp.parts[k].kind === "pic" && sp.parts[k].media && Array.isArray(sp.parts[k].media.crop)) {
+          cell.setAttribute("data-crop", sp.parts[k].media.crop.join(","));
+        }
         grid.appendChild(cell);
       }
     });
@@ -989,6 +1079,13 @@
     report.id = "fu-sheet-report";
     report.hidden = true;
     mount.appendChild(report);
+    // a picture part's crop edges against the whole photo (film-check's cut_text)
+    function cutOf(c, imgs) {
+      var cr = c.getAttribute("data-crop");
+      if (!cr || !imgs.length || !imgs[0].naturalWidth) return null;
+      var g = grayOf(imgs[0]);
+      return g ? edgeCut(g.gray, g.W, g.H, cr.split(",").map(Number)) : null;
+    }
     setTimeout(function () {
       var rows = [];
       Array.prototype.forEach.call(grid.querySelectorAll(".fu-cell"), function (c) {
@@ -998,7 +1095,7 @@
           // the brand mark's letters (the .fs-mark layer, on every frame) never make a blank part look drawn
           letters: Math.max(0, String(st.textContent || "").replace(/\s+/g, "").length -
             Array.prototype.reduce.call(st.querySelectorAll(".fs-mark"), function (n, m) { return n + String(m.textContent || "").replace(/\s+/g, "").length; }, 0)),
-          pictures: imgs.length, broken: broken });
+          pictures: imgs.length, broken: broken, cut: cutOf(c, imgs) });
       });
       report.textContent = JSON.stringify(rows);
       root.__sheetReady = true;
@@ -1019,7 +1116,7 @@
     } else {
       var beats = SLK.film.film(P.outline, P.narration);
       if (/[?&]sheet=1\b/.test(q)) { SLK.filmUi.sheet = contactSheet(mount, beats, P); return; }
-      var gm = /[?&]g=(f|m)\b/.exec(q);
+      var gm = /[?&]g=(f|m)\b/.exec(q) || (P.gender === "f" || P.gender === "m" ? [0, P.gender] : null);
       SLK.filmUi.film = player(mount, { beats: beats, lesson: P.lesson, title: P.title, clips: P.clips || {}, style: P.outline && P.outline.style,
         mode: P.outline && P.outline.mode, pictures: P.pictures || null, quiz: !(P.outline && P.outline.quiz === false) },
         { lang: lang, autoplay: /[?&]play=1\b/.test(q), gender: gm ? gm[1] : null });
@@ -1307,7 +1404,7 @@
     return { label: "🎯 " + T(appLang(), "child_film"), cls: "btn-film btn-child-film", onClick: function () { openChildFilm(lesson.id, id); } };
   }
 
-  SLK.filmUi = { storyboard: storyboard, player: player, css: css, paint: paint, still: still, words: WORDS, take: take, lessonButton: lessonButton,
+  SLK.filmUi = { edgeCut: edgeCut, storyboard: storyboard, player: player, css: css, paint: paint, still: still, words: WORDS, take: take, lessonButton: lessonButton,
     films: films, openFilm: openFilm, openBoard: openBoard, keepFilms: keepFilms, childFilms: childFilms, openChildFilm: openChildFilm,
     childButton: childButton, childLimits: childLimits, skillsOf: skillsOf };
 

@@ -13,7 +13,7 @@ description: >-
 
 # Study Loop: the router
 
-The app has no AI; you are the parent's assistant. Read only what this page names.
+The app has no AI; you are the parent's assistant. Read only what it names.
 
 **KIT** (with `slk.py`): this skill folder's real path (resolve the link) is KIT/skills/study-loop; in
 a copy, `.study-loop-kit.json` here names it as `source`; else KIT is `~/StudyLoop`. Commands: `python3
@@ -40,13 +40,13 @@ Set up, update: KIT/SETUP.md (step 6).
 2. `slk.py card --index`, `card --lesson`, `card <names>` (adding: `card --for <lesson.json>`). Write
    ONE `lesson.json` in the unit: each skill on the pages, the book's own words, 2+ question types per skill
    (sorting, choice, true/false, fill-in: the test uses another per skill).
-   Add 1-3 `callout`s; a book scheme or map: 1 `diagram`.
-3. `slk.py card script`; write `film-script.json`: 6-10 beats, every skill. Every beat SHOWS something: its
+   Per skill a `callout` rule + a trick; a book scheme or map: 1 `diagram`.
+3. `slk.py card script`; write `film-script.json`: teach each skill, then ask. Every beat SHOWS something: its
    items, or the book's picture: `"media": {"image": "sources/<photo>", "crop": [x, y, w, h]}`, ALWAYS cropped to
    the one picture, % of the photo. One sentence per part: pictures first, then items.
 4. `python3 slk.py make <unit>` (timeout 600000): `slk.py check`, film, frames, PDFs, `index.html`, the app.
    Not `PACK OK`: do each `fix:`, run it again.
-5. LOOK at `<unit>/frames/sheet.png` (a still only on doubt). An empty or wrong scene: fix the script,
+5. LOOK at `<unit>/frames/sheet.png` (a still on doubt). Empty or wrong scene: fix the script,
    `make` again. Never call a film ready unseen.
 6. ONE short message (≤ 120 words) in the parent's language: what is ready (lesson in the app, film, summary and test to print,
    on the page now open) and the next step: print the test, the child answers alone, send its photos. At most
@@ -55,7 +55,7 @@ Set up, update: KIT/SETUP.md (step 6).
 Voice: run `slk.py voice-key` first; TELL block: give its note in your first reply, never wait for it,
 never ask again (key pasted in chat: `--stdin`). REMAKE line: `make` those units.
 Never ask the parent to run a command or alter settings; never offer an MP4. A kit command fails, no `fix:`: say so, stop; never improvise.
-No server possible: open `app/index.html`, say: press "I received a lesson".
+No server: open `app/index.html`, say: press "I received a lesson".
 
 ## A. A paste from the app, or a .slksync file
 

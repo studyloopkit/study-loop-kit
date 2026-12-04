@@ -1,0 +1,464 @@
+"""Study Loop Kit - what `make` decides about a film by itself, and the teaching checks of `film-check` (the owner's
+decisions teach-then-ask, gender, auto-pick, look-per-subject, religious-rules; contract section 8.18).
+Python 3.9 stdlib only; Python side only (the film page reads the result from film.json).
+
+    child_gender(path) -> "f" | "m" | None    the child's settings: child.json in the unit's folder, its subject's
+                                              folder or subjects/ ({"gender": "f" | "m"}, no name)
+    subject_of(lesson) -> "history" | …       the lesson's subject (lesson.subject, else a word of its id)
+    look_for(lesson) -> style name            history museum, arabic notebook, math chalkboard, others clean
+    auto_pick(outline, lesson, gender)        the rule table: one effect on at most half the beats, in place;
+                                              -> [(beat id, effect)] (nothing when the script names any effect)
+    teach_findings(beats, lesson)             ask_first (FAIL): a skill asked before it is taught; teach_parts
+                                              (warning): a skill's explain beat without its book picture or trick
+    instruction_findings(beats, lesson)       instructions (FAIL): narration that is mostly instructions to the child
+    gender_findings(beats, gender)            gender (warning): a word said to the child as a boy or a girl only
+    faith_findings(beats, lesson)             quran_picture, quran_typed, sacred_picture (FAIL), recitation (warning)
+    hushed(beat, items)                       a beat no sound effect may play under (a recitation, the adhan)
+
+A finding is {beat, rule, level: fail | warn, note, fix}, as in tools/slk_cmd_film_check.py.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+import unicodedata
+from typing import Any, Dict, List, Optional, Tuple
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import slk_film as F  # noqa: E402
+
+# ------------------------------------------------------------------ the child, the subject, the look
+
+
+def child_gender(path: Optional[str]) -> Optional[str]:
+    """"f" / "m" from the nearest child.json going up from path to the kit's subjects/ folder (the unit, its subject,
+    subjects/), else None. The file holds no name; the app's Settings and the assistant write it."""
+    if not path:
+        return None
+    d = os.path.abspath(path if os.path.isdir(path) else os.path.dirname(path))
+    for _ in range(4):
+        p = os.path.join(d, "child.json")
+        if os.path.isfile(p):
+            try:
+                with open(p, encoding="utf-8") as fh:
+                    g = json.load(fh).get("gender")
+            except (ValueError, OSError, AttributeError):
+                g = None
+            if g in ("f", "m"):
+                return g
+        if os.path.basename(d) == "subjects":
+            break
+        up = os.path.dirname(d)
+        if up == d:
+            break
+        d = up
+    return None
+
+
+# the same words as subjectOf in app/core/filmstage.js (the clean look's colours by subject)
+SUBJECTS = [("history", r"^(hist|histoire|tarikh|تاريخ)"), ("geography", r"^(geo|جغرافيا)"),
+            ("science", r"^(sci|svt|bio|علوم)"), ("math", r"^(math|رياضيات)"),
+            ("islamic", r"^(islam|quran|tarbiya|تربية)"), ("arabic", r"^(arab|lugha|عربية)"),
+            ("french", r"^(french|francais|français|فرنسية)$"), ("english", r"^(english|anglais|إنجليزية)$"),
+            ("civic", r"^(civi|madani)")]
+# a look per subject (decision look-per-subject): the museum for history, the exercise book for Arabic, the board
+# for maths; science and every other subject the kit's own clean look
+LOOKS = {"history": "museum", "arabic": "notebook", "math": "chalkboard", "science": "clean"}
+
+
+def subject_of(lesson: Any) -> str:
+    if not isinstance(lesson, dict):
+        return ""
+    words = ([lesson["subject"]] if isinstance(lesson.get("subject"), str) else []) + (
+        lesson["id"].split("/")[1:] if isinstance(lesson.get("id"), str) else [])
+    for w in words:
+        w = str(w).lower()
+        for name, rx in SUBJECTS:
+            if re.search(rx, w):
+                return name
+    return ""
+
+
+def look_for(lesson: Any) -> str:
+    return LOOKS.get(subject_of(lesson), "clean")
+
+
+# ------------------------------------------------------------------ items: teaching or asking
+
+# display items teach (component "answer": "none": callout, diagram); a fact card and the verified Qur'an show the
+# words to keep. Every other item asks the child something.
+TEACH_TYPES = ("callout", "diagram", "fact", "quran")
+
+
+def _reg() -> Dict[str, Any]:
+    try:
+        return F.registry()
+    except Exception:  # a broken component folder must not break the checks
+        return {}
+
+
+def is_teach(item: Any, reg: Optional[Dict[str, Any]] = None) -> bool:
+    if not isinstance(item, dict):
+        return False
+    t = item.get("type")
+    if t in TEACH_TYPES:
+        return True
+    spec = (reg if reg is not None else _reg()).get(t) if isinstance(t, str) else None
+    return isinstance(spec, dict) and spec.get("answer") == "none"
+
+
+def _skills(lesson: Any) -> List[Dict[str, Any]]:
+    return [s for s in (lesson.get("skills") or []) if isinstance(s, dict) and isinstance(s.get("id"), str)] \
+        if isinstance(lesson, dict) else []
+
+
+def _skill_name(lesson: Any, sid: str) -> str:
+    for s in _skills(lesson):
+        if s["id"] == sid:
+            return s.get("name") if isinstance(s.get("name"), str) else sid
+    return sid
+
+
+def _beat_skill(b: Dict[str, Any], items: Dict[str, Any]) -> Optional[str]:
+    """The skill of the beat's first item (as filmstage skillOf), else None."""
+    for i in b.get("items") or []:
+        it = items.get(i)
+        if isinstance(it, dict) and isinstance(it.get("skill"), str):
+            return it["skill"]
+    return None
+
+
+def _content(beats: List[Dict[str, Any]]) -> List[Tuple[int, Dict[str, Any]]]:
+    """The beats between the title and the recap."""
+    out = []
+    for i, b in enumerate(beats):
+        if (i == 0 and not b.get("items") and not F.media_list(b.get("media"))) or b.get("recap"):
+            continue
+        out.append((i, b))
+    return out
+
+
+# ------------------------------------------------------------------ teach, then ask
+
+def _f(beat: Any, rule: str, note: str, fix: str, level: str = "fail") -> Dict[str, Any]:
+    return {"beat": beat, "rule": rule, "level": level, "note": note, "fix": fix}
+
+
+def teach_findings(beats: List[Dict[str, Any]], lesson: Any) -> List[Dict[str, Any]]:
+    """ask_first: the first item of a skill the film shows is a question, with no rule, fact or diagram of that skill
+    shown before it (in an earlier beat or earlier in the same beat). teach_parts (warning): the beat that teaches a
+    skill first shows no book picture or no trick card (the owner's stations: pictures, the rule, a trick, practice)."""
+    reg = _reg()
+    items = F.lesson_items(lesson)
+    taught: Dict[str, str] = {}
+    asked: Dict[str, bool] = {}
+    out: List[Dict[str, Any]] = []
+    for _, b in _content(beats):
+        for iid in b.get("items") or []:
+            it = items.get(iid)
+            if not isinstance(it, dict) or not isinstance(it.get("skill"), str):
+                continue
+            s = it["skill"]
+            if is_teach(it, reg):
+                taught.setdefault(s, b["id"])
+            elif s not in taught and not asked.get(s):
+                asked[s] = True
+                out.append(_f(b["id"], "ask_first", "the film asks «%s» (item %s) before it teaches it: the narration "
+                              "gives the task, never the rule" % (_skill_name(lesson, s), iid),
+                              "Teach, then ask: put an explain beat before it: the book's picture (media) + the "
+                              "skill's rule (a callout item, kind remember, the book's words) + one trick (callout "
+                              "kind trick), one sentence each; add those callouts to lesson.json (new ids) if missing "
+                              "(python3 slk.py card script)."))
+    for s, bid in taught.items():
+        b = next(x for x in beats if x["id"] == bid)
+        its = [items.get(i) for i in b.get("items") or []]
+        pic = bool(F.media_list(b.get("media"))) or any(isinstance(x, dict) and F.media_list(x.get("media")) for x in its)
+        trick = any(isinstance(x, dict) and x.get("type") == "callout" and x.get("kind") == "trick" for x in its)
+        miss = [w for w, ok in (("the book's picture", pic), ("a trick (callout kind trick)", trick)) if not ok]
+        if miss:
+            out.append(_f(bid, "teach_parts", "the explain beat of «%s» has no %s" % (_skill_name(lesson, s), " and no ".join(miss)),
+                          "An explain beat shows the book's picture, the rule, one example and one easy trick.", "warn"))
+    return out
+
+
+# the first words of an instruction to the child (normalised: no vowel marks, one alef, ة -> ه, ى -> ي, lower case,
+# no accents): the components' own verbs are added from the kit (component.json "verb")
+INSTRUCTION = {
+    "ar": ["اضع", "اكمل", "اختار", "اختر", "ارتب", "رتب", "اصنف", "صنف", "اقرا", "اجيب", "اجب", "اربط", "اصل", "احسب",
+           "اكتب", "انقل", "اسمي", "اقارن", "احول", "الون", "اسطر", "احيط", "اشطب", "ابحث", "اجد", "ضع", "اكمل", "لاحظ",
+           "انظر", "اعد", "اعيد", "استمع", "اتلو", "احفظ", "اشير", "اجمع", "اطرح", "اضرب", "اقسم", "انفذ", "املا", "ارسم"],
+    "fr": ["je coche", "je complete", "je choisis", "je range", "je classe", "je lis", "je reponds", "j'ecris", "je relie",
+           "je recopie", "je compte", "je calcule", "j'entoure", "je souligne", "je colorie", "je trouve", "je cherche",
+           "je regarde", "j'observe", "coche", "complete", "choisis", "range", "classe", "lis", "reponds", "ecris",
+           "relie", "entoure", "souligne", "observe", "regarde", "calcule", "compte"],
+    "en": ["i tick", "i mark", "i complete", "i choose", "i sort", "i read", "i answer", "i write", "i match", "i copy",
+           "i count", "i find", "i look", "i circle", "i put", "tick", "mark", "complete", "choose", "sort", "read",
+           "answer", "write", "match", "copy", "count", "find", "look", "circle", "put"],
+}
+INSTRUCTION_MAX_WORDS = 8  # a longer sentence that starts with a verb is usually the rule said in the first person
+
+
+def norm(s: Any) -> str:
+    s = unicodedata.normalize("NFKD", s if isinstance(s, str) else "")
+    s = "".join(c for c in s if not unicodedata.combining(c) and c != "ـ").lower()
+    for a, b in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ٱ", "ا"), ("ة", "ه"), ("ى", "ي"), ("’", "'")):
+        s = s.replace(a, b)
+    s = re.sub(r"[«»\"“”().,;:!?؟،؛…]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _verbs(lang: str) -> List[str]:
+    out = list(INSTRUCTION.get(lang, []))
+    for spec in _reg().values():
+        v = spec.get("verb") if isinstance(spec, dict) else None
+        if isinstance(v, dict) and isinstance(v.get(lang), str):
+            w = norm(v[lang])
+            w = " ".join(w.split()[:2 if lang != "ar" else 1])
+            if w and w not in out:
+                out.append(w)
+    return out
+
+
+def is_instruction(sentence: str, lang: str, prompts: Optional[List[str]] = None) -> bool:
+    """A sentence that only tells the child what to do («أَضَعُ عَلامَةً…», « Je coche… »): it starts with a task verb
+    and is short, or it is an item's own prompt."""
+    s = norm(sentence)
+    if not s:
+        return False
+    if prompts and s in prompts:
+        return True
+    words = s.split()
+    if len(words) > INSTRUCTION_MAX_WORDS:
+        return False
+    if lang == "ar":
+        first = words[0]
+        first = first[1:] if len(first) > 3 and first[0] in "وف" and first[1:] in _verbs(lang) else first
+        return first in _verbs(lang)
+    return any(s == v or s.startswith(v + " ") for v in _verbs(lang))
+
+
+def instruction_findings(beats: List[Dict[str, Any]], lesson: Any) -> List[Dict[str, Any]]:
+    """instructions (FAIL): more than half of the narration's sentences between the title and the recap only tell the
+    child what to do (at least 3 sentences). The screen already shows the task; the voice teaches."""
+    lang = str((lesson or {}).get("lang") or "ar")[:2] if isinstance(lesson, dict) else "ar"
+    items = F.lesson_items(lesson)
+    prompts = [norm(it.get("prompt")) for it in items.values() if isinstance(it, dict) and isinstance(it.get("prompt"), str)]
+    said, told = 0, []
+    for _, b in _content(beats):
+        for s in F.sentences(b.get("text")):
+            said += 1
+            if is_instruction(s, lang, prompts):
+                told.append((b["id"], s))
+    if said >= 3 and len(told) * 2 > said:
+        return [_f(told[0][0], "instructions", "%d of the narration's %d sentences only tell the child what to do "
+                   "(%s): the screen shows the task, the voice must teach" % (len(told), said, " · ".join(
+                       "%s «%s»" % (b, s[:40]) for b, s in told[:3])),
+                   "Rewrite the narration so it TEACHES: the rule in the book's words, one example, why it is so, an "
+                   "easy trick; a practice beat says what to notice, not the task (python3 slk.py card script).")]
+    return []
+
+
+# a word said to a boy (m) or a girl (f) at the start of a sentence (normalised, with the vowel mark that tells them
+# apart kept in the raw word); the first person (أَتَذَكَّرُ) or {girl|boy|unknown} forms fit every child
+_TO_BOY = re.compile(r"(^|[\s«:،.!؟])(تَذَكَّرْ|اِنْتَبِهْ|انْتَبِهْ|لاحِظْ|أَحْسَنْتَ|فَكِّرْ|اُنْظُرْ|انْظُرْ|اِسْمَعْ|اسْمَعْ|"
+                     r"اِعْلَمْ|اعْلَمْ|دَوْرُكَ)(?=$|[\s:،.!؟»])")
+_TO_GIRL = re.compile(r"(^|[\s«:،.!؟])(تَذَكَّري|اِنْتَبِهي|انْتَبِهي|لاحِظي|أَحْسَنْتِ|فَكِّري|اُنْظُري|انْظُري|اِسْمَعي|اسْمَعي|"
+                      r"اِعْلَمي|اعْلَمي|دَوْرُكِ)(?=$|[\s:،.!؟»])")
+
+
+def gender_findings(beats: List[Dict[str, Any]], gender: Optional[str]) -> List[Dict[str, Any]]:
+    """gender (warning): the narration says a word to a boy when the child is a girl (or to a girl when a boy), or
+    to either when the kit does not know the child."""
+    out = []
+    for b in beats:
+        t = b.get("text") if isinstance(b.get("text"), str) else ""
+        boy = _TO_BOY.search(t) if gender != "m" else None
+        girl = _TO_GIRL.search(t) if gender != "f" else None
+        hit = boy or girl
+        if hit:
+            out.append(_f(b["id"], "gender", "«%s» speaks to a %s%s" % (hit.group(2), "boy" if boy else "girl",
+                                                                       "" if gender else " (the kit does not know the child)"),
+                          "Say it in the first person (أَتَذَكَّرُ، أَنْتَبِهُ) or in both forms: {تَذَكَّري|تَذَكَّرْ|"
+                          "أَتَذَكَّرُ}; make picks the child's (subjects/child.json \"gender\").", "warn"))
+    return out
+
+
+# ------------------------------------------------------------------ the rule table (decision auto-pick)
+
+PULSE = re.compile(r"(نبض|دقات القلب|دقه|القلب|pouls|coeur|battement|heart|pulse|heartbeat)")
+MOVE = [("hop", r"(يقفز|تقفز|القفز|قفز|saute|sauter|bondit|hop|jump)", "🐇"),
+        ("fly", r"(يطير|تطير|الطيران|طير|vole|voler|fly|flies)", "🐦"),
+        ("crawl", r"(يزحف|تزحف|الزحف|rampe|ramper|crawl)", "🐌"),
+        ("walk", r"(يمشي|تمشي|المشي|marche|marcher|walk|walks)", "🐞")]
+BPM = re.compile(r"(?<![0-9])([5-9][0-9]|1[0-9][0-9])(?![0-9])")
+STAMP = {"ar": {"f": "أَحْسَنْتِ!", "m": "أَحْسَنْتَ!", None: "مُمْتاز!"}, "fr": "Bravo !", "en": "Well done!"}
+
+
+def _lang(lesson: Any) -> str:
+    l = str((lesson or {}).get("lang") or "ar")[:2] if isinstance(lesson, dict) else "ar"
+    return l if l in ("ar", "fr", "en") else "en"
+
+
+def auto_pick(outline: Dict[str, Any], lesson: Any, gender: Optional[str] = None,
+              texts: Optional[Dict[str, str]] = None) -> List[Tuple[str, str]]:
+    """When the script names no effect, give the film the rule table's effects, one per beat, on at most half the
+    beats (the question beats' own effects are not counted, as in the outline's rule), in this order of value:
+    parts_map on the title of a long film (3+ parts, 8+ beats); part_banner (the part's name, the book's page) on the
+    first beat of each part (2+ parts; a part with no pages: wipe); timeline_train on a timeline (a beat with no book picture: the train covers the board); heartbeat where the
+    lesson is about the pulse, walk_trail where it is about moving (once each); stamp on the recap; ken_burns on a
+    beat that shows only a book picture; highlight on the rule's key word (a remember callout with a title). Never on
+    a question beat, a custom beat or a pause card. texts: {beat id: narration} (else the beat's text or intent).
+    -> [(beat id, effect)]"""
+    beats = outline.get("beats") if isinstance(outline.get("beats"), list) else []
+    if not beats or any(isinstance(b, dict) and b.get("effect") for b in beats):
+        return []
+    kit = {}
+    try:
+        import slk_filmkit as FK
+        kit = FK.registry()["effects"]
+    except Exception:
+        kit = {}
+    items = F.lesson_items(lesson)
+    lang = _lang(lesson)
+    plans = F.quiz_plan(beats, lesson, on=outline.get("quiz") is not False)
+    skills = _skills(lesson)
+    parts: List[str] = []
+    for b in beats:
+        s = _beat_skill(b, items)
+        if s and s not in parts:
+            parts.append(s)
+    text_all = norm(" ".join([str((lesson or {}).get("title") or "")] + [str(s.get("name") or "") for s in skills]))
+    want: List[Tuple[int, int, str, Dict[str, Any]]] = []  # (rank, index, effect, params)
+    seen: List[str] = []
+    used_topic = {"heartbeat": False, "walk_trail": False}
+    last = len(beats) - 1
+    for i, b in enumerate(beats):
+        if not isinstance(b, dict):
+            continue
+        its = [items[x] for x in b.get("items") or [] if x in items]
+        s = _beat_skill(b, items)
+        first = bool(s) and s not in seen
+        if first:
+            seen.append(s)
+        if b.get("effect") or (i < len(plans) and plans[i]):
+            continue
+        if i == 0 and not its and not F.media_list(b.get("media")):
+            if len(parts) >= 3 and len(beats) >= 8:
+                want.append((0, i, "parts_map", {"part": 0}))
+            continue
+        if i == last and i > 0 and not its and not F.media_list(b.get("media")) and not b.get("component"):
+            st = STAMP[lang]
+            want.append((4, i, "stamp", {"text": st[gender] if isinstance(st, dict) else st, "color": "green"}))
+            continue
+        if first:
+            if len(parts) >= 2:
+                pages = next((x.get("pages") for x in skills if x["id"] == s), "")
+                if isinstance(pages, str) and pages.strip():
+                    want.append((1, i, "part_banner", {}))
+                else:
+                    want.append((1, i, "wipe" if len(seen) % 2 else "page_turn", {}))
+                continue
+        if any(x.get("type") == "sequence" for x in its) and not F.media_list(b.get("media")):  # the train hides a picture
+            want.append((2, i, "timeline_train", {}))
+            continue
+        raw = (texts or {}).get(b.get("id")) or b.get("text") or b.get("intent") or ""
+        said = norm(raw)
+        if not used_topic["heartbeat"] and (PULSE.search(said) or PULSE.search(text_all)) and PULSE.search(said):
+            m = BPM.search(raw)
+            used_topic["heartbeat"] = True
+            want.append((3, i, "heartbeat", {"bpm": int(m.group(1))} if m and 40 <= int(m.group(1)) <= 180 else {}))
+            continue
+        mv = next(((mode, icon) for mode, rx, icon in MOVE if re.search(rx, said)), None)
+        if not used_topic["walk_trail"] and mv:
+            used_topic["walk_trail"] = True
+            want.append((3, i, "walk_trail", {"mode": mv[0], "icon": mv[1]}))
+            continue
+        if F.media_list(b.get("media")) and not its:
+            want.append((5, i, "ken_burns", {"move": "in"}))
+            continue
+        rule = next((x for x in its if x.get("type") == "callout" and x.get("kind") in ("remember", "definition")
+                     and isinstance(x.get("title"), str) and 0 < len(x["title"]) <= 30), None)
+        if rule:
+            want.append((6, i, "highlight", {"words": [rule["title"]]}))
+    cap = max(1, len(beats) // 2)
+    keep = sorted(want, key=lambda w: (w[0], w[1]))[:cap]
+    done = []
+    for _, i, name, params in sorted(keep, key=lambda w: w[1]):
+        if kit and name not in kit:
+            continue
+        beats[i]["effect"] = name
+        if params:
+            beats[i]["params"] = params
+        done.append((beats[i]["id"], name))
+    return done
+
+
+# ------------------------------------------------------------------ religious rules (decision religious-rules)
+
+# a person the kit never shows in a picture: the Prophet ﷺ (and the prophets), the angels; God is never pictured
+_SACRED = re.compile(r"(النبي|النبى|الرسول|رسول الله|محمد صلى|الانبياء|نبي الله|ملاك|ملائكه|الملائكه|جبريل|ميكائيل|"
+                     r"اسرافيل|عزرائيل|prophete|prophet|messager d'allah|messenger of allah|ange|anges|angel|angels|"
+                     r"archange|gabriel|jibril|صوره الله|image de dieu|picture of god)")
+_PLACE = re.compile(r"(مسجد|المسجد|مدينه|المدينه|قبر|روضه|mosquee|mosque|medine|medina|tombe|calligraph|خط|كتابه)")
+_SACRED_ICONS = re.compile("[\U0001F47C\U0001F607]")  # 👼 😇
+
+
+def hushed(beat: Dict[str, Any], items: Dict[str, Any]) -> bool:
+    """A beat no sound effect plays under (tools/slk_sfx.hushed, twin of app/core/filmsfx.js)."""
+    import slk_sfx as SX
+    return SX.hushed(beat, {"items": list(items.values())})
+
+
+def faith_findings(beats: List[Dict[str, Any]], lesson: Any) -> List[Dict[str, Any]]:
+    """quran_picture (FAIL): a book picture of Qur'an verses (its alt names a surah or a verse, or the beat shows a
+    quran item with a book picture); quran_typed (FAIL): verses typed into the narration or an effect's text;
+    sacred_picture (FAIL): a picture or an effect's icon that shows the Prophet ﷺ, a prophet or an angel (God is never
+    pictured); a picture of a place (the Prophet's mosque) is fine."""
+    import slk_quran as Q
+    items = F.lesson_items(lesson)
+    out: List[Dict[str, Any]] = []
+    try:
+        data = Q.load()
+    except Exception:  # no bundled text: nothing to compare with
+        data = None
+    for b in beats:
+        bid = b.get("id")
+        pics = list(F.media_list(b.get("media")))
+        quran_items = [i for i in b.get("items") or [] if isinstance(items.get(i), dict) and items[i].get("type") == "quran"]
+        for i in b.get("items") or []:
+            if isinstance(items.get(i), dict) and items[i].get("type") != "quran":
+                pics += F.media_list(items[i].get("media"))
+        for m in pics:
+            alt = m.get("alt") if isinstance(m.get("alt"), str) else ""
+            if quran_items or Q._PICTURE_WORDS.search(alt) or (data and alt and Q.find(alt, data)):
+                out.append(_f(bid, "quran_picture", "a book picture of Qur'an verses (%s): a crop cuts verses and "
+                              "cannot be checked" % (alt or m.get("image")),
+                              "Show the verses through the quran item only (the verified text): remove this picture; "
+                              "\"items\": [\"<the quran item's id>\"] (lesson: {\"type\": \"quran\", \"surah\": n, "
+                              "\"from\": a, \"to\": b})."))
+                break
+        for m in pics:
+            alt = norm(m.get("alt"))
+            if _SACRED.search(alt) and not _PLACE.search(alt):
+                out.append(_f(bid, "sacred_picture", "a picture that shows «%s»" % m.get("alt"),
+                              "Never a picture of the Prophet ﷺ, a prophet or an angel (nor of God): remove it; show a "
+                              "place, the book's text or a callout instead."))
+                break
+        texts = [b.get("text") or ""] + [v for v in (b.get("params") or {}).values() if isinstance(v, str)]
+        if any(_SACRED_ICONS.search(t) for t in texts):
+            out.append(_f(bid, "sacred_picture", "an angel drawn by an effect's icon",
+                          "Never an angel (nor a prophet) in a picture or an icon: choose another icon."))
+        if data:
+            runs = Q.find("\n".join(texts), data)
+            if runs:
+                su, a, z = runs[0]
+                out.append(_f(bid, "quran_typed", "Qur'an verses (%d:%s) are typed into the narration: the voice "
+                              "would read them" % (su, "%d-%d" % (a, z) if z > a else a),
+                              "Never type verses into the narration: name the surah and the verse numbers, and show "
+                              "the quran item (its verified text); its recitation is a recording with its credit."))
+    return out

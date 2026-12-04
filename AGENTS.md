@@ -51,7 +51,7 @@ Homebrew…): the kit needs none.
 | Mastery Tutor | `skills/mastery-tutor/SKILL.md` | optional: the older PDF / game / film round |
 | Diagnostic PDF | `skills/diagnostic-pdf/SKILL.md` | optional: summary, exam and marking PDFs |
 | Interactive Study App | `skills/interactive-study-app/SKILL.md` | optional: the older single-file HTML game |
-| Explainer Video | `skills/explainer-video/SKILL.md` | optional: Prezi-style films |
+| Explainer Video | `skills/explainer-video/SKILL.md` | optional: a film as MP4 |
 | Voice & Audio | `skills/voice-and-audio/SKILL.md` | optional: narration, music, mastering for films |
 
 The code contract is `docs/ARCHITECTURE.md`. Contributing: `CONTRIBUTING.md`. Tests: `python3 slk.py test`.

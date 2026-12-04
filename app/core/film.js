@@ -655,6 +655,17 @@
     return (s.match(SENTENCE) || [s]).map(function (x) { return trim(x); }).filter(function (x) { return x !== ""; });
   }
 
+  // a word said TO the child in both forms, «{girl|boy|unknown}» (the third: the first person or a neutral word, for a
+  // child the kit does not know; without it, the boy's form): g "f" | "m" | null picks one. Twin of gendered() in
+  // tools/slk_film.py (tests/fixtures/film/22-gender.json). Braces without a "|" (a cloze blank) are left alone.
+  var GENDER_RE = /\{([^{}|]*)\|([^{}|]*)(?:\|([^{}|]*))?\}/g;
+  function gendered(text, g) {
+    if (typeof text !== "string" || text.indexOf("|") < 0) return text;
+    return text.replace(GENDER_RE, function (m, f, b, u) {
+      return trim(g === "f" ? f : g === "m" ? b : (u !== undefined ? u : b));
+    });
+  }
+
   function captionAt(chunks, t) {
     if (!chunks || !chunks.length) return "";
     var total = 0, i;
@@ -918,7 +929,7 @@
   SLK.film = {
     outline: outline, narration: narration, outlineId: outlineId, film: film,
     words: words, itemWords: itemWords, beatSeconds: beatSeconds, beatWords: beatWords, split: split, recapSlide: recapSlide, plan: plan, minutes: minutes, result: result,
-    readSeconds: readSeconds, captions: captions, captionAt: captionAt, sentences: sentences, sentenceCuts: sentenceCuts, headWords: headWords, timeline: timeline, at: at,
+    readSeconds: readSeconds, captions: captions, captionAt: captionAt, sentences: sentences, gendered: gendered, sentenceCuts: sentenceCuts, headWords: headWords, timeline: timeline, at: at,
     variant: variantOf, slide: slide, paperSlide: paperSlide, frame: frame, ctx: filmCtx, parts: parts, picSlide: picSlide, mediaList: mediaList,
     phase: phase, ease: ease, steps: steps, enter: enter, pick: pick, size: size, n3: n3,
     css: CSS, LIMITS: { media: MAX_MEDIA, beats: MAX_BEATS, items: MAX_ITEMS, intent: INTENT_MAX, text: TEXT_MAX, title: TITLE_MAX }

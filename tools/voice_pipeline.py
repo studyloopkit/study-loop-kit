@@ -124,7 +124,7 @@ def precheck_script(project_dir: Path, allow_digits: bool = False) -> tuple[list
             + "\n".join(digit_hits)
             + "\n  Fix: rewrite digits in script.json as vowelled Arabic words "
             "(e.g. '1954' -> 'ألفٍ وتسعمِئةٍ وأربعٍ وخمسين', '3' -> 'الثّالِثة').\n"
-            "  (Keep Western 0-9 digits on-screen in video_plan.json / captions; pass --allow-digits to bypass.)"
+            "  (Keep Western 0-9 digits on-screen in film scripts / captions; pass --allow-digits to bypass.)"
         )
         if allow_digits:
             warnings.append(msg)

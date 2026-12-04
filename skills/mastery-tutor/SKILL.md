@@ -3,7 +3,7 @@ name: mastery-tutor
 description: >-
   Makes the optional extras of the Study Loop Kit: the older round-based pack built with Python tools
   (one-page summary PDF, diagnostic exam PDF with help tick boxes, marking report PDF, single-file HTML game,
-  Prezi-style film, one-page hub). Use only when the parent asks for one of these files by name. For a lesson, book
+  film (now made by slk.py make), one-page hub). Use only when the parent asks for one of these files by name. For a lesson, book
   photos, homework, revision, app pastes and .slksync files, use the study-loop skill first.
 ---
 
@@ -49,7 +49,7 @@ subjects/<subject>/
    | 1-page summary | `skills/diagnostic-pdf` | `python3 tools/build_pdf.py summary.json --out summary.pdf` |
    | Diagnostic exam (tick boxes) | `skills/diagnostic-pdf` | `python3 tools/build_pdf.py exam.json --out diag-1.pdf` |
    | HTML game | `skills/interactive-study-app` | `python3 tools/build_app.py app.json --out study-app.html` |
-   | Film | `skills/explainer-video` (+ `skills/voice-and-audio`) | `python3 tools/build_video.py video_plan.json --out film.html --cues-out sfx_cues.json` |
+   | Film | `skills/study-loop` (+ `skills/explainer-video` for an MP4) | `python3 slk.py make subjects/<subject>/<unit>` (a `film-script.json`, `slk.py card script`) |
    | One-page hub | - | `python3 tools/build_hub.py subjects/<subject>/round-1 --out subjects/<subject>/round-1/index.html` |
 
 3. **Marking.** Read [`references/two-pen-rubric.md`](references/two-pen-rubric.md). For each item: `skill`,
