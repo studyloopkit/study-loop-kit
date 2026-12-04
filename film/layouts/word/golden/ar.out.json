@@ -1,0 +1,16 @@
+{
+ "t": [
+  0,
+  0.15,
+  0.4,
+  0.7,
+  1
+ ],
+ "out": [
+  "<div class=\"fl fl-word\" dir=\"rtl\" lang=\"ar\"><div class=\"fl-word-cam\"><div class=\"fl-word-glow\"></div><div class=\"fl-word-title\" style=\"font-size:104px\"><span class=\"fl-word-w\" style=\"opacity:0;transform:translateY(34px) scale(0.72)\">الحَدَثُ</span> <span class=\"fl-word-w\" style=\"opacity:0;transform:translateY(34px) scale(0.72)\">وَالمَكانُ</span> <span class=\"fl-word-w\" style=\"opacity:0;transform:translateY(34px) scale(0.72)\">وَالزَّمان</span></div><div class=\"fl-word-rule\" style=\"width:0px\"></div></div></div>",
+  "<div class=\"fl fl-word\" dir=\"rtl\" lang=\"ar\"><div class=\"fl-word-cam\" style=\"transform:scale(1.0006)\"><div class=\"fl-word-glow\" style=\"transform:scale(1.0016)\"></div><div class=\"fl-word-title\" style=\"font-size:104px\"><span class=\"fl-word-w\">الحَدَثُ</span> <span class=\"fl-word-w\">وَالمَكانُ</span> <span class=\"fl-word-w\" style=\"opacity:0;transform:translateY(34px) scale(0.72)\">وَالزَّمان</span></div><div class=\"fl-word-rule\" style=\"width:348px\"></div></div></div>",
+  "<div class=\"fl fl-word\" dir=\"rtl\" lang=\"ar\"><div class=\"fl-word-cam\" style=\"transform:scale(1.0115)\"><div class=\"fl-word-glow\" style=\"transform:scale(1.0307)\"></div><div class=\"fl-word-title\" style=\"font-size:104px\"><span class=\"fl-word-w\">الحَدَثُ</span> <span class=\"fl-word-w\">وَالمَكانُ</span> <span class=\"fl-word-w\">وَالزَّمان</span></div><div class=\"fl-word-rule\" style=\"width:420px\"></div></div></div>",
+  "<div class=\"fl fl-word\" dir=\"rtl\" lang=\"ar\"><div class=\"fl-word-cam\" style=\"transform:scale(1.0401)\"><div class=\"fl-word-glow\" style=\"transform:scale(1.107)\"></div><div class=\"fl-word-title\" style=\"font-size:104px\"><span class=\"fl-word-w\">الحَدَثُ</span> <span class=\"fl-word-w\">وَالمَكانُ</span> <span class=\"fl-word-w\">وَالزَّمان</span></div><div class=\"fl-word-rule\" style=\"width:420px\"></div></div></div>",
+  "<div class=\"fl fl-word\" dir=\"rtl\" lang=\"ar\"><div class=\"fl-word-cam\" style=\"transform:scale(1.045)\"><div class=\"fl-word-glow\" style=\"transform:scale(1.12)\"></div><div class=\"fl-word-title\" style=\"font-size:104px\"><span class=\"fl-word-w\">الحَدَثُ</span> <span class=\"fl-word-w\">وَالمَكانُ</span> <span class=\"fl-word-w\">وَالزَّمان</span></div><div class=\"fl-word-rule\" style=\"width:420px\"></div></div></div>"
+ ]
+}

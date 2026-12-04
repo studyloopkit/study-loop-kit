@@ -227,7 +227,7 @@ class TestCommands(unittest.TestCase):
             reg = FK.registry()
             for kind, names in reg.items():
                 for n in names:
-                    self.assertIn("%s %s */" % ({"styles": "style", "effects": "effect", "avatars": "avatar"}[kind], n), page)
+                    self.assertIn("%s %s */" % ({"styles": "style", "effects": "effect", "avatars": "avatar", "layouts": "layout"}[kind], n), page)
             self.assertTrue(page.startswith("<!doctype html>"))
             self.assertIn('href = "../film/README.md"', page)
             # no network: no address outside the page (the generator line and the SVG namespace are not loaded)

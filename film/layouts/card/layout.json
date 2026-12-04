@@ -1,0 +1,12 @@
+{
+  "name": "card",
+  "version": 1,
+  "label": { "ar": "بِطاقَةٌ بَعْدَ بِطاقَة", "fr": "Une carte après l’autre", "en": "One card at a time" },
+  "about": "One part at a time, centred, each when the voice names it, with a slow drifting camera and a Ken Burns on book pictures.",
+  "about_ar": "جُزْءٌ واحِدٌ في كُلِّ مَرَّة، في الوَسَط، يَظْهَرُ حينَ يَذْكُرُهُ الصَّوْت، وَالكاميرا تَتَحَرَّكُ بِبُطْء.",
+  "about_fr": "Une partie à la fois, au centre, quand la voix la nomme ; la caméra glisse lentement, l’image du livre s’anime.",
+  "when": "Question beats, the recap, a board an effect owns (a train of dates, a spotlight), and any beat no other layout fits.",
+  "fits": ["question", "busy", "recap", "title", "rule", "two", "picture", "picture_rule", "picture_only", "any"],
+  "rank": 9,
+  "host": "explain"
+}

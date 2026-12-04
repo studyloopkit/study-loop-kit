@@ -14,7 +14,8 @@
  * SLK.film.hostPick({device, script, kit, lesson, avatars?}) -> name | null
  *        the parent's choice on this device, then the film's "host", then the kit's (SLK.config.filmHost): "none" stops,
  *        "auto" / "" / an unknown name asks the next; in the end "auto" = the kit's own host (finch), none in maths
- * SLK.film.hostBeat(beat, lesson) -> {on, role: title | recap | beat, why}   is there a host on this beat, and how big
+ * SLK.film.hostBeat(beat, lesson) -> {on, role: title | recap | beat | explain, why}   is there a host on this beat, how big
+ *        (explain: a layout whose layout.json says "host": "explain", on a beat that teaches; "off": none)
  * SLK.film.hostFrame(name, st, ctx) -> {html, room: {scale, origin}, box: {x, y, w, h}} | null
  *        st = {role, s (seconds into the beat), dur, first, last, talk: [a, b] | null (seconds the voice speaks),
  *        env ("0123…": the mouth levels of the recorded clip, 12.5 a second from talk[0]), text (the narration, for
@@ -29,7 +30,8 @@
   SLK.film = SLK.film || {};
 
   var DEFAULT = "finch";
-  var SIZE = { title: 200, recap: 150, beat: 124, turn: 136 };  // the host's height on the 1280 × 720 stage
+  var SIZE = { title: 200, recap: 150, beat: 124, turn: 136, explain: 146 };  // the host's height on the 1280 × 720 stage
+  var TEACH = { callout: 1, fact: 1, diagram: 1, quran: 1 };
   var EDGE = 20, FOOT = 26, GAP = 26, LIFT = 156;               // margins; LIFT: above the countdown ring
   var MIN_ROOM = 0.82;
   // stage effects the host stays with (the others own the margin or the whole stage: the host steps out)
@@ -91,6 +93,16 @@
     }
     var media = SLK.film.mediaList ? SLK.film.mediaList(beat.media).length : 0;
     if (!shown && !media) return { on: true, role: beat.recap ? "recap" : "title", why: "" };
+    // a layout says where the host goes (film/layouts/<name>/layout.json "host", contract §8.21): off (the board
+    // fills the screen), or explain: a little bigger while the board teaches (a rule, a fact, a book picture), and it
+    // points at each part as the voice names it; never on a question beat (the child looks at the question)
+    var lay = typeof beat.layout === "string" && isObj(SLK.filmkit) && isObj(SLK.filmkit.layouts) ? SLK.filmkit.layouts[beat.layout] : null;
+    if (lay && lay.host === "off") return { on: false, role: "beat", why: "layout" };
+    if (lay && lay.host === "explain" && beat.quiz !== "ask") {
+      var last = ids.length ? map[ids[ids.length - 1]] : null, teach = media > 0;
+      ids.forEach(function (id) { if (map[id] && TEACH[map[id].type]) teach = true; });
+      if (teach && !(last && /^(choice|truefalse|cloze)$/.test(last.type))) return { on: true, role: "explain", why: "" };
+    }
     return { on: true, role: "beat", why: "" };
   }
 
@@ -226,7 +238,10 @@
     var point = [];
     try {
       var sp = SLK.film.split(beat, lesson, 0);
-      (sp.parts || []).forEach(function (p, i) { if (p.kind === "pic") point.push([sp.cuts[i] * base + 0.35, sp.cuts[i] * base + 2.3]); });
+      (sp.parts || []).forEach(function (p, i) {
+        if (p.kind === "pic") point.push([sp.cuts[i] * base + 0.35, sp.cuts[i] * base + 2.3]);
+        else if (hb.role === "explain" && i > 0) point.push([sp.cuts[i] * base + 0.2, sp.cuts[i] * base + 1.8]);
+      });
     } catch (e) { point = []; }
     var r = hostFrame(h.name, { role: hb.role, s: s, dur: D, first: !!h.first, last: !!h.last, talk: Array.isArray(h.talk) ? h.talk : null,
       env: typeof h.env === "string" ? h.env : "", text: typeof h.text === "string" ? h.text : (beat && beat.text) || "", point: point,

@@ -251,6 +251,8 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     if not o.get("style"):
         o["style"] = A.look_for(lesson)
     picked = A.auto_pick(o, lesson, gender, {b["id"]: b["text"] for b in parts["narration"]["beats"]})
+    # a layout per beat (contract section 8.21): the rule table, so no two beats in a row look the same
+    laid = A.auto_layout(o, lesson)
     rn = F.narration(json.dumps(parts["narration"], ensure_ascii=False), outline=o)
     # a beat the outline reader refused (a bad crop, a bad path…) is missing from the outline, so its text is "not a
     # beat of the outline": that follows from the line above, never a second problem to fix (no renaming of beats)
@@ -305,7 +307,7 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     urls = M.page_urls(pics, base, odir)
     title = o.get("title") or lesson.get("title") or "Film"
     data = {"outline": o, "narration": n, "lesson": page_lesson, "title": title, "lang": lesson.get("lang") or "ar",
-            "clips": AV.page_clips(clips), "pictures": urls, "gender": gender}
+            "clips": AV.page_clips(clips, {b["id"]: b["text"] for b in beats}), "pictures": urls, "gender": gender}
     extra = page_extra(beats, clips, o, lesson) if page_extra else {}
     data.update(extra or {})
     html = F.page("video", data, title, lesson.get("lang") or "ar", lesson.get("dir") or "rtl")
@@ -321,6 +323,8 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     say("Wrote %s and %s." % (_show(page_path), _show(fj)))
     if picked:
         say("Look %s; effects picked by the rule table: %s." % (o.get("style"), ", ".join("%s %s" % x for x in picked)))
+    if laid:
+        say("Layouts: %s." % ", ".join("%s %s" % x for x in laid))
     for ln in reci["notes"]:
         say(ln)
     if lines:

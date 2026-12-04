@@ -1,0 +1,18 @@
+{
+ "about": "the word layout, ar",
+ "lesson": "film/gallery/sample-ar.lesson.json",
+ "beat": {
+  "id": "b",
+  "layout": "word",
+  "items": [],
+  "text": "الحَدَثُ وَالمَكانُ وَالزَّمان: نَتَعَلَّمُ اليَوْمَ ثَلاثَ كَلِمات."
+ },
+ "base": 8,
+ "t": [
+  0,
+  0.15,
+  0.4,
+  0.7,
+  1
+ ]
+}

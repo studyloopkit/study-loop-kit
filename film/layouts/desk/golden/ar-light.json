@@ -1,0 +1,21 @@
+{
+ "about": "the desk layout, ar-light (light mode)",
+ "lesson": "film/gallery/sample-ar.lesson.json",
+ "beat": {
+  "id": "b",
+  "layout": "desk",
+  "items": [
+   "c1"
+  ],
+  "text": "أَيْنَ أَضَعُ الحَدَثَ الأَقْدَم؟"
+ },
+ "base": 8,
+ "t": [
+  0,
+  0.15,
+  0.4,
+  0.7,
+  1
+ ],
+ "light": true
+}

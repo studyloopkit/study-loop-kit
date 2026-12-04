@@ -1,0 +1,13 @@
+{
+  "name": "bleed",
+  "version": 1,
+  "label": { "ar": "الصَّفْحَةُ بِكامِلِ الشّاشَة", "fr": "La page en plein écran", "en": "Full-bleed page" },
+  "about": "The book page fills the screen, then the focus pulls to its picture (the page blurs around it), a ring draws round it, the rule comes as a caption band.",
+  "about_ar": "صَفْحَةُ الكِتابِ تَمْلَأُ الشّاشَة؛ تَقْتَرِبُ الكاميرا مِنَ التَّفْصيل، وَتُرْسَمُ حَوْلَهُ دائِرَة، وَتَأْتي القاعِدَةُ في شَريطٍ أَسْفَل.",
+  "about_fr": "La page du livre remplit l’écran ; la caméra s’approche du détail, un cercle se dessine autour, la règle arrive en bandeau.",
+  "when": "An explain beat with one book picture and its rule (and trick) cards: the picture first, then the rule said over it.",
+  "fits": ["picture_rule", "picture_only"],
+  "rank": 1,
+  "needs": ["crop"],
+  "host": "off"
+}

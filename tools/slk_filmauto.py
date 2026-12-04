@@ -401,6 +401,109 @@ def auto_pick(outline: Dict[str, Any], lesson: Any, gender: Optional[str] = None
     return done
 
 
+# ------------------------------------------------------------------ layouts (contract section 8.21)
+
+# boards that fill the stage (as the host's DENSE_TYPES in app/core/filmhost.js): never in a half-board layout
+DENSE_TYPES = ("compare", "source_doc", "passage", "classify", "match", "times_table", "column_arithmetic", "sequence")
+RULE_TYPES = ("callout", "fact")
+# stage effects that leave a layout its board (a banner, a wipe, a stamp, the camera moves); any other stage effect
+# owns the board (a train of dates, a spotlight, a map): the beat keeps the plain card
+LAYOUT_FX = ("part_banner", "wipe", "page_turn", "stamp", "push_in", "ken_burns")
+
+
+def beat_shape(b: Dict[str, Any], i: int, n: int, items: Dict[str, Any], plan: Any, effects: Dict[str, Any],
+               reg: Optional[Dict[str, Any]] = None) -> Tuple[str, bool]:
+    """(the beat's shape for the layouts' "fits", whether its first picture has a crop and a size)"""
+    fx = b.get("effect") if isinstance(b.get("effect"), str) else ""
+    spec = effects.get(fx) if fx else None
+    parts = F.beat_parts(b, items, reg)
+    pics = [p for p in parts if p["kind"] == "pic"]
+    its = [items[p["id"]] for p in parts if p["kind"] == "item" and isinstance(items.get(p["id"]), dict)]
+    media = list(F.media_list(b.get("media")))
+    for it in its:
+        media += F.media_list(it.get("media"))
+    first = media[0] if media else None
+    cropped = bool(first and isinstance(first.get("crop"), list) and isinstance(first.get("size"), list))
+    if not parts:
+        return ("recap" if b.get("recap") or (i == n - 1 and i > 0) else "title"), False
+    dense = any(it.get("type") in DENSE_TYPES or F.item_words(it) >= 45 for it in its)
+    # a question with its book picture keeps the picture beside it (the question flow plays on any layout)
+    if plan and pics and not dense and len(its) <= 3 and b.get("quiz") != "ask" and not (isinstance(spec, dict) and spec.get("target") == "stage" and fx not in LAYOUT_FX):
+        return "picture", cropped
+    if plan or b.get("quiz") == "ask":
+        return "question", cropped
+    if isinstance(spec, dict) and spec.get("target") == "stage" and fx not in LAYOUT_FX:
+        return "busy", cropped
+    if spec is not None and spec.get("target") == "text" and not its:
+        return "busy", cropped
+    if pics and not dense and len(its) <= 3:
+        if not its:
+            return "picture_only", cropped
+        if len(its) <= 2 and all(it.get("type") in RULE_TYPES for it in its):
+            return "picture_rule", cropped
+        return "picture", cropped
+    if len(its) == 2 and not pics and not dense:
+        a, c = its
+        kinds = (a.get("type"), a.get("kind")), (c.get("type"), c.get("kind"))
+        if kinds[0] != kinds[1]:
+            return "two", False
+    if len(its) == 1 and not pics and its[0].get("type") == "callout" and its[0].get("kind") in ("remember", "definition", None):
+        return "rule", False
+    return "any", cropped
+
+
+def auto_layout(outline: Dict[str, Any], lesson: Any, style: Optional[str] = None) -> List[Tuple[str, str]]:
+    """A layout for every beat the script left without one (film/layouts/<name>/layout.json: "fits" the beat's shape,
+    "rank", "needs"), so that no two beats in a row look the same: among the layouts that fit, the best rank, less
+    each time it was already used (3 a use), never the previous beat's when another fits. A named layout stays. A
+    hand-made scene ("custom") gets none. On a dark look (style.json "dark") the desk's paper sheet is not used.
+    -> [(beat id, layout)], in place."""
+    beats = outline.get("beats") if isinstance(outline.get("beats"), list) else []
+    try:
+        import slk_filmkit as FK
+        kit = FK.registry()
+    except Exception:
+        return []
+    layouts = kit.get("layouts") or {}
+    if not layouts:
+        return []
+    dark = bool((kit.get("styles") or {}).get(style or outline.get("style") or "", {}).get("dark"))
+    items = F.lesson_items(lesson)
+    reg = _reg()
+    plans = F.quiz_plan(beats, lesson, on=outline.get("quiz") is not False, reg=reg)
+    used: Dict[str, int] = {}
+    prev = None
+    out: List[Tuple[str, str]] = []
+    for i, b in enumerate(beats):
+        if not isinstance(b, dict) or b.get("effect") == "custom":
+            prev = None
+            continue
+        if isinstance(b.get("layout"), str) and b["layout"] in layouts:
+            prev = b["layout"]
+            used[prev] = used.get(prev, 0) + 1
+            continue
+        shape, cropped = beat_shape(b, i, len(beats), items, plans[i] if i < len(plans) else None, kit.get("effects") or {}, reg)
+        cand = []
+        for name, spec in layouts.items():
+            fits = spec.get("fits") if isinstance(spec.get("fits"), list) else []
+            if shape not in fits:
+                continue
+            if "crop" in (spec.get("needs") or []) and not cropped:
+                continue
+            if dark and name == "desk":
+                continue
+            cand.append((int(spec.get("rank") or 9) + 3 * used.get(name, 0), name))
+        if not cand:
+            continue
+        cand.sort()
+        pick = next((nm for _, nm in cand if nm != prev), cand[0][1])
+        b["layout"] = pick
+        used[pick] = used.get(pick, 0) + 1
+        prev = pick
+        out.append((b.get("id"), pick))
+    return out
+
+
 # ------------------------------------------------------------------ religious rules (decision religious-rules)
 
 # a person the kit never shows in a picture: the Prophet ﷺ (and the prophets), the angels; God is never pictured

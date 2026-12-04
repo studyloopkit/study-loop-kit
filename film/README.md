@@ -6,7 +6,8 @@ bundle` finds them, the tests check them, the gallery shows them, and a film scr
 tokens; a strong model, or you, builds the module once). The default film uses the `clean` look; another look, and a
 storyboard to approve first, come only when the parent asks. Contract: `docs/ARCHITECTURE.md` §8.10, §8.18, §8.19.
 
-**What `make` picks by itself** (`tools/slk_filmauto.py`, when the script names no style and no effect): the look of
+**What `make` picks by itself** (`tools/slk_filmauto.py`, when the script names no style, effect or layout): a layout
+per beat (below, "Word-timed reveals and layouts"), the look of
 the subject (history `museum`, arabic `notebook`, math `chalkboard`, others `clean`) and one effect on at most half
 the beats, never a question beat: `parts_map` on the title of a long film, `part_banner` (or `wipe` / `page_turn`) on
 each part's first beat, `timeline_train` on a timeline, `heartbeat` / `walk_trail` where the lesson is about the pulse
@@ -25,6 +26,50 @@ An unknown name or a bad param is dropped with a warning (`slk.py film`, `storyb
 lists it): the film plays its default look (`clean`) or the beat plays without an effect. Never a crash.
 `python3 slk.py card effects` lists every module with its params in one line each; `site/film.html`
 (`python3 slk.py film-gallery`) plays them all.
+
+## Word-timed reveals and layouts (contract §8.21)
+
+**Every part comes when the voice names it.** A beat's narration has a timing map: when each word is said. A recorded
+clip's map is made once by `make` / `film` (`tools/slk_filmsay.py`: the clip's own pauses, from its levels, matched to
+the text's phrase ends — `. ! ? ؟ … :` and `، , ; ؛` — by a small dynamic programme that keeps the speaking rate even;
+the words of each phrase spread by their letters, 3.5 a digit) and travels with the clip on the page (`clips[id].say =
+{n, w: [s0, e0, …]}`, beside the mouth levels `env`). The device voice moves an estimate with its word boundaries
+while it speaks; captions only, or an old page: the same letter-proportional estimate (`SLK.film.sayEstimate`, twin
+of `slk_filmsay.estimate`). Each part of a beat (a picture, an item) then appears when the narration first names it
+(its own words, a callout's kind word «أَتَذَكَّرُ» / « À retenir », found in order; with one sentence per part, inside
+its sentence), the caption follows the voice's words, the rule's key words (a rule or fact card's words the voice
+says: numbers, then the lesson's title and skill words, then the longest) light up with a marker as they are said,
+and a component that lists its steps (`slide.steps(v, ctx) -> [{at, text}]`) plays each step on its words
+(`app/core/filmsay.js`). Nothing new to write: the script card's "one sentence per part" is enough.
+
+**A layout per beat** arranges the parts on the board; `make` picks one for every beat (`tools/slk_filmauto.py
+auto_layout`), never the same twice in a row; a script may name one (`"layout": "side"`) but never needs to.
+`python3 slk.py card layouts` lists them; the gallery plays them.
+
+| Layout | What it draws | Fits |
+|---|---|---|
+| `word` | the title's words pop in as they are said; or a rule's key word large above its card | title, one rule card |
+| `bleed` | the book page fills the screen, the focus pulls to its picture (the page blurs), a ring draws round it, the rule as a caption band | a picture with its rule / trick (needs a crop) |
+| `side` | the picture on the reading-start side, the rule building card by card on the other (a wide picture across the top, the cards under it) | a picture and up to 3 light items |
+| `zoom` | two-plane camera into the book page: a ring finds the picture, the page falls behind and blurs as the picture lifts off it | a cropped picture and a few items |
+| `compare` | two items side by side, the first on the reading-start side | two items of different kinds |
+| `desk` | each part on a sheet of paper lying on the desk, tilted, settling flat while it is read | a question, one item, the recap |
+| `card` | one part at a time, centred, a drifting camera, a Ken Burns on pictures (every layout's fallback) | anything |
+
+A layout is one folder, `film/layouts/<name>/`:
+
+| File | What it holds |
+|---|---|
+| `layout.json` | `name`, `version`, `label` {ar, fr, en}, `about` (+ `about_ar`, `about_fr`), `when`, `fits` (the beat shapes it draws: title, recap, question, busy, picture, picture_rule, picture_only, two, rule, any), `rank` (1 first … 9 last), optional `needs: ["crop"]` and `host` (off \| explain). Shape: `LAYOUT_SCHEMA` in `tools/slk_filmkit.py` |
+| `layout.js` | `SLK.filmLayouts.<name> = function (parts, lc) -> {html, cls?}`: pure of `lc.t` (the same purity check as effects). `parts`: each part's kind, item type, picture, `at` / `end`, `on` (its entrance), `local`, `shown`, `cur`; `lc`: lang, dir, rtl, light, `cam` (false when the beat's own effect moves the camera), t, base (seconds), the helpers `slide(j)` (the part drawn by its component, steps on the voice, key words lit), `pic`, `region` (the page around a crop), `slot`, `said`, `keys`, `mark`, `frame`, `fx` |
+| `layout.css` | every selector starts with `.fl-<name>`; light mode: `.fl-<name>.fl-lite` |
+| `golden/<case>.json` | `{about, lesson, beat, base, t: [..], light?}`; the tests keep `<case>.out.json` (`SLK_UPDATE_GOLDEN=<name> node tests/run.mjs`) |
+
+The camera never sits still on a book picture (a push or pan in every layout), and stands back when the beat names a
+camera effect (`push_in`, `ken_burns`). A stage effect that owns the board (a train of dates, a spotlight, a map)
+keeps the `card`. The host is off where the layout fills the screen (`bleed`, `compare`) and, on an explain beat (a
+rule, a fact, a book picture; never a question), a little bigger and pointing at each part as the voice names it.
+Light mode: no blur, no 3D, entrances at once.
 
 ## A look: `film/styles/<name>/` (`name` = `[a-z][a-z0-9_]+`)
 

@@ -1,0 +1,13 @@
+{
+  "name": "zoom",
+  "version": 1,
+  "label": { "ar": "داخِلَ صَفْحَةِ الكِتاب", "fr": "Dans la page du livre", "en": "Into the book page" },
+  "about": "Two-plane camera into the book page: a ring finds the picture, the page blurs behind as the picture lifts off it; the rule builds beside it.",
+  "about_ar": "كاميرا بِمُسْتَوَيَيْن داخِلَ صَفْحَةِ الكِتاب: دائِرَةٌ تَجِدُ الصّورَة، وَالصَّفْحَةُ تَنْعُمُ خَلْفَها وَهِيَ تَرْتَفِع؛ وَالقاعِدَةُ تُبْنى بِجانِبِها.",
+  "about_fr": "Caméra à deux plans dans la page : un cercle trouve l’image, la page se floute derrière quand l’image s’en détache ; la règle se construit à côté.",
+  "when": "A beat with a cropped book picture (where it sits on its page matters) and a few light items: the child sees where the picture is in the book.",
+  "fits": ["picture", "picture_rule", "picture_only"],
+  "rank": 3,
+  "needs": ["crop"],
+  "host": "explain"
+}

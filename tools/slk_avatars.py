@@ -14,7 +14,7 @@ part of app/filmkit.js (written by `python3 slk.py bundle` through tools/slk_fil
     kit_default(root)             app/config.js filmHost ("auto" when not set)
     subject_of(lesson)            twin of SLK.film.subjectOf (app/core/filmstage.js)
     envelope(samples, rate)       a voice clip's mouth levels: one digit 0-3 per 80 ms (the host's mouth follows it)
-    page_clips(clips)             {beat: {src, dur, env}} for a film page
+    page_clips(clips, texts)      {beat: {src, dur, env, say}} for a film page
     card()                        `python3 slk.py card avatars`
     scaffold(name, …)             the starter folder `python3 slk.py avatar new <name>` writes
 
@@ -397,15 +397,21 @@ def clip_env(path: str) -> str:
     return envelope(w["samples"], w["rate"])
 
 
-def page_clips(clips: Dict[str, Any]) -> Dict[str, Any]:
-    """The clips a film page carries: {beat: {src, dur, env?, credit?}} (env: the mouth levels, when the WAV reads;
-    credit: a recitation's credit, shown as its caption)."""
+def page_clips(clips: Dict[str, Any], texts: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    """The clips a film page carries: {beat: {src, dur, env?, say?, credit?}} (env: the mouth levels, when the WAV
+    reads; say: when each word of the beat's text is said, tools/slk_filmsay.py, when texts {beat: narration} are
+    given; credit: a recitation's credit, shown as its caption)."""
     out = {}
     for k, v in clips.items():
         one = {"src": v["src"], "dur": v["dur"]}
         env = clip_env(v["path"]) if isinstance(v.get("path"), str) else ""
         if env:
             one["env"] = env
+        if texts and isinstance(texts.get(k), str) and isinstance(v.get("path"), str) and not v.get("credit"):
+            import slk_filmsay as SAY
+            say = SAY.clip_say(v["path"], texts[k])
+            if say and say.get("n"):
+                one["say"] = say
         if v.get("credit"):
             one["credit"] = v["credit"]
         out[k] = one

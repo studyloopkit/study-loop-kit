@@ -286,7 +286,7 @@ def run(args: argparse.Namespace) -> int:
     title = o.get("title") or lesson.get("title") or "Film"
     data = {"outline": o, "narration": n, "lesson": F.lesson_for_page(lesson, ids), "title": title,
             "lang": lesson.get("lang") or "ar",
-            "clips": AV.page_clips(clips)}
+            "clips": AV.page_clips(clips, {b["id"]: b["text"] for b in beats})}
     html = F.page("video", data, title, lesson.get("lang") or "ar", lesson.get("dir") or "rtl")
     os.makedirs(out_dir, exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as fh:

@@ -274,6 +274,10 @@ class TestVideoCommand(unittest.TestCase):
         self.assertEqual(data["page"], "video")
         # the host's mouth levels (tools/slk_avatars.py envelope) come with the clip: one digit per 80 ms
         self.assertRegex(data["clips"]["b2"].pop("env", ""), r"^[0-3]{18,20}$")
+        # and when each word of the beat is said (tools/slk_filmsay.py, contract section 8.21): one pair per word
+        say = data["clips"]["b2"].pop("say", None)
+        self.assertIsInstance(say, dict)
+        self.assertEqual(len(say["w"]), 2 * say["n"])
         self.assertEqual(data["clips"], {"b2": {"src": "assets/audio/%s.wav" % key, "dur": 1.5}})
         self.assertEqual([b["id"] for b in data["narration"]["beats"]], ["b%d" % i for i in range(1, 10)])
         # the mix follows the page's timing: a clip beat lasts clip + 0.9 s, the others their reading time, and a

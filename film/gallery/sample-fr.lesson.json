@@ -4,5 +4,7 @@
  "items":[
   {"id":"f1","skill":"S1","type":"fact","front":"Qu’est-ce qu’une époque ?","back":"Une époque est une longue période du passé, avec ses habitudes et ses grands événements."},
   {"id":"s1","skill":"S1","type":"sequence","prompt":"Je range les événements du plus ancien au plus récent","steps":["Invention de l’imprimerie 1450","Révolution française 1789","Premier vol en avion 1903","Premiers pas sur la Lune 1969"],"timeline":true},
-  {"id":"c1","skill":"S1","type":"choice","question":"Où je place l’événement le plus ancien sur la frise ?","options":["À gauche","À droite"],"answer":"À gauche","show":2,"shuffle":false}
+  {"id":"c1","skill":"S1","type":"choice","question":"Où je place l’événement le plus ancien sur la frise ?","options":["À gauche","À droite"],"answer":"À gauche","show":2,"shuffle":false},
+  {"id":"k1","skill":"S1","type":"callout","kind":"remember","text":"Le temps va du passé au présent."},
+  {"id":"k2","skill":"S1","type":"callout","kind":"trick","text":"Le truc : je lis la frise de gauche à droite."}
  ]}

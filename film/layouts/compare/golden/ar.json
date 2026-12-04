@@ -1,0 +1,21 @@
+{
+ "about": "the compare layout, ar",
+ "lesson": "film/gallery/sample-ar.lesson.json",
+ "beat": {
+  "id": "b",
+  "layout": "compare",
+  "items": [
+   "k1",
+   "f1"
+  ],
+  "text": "أَتَذَكَّرُ: الزَّمانُ يَمْتَدُّ مِنَ الماضي إِلى الحاضِر. ما هُوَ الزَّمان؟"
+ },
+ "base": 8,
+ "t": [
+  0,
+  0.15,
+  0.4,
+  0.7,
+  1
+ ]
+}

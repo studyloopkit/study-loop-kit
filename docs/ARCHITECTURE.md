@@ -1745,6 +1745,55 @@ the beat key `quiz` (`app/core/film.js`, `app/core/filmstage.js`, twin `tools/sl
 - **The revision page** links the review film first under the subject's name (🎬, `slk_papers.subject_files`
   `review`).
 
+### 8.21 As built (Stage 11: word-timed films and layouts — "films are very monotone")
+
+The owner's words: the kit's films were "very monotone, not creative like the videos I have showed to you". His
+hand-made films (`arabic/lib/nq.py`, `hist1build.py`) reveal every card, arrow and word when the host says it
+(`T(line, word)`), vary each station's layout and keep the camera moving; the kit revealed a beat's parts at fixed
+shares, so the board sat still for 15-20 s, and nearly every beat was the same centred card. Nothing new is written by
+a model: the timing comes from the voice, the layout from the rule table.
+Code: `tools/slk_filmsay.py` (Python only: a clip's word map), `app/core/filmsay.js` (the estimate, twin of
+`slk_filmsay.estimate`; the cues, key words, steps, captions), `film/layouts/<name>/` (modules, bundled into
+`app/filmkit.js` as `SLK.filmLayouts`), the layout engine in `app/core/filmstage.js` (`boardHtml`, `layoutHtml`),
+`tools/slk_filmauto.py auto_layout`, the player and contact sheet (`app/ui/film.js`), the host's explain role
+(`app/core/filmhost.js`). Tests: `tests/filmsay.test.mjs`, `tests/test_filmsay.py` (a synthetic WAV with known
+pauses), parity fixture `tests/fixtures/filmsay/estimate.json`, the layouts' goldens.
+
+- **The word map.** `make` / `film` / `video` analyse each recorded clip once (`slk_avatars.page_clips(clips, texts)`
+  -> `clips[id].say = {n, w: [s0, e0, …], how: pauses | letters}`, the clip's seconds, 2 decimals): 10 ms levels,
+  silence under 6 % of the loud level, pauses of 0.1 s or more inside the speech; the text's phrase ends (after `. ! ?
+  ؟ … :` strong, `، , ; ؛` weak) matched to pauses by a dynamic programme (cost: letters × ln(rate / mean rate)² per
+  phrase, 2.5 / 0.8 for a phrase end the voice runs through, a reward for a long pause at a phrase end); the words of a
+  phrase spread by weight (letters, 3.5 a digit) over its speaking time, breaths left out. The page: a clip with a map
+  of as many words as the beat's text uses it (`SLK.film.sayBeat`, 0.3 s lead), else the estimate over the clip; the
+  device voice: the estimate over its time, moved by its `onboundary` word events (`sayLive`); captions only: the
+  estimate. The MP4 export draws from the same map.
+- **Each part when the voice names it** (`SLK.film.cues`, kept per beat object): a part's words (a picture's `alt`, an
+  item's shown words, a callout's kind word) found in order in the narration (two of its content words within six,
+  or a kind word); with one sentence per part, looked for inside its own sentence (else its first word); a part never
+  found sits between its neighbours; the first part is there from the start; each appears 0.15 s before its word.
+  `SLK.film.split` uses these cuts for a beat with a layout or a map (the frame, the question flow, the host, the
+  sheet); a beat without either keeps the old split. The caption follows the voice's words (`captionSay`).
+- **Key words** (`markWords`): up to 3 words of a rule or fact card the voice says in its span (numbers first, then
+  words of the lesson's title and skills, then the longest), each lit by a marker sweep (0.55 s, from the right in
+  Arabic) when it is said; whole words only, never inside a tag; light mode: at once.
+- **Steps** (`stepWarp`, `stepsOf`): a component whose slide lists its steps (`slide.steps(v, ctx) -> [{at, text}]`, `at`
+  = the slide's own t where step k starts) plays step k when the voice says its words: the stage maps the part's
+  local time piecewise to the slide's t; without steps, the slide's own time over the part's span.
+- **Layouts**: `card`, `desk`, `bleed`, `side`, `zoom`, `compare`, `word` (film/README.md). `auto_layout` (make, after
+  the effects): the beat's shape (title, recap, question, busy = a stage effect that owns the board, picture,
+  picture_rule, picture_only, two, rule, any; a question with its picture is a picture beat) -> the layouts that fit
+  (`fits`, `needs: crop`, no paper desk on a dark look), the best `rank` + 3 per earlier use, never the previous beat's
+  when another fits; a named layout stays; none on a hand-made scene. `make` prints `Layouts: …`. The outline key
+  `layout` (both readers: an unknown name dropped with a warning). A page carries only its beats' layouts (+ `card`,
+  `side` under `zoom`). A layout that throws or lacks a picture draws the card or the plain frame, never a crash.
+  The board's book pictures always move (a push or pan, the page's dive), never against a named camera effect.
+- **The host**: `layout.json "host"`: `off` (bleed, compare: the board fills the screen) or `explain` (role `explain`,
+  146 px instead of 124, pointing at each part 0.2-1.8 s after it comes; only on a beat that teaches: a rule, a fact,
+  a diagram or a book picture, never a question).
+- **film-check** reads the layouts through the outline (no warning for the key); its rules (empty beats, pictures,
+  teaching order…) are unchanged; the stills are the layouts' frames at each part's end.
+
 ## 9. Curriculum profiles
 
 `curricula/dz-primary.json`: `{ id, country, lang, digits, timeline_dir: "rtl", marking_scale: 20, instruction_verbs:

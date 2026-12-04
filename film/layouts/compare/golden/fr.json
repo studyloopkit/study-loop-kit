@@ -1,0 +1,21 @@
+{
+ "about": "the compare layout, fr",
+ "lesson": "film/gallery/sample-fr.lesson.json",
+ "beat": {
+  "id": "b",
+  "layout": "compare",
+  "items": [
+   "k1",
+   "f1"
+  ],
+  "text": "À retenir : le temps va du passé au présent. Qu’est-ce qu’une époque ?"
+ },
+ "base": 8,
+ "t": [
+  0,
+  0.15,
+  0.4,
+  0.7,
+  1
+ ]
+}
