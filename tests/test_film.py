@@ -48,6 +48,7 @@ for (const f of fs.readdirSync(FIX).filter((x) => x.endsWith(".json")).sort()) {
   const c = JSON.parse(fs.readFileSync(path.join(FIX, f), "utf8"));
   if (c.kind === "words") { out[f] = c.cases.map((s) => S.film.words(s)); continue; }
   if (c.kind === "sentences") { out[f] = c.cases.map((s) => S.film.sentences(s)); continue; }
+  if (c.kind === "gender") { out[f] = ["f", "m", null].map((g) => c.cases.map((s) => S.film.gendered(s, g))); continue; }
   const lesson = c.lesson ? lessonAt(c.lesson) : null;
   const r = c.kind === "outline" ? S.film.outline(c.input, { lesson, registry: S.specs }) : S.film.narration(c.input, { outline: c.outline });
   const res = { result: r };
@@ -88,6 +89,9 @@ def py_results():
         if c["kind"] == "sentences":
             out[f] = [F.sentences(s) for s in c["cases"]]
             continue
+        if c["kind"] == "gender":
+            out[f] = [[F.gendered(s, g) for s in c["cases"]] for g in ("f", "m", None)]
+            continue
         lesson = lesson_at(c.get("lesson"))
         r = F.outline(c["input"], lesson=lesson, registry=reg) if c["kind"] == "outline" else F.narration(c["input"], outline=c.get("outline"))
         res = {"result": r}
@@ -115,6 +119,9 @@ class TestFilmFixtures(unittest.TestCase):
                 continue
             if c["kind"] == "sentences":
                 self.assertEqual(got[f], c["expect"], f)
+                continue
+            if c["kind"] == "gender":
+                self.assertEqual(got[f], [c["expect"]["f"], c["expect"]["m"], c["expect"]["n"]], f)
                 continue
             r, e = got[f]["result"], c["expect"]
             with self.subTest(f):

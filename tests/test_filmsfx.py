@@ -60,7 +60,19 @@ def py_case(c):
     lesson = F.load_lesson(os.path.join(ROOT, c["lesson"]))["lesson"]
     plans = F.quiz_plan(c["beats"], lesson, on=c.get("quiz") is not False)
     durs = [d + F.quiz_seconds(plans[i]) for i, d in enumerate(c["base"])]
-    return {"plans": plans, "durations": durs, "cues": SX.cues(c["beats"], durs, plans, FK.registry()["effects"])}
+    return {"plans": plans, "durations": durs, "cues": SX.cues(c["beats"], durs, plans, FK.registry()["effects"], lesson)}
+
+
+class TestHushed(unittest.TestCase):
+    def test_no_sound_under_a_recitation_or_the_adhan(self):
+        c = cases()["04-hushed.json"]
+        got = py_case(c)["cues"]
+        beats = set(x["beat"] for x in got)
+        self.assertFalse(beats & {"q", "a"}, got)
+        self.assertIn("b", beats, "the question after them keeps its clicks and chime")
+        self.assertTrue(SX.hushed({"id": "x", "items": [], "recitation": {"audio": "a.wav"}}))
+        self.assertFalse(SX.hushed({"id": "x", "items": [], "text": "Le muezzin"}))
+        self.assertTrue(SX.hushed({"id": "x", "items": [], "text": "On écoute l'adhan."}))
 
 
 class TestParity(unittest.TestCase):

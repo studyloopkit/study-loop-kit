@@ -21,6 +21,8 @@ One fenced `json` block, then one line for the parent. Nothing else in the block
 - `answers`: one per request, with its `id`. `done:false` + `note` when you could not do it (say why in plain words).
 - Leave out nothing: empty lists stay `[]`, `note` may be `null`.
 - Never copy the app's events back. Send only what is new.
+- The paste says the child is a girl or a boy (`gender` f or m) and `KIT/subjects/child.json` lacks it: write `{"gender": "f"}`
+  there (nothing else, no name), so the films speak to a girl or a boy (`make` reads it).
 
 ## items: more items for a skill
 

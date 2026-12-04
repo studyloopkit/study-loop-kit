@@ -23,7 +23,7 @@ Turns a narration script + `sfx_cues.json` into a clean, non-fatiguing, broadcas
 **NEVER leave raw digits (`0-9` or Eastern digits) inside Arabic narration lines in `script.json`!**
 Arabic TTS models frequently switch to dialect, swallow vowels, or misread years like `1954` or ordinals like `3`.
 
-- **On-screen (`video_plan.json`, captions, PDFs, Study App):** Keep **Western digits `0-9`** (`1954`, `5 جويلية 1962`, `3`).
+- **On-screen (film scripts, captions, PDFs, Study App):** Keep **Western digits `0-9`** (`1954`, `5 جويلية 1962`, `3`).
 - **Spoken script (`script.json` for TTS):** Spell every number, date, and score as **full vowelled Arabic words**:
   - `1954` -> `أَلفٍ وتِسعُمِئَةٍ وأَربَعٍ وخَمسين`
   - `8 ماي 1945` -> `الثّامِنَ مِن ماي أَلفٍ وتِسعُمِئَةٍ وخَمسٍ وأَربَعين`
@@ -112,7 +112,7 @@ python3 tools/music.py --style lofi --bpm 92 --bars 8 --key C --scale major --se
 
 ## 5. Sound Effects (`tools/sfx_pro.py`) — Calm vs. Hype Density
 
-`tools/build_video.py --cues-out sfx_cues.json` automatically exports aligned SFX cues (`[{t, sfx, gain, pan?, dir?, dur?}]`) matched to every camera flight, stamp slam, Kashida reveal, and timeline stop.
+The kit's lesson films place their own quiet sounds (`app/core/filmsfx.js`, `python3 slk.py video --mix`). For a hand-made film, write the cues yourself (`sfx_cues.json`: `[{t, sfx, gain, pan?, dir?, dur?}]`) at each camera move, stamp, reveal and timeline stop.
 
 Render the SFX layer:
 ```bash

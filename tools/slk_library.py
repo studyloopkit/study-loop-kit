@@ -1313,6 +1313,15 @@ def check_plan(plan: Any, man: Optional[Dict[str, Any]], kit: str = ROOT) -> Dic
         bad("scope", "expected \"all\", \"list\" or a list of subjects / \"<subject>/<unit>\"; got %r" % (sc,),
             "leave it out (the teacher's list first, then ONE question to the parent), or write the parent's own word: "
             "\"all\" (everything), \"list\" (the teacher's list only), [\"history\"] (only those)")
+    mk = plan.get("marks")
+    if mk is not None:
+        good = isinstance(mk, list) and all(isinstance(m, dict) and isinstance(m.get("pages"), str) and
+                                            re.match(r"^[a-z0-9][a-z0-9-]*:[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*$", m["pages"].replace(" ", ""))
+                                            and m.get("where", "across") in ("top", "bottom", "left", "right", "across")
+                                            for m in mk)
+        if not good:
+            bad("marks", "expected [{\"pages\": \"<source>:<a>-<b>\", \"where\": top|bottom|left|right|across}]; got %r"
+                % (mk,), '"marks": [{"pages": "science-book:1-120", "where": "across"}] (pages carrying a website\'s mark)')
     subs = plan.get("subjects")
     if not isinstance(subs, list) or not subs:
         bad("subjects", "expected a list of subjects", '"subjects": [{"id": "history", "books": [...], "lessons": [...]}]')
@@ -1533,4 +1542,6 @@ notes = requirements. One JSON object:
 - scope: the parent's own word, when given ("do everything" -> "all"; "only history" -> ["history"]; "only the
   teacher's list" -> "list"). Left out: the teacher's list first, then `plan next` says ASK: ONE short question.
 - order: the order you make the packs (exam lessons first; alternate subjects when the exam is near).
+- marks: pages carrying a website's mark (a URL or logo stamped on the scan): [{"pages": "science-book:1-120",
+  "where": "top|bottom|left|right|across"}]; film-check then warns on a crop near it.
 Then: `python3 slk.py plan check` until PLAN OK; `python3 slk.py plan next` names the next pack to make."""

@@ -86,6 +86,74 @@ def split_script(value: Dict[str, Any]) -> Dict[str, Any]:
     return {"outline": o, "narration": n, "problems": probs}
 
 
+def resolve_gender(value: Dict[str, Any], gender: Optional[str]) -> Any:
+    """(a copy of the script with every «{girl|boy|unknown}» of the beats' texts and string params resolved, the pairs
+    with no third form when the gender is unknown)."""
+    import copy
+    v = copy.deepcopy(value)
+    gaps: List[str] = []
+    for b in v.get("beats") if isinstance(v.get("beats"), list) else []:
+        if not isinstance(b, dict):
+            continue
+        for k in ("text", "narration", "say"):
+            if isinstance(b.get(k), str):
+                if gender is None:
+                    gaps += F.gender_gaps(b[k])
+                b[k] = F.gendered(b[k], gender)
+        ps = b.get("params")
+        if isinstance(ps, dict):
+            for k, x in list(ps.items()):
+                if isinstance(x, str):
+                    ps[k] = F.gendered(x, gender)
+                elif isinstance(x, list):
+                    ps[k] = [F.gendered(y, gender) for y in x]
+    if isinstance(v.get("title"), str):
+        v["title"] = F.gendered(v["title"], gender)
+    return v, gaps
+
+
+# the recitation hook (decision religious-rules): a beat that shows a quran item (task recite) plays a recording of
+# those verses when one is in assets/recitation/ (the unit's, else the kit's) as <surah>-<from>-<to>.wav with its
+# credit in credits.json beside it ({"102-1-8.wav": "<reciter> — <source>, <licence>"}); no recording is bundled. The
+# device voice never reads a verse (the quran component: listen false); the film page shows the credit as the caption
+# and plays no sound effect under it (filmsfx hushed).
+def recitations(beats: List[Dict[str, Any]], lesson: Dict[str, Any], base: str, odir: str) -> Dict[str, Any]:
+    import wave
+    out: Dict[str, Any] = {"clips": {}, "notes": []}
+    items = F.lesson_items(lesson)
+    for b in beats:
+        q = next((items[i] for i in b.get("items") or [] if isinstance(items.get(i), dict) and items[i].get("type") == "quran"
+                  and items[i].get("task", "recite") == "recite"), None)
+        if not q or not isinstance(q.get("surah"), int):
+            continue
+        a = q.get("from") if isinstance(q.get("from"), int) else 1
+        name = "%d-%d-%s.wav" % (q["surah"], a, q.get("to") if isinstance(q.get("to"), int) else "end")
+        for d in (os.path.join(base, "assets", "recitation"), os.path.join(ROOT, "assets", "recitation")):
+            path = os.path.join(d, name)
+            if not os.path.isfile(path):
+                continue
+            credit = ""
+            try:
+                with open(os.path.join(d, "credits.json"), encoding="utf-8") as fh:
+                    credit = json.load(fh).get(name) or ""
+            except (OSError, ValueError, AttributeError):
+                credit = ""
+            if not isinstance(credit, str) or not credit.strip():
+                out["notes"].append("  - warning recitation (%s): %s has no credit in credits.json beside it: not played. "
+                                    "fix: add {\"%s\": \"<reciter> — <source>, <licence>\"}." % (b["id"], name, name))
+                break
+            try:
+                with wave.open(path, "rb") as w:
+                    dur = w.getnframes() / float(w.getframerate() or 1)
+            except (wave.Error, EOFError, OSError):
+                out["notes"].append("  - warning recitation (%s): %s is not a readable WAV file." % (b["id"], name))
+                break
+            out["clips"][b["id"]] = {"src": os.path.relpath(path, odir).replace(os.sep, "/"), "dur": round(dur, 3),
+                                     "path": path, "credit": credit.strip()[:120]}
+            break
+    return out
+
+
 def stem_of(script_path: str) -> str:
     """film-script.json -> "film" (the lesson's film); focus-script.json (or a name with "child", film-child.json) ->
     "focus" (a film made for the child after a test: the same shape, 3-5 beats on the skills to fix); else "film"."""
@@ -159,16 +227,29 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
             fh.write(M.dumps(raw_lesson["value"]))
         lesson = F.load_lesson(lpath)["lesson"] or lesson
 
+    # the child as a girl or a boy (decision gender): «{girl|boy|unknown}» forms in the narration and the effects'
+    # texts become the child's (child.json beside the unit, its subject or subjects/), else the third form
+    import slk_filmauto as A
+    gender = A.child_gender(folder)
+    value, gaps = resolve_gender(value, gender)
     parts = split_script(value)
     lines: List[str] = list(parts["problems"])
     ro = F.outline(json.dumps(parts["outline"], ensure_ascii=False), lesson=lesson, registry=F.registry())
     lines += F.report(ro, "script")
+    if gaps:
+        lines.append("  - warning gender: %s has no third form; a child the kit does not know hears the boy's. fix: write "
+                     "{girl|boy|unknown}, e.g. {تَذَكَّري|تَذَكَّرْ|أَتَذَكَّرُ}." % ", ".join(gaps[:3]))
     if not ro["ok"]:
         say("NOT OK: the film script cannot be used:")
         say("\n".join(lines))
         out["code"], out["lines"] = 1, lines
         return out
     o = creative_part(ro["outline"], script_path)
+    # the look of the subject and the rule table's effects, when the script names none (decisions look-per-subject,
+    # auto-pick): nothing for a model to write
+    if not o.get("style"):
+        o["style"] = A.look_for(lesson)
+    picked = A.auto_pick(o, lesson, gender, {b["id"]: b["text"] for b in parts["narration"]["beats"]})
     rn = F.narration(json.dumps(parts["narration"], ensure_ascii=False), outline=o)
     # a beat the outline reader refused (a bad crop, a bad path…) is missing from the outline, so its text is "not a
     # beat of the outline": that follows from the line above, never a second problem to fix (no renaming of beats)
@@ -214,6 +295,8 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     stem = stem_of(script_path)
     page_path = os.path.join(odir, stem + ".html")
     clips = VID.find_clips(nlines, adir, odir)
+    reci = recitations(beats, lesson, base, odir)
+    clips.update(reci["clips"])
     total = sum(VID.beat_seconds(beats, clips, F.quiz_plan(beats, lesson, on=o.get("quiz") is not False)))
     ids = sorted(set(i for b in beats for i in b["items"]))
     page_lesson = F.lesson_for_page(lesson, ids)
@@ -221,7 +304,7 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     urls = M.page_urls(pics, base, odir)
     title = o.get("title") or lesson.get("title") or "Film"
     data = {"outline": o, "narration": n, "lesson": page_lesson, "title": title, "lang": lesson.get("lang") or "ar",
-            "clips": AV.page_clips(clips), "pictures": urls}
+            "clips": AV.page_clips(clips), "pictures": urls, "gender": gender}
     html = F.page("video", data, title, lesson.get("lang") or "ar", lesson.get("dir") or "rtl")
     with open(page_path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(html)
@@ -233,6 +316,10 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     say("Film: %d beats, %s, %d book picture(s); voice: %s%s." % (
         len(beats), F.minutes(total), len(pics), voice_kind, (" (" + voice_note + ")") if voice_note else ""))
     say("Wrote %s and %s." % (_show(page_path), _show(fj)))
+    if picked:
+        say("Look %s; effects picked by the rule table: %s." % (o.get("style"), ", ".join("%s %s" % x for x in picked)))
+    for ln in reci["notes"]:
+        say(ln)
     if lines:
         say("\n".join(lines))
     if problems:

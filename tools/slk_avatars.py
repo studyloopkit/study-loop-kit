@@ -398,13 +398,16 @@ def clip_env(path: str) -> str:
 
 
 def page_clips(clips: Dict[str, Any]) -> Dict[str, Any]:
-    """The clips a film page carries: {beat: {src, dur, env}} (env: the mouth levels, when the WAV reads)."""
+    """The clips a film page carries: {beat: {src, dur, env?, credit?}} (env: the mouth levels, when the WAV reads;
+    credit: a recitation's credit, shown as its caption)."""
     out = {}
     for k, v in clips.items():
         one = {"src": v["src"], "dur": v["dur"]}
         env = clip_env(v["path"]) if isinstance(v.get("path"), str) else ""
         if env:
             one["env"] = env
+        if v.get("credit"):
+            one["credit"] = v["credit"]
         out[k] = one
     return out
 

@@ -1,7 +1,9 @@
 """Study Loop Kit - the film's quiet sound effects (decision "sfx"; film/README.md). Python 3.9 stdlib only.
 Twin of app/core/filmsfx.js: the same cues and the same samples (tests/test_filmsfx.py, tests/fixtures/filmsfx/).
 
-    cues(beats, durations, plans, effects)  [{t, sound, gain, beat, group?}]  seconds of the film; gain in dB vs REF
+    cues(beats, durations, plans, effects, lesson)  [{t, sound, gain, beat, group?}]  seconds of the film; gain in dB
+                                            vs REF; none on a hushed beat (a Qur'an item, a recitation, the adhan)
+    hushed(beat, lesson)                    a beat no sound plays under
     synth(name)                             [sample -1..1] at RATE (whoosh, click, chime, shimmer, pop)
     mix_into(samples, rate, cues, voice_db) the cues added to a mono int16 narration (array 'h'), in place
     voice_level(samples, rate)              the narration's usual loudness: the median 50 ms RMS of its voiced
@@ -15,6 +17,7 @@ narration the level REF is assumed. Sparse: at most DENSITY cues a second in any
 from __future__ import annotations
 
 import math
+import re
 from typing import Any, Dict, List, Optional
 
 RATE = 22050
@@ -38,8 +41,26 @@ def _num(x: float) -> Any:
     return int(x) if float(x).is_integer() else x
 
 
+_ADHAN = re.compile(r"(اذان|يؤذن|مؤذن|adhan|adhân|azan|appel à la prière|call to prayer)", re.I)
+_MARKS = re.compile("[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]")
+
+
+def hushed(b: Any, lesson: Any = None) -> bool:
+    """A beat no sound plays under (twin of hushed in app/core/filmsfx.js): it shows a Qur'an item, carries a
+    recitation, or its narration speaks of the adhan."""
+    if not isinstance(b, dict):
+        return False
+    if b.get("recitation"):
+        return True
+    items = lesson.get("items") if isinstance(lesson, dict) and isinstance(lesson.get("items"), list) else []
+    if any(isinstance(it, dict) and it.get("id") == i and it.get("type") == "quran" for i in b.get("items") or [] for it in items):
+        return True
+    text = _MARKS.sub("", b.get("text") if isinstance(b.get("text"), str) else "")
+    return bool(_ADHAN.search(re.sub("[أإآٱ]", "ا", text)))
+
+
 def cues(beats: List[Dict[str, Any]], durations: List[float], plans: Optional[List[Any]] = None,
-         effects: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+         effects: Optional[Dict[str, Any]] = None, lesson: Any = None) -> List[Dict[str, Any]]:
     fx = effects or {}
     plans = plans or []
     cand: List[Dict[str, Any]] = []
@@ -83,6 +104,8 @@ def cues(beats: List[Dict[str, Any]], durations: List[float], plans: Optional[Li
             for c in range(int(math.floor(q["think"] + 0.5))):
                 cand.append({"t": start + base + c, "sound": "click", "gain": 0, "pri": 2, "beat": b.get("id"), "group": group})
             cand.append({"t": start + base + q["think"] + q["reveal"] * 0.3 + 0.05, "sound": "chime", "gain": 0, "pri": 1, "beat": b.get("id")})
+        if hushed(b, lesson):
+            cand = [c for c in cand if c["beat"] != b.get("id")]
         start += d
     for i, c in enumerate(cand):
         c["t"] = _r3(c["t"])

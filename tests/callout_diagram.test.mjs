@@ -46,14 +46,16 @@ function lesson(items, skills, extra = {}) {
 // ------------------------------------------------------------------ callout
 
 test("callout: each kind's own word in ar / fr / en; careful and did-you-know follow the child's gender in Arabic", () => {
-  assert.deepEqual(plain(CO.kinds), ["remember", "careful", "tip", "definition", "did_you_know", "example"]);
+  assert.deepEqual(plain(CO.kinds), ["remember", "trick", "careful", "tip", "definition", "did_you_know", "example"]);
   assert.deepEqual(plain(S.specs.callout.schema.properties.kind.enum), plain(CO.kinds), "the schema and the drawing know the same kinds");
   for (const lang of ["ar", "fr", "en"]) {
     const words = CO.kinds.map((k) => CO.word(k, { lang }));
-    assert.equal(new Set(words).size, 6, lang + ": six different words");
+    assert.equal(new Set(words).size, 7, lang + ": seven different words");
   }
   assert.equal(CO.word("remember", { lang: "ar" }), "أَتَذَكَّرُ");
   assert.equal(CO.word("remember", { lang: "fr" }), "À retenir");
+  assert.equal(CO.word("trick", { lang: "ar" }), "حيلَةٌ سَهْلَة", "the easy-trick card (yellow)");
+  assert.equal(CO.word("trick", { lang: "fr" }), "Le truc facile");
   assert.equal(CO.word("careful", { lang: "ar", g: "m" }), "اِنْتَبِهْ");
   assert.equal(CO.word("careful", { lang: "ar", g: "f" }), "اِنْتَبِهي");
   assert.equal(CO.word("careful", { lang: "ar" }), "اِنْتِباه");

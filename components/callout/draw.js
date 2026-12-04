@@ -1,7 +1,7 @@
 /* callout — the box, drawn once for every place that shows it (contract §4, display-only): the sheet's view
  * (paper.js), the app's card (play.js), the film's slide (slide.js) and the summary's box (summary.js).
  *
- * SLK.components.callout.kinds                 the six kinds, in the card's order
+ * SLK.components.callout.kinds                 the seven kinds, in the card's order (trick: yellow, careful: pink)
  * SLK.components.callout.word(kind, ctx)       the kind's own word in the lesson's language («أَتَذَكَّرُ», «À retenir»…);
  *                                              careful follows the child's gender in Arabic (ctx.g)
  * SLK.components.callout.head(item, ctx)       the box's heading: the item's title, else the kind's word
@@ -20,16 +20,17 @@
   SLK.components = SLK.components || {};
   var C = SLK.components.callout = SLK.components.callout || {};
 
-  var KINDS = ["remember", "careful", "tip", "definition", "did_you_know", "example"];
+  var KINDS = ["remember", "trick", "careful", "tip", "definition", "did_you_know", "example"];
   var WORDS = {
-    ar: { remember: "أَتَذَكَّرُ", careful: { m: "اِنْتَبِهْ", f: "اِنْتَبِهي", n: "اِنْتِباه" }, tip: "نَصيحَة", definition: "تَعْريف",
+    ar: { remember: "أَتَذَكَّرُ", trick: "حيلَةٌ سَهْلَة", careful: { m: "اِنْتَبِهْ", f: "اِنْتَبِهي", n: "اِنْتِباه" }, tip: "نَصيحَة", definition: "تَعْريف",
       did_you_know: { m: "هَلْ تَعْلَمُ؟", f: "هَلْ تَعْلَمينَ؟", n: "هَلْ تَعْلَمُ؟" }, example: "مِثال" },
-    fr: { remember: "À retenir", careful: "Attention", tip: "Astuce", definition: "Définition", did_you_know: "Le sais-tu ?", example: "Exemple" },
-    en: { remember: "Remember", careful: "Watch out", tip: "Tip", definition: "Definition", did_you_know: "Did you know?", example: "Example" }
+    fr: { remember: "À retenir", trick: "Le truc facile", careful: "Attention", tip: "Astuce", definition: "Définition", did_you_know: "Le sais-tu ?", example: "Exemple" },
+    en: { remember: "Remember", trick: "Easy trick", careful: "Watch out", tip: "Tip", definition: "Definition", did_you_know: "Did you know?", example: "Example" }
   };
   // 24 × 24, filled with currentColor (the kind's colour); white details
   var ICONS = {
     remember: "<path d=\"M12 2.4l2.95 6.1 6.65.95-4.8 4.65 1.15 6.6L12 17.6l-5.95 3.1 1.15-6.6-4.8-4.65 6.65-.95z\"/>",
+    trick: "<circle cx=\"7.6\" cy=\"12\" r=\"5.4\"/><circle cx=\"7.6\" cy=\"12\" r=\"2\" fill=\"#fff\"/><path d=\"M12 10.6h10v2.8h-2v3h-2.6v-3h-1.6v2.2h-2.6v-2.2H12z\"/>",
     careful: "<path d=\"M12 2.6 23 21.4H1z\"/><path d=\"M10.9 8.6h2.2l-.35 7h-1.5zM10.85 17.2h2.3v2.2h-2.3z\" fill=\"#fff\"/>",
     tip: "<path d=\"M12 1.8a7.2 7.2 0 0 0-4.3 13V17.4h8.6v-2.6A7.2 7.2 0 0 0 12 1.8z\"/><path d=\"M8.6 18.8h6.8v1.5H8.6zM9.8 21.2h4.4v1.6H9.8z\"/>",
     definition: "<path d=\"M2.5 4.6c3.2-1.2 6.4-.9 8.7.9V20.4c-2.3-1.7-5.5-2-8.7-.9zM21.5 4.6c-3.2-1.2-6.4-.9-8.7.9V20.4c2.3-1.7 5.5-2 8.7-.9z\"/>",

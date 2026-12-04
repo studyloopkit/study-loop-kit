@@ -1,7 +1,7 @@
 /* callout — summary.render(item, ctx) for the lesson summary (contract §4 "summary view", §8.9). The box in the
  * kind's colours, its heading in bold and the text on one line; a picture of the item (media) small inside it.
  * Always shown (display items are written for the summary), up to 4 per skill: remember and definition right under
- * the skill's name, careful at the end (the skill's "traps" are drawn the same way by the core), tip / did you know /
+ * the skill's name with its trick, careful at the end (the skill's "traps" are drawn the same way by the core), tip / did you know /
  * example small (two share a row). A text with a gap is a question, not a box: no view.
  */
 (function (root) {
@@ -10,7 +10,7 @@
   SLK.components = SLK.components || {};
   var C = SLK.components.callout = SLK.components.callout || {};
 
-  var PLACE = { remember: "start", definition: "start", careful: "end" };
+  var PLACE = { remember: "start", trick: "start", definition: "start", careful: "end" };
   var SMALL = { tip: true, did_you_know: true, example: true };
 
   C.summary = {

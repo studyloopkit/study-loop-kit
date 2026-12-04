@@ -37,7 +37,7 @@ class CalloutDiagram(unittest.TestCase):
             self.assertTrue(L.is_display(spec(n)), n)
         self.assertTrue(spec("diagram").get("summary_top"), "the lesson map on every summary")
         self.assertEqual(spec("callout")["schema"]["properties"]["kind"]["enum"],
-                         ["remember", "careful", "tip", "definition", "did_you_know", "example"])
+                         ["remember", "trick", "careful", "tip", "definition", "did_you_know", "example"])
 
     def test_the_summary_page_carries_callout_and_diagram_for_every_lesson(self):
         with tempfile.TemporaryDirectory() as d:

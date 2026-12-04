@@ -38,7 +38,7 @@ folder: no `cd … &&` chains, no shell variables (they may be refused). A `subj
 - `python3 slk.py install [--dry-run|--copy|--project DIR|--uninstall|--check]`: the skills for Claude Code, Codex,
   Cursor and Antigravity (`~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills`)
 - Older tools: `python3 tools/validate_plan.py <spec.json>` first, then `tools/build_pdf.py`, `mark_exam.py`,
-  `build_app.py`, `build_video.py`, `build_hub.py`
+  `build_app.py`, `build_hub.py`; films: `make`
 
 ## Non-negotiable conventions
 - **Digits**: Western `0-9` unless the lesson sets `"digits": "eastern"`.

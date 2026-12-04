@@ -3744,6 +3744,17 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     return (s.match(SENTENCE) || [s]).map(function (x) { return trim(x); }).filter(function (x) { return x !== ""; });
   }
 
+  // a word said TO the child in both forms, «{girl|boy|unknown}» (the third: the first person or a neutral word, for a
+  // child the kit does not know; without it, the boy's form): g "f" | "m" | null picks one. Twin of gendered() in
+  // tools/slk_film.py (tests/fixtures/film/22-gender.json). Braces without a "|" (a cloze blank) are left alone.
+  var GENDER_RE = /\{([^{}|]*)\|([^{}|]*)(?:\|([^{}|]*))?\}/g;
+  function gendered(text, g) {
+    if (typeof text !== "string" || text.indexOf("|") < 0) return text;
+    return text.replace(GENDER_RE, function (m, f, b, u) {
+      return trim(g === "f" ? f : g === "m" ? b : (u !== undefined ? u : b));
+    });
+  }
+
   function captionAt(chunks, t) {
     if (!chunks || !chunks.length) return "";
     var total = 0, i;
@@ -4007,7 +4018,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   SLK.film = {
     outline: outline, narration: narration, outlineId: outlineId, film: film,
     words: words, itemWords: itemWords, beatSeconds: beatSeconds, beatWords: beatWords, split: split, recapSlide: recapSlide, plan: plan, minutes: minutes, result: result,
-    readSeconds: readSeconds, captions: captions, captionAt: captionAt, sentences: sentences, sentenceCuts: sentenceCuts, headWords: headWords, timeline: timeline, at: at,
+    readSeconds: readSeconds, captions: captions, captionAt: captionAt, sentences: sentences, gendered: gendered, sentenceCuts: sentenceCuts, headWords: headWords, timeline: timeline, at: at,
     variant: variantOf, slide: slide, paperSlide: paperSlide, frame: frame, ctx: filmCtx, parts: parts, picSlide: picSlide, mediaList: mediaList,
     phase: phase, ease: ease, steps: steps, enter: enter, pick: pick, size: size, n3: n3,
     css: CSS, LIMITS: { media: MAX_MEDIA, beats: MAX_BEATS, items: MAX_ITEMS, intent: INTENT_MAX, text: TEXT_MAX, title: TITLE_MAX }
@@ -4832,6 +4843,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
  *   thinking time and a chime when the star pops. Sparse: by priority (chime, clicks, shimmer, effect sounds, pop,
  *   the beat whoosh), a cue is dropped when another is within GAP s or when the 10 s around it would hold more than
  *   DENSITY cues a second (a countdown's clicks count as one cue).
+ *   Never under a recitation or the adhan: a beat that shows a Qur'an item, carries a recitation or speaks of the
+ *   adhan (hushed) gets no cue at all, not even its whoosh (the religious rules, contract §8.19).
+ * SLK.filmSfx.hushed(beat, lesson) -> true | false
  * SLK.filmSfx.synth(name) -> [sample] (−1..1) at RATE; SLK.filmSfx.SOUNDS, RATE, REF, LEVEL
  */
 (function (root) {
@@ -4849,6 +4863,19 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   function kitOf(opts) {
     var k = isObj(opts) && isObj(opts.kit) ? opts.kit : SLK.filmkit;
     return isObj(k) && isObj(k.effects) ? k.effects : {};
+  }
+
+  // a beat no sound plays under (twin: hushed in tools/slk_sfx.py): a Qur'an item, a recitation, the adhan
+  var ADHAN = /(اذان|يؤذن|مؤذن|adhan|adhân|azan|appel à la prière|call to prayer)/i;
+  function bare(s) {
+    return String(s || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "").replace(/[أإآٱ]/g, "ا");
+  }
+  function hushed(b, lesson) {
+    if (!isObj(b)) return false;
+    if (b.recitation) return true;
+    var items = isObj(lesson) && Array.isArray(lesson.items) ? lesson.items : [];
+    var quran = (b.items || []).some(function (id) { return items.some(function (it) { return isObj(it) && it.id === id && it.type === "quran"; }); });
+    return quran || ADHAN.test(bare(b.text));
   }
 
   function cues(beats, lesson, durations, opts) {
@@ -4882,6 +4909,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         for (var c = 0; c < Math.round(q.think); c++) cand.push({ t: start + base + c, sound: "click", gain: 0, pri: 2, beat: b.id, group: group });
         cand.push({ t: start + base + q.think + q.reveal * 0.3 + 0.05, sound: "chime", gain: 0, pri: 1, beat: b.id });
       }
+      if (hushed(b, lesson)) cand = cand.filter(function (c) { return c.beat !== b.id; });
       start += d;
     });
     cand.forEach(function (c, i) { c.t = r3(c.t); c.i = i; });
@@ -5005,7 +5033,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     return cache[name].slice();
   }
 
-  SLK.filmSfx = { cues: cues, synth: synth, SOUNDS: SOUNDS.slice(), RATE: RATE, REF: REF, LEVEL: LEVEL, GAP: GAP, DENSITY: DENSITY, OFFSET: OFFSET };
+  SLK.filmSfx = { cues: cues, hushed: hushed, synth: synth, SOUNDS: SOUNDS.slice(), RATE: RATE, REF: REF, LEVEL: LEVEL, GAP: GAP, DENSITY: DENSITY, OFFSET: OFFSET };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
 <script>/* app/config.js */
@@ -6364,7 +6392,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 /* GENERATED by `python3 slk.py bundle` from film/styles/<name>/ and film/effects/<name>/ - do not edit.
  * Edit the files in film/ and run `python3 slk.py bundle` again (film/README.md).
  * Styles: chalkboard@1, clean@2, museum@1, notebook@1
- * Effects: answer_reveal@1, balance@1, boxed@1, chalk_write@1, countdown_ring@1, counter@1, heartbeat@1, kashida@1, ken_burns@1, page_turn@1, part_banner@1, parts_map@1, pause_card@1, push_in@1, spotlight@1, stamp@1, star_reward@1, timeline_train@1, typewriter@1, walk_trail@1, wipe@1, your_turn@1
+ * Effects: answer_reveal@1, balance@1, boxed@1, chalk_write@1, countdown_ring@1, counter@1, heartbeat@1, highlight@1, kashida@1, ken_burns@1, page_turn@1, part_banner@1, parts_map@1, pause_card@1, push_in@1, spotlight@1, stamp@1, star_reward@1, timeline_train@1, typewriter@1, walk_trail@1, wipe@1, your_turn@1
  * Avatars: finch@1
  */
 (function (root) {
@@ -7293,6 +7321,120 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   "use strict";
   var SLK = root.SLK, f = SLK.filmfx["heartbeat"];
   if (typeof f === "function") { f.spec = SLK.filmkit.effects["heartbeat"]; f.css = ".fx-heartbeat{position:absolute;width:170px;height:170px;transform-origin:50% 55%;filter:drop-shadow(0 16px 18px rgba(140,20,50,.35))}\n.fx-heartbeat svg{width:170px;height:170px;overflow:visible}\n.fx-heartbeat-ring{position:absolute;width:180px;height:180px;border-radius:50%;border:6px solid #e2456c}\n.fx-heartbeat-rate{position:absolute;width:240px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}\n.fx-heartbeat-rate b{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;font-size:40px;line-height:1.2;color:#c42452;white-space:nowrap}\n.fx-heartbeat-rate span{font-family:\"Readex\",system-ui,\"Geeza Pro\",sans-serif;font-size:22px;line-height:1.3;color:#6b4a3a}\n"; }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* ================================================================ effect highlight */
+/* film/effects/highlight/effect.json */
+(function (root) {
+  "use strict";
+  var SLK = root.SLK;
+  SLK.filmkit.effects["highlight"] = {
+    "name": "highlight",
+    "version": 1,
+    "kind": "emphasis",
+    "target": "text",
+    "window": [
+      0.15,
+      0.85
+    ],
+    "heavy": false,
+    "label": {
+      "ar": "أَقْلامُ التَّلْوين",
+      "fr": "Surligneurs",
+      "en": "Highlighters"
+    },
+    "about": "Up to three key words of the line are swept by coloured highlighters one after the other, each with a small question tag above it (what? where? when?).",
+    "about_ar": "تُلَوَّنُ حَتّى ثَلاثِ كَلِماتٍ مُهِمَّةٍ في السَّطْرِ واحِدَةً بَعْدَ الأُخْرى، وَفَوْقَ كُلِّ واحِدَةٍ سُؤالُها الصَّغير (ماذا؟ أَيْنَ؟ مَتى؟).",
+    "about_fr": "Jusqu’à trois mots clés de la ligne sont surlignés l’un après l’autre, chacun en sa couleur, avec sa petite question au-dessus (quoi ? où ? quand ?).",
+    "when": "To take a sentence apart into its pieces (the event, the place, the time; subject and verb): words in the line's order of reading, tags = the question each one answers.",
+    "params": {
+      "type": "object",
+      "properties": {
+        "words": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "default": []
+        },
+        "tags": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16
+          },
+          "default": []
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 60,
+          "default": ""
+        }
+      }
+    },
+    "sfx": [
+      {
+        "at": 0.1,
+        "sound": "pop",
+        "gain": -16
+      }
+    ]
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* film/effects/highlight/effect.js */
+/* highlight — coloured highlighters take a line apart (film/README.md; ported from the older film compiler's
+ * "highlight_extract" block and the owner's hand-made «ماذا؟ أَيْنَ؟ مَتى؟» station). Each word of params.words (up to
+ * three; else the longest word) is wrapped whole in one span, so its letters stay joined; a soft marker sweeps behind
+ * it from the reading start (right in Arabic), one word after the other, and its tag (params.tags[k]: the question it
+ * answers) springs up above it. At p = 1 every marker and tag is drawn, nothing moves.
+ */
+(function (root) {
+  "use strict";
+  var SLK = root.SLK = root.SLK || {};
+  SLK.filmfx = SLK.filmfx || {};
+
+  SLK.filmfx.highlight = function (p, P, ctx) {
+    var X = ctx.fx, n = X.n, text = String(ctx.text || ""), list = X.words(text);
+    var want = Array.isArray(P.words) ? P.words.filter(function (w) { return typeof w === "string" && w.trim(); }).slice(0, 3) : [];
+    var tags = Array.isArray(P.tags) ? P.tags : [];
+    var marks = [];  // [{i: index in list, tag}]
+    want.forEach(function (w, k) {
+      var i = X.findWord(list, w);
+      if (i >= 0 && !marks.some(function (m) { return m.i === i; })) marks.push({ i: i, tag: typeof tags[k] === "string" ? tags[k] : "" });
+    });
+    // the outline names words that are not in this text (a beat's other item): the line stays plain
+    if (!marks.length && want.length) return { html: X.esc(text) };
+    if (!marks.length) {
+      var j = X.longest(list, false);
+      if (j < 0) return { html: X.esc(text) };
+      marks.push({ i: j, tag: typeof tags[0] === "string" ? tags[0] : "" });
+    }
+    var N = marks.length, span = N > 1 ? 0.62 / (N - 1) : 0, len = 0.38, origin = ctx.dir === "rtl" ? "100%" : "0";
+    var at = {};
+    marks.forEach(function (m, k) { at[m.i] = { k: k, tag: m.tag, u: p >= 1 ? 1 : X.clamp((p - k * span) / len) }; });
+    var out = "";
+    list.forEach(function (x, i) {
+      var m = at[i];
+      if (!m) { out += X.esc(x.w); return; }
+      if (m.u <= 0) { out += "<span class=\"fx-highlight-w fx-highlight-c" + m.k + "\"><span class=\"fx-highlight-t\">" + X.esc(x.w) + "</span></span>"; return; }
+      var sweep = X.easeInOut(X.clamp(m.u / 0.7)), pop = X.settle(X.clamp((m.u - 0.35) / 0.65), 0.5, 0.55);
+      var mstyle = sweep >= 1 ? "" : " style=\"transform-origin:" + origin + " 50%;transform:scaleX(" + n(sweep) + ")\"";
+      var tag = m.tag && pop > 0 ? "<b class=\"fx-highlight-tag\" dir=\"auto\"" + (m.u >= 1 ? "" : " style=\"transform:translate(-50%," + n(14 * (1 - pop), 1) + "px) scale(" + n(0.4 + 0.6 * pop) + ")\"") + ">" + X.esc(m.tag) + "</b>" : "";
+      out += "<span class=\"fx-highlight-w fx-highlight-c" + m.k + " fx-highlight-on\"><i class=\"fx-highlight-mark\" aria-hidden=\"true\"" + mstyle + "></i><span class=\"fx-highlight-t\">" + X.esc(x.w) + "</span>" + tag + "</span>";
+    });
+    return { html: out, cls: "fx-highlight" };
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);
+(function (root) {
+  "use strict";
+  var SLK = root.SLK, f = SLK.filmfx["highlight"];
+  if (typeof f === "function") { f.spec = SLK.filmkit.effects["highlight"]; f.css = ".fx-highlight{line-height:1.9}\n.fx-highlight-w{position:relative;display:inline-block;padding:0 .12em;white-space:nowrap}\n.fx-highlight-t{position:relative;z-index:1}\n.fx-highlight-mark{position:absolute;left:0;right:0;top:.28em;bottom:.08em;border-radius:.22em .4em .3em .35em;mix-blend-mode:multiply}\n.fx-highlight-c0 .fx-highlight-mark{background:rgba(13,122,107,.24)}.fx-highlight-c0.fx-highlight-on .fx-highlight-t,.fx-highlight-c0 .fx-highlight-tag{color:#0b6e60}\n.fx-highlight-c1 .fx-highlight-mark{background:rgba(233,117,14,.26)}.fx-highlight-c1.fx-highlight-on .fx-highlight-t,.fx-highlight-c1 .fx-highlight-tag{color:#b85a06}\n.fx-highlight-c2 .fx-highlight-mark{background:rgba(47,127,208,.24)}.fx-highlight-c2.fx-highlight-on .fx-highlight-t,.fx-highlight-c2 .fx-highlight-tag{color:#2a62c9}\n.fx-highlight-tag{position:absolute;left:50%;bottom:100%;transform:translate(-50%,0);margin-bottom:-.1em;padding:.08em .4em;border-radius:.6em;background:#fff;border:2px solid currentColor;font-size:.42em;line-height:1.25;white-space:nowrap;z-index:2;box-shadow:0 4px 10px rgba(40,30,10,.12)}\n"; }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* ================================================================ effect kashida */
@@ -9370,6 +9512,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     opts = opts || {};
     injectCss();
     var F = SLK.film, K = SLK.kit, lesson = data.lesson || {}, rawBeats = data.beats || [], beats = rawBeats;
+    // a word said to the child in both forms («{girl|boy|unknown}», a film made outside make): the child's form
+    var g0 = opts.gender === "f" || opts.gender === "m" ? opts.gender : null;
+    if (F.gendered) rawBeats = beats = rawBeats.map(function (b) { return b && typeof b.text === "string" && b.text.indexOf("|") >= 0 ? Object.assign({}, b, { text: F.gendered(b.text, g0) }) : b; });
     // creative mode (contract §8.11): a beat's own scene only when the film is creative and its code passes the checks;
     // opts.scenes "ask" (the app, for a film whose scenes the parent has not answered on this device): none runs
     // before the parent's yes (the gate above the stage)
@@ -9547,7 +9692,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         if (html !== S.html) { box._stage.innerHTML = html; S.html = html; }
       }
       // the caption follows the narration (a question beat's thinking time keeps its last words)
-      var c = K.digits(F.captionAt(chunks[i], S.plans[i] ? Math.min(1, t * d / Math.max(0.5, S.base[i])) : t), ctx);
+      // a recitation (a quran beat with its recording) shows its credit, never the narration under the verses
+      var cr = clips[beats[i].id] && S.modes[i] === "clip" && typeof clips[beats[i].id].credit === "string" ? clips[beats[i].id].credit : "";
+      var c = cr ? "🎧 " + cr : K.digits(F.captionAt(chunks[i], S.plans[i] ? Math.min(1, t * d / Math.max(0.5, S.base[i])) : t), ctx);
       if (c !== S.cap) { cap.textContent = c; S.cap = c; }
       fill.style.width = (((S.tl.starts[i] + Math.min(S.sec, d)) / S.tl.total) * 100).toFixed(2) + "%";
       pos.textContent = num((i + 1) + " / " + beats.length);
@@ -9754,10 +9901,92 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
   // ?sheet=1 on a film page: every part of every beat (its pictures, then its items) at rest, small, with the beat's id
   // and its caption's first words, on one page (slk.py film-check photographs it for the assistant to look at)
+  // ------------------------------------------------------------------ does a crop cut through lines of text?
+  // edgeCut(gray, W, H, crop) -> {top, bottom, left, right}: 0 clean, 1 likely, 2 sure (pure; film-check's cut_text).
+  // gray: the whole photo's luminance (0-255, W x H, row by row); crop: [x, y, w, h] in percent. Along each edge of the
+  // crop (inside the photo), a stroke "crosses" where ink sits on both sides of the edge; text on paper gives several
+  // short crossings and almost no mid tones (a photograph or a coloured drawing has many), so a crop inside a
+  // picture's frame is never called a cut.
+  function edgeCut(gray, W, H, crop, debug) {
+    var out = { top: 0, bottom: 0, left: 0, right: 0 };
+    if (!gray || !(W > 20) || !(H > 20) || !Array.isArray(crop) || crop.length !== 4) return out;
+    var x0 = Math.round(crop[0] / 100 * W), y0 = Math.round(crop[1] / 100 * H);
+    var x1 = Math.round((crop[0] + crop[2]) / 100 * W) - 1, y1 = Math.round((crop[1] + crop[3]) / 100 * H) - 1;
+    x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(W - 1, x1); y1 = Math.min(H - 1, y1);
+    if (x1 - x0 < 16 || y1 - y0 < 16) return out;
+    // the paper's level: a high percentile of the crop's pixels
+    var hist = new Array(256).fill(0), n = 0, step = Math.max(1, Math.floor((x1 - x0) * (y1 - y0) / 40000));
+    for (var i = 0; i < (x1 - x0 + 1) * (y1 - y0 + 1); i += step) {
+      var yy = y0 + Math.floor(i / (x1 - x0 + 1)), xx = x0 + i % (x1 - x0 + 1);
+      hist[gray[yy * W + xx]]++; n++;
+    }
+    var acc = 0, paper = 255;
+    for (var v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= n * 0.2) { paper = v; break; } }
+    if (paper < 120) return out; // a dark photo: no paper, no text lines
+    var inkT = paper * 0.62, papT = paper * 0.86;
+    function px(x, y) { return gray[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))]; }
+    // one edge: positions along it (a, b), the edge's coordinate e and the outward direction d (-1 | +1), vertical?
+    function edge(a, b, e, d, vertical, limit) {
+      if (d < 0 ? e - 12 < 0 : e + 12 > limit) return 0; // the photo ends here: nothing outside to cut
+      var len = b - a + 1, cross = [], band = { i: [0, 0, 0], o: [0, 0, 0] };
+      for (var t = a; t <= b; t++) {
+        var inI = false, outI = false;
+        for (var q = 0; q < 3; q++) {
+          if ((vertical ? px(e - d * q, t) : px(t, e - d * q)) < inkT) inI = true;
+          if ((vertical ? px(e + d * (q + 1), t) : px(t, e + d * (q + 1))) < inkT) outI = true;
+        }
+        cross.push(inI && outI);
+        // the tones of a band 4-12 px inside and outside the edge: ink, mid tones, paper
+        for (var r = 4; r <= 12; r += 2) {
+          [["i", -r], ["o", r]].forEach(function (s2) {
+            var w = vertical ? px(e + d * s2[1], t) : px(t, e + d * s2[1]);
+            band[s2[0]][w < inkT ? 0 : w < papT ? 1 : 2]++;
+          });
+        }
+      }
+      var runs = [], on = 0, gap = 0, covered = 0;
+      for (var j = 0; j < cross.length; j++) {
+        if (cross[j]) { covered++; if (!on) runs.push(0); runs[runs.length - 1]++; on = 1; gap = 0; }
+        else if (on && ++gap > 1) on = 0;
+      }
+      var tot = band.i[0] + band.i[1] + band.i[2] || 1, f = function (k, x) { return band[k][x] / tot; };
+      var sorted = runs.slice().sort(function (x, y) { return x - y; }), med = sorted.length ? sorted[sorted.length >> 1] : 0;
+      // text on paper on both sides: mostly paper, few mid tones (a photograph or a coloured drawing has many), little
+      // ink; and strokes cross the edge in several short runs
+      var cover = covered / len, ink = f("i", 0), mid = f("i", 1), pap = f("i", 2), omid = f("o", 1), opap = f("o", 2);
+      if (debug) stats.push({ runs: runs.length, med: med, cover: Math.round(cover * 1000) / 1000, i: band.i, o: band.o });
+      if (runs.length >= 4 && med <= 6 && cover >= 0.03 && cover <= 0.35 && pap >= 0.6 && mid <= 0.2 && ink <= 0.3 && opap >= 0.7 && omid <= 0.2) return 2;
+      if (runs.length >= 4 && med <= 10 && cover >= 0.02 && cover <= 0.5 && pap >= 0.5 && mid <= 0.2 && ink <= 0.3 && opap >= 0.5) return 1;
+      return 0;
+    }
+    var stats = [];
+    out.left = edge(y0, y1, x0, -1, true, W - 1);
+    out.right = edge(y0, y1, x1, 1, true, W - 1);
+    out.top = edge(x0, x1, y0, -1, false, H - 1);
+    out.bottom = edge(x0, x1, y1, 1, false, H - 1);
+    if (debug) out.stats = stats;
+    return out;
+  }
+  // the photo of an <img> as luminance, its long side at most 900 px (a canvas; null when the page may not read it)
+  function grayOf(im) {
+    try {
+      var W = im.naturalWidth, H = im.naturalHeight, z = Math.min(1, 900 / Math.max(W, H));
+      var w = Math.max(1, Math.round(W * z)), h = Math.max(1, Math.round(H * z));
+      var cv = doc.createElement("canvas");
+      cv.width = w; cv.height = h;
+      var g = cv.getContext("2d");
+      g.drawImage(im, 0, 0, w, h);
+      var d = g.getImageData(0, 0, w, h).data, out = new Uint8Array(w * h);
+      for (var i = 0; i < w * h; i++) out[i] = Math.round(0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2]);
+      return { gray: out, W: w, H: h };
+    } catch (e) { return null; }
+  }
+
   function contactSheet(mount, beats, P) {
     injectCss();
     var F = SLK.film, K = SLK.kit, lesson = P.lesson || {}, pics = isObj(P.pictures) ? P.pictures : {};
     var ctx = F.ctx(lesson, null, function (p) { return Object.prototype.hasOwnProperty.call(pics, p) ? pics[p] : null; });
+    ctx.g = P.gender === "f" || P.gender === "m" ? P.gender : null; // the labels as the player shows them
     var look = F.look ? F.look(P.outline && P.outline.style) : "clean", title = P.title || lesson.title || "";
     var hostName = F.hostPick ? F.hostPick({ device: P.hostQuery, script: P.outline && P.outline.host, kit: SLK.config && SLK.config.filmHost, lesson: lesson }) : null;
     var grid = el("div", "fu-sheet fs-" + look + "-page");
@@ -9780,6 +10009,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         cell.setAttribute("data-part", String(k + 1));
         cell.setAttribute("data-at", String(Math.round(t * 10000) / 10000));
         cell.setAttribute("data-kind", sp.parts[k] ? sp.parts[k].kind : (b.recap ? "recap" : "title"));
+        if (sp.parts[k] && sp.parts[k].kind === "pic" && sp.parts[k].media && Array.isArray(sp.parts[k].media.crop)) {
+          cell.setAttribute("data-crop", sp.parts[k].media.crop.join(","));
+        }
         grid.appendChild(cell);
       }
     });
@@ -9790,6 +10022,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     report.id = "fu-sheet-report";
     report.hidden = true;
     mount.appendChild(report);
+    // a picture part's crop edges against the whole photo (film-check's cut_text)
+    function cutOf(c, imgs) {
+      var cr = c.getAttribute("data-crop");
+      if (!cr || !imgs.length || !imgs[0].naturalWidth) return null;
+      var g = grayOf(imgs[0]);
+      return g ? edgeCut(g.gray, g.W, g.H, cr.split(",").map(Number)) : null;
+    }
     setTimeout(function () {
       var rows = [];
       Array.prototype.forEach.call(grid.querySelectorAll(".fu-cell"), function (c) {
@@ -9799,7 +10038,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
           // the brand mark's letters (the .fs-mark layer, on every frame) never make a blank part look drawn
           letters: Math.max(0, String(st.textContent || "").replace(/\s+/g, "").length -
             Array.prototype.reduce.call(st.querySelectorAll(".fs-mark"), function (n, m) { return n + String(m.textContent || "").replace(/\s+/g, "").length; }, 0)),
-          pictures: imgs.length, broken: broken });
+          pictures: imgs.length, broken: broken, cut: cutOf(c, imgs) });
       });
       report.textContent = JSON.stringify(rows);
       root.__sheetReady = true;
@@ -9822,7 +10061,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       // ?host=none (or an avatar's name the page carries) chooses the film's host on this page
       var hm = /[?&]host=([a-z][a-z0-9_]*)\b/.exec(q);
       if (/[?&]sheet=1\b/.test(q)) { SLK.filmUi.sheet = contactSheet(mount, beats, Object.assign({}, P, { hostQuery: hm ? hm[1] : null })); return; }
-      var gm = /[?&]g=(f|m)\b/.exec(q);
+      var gm = /[?&]g=(f|m)\b/.exec(q) || (P.gender === "f" || P.gender === "m" ? [0, P.gender] : null);
       SLK.filmUi.film = player(mount, { beats: beats, lesson: P.lesson, title: P.title, clips: P.clips || {}, style: P.outline && P.outline.style,
         mode: P.outline && P.outline.mode, pictures: P.pictures || null, quiz: !(P.outline && P.outline.quiz === false), host: P.outline && P.outline.host },
         { lang: lang, autoplay: /[?&]play=1\b/.test(q), gender: gm ? gm[1] : null, host: hm ? hm[1] : null });
@@ -10140,7 +10379,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     return { label: "🎯 " + T(appLang(), "child_film"), cls: "btn-film btn-child-film", onClick: function () { openChildFilm(lesson.id, id); } };
   }
 
-  SLK.filmUi = { storyboard: storyboard, player: player, css: css, paint: paint, still: still, words: WORDS, take: take, lessonButton: lessonButton,
+  SLK.filmUi = { edgeCut: edgeCut, storyboard: storyboard, player: player, css: css, paint: paint, still: still, words: WORDS, take: take, lessonButton: lessonButton,
     films: films, openFilm: openFilm, openBoard: openBoard, keepFilms: keepFilms, childFilms: childFilms, openChildFilm: openChildFilm,
     childButton: childButton, childLimits: childLimits, skillsOf: skillsOf, hostRow: hostRow, appHost: appHost };
 

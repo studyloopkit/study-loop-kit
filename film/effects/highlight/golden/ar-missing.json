@@ -1,0 +1,7 @@
+{
+ "about": "highlight: the named word is not in this line (another item): the line stays plain",
+ "lang": "ar",
+ "text": "أُرَتِّبُ الأَحْداثَ",
+ "params": { "words": ["المَكانُ"] },
+ "p": [0.5, 1]
+}

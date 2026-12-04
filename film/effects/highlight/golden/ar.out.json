@@ -1,0 +1,41 @@
+{
+ "p": [
+  0,
+  0.2,
+  0.5,
+  0.8,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "يَوْمَ <span class=\"fx-highlight-w fx-highlight-c2\"><span class=\"fx-highlight-t\">الأَحَدِ</span></span> <span class=\"fx-highlight-w fx-highlight-c0\"><span class=\"fx-highlight-t\">دَخَلْتُ</span></span> <span class=\"fx-highlight-w fx-highlight-c1\"><span class=\"fx-highlight-t\">المَدْرَسَةَ</span></span> لِأَوَّلِ مَرَّةٍ",
+   "cls": "fx-highlight",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "يَوْمَ <span class=\"fx-highlight-w fx-highlight-c2\"><span class=\"fx-highlight-t\">الأَحَدِ</span></span> <span class=\"fx-highlight-w fx-highlight-c0 fx-highlight-on\"><i class=\"fx-highlight-mark\" aria-hidden=\"true\" style=\"transform-origin:100% 50%;transform:scaleX(0.939)\"></i><span class=\"fx-highlight-t\">دَخَلْتُ</span><b class=\"fx-highlight-tag\" dir=\"auto\" style=\"transform:translate(-50%,-1.6px) scale(1.07)\">ماذا؟</b></span> <span class=\"fx-highlight-w fx-highlight-c1\"><span class=\"fx-highlight-t\">المَدْرَسَةَ</span></span> لِأَوَّلِ مَرَّةٍ",
+   "cls": "fx-highlight",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "يَوْمَ <span class=\"fx-highlight-w fx-highlight-c2\"><span class=\"fx-highlight-t\">الأَحَدِ</span></span> <span class=\"fx-highlight-w fx-highlight-c0 fx-highlight-on\"><i class=\"fx-highlight-mark\" aria-hidden=\"true\"></i><span class=\"fx-highlight-t\">دَخَلْتُ</span><b class=\"fx-highlight-tag\" dir=\"auto\">ماذا؟</b></span> <span class=\"fx-highlight-w fx-highlight-c1 fx-highlight-on\"><i class=\"fx-highlight-mark\" aria-hidden=\"true\" style=\"transform-origin:100% 50%;transform:scaleX(0.907)\"></i><span class=\"fx-highlight-t\">المَدْرَسَةَ</span><b class=\"fx-highlight-tag\" dir=\"auto\" style=\"transform:translate(-50%,-0.9px) scale(1.039)\">أَيْنَ؟</b></span> لِأَوَّلِ مَرَّةٍ",
+   "cls": "fx-highlight",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "يَوْمَ <span class=\"fx-highlight-w fx-highlight-c2 fx-highlight-on\"><i class=\"fx-highlight-mark\" aria-hidden=\"true\" style=\"transform-origin:100% 50%;transform:scaleX(0.865)\"></i><span class=\"fx-highlight-t\">الأَحَدِ</span><b class=\"fx-highlight-tag\" dir=\"auto\" style=\"transform:translate(-50%,0.7px) scale(0.97)\">مَتى؟</b></span> <span class=\"fx-highlight-w fx-highlight-c0 fx-highlight-on\"><i class=\"fx-highlight-mark\" aria-hidden=\"true\"></i><span class=\"fx-highlight-t\">دَخَلْتُ</span><b class=\"fx-highlight-tag\" dir=\"auto\">ماذا؟</b></span> <span class=\"fx-highlight-w fx-highlight-c1 fx-highlight-on\"><i class=\"fx-highlight-mark\" aria-hidden=\"true\"></i><span class=\"fx-highlight-t\">المَدْرَسَةَ</span><b class=\"fx-highlight-tag\" dir=\"auto\">أَيْنَ؟</b></span> لِأَوَّلِ مَرَّةٍ",
+   "cls": "fx-highlight",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "يَوْمَ <span class=\"fx-highlight-w fx-highlight-c2 fx-highlight-on\"><i class=\"fx-highlight-mark\" aria-hidden=\"true\"></i><span class=\"fx-highlight-t\">الأَحَدِ</span><b class=\"fx-highlight-tag\" dir=\"auto\">مَتى؟</b></span> <span class=\"fx-highlight-w fx-highlight-c0 fx-highlight-on\"><i class=\"fx-highlight-mark\" aria-hidden=\"true\"></i><span class=\"fx-highlight-t\">دَخَلْتُ</span><b class=\"fx-highlight-tag\" dir=\"auto\">ماذا؟</b></span> <span class=\"fx-highlight-w fx-highlight-c1 fx-highlight-on\"><i class=\"fx-highlight-mark\" aria-hidden=\"true\"></i><span class=\"fx-highlight-t\">المَدْرَسَةَ</span><b class=\"fx-highlight-tag\" dir=\"auto\">أَيْنَ؟</b></span> لِأَوَّلِ مَرَّةٍ",
+   "cls": "fx-highlight",
+   "bg": ""
+  }
+ ]
+}

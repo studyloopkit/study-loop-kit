@@ -1589,6 +1589,85 @@ parity on `tests/fixtures/avatars/pick.json`, the mouth levels, pages), outline 
   column_arithmetic, or an item showing 45 words or more). Not an effect: never counted in the half-the-beats rule.
   Light mode: the idle pose, no motion. Stills (`film-check`'s sheet) show it at rest; MP4s draw it like the player.
 
+### 8.19 As built (Stage 11: teach, then ask — the film's teaching order, the child's gender, the rule table)
+
+The kit's films had become a list of tasks («أَضَعُ عَلامَةً… / أُكْمِلُ الجُمْلَةَ… / تَذَكَّرْ: …», the rule last);
+the owner's hand-made films (`arabic/lib/hist1build.py`, `evalprep2.py`) teach every station as book pictures → the
+rule in the book's words → an easy trick → practice. The owner's decisions `teach-then-ask`, `gender`, `trick-trap`,
+`picture-hygiene`, `religious-rules` (film side), `auto-pick`, `look-per-subject`, `old-compiler`, `voice-check`.
+Code: `tools/slk_filmauto.py` (Python only: make decides, film-check checks; the page reads film.json),
+`tools/slk_cmd_film.py`, `tools/slk_cmd_film_check.py`, `SLK.film.gendered` (`app/core/film.js`, twin
+`slk_film.gendered`, fixture `tests/fixtures/film/22-gender.json`), `SLK.filmUi.edgeCut` (`app/ui/film.js`),
+`hushed` (`app/core/filmsfx.js` + `tools/slk_sfx.py`, fixture `tests/fixtures/filmsfx/04-hushed.json`). Tests:
+`tests/test_teach.py`, `tests/teach.test.mjs`.
+
+- **Teach, then ask** (`card script`): each skill is a station: ONE explain beat (the book's picture, the rule as a
+  `callout` kind `remember` in the book's or teacher's words, one example said by the voice, one `callout` kind
+  `trick`) before its practice beats; the voice teaches (the rule, an example, why), the screen shows the task.
+  `film-check` FAILS `ask_first` (the first item of a skill the film shows is a question — any component whose
+  `answer` is not `none`, other than `fact` and `quran` — with no callout, diagram, fact or quran item of that skill
+  shown before it; once per skill) and `instructions` (more than half of the narration's sentences between the title
+  and the recap, at least 3, are a task verb of ≤ 8 words — the components' own `verb`s and a list per language — or
+  an item's prompt); warns `teach_parts` (an explain beat without the book's picture or a trick). A focus film only
+  warns. The router's B.2 asks per skill a rule and a trick callout.
+- **Easy-trick and watch-out cards**: `callout` kinds `trick` (yellow, a key, «حيلَةٌ سَهْلَة» / « Le truc facile » /
+  "Easy trick") and `careful` (now pink: the watch-out card; a skill's `traps` print as it). Both draw in the film
+  (the slide), the app and the summary (a trick sits with the rule under the skill's name, careful at its end).
+- **Gender**: film text may say a word TO the child in both forms, `{girl|boy|unknown}` (the third: the first person
+  or a neutral word; without it a child the kit does not know hears the boy's form and `film` warns). `make` / `film`
+  resolve every form of the narration, the effects' texts and the title with `child.json` (`{"gender": "f"|"m"}`, no
+  name) found going up from the unit to `subjects/`; the script keeps both forms; the page data carries `gender`, so
+  the labels (your-turn badge, pause card, the careful callout's «اِنْتَبِهي») follow it without `?g=`. The player
+  resolves any form left in a film made outside make with the gender it knows. The assistant writes
+  `subjects/child.json` when the app's paste says girl or boy (`references/sync.md`). `film-check` warns `gender` on
+  a direct word to a boy or a girl that is not this child's (تَذَكَّرْ، اِنْتَبِهي، أَحْسَنْتَ, دَوْرُكِ…).
+- **The rule table** (`auto_pick`, when the script names no effect; never on a question beat, at most half the
+  beats): `parts_map` on the title of a long film (3+ parts, 8+ beats); `part_banner` (the part's name and its book
+  page) on a part's first beat (2+ parts; a part with no pages: `wipe` / `page_turn`); `timeline_train` on a
+  sequence; `heartbeat` (the beat's rate when it says one) and `walk_trail` (hop, fly, crawl, walk) once each where
+  the narration speaks of the pulse or of moving; `stamp` on the recap («أَحْسَنْتِ!» / «أَحْسَنْتَ!» / «مُمْتاز!»,
+  « Bravo ! »); `ken_burns` on a beat that shows only a book picture; `highlight` on a rule callout's title. `counter`,
+  `balance`, `kashida`, `boxed`, `push_in` stay the assistant's choice (`card effects` prints the table). **Look per
+  subject** (no `style` in the script): history `museum`, arabic `notebook`, math `chalkboard`, others `clean`.
+  `make` prints `Look …; effects picked by the rule table: …`.
+- **Picture hygiene**: the film page's sheet (`?sheet=1`) measures each picture part's crop on the whole photo
+  (`edgeCut`, a canvas, `--allow-file-access-from-files`): along each edge, strokes that cross it (ink within 3 px on
+  both sides), in bands 4-12 px inside and outside: ink, mid tones, paper (a high percentile of the crop). Text cut
+  on paper = 4+ short crossings, cover 3-35 %, ≥ 60 % paper and ≤ 20 % mid tones on both sides → `cut_text` FAIL;
+  weaker → `cut_text_maybe` (warning); a crop inside a photograph or a coloured drawing (mid tones) or at the photo's
+  border is never called a cut (checked on the 29 crops of a real test kit: the سورة التكاثر, adhan and arkan crops
+  that cut lines are found, no photo crop fails). Pages that carry a website's mark: `plan.json` `"marks":
+  [{"pages": "<source>:<a>-<b>", "where": top|bottom|left|right|across}]` (`plan check` validates; `card plan`);
+  a crop of such a page (`sources/<source>-pNNN.jpg`) reaching that side (outer 12 %) warns `marked_page` (no OCR in
+  the kit: nothing is guessed from the pixels).
+- **Religious rules (film)**: `quran_picture` FAIL (a picture whose `alt` names a surah or verse, or any book picture
+  on a beat that shows a quran item: the verses only through the quran component's verified text), `quran_typed`
+  FAIL (bundled verses typed into the narration or an effect's text), `sacred_picture` FAIL (an `alt` naming the
+  Prophet ﷺ, a prophet or an angel, unless it names a place: المسجد النبوي; an effect icon 👼 😇). No sound effect
+  under a recitation or the adhan: a beat that shows a quran item, carries a recitation or speaks of the adhan is
+  `hushed` (no cue at all, the page and `video --mix`); the films have no music. **Recitation hook**: a beat showing a
+  quran item (task recite) plays `assets/recitation/<surah>-<from>-<to>.wav` (the unit's, else the kit's) when
+  `credits.json` beside it gives its credit (`{"102-1-8.wav": "<reciter> — <source>, <licence>"}`); the caption shows
+  «🎧 <credit>»; none bundled; no credit: not played, one warning.
+- **The older compiler retired** (`old-compiler`): `tools/build_video.py` (`video_plan.json` -> a Prezi-canvas page,
+  never used by `make`) only prints what replaces it and exits 2. Its blocks live on as film modules: compass_intro
+  -> title + `parts_map`; cards_zoom_tour -> book pictures + `ken_burns` / `push_in`, `stamp`; highlight_extract ->
+  the new `highlight` (up to 3 words swept by coloured markers, each with its question tag); kashida_compare ->
+  `kashida`, `balance`; timeline_train -> `timeline_train`; flip_quiz -> the question flow; finale_medal -> recap +
+  `stamp`, the star counter. `tools/motion.js` and `tools/fx/` stay for hand-made films (`skills/explainer-video`).
+  Test: `tests/test_old_compiler.py`.
+- **Voice check** (`voice-check`; `tools/slk_voicecheck.py`, called by `slk_cmd_video.make_voice` after the
+  recording, so `make`, `film` and `video --make-voice`): each recorded narration clip is transcribed with the same
+  key (one `generateContent` of a text model, `MODELS`, up to 5 clips inline, "verbatim, numbers as digits", a JSON
+  list back) and compared with its line: every number (digits, or its words on either side), names (a capitalised
+  word inside a French / English sentence) and words on a skeleton (no vowel marks, one alef, ة→ه, ى→ي; lower case
+  without accents), with spelling noise (similarity ≥ 0.75), glued clitics and one dropped short word tolerated. A
+  failing line is recorded again once, checked again, then kept and reported (`voice check b3: said 15 for 50;
+  dropped: …`); never a failure of the film. Results per clip key in `assets/audio/checks.json` (a clip is
+  transcribed once). The checks share the voice's time budget; a 429 stops them ("not checked (quota)"), the next
+  make goes on. Tests: `tests/test_voice_check.py` (network mocked).
+- **Small fix**: the mock exam's footer names the subject in the sheet's language (`LB.SUBJECTS`), never its id.
+
 ## 9. Curriculum profiles
 
 `curricula/dz-primary.json`: `{ id, country, lang, digits, timeline_dir: "rtl", marking_scale: 20, instruction_verbs:

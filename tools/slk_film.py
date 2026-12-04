@@ -72,24 +72,33 @@ Words spoken over the film: one text per beat the parent KEPT, in the kept order
 - Digits are fine (1954): the voice says them as words; film-check warns on a number it cannot say: write that one in words.
 - Then: python3 slk.py video outline.json narration.json --lesson <lesson.json> (a film page; nothing to render)."""
 
-SCRIPT_CARD = """## script (the default film: plan and words together, no storyboard; contract section 8.13)
+SCRIPT_CARD = """## script (the default film: plan and words together, no storyboard; contract sections 8.13, 8.19)
 Write film-script.json next to lesson.json; `python3 slk.py make <unit folder>` (or `slk.py film film-script.json`) builds it.
+TEACH, THEN ASK. Each skill is a station: ONE explain beat first = the book's picture + the rule (a callout item,
+kind "remember", the book's or teacher's words) + one example + one trick (callout kind "trick": an easy way to
+remember); THEN 1-2 practice beats (its questions). Missing callouts: add them to lesson.json (new ids).
 {"slk":1,"kind":"script","lesson":"<lesson id>","title":"<film title>","beats":[
  {"id":"b1","items":[],"text":"<what the voice says>"},
- {"id":"b2","items":["a7"],"media":{"image":"sources/p21.jpg","crop":[8,12,84,40],"alt":"<what it shows>"},"text":"…"}]}
-- 6-10 beats in teaching order: title beat first (items []), every skill of the lesson, recap beat last (items []).
+ {"id":"b2","items":["k1","k2"],"media":{"image":"sources/p21.jpg","crop":[8,12,84,40],"alt":"<what it shows>"},
+  "text":"<about the picture>. <the rule, with one example>. <the trick>."},
+ {"id":"b3","items":["c1"],"text":"<what to notice, why the answer is right>."}]}
+- The voice TEACHES: the rule, an example, why; never only the task («أَضَعُ عَلامَةً…», « Je coche… »): the screen
+  shows it. film-check FAILS a film that asks a skill before teaching it, or whose narration is mostly instructions.
+- 6-12 beats: title (items []), per skill its explain beat then its practice, recap last (items []). A common
+  mistake: a callout kind "careful" (pink: «X، لا Y») after the practice.
 - items: 0-3 lesson item ids the beat shows (slides with the answers, step by step).
 - media: the BOOK'S OWN PICTURE (a photo in sources/) wherever the book shows something (tools, engravings, a map, a
   scene): {"image": path from the lesson folder, "crop": [x, y, w, h] = left, top, width, height in PERCENT of the photo,
   "alt": a few words}. ALWAYS crop to the one picture, inside its frame, leaving out captions, text and watermarks
-  (read the box off the photo; a whole page is unreadable on screen). Up to 3 per beat; pictures show first, then
-  the items. Every beat must show something: items, a picture, or the title / recap.
+  (read the box off the photo; a whole page is unreadable on screen; never cut through lines of text). Up to 3 per
+  beat; pictures show first, then the items. Qur'an verses: the quran item only, never a picture of them.
 - text: 1-4 short sentences (<= 60 words), lesson language, Arabic fully vowelled. ONE SENTENCE PER PART, in order:
-  each picture is a part and each item is a part, pictures first (1 picture + 1 item: 2 sentences; 2 pictures +
-  1 item: 3 sentences, the first two about the pictures); so 4 parts at most in a beat. The screen changes part at
-  each sentence. Digits are fine (the voice says them; film-check warns on one it cannot
-  say: write that one in words). No child's name.
-- intent (optional, one line for the parent), style / effect + params (optional, card effects): leave them out by default."""
+  each picture is a part and each item is a part, pictures first (1 picture + 2 items: 3 sentences); so 4 parts at
+  most in a beat. The screen changes part at each sentence. Digits are fine (the voice says them; film-check warns
+  on one it cannot say: write that one in words). No child's name. Speak in the first person (أَتَذَكَّرُ); a word
+  said TO the child: {girl|boy|unknown}, e.g. {أَحْسَنْتِ|أَحْسَنْتَ|مُمْتاز}: make picks the child's.
+- Look and effects: make picks them (the subject's look; part banners, a map of the parts, zooms on pictures, a
+  stamp on the recap…). Name a style / effect + params only to change that (card effects)."""
 
 
 def _with_kit(card: str) -> str:
@@ -133,7 +142,13 @@ def effects_card() -> str:
         lines.append("- %s [%s%s]: %s%s%s" % (k, v.get("kind", ""), ", auto: question beats" if v.get("auto") else "",
                                              v.get("about", ""), (" params: " + ps) if ps else "",
                                              (" When: " + v["when"]) if isinstance(v.get("when"), str) else ""))
-    lines.append("Text effects (kashida, boxed, typewriter, chalk_write) draw the beat's heading, or params.text above the "
+    lines.append("Rule table (make applies it when the script names no effect, on at most half the beats): page_turn or "
+                 "wipe between parts; part_banner (the page) on a part's first beat; parts_map on the title of a long "
+                 "film; push_in or ken_burns on a book-picture beat; kashida, boxed or highlight on the rule's key word; "
+                 "timeline_train for timelines and order; walk_trail / heartbeat / counter / balance where the lesson is "
+                 "about moving, the pulse, counting, comparing; stamp on the recap. Look per subject: history museum, "
+                 "arabic notebook, math chalkboard, others clean. " +
+                 "Text effects (kashida, boxed, highlight, typewriter, chalk_write) draw the beat's heading, or params.text above the "
                  "board. An unknown name is dropped with a warning. Gallery: python3 slk.py film-gallery (site/film.html). "
                  "Question beats (a choice, true/false or cloze item last in the beat) get the auto effects by themselves "
                  "(thinking time, the answer, a star; never counted in the half-the-beats rule); \"quiz\": false in the "
@@ -749,6 +764,27 @@ def sentences(text: Any) -> List[str]:
         return []
     found = _SENTENCE.findall(s) or [s]
     return [x for x in (L.trim(y) for y in found) if x != ""]
+
+
+_GENDER = re.compile(r"\{([^{}|]*)\|([^{}|]*)(?:\|([^{}|]*))?\}")
+
+
+def gendered(text: Any, g: Optional[str] = None) -> Any:
+    """A word said TO the child in both forms, «{girl|boy|unknown}» (the third: the first person or a neutral word,
+    for a child the kit does not know; without it, the boy's form): g "f" | "m" | None picks one (twin of gendered
+    in app/core/film.js). Braces without a "|" (a cloze blank) are left alone."""
+    if not isinstance(text, str) or "|" not in text:
+        return text
+
+    def one(m: Any) -> str:
+        f, b, u = m.group(1), m.group(2), m.group(3)
+        return L.trim(f if g == "f" else b if g == "m" else (u if u is not None else b))
+    return _GENDER.sub(one, text)
+
+
+def gender_gaps(text: Any) -> List[str]:
+    """The «{girl|boy}» pairs of a text that have no third form (what a child of unknown gender hears is the boy's)."""
+    return [m.group(0) for m in _GENDER.finditer(text) if m.group(3) is None] if isinstance(text, str) else []
 
 
 def beat_parts(beat: Dict[str, Any], items: Dict[str, Any], reg: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:

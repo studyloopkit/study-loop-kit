@@ -237,7 +237,7 @@ class TestFilmCheck(unittest.TestCase):
     def test_empty_beat_and_no_picture(self):
         r = self.check([{"id": "b1", "items": [], "text": "عُنْوان"}, {"id": "b2", "items": [], "text": "لا شَيْءَ هُنا"},
                         {"id": "b3", "items": ["a7"], "text": "حَقيقَة"}, {"id": "b4", "items": [], "text": "خُلاصَة"}])
-        rules = sorted(f["rule"] for f in r["findings"])
+        rules = sorted(f["rule"] for f in r["findings"] if f["rule"] != "teach_parts")
         self.assertFalse(r["ok"])
         self.assertEqual(rules, ["empty", "no_picture"])
         self.assertTrue(all(f["fix"] for f in r["findings"]))

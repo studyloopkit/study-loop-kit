@@ -15,7 +15,15 @@ film readers, then fails (exit 1, FAIL) on what a parent would see as a broken f
                      cannot be read on screen (a FAIL with --auto, as `slk.py make` runs it; else a warning)
     broken_picture   (with a browser) a picture that did not load in the page; blank: a still with nothing on it;
                      not_drawn: the film page drew no report at all (a script error, a page that never settled)
-Warnings (never a FAIL): no_stills (the browser itself could not run: its exit code and last words are in the
+    ask_first        a skill asked (a question item) before the film taught it (a callout, fact or diagram of that
+                     skill shown before): teach, then ask (contract section 8.19; a focus film: a warning)
+    instructions     more than half of the narration only tells the child what to do (the screen shows the task)
+    quran_picture    a book picture of Qur'an verses; quran_typed: verses typed into the narration; sacred_picture: a
+                     picture or icon of the Prophet, a prophet or an angel (tools/slk_filmauto.py)
+    cut_text         (with a browser) a crop edge that surely cuts through lines of text (the page's edgeCut)
+Warnings (never a FAIL): teach_parts (an explain beat without its book picture or trick), gender (a word said to a boy
+or a girl that is not this child's), marked_page (a crop that reaches a website's mark the plan records),
+cut_text_maybe, no_stills (the browser itself could not run: its exit code and last words are in the
 note; the film is checked without stills), digits (a number the voice cannot say as words), long_film (over 4 minutes), big_crop (a
 crop over 80% of a portrait page), sync (a beat with several parts whose narration has not one sentence per part).
 
@@ -51,7 +59,8 @@ MAX_BEAT_SECONDS = 40
 LONG_FILM = 240
 BIG_CROP = 0.8
 FAILS = ("empty", "item_missing", "picture_missing", "picture_big", "rejected", "no_text", "caption_long",
-         "no_picture", "no_crop", "broken_picture", "blank", "not_drawn", "unreadable", "no_lesson")
+         "no_picture", "no_crop", "broken_picture", "blank", "not_drawn", "unreadable", "no_lesson", "ask_first",
+         "instructions", "quran_picture", "quran_typed", "sacred_picture", "cut_text")
 
 
 def _f(beat: Any, rule: str, note: str, fix: str, level: str = "fail") -> Dict[str, Any]:
@@ -188,6 +197,16 @@ def check(film_path: str, lesson_path: Optional[str] = None, strict: bool = Fals
         elif portrait and (crop[2] * crop[3]) / 10000.0 > BIG_CROP:
             finds.append(_f(bid, "big_crop", "the crop of %s covers %d%% of a page" % (img, crop[2] * crop[3] / 100.0),
                             "Crop to the one picture on the page, inside its frame (not the whole page).", "warn"))
+    # teach, then ask; the narration teaches; the child as a girl or a boy; the religious rules (slk_filmauto)
+    import slk_filmauto as A
+    focus = os.path.basename(film_path).lower().startswith("focus")
+    for f in A.teach_findings(beats, lesson) + A.instruction_findings(beats, lesson):
+        if focus and f["level"] == "fail":
+            f["level"] = "warn"  # a film for the child after a test goes straight to the skills to fix
+        finds.append(f)
+    finds.extend(A.gender_findings(beats, A.child_gender(folder)))
+    finds.extend(A.faith_findings(beats, lesson))
+    finds.extend(marked_findings(shown, base))
     out["pictures"] = len(used)
     # a question beat's thinking time and answer (F.quiz_plan) make the film longer too
     total += sum(F.quiz_seconds(q) for q in F.quiz_plan(beats, lesson, on=ro["outline"].get("quiz") is not False))
@@ -201,6 +220,91 @@ def check(film_path: str, lesson_path: Optional[str] = None, strict: bool = Fals
         finds.append(_f(None, "long_film", "the film lasts about %s" % F.minutes(total),
                         "Keep it under 4 minutes: fewer or shorter beats.", "warn"))
     out["film_beats"] = beats
+    return out
+
+
+# ------------------------------------------------------------------ picture hygiene (decision picture-hygiene)
+# A book page that carries a website's mark (a URL, a site's logo printed on the scan) is recorded in
+# library/plan.json: "marks": [{"pages": "<source>:<a>-<b>", "where": top | bottom | left | right | across}]. A crop of
+# such a page (sources/<source>-pNNN.jpg, as make --pages names it) that reaches the mark's side of the page (its
+# outer EDGE percent) is a warning: the stills show whether the mark is in the picture. Nothing is guessed from the
+# pixels here (no OCR in the kit).
+EDGE = 12.0
+_PAGE_FILE = re.compile(r"^(.+)-p0*([0-9]+)\.[a-z0-9]+$")
+
+
+def marks(base: str) -> List[Dict[str, Any]]:
+    """The plan's marked pages: [{"source", "pages": set, "where"}] (the kit's library/plan.json above the unit)."""
+    d = os.path.abspath(base)
+    for _ in range(5):
+        p = os.path.join(d, "library", "plan.json")
+        if os.path.isfile(p):
+            try:
+                with open(p, encoding="utf-8") as fh:
+                    plan = json.load(fh)
+            except (ValueError, OSError):
+                return []
+            out = []
+            for m in plan.get("marks") or [] if isinstance(plan, dict) else []:
+                if not isinstance(m, dict) or not isinstance(m.get("pages"), str) or ":" not in m["pages"]:
+                    continue
+                src, spec = m["pages"].split(":", 1)
+                pages = set()
+                for part in spec.split(","):
+                    a, _, b = part.strip().partition("-")
+                    if a.strip().isdigit():
+                        pages.update(range(int(a), int(b) + 1 if b.strip().isdigit() else int(a) + 1))
+                out.append({"source": src.strip(), "pages": pages, "where": m.get("where") if m.get("where") in
+                            ("top", "bottom", "left", "right", "across") else "across"})
+            return out
+        up = os.path.dirname(d)
+        if up == d:
+            break
+        d = up
+    return []
+
+
+def marked_findings(shown: List[Any], base: str) -> List[Dict[str, Any]]:
+    ms = marks(base)
+    out: List[Dict[str, Any]] = []
+    if not ms:
+        return out
+    for bid, m in shown:
+        k = _PAGE_FILE.match(os.path.basename(m["image"]).lower())
+        if not k:
+            continue
+        crop = m.get("crop") if isinstance(m.get("crop"), list) and len(m["crop"]) == 4 else [0, 0, 100, 100]
+        x, y, w, h = [float(v) for v in crop]
+        for mk in ms:
+            if mk["source"].lower() != k.group(1) or int(k.group(2)) not in mk["pages"]:
+                continue
+            near = {"top": y < EDGE, "bottom": y + h > 100 - EDGE, "left": x < EDGE, "right": x + w > 100 - EDGE,
+                    "across": True}[mk["where"]]
+            if near:
+                out.append(_f(bid, "marked_page", "%s carries a website's mark (%s of the page, library/plan.json "
+                              "\"marks\") and the crop reaches it" % (m["image"], mk["where"]),
+                              "LOOK at the still: if the mark shows, crop tighter to the picture, inside its frame.",
+                              "warn"))
+            break
+    return out
+
+
+def cut_findings(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """cut_text: the page's own measure of a picture part's crop edges (SLK.filmUi.edgeCut in the film page: ink
+    strokes of text lines crossing an edge, on paper): sure -> FAIL, likely -> warning."""
+    out = []
+    for r in rows:
+        cut = r.get("cut") if isinstance(r.get("cut"), dict) else None
+        if not cut:
+            continue
+        sure = [e for e in ("top", "bottom", "left", "right") if cut.get(e) == 2]
+        maybe = [e for e in ("top", "bottom", "left", "right") if cut.get(e) == 1]
+        if sure or maybe:
+            out.append(_f(r.get("beat"), "cut_text" if sure else "cut_text_maybe",
+                          "the crop's %s edge cuts through lines of text (part %s)%s" % (
+                              " and ".join(sure or maybe), r.get("part"), "" if sure else ": LOOK at the still"),
+                          "Move that edge of \"crop\" out to the white margin around the lines (or in, to leave the "
+                          "text out): a crop never cuts words or verse ends.", "fail" if sure else "warn"))
     return out
 
 
@@ -253,6 +357,7 @@ def photograph(res: Dict[str, Any], frames: str) -> Dict[str, Any]:
         elif not r.get("letters") and not r.get("pictures"):
             res["findings"].append(_f(r.get("beat"), "blank", "a still with nothing on it (part %s)" % r.get("part"),
                                       "Give the beat items or a picture that shows."))
+    res["findings"].extend(cut_findings(rows))
     drawn = set(r.get("beat") for r in rows)
     missing = [bt["id"] for bt in beats if bt["id"] not in drawn]
     if not rows or missing:

@@ -336,7 +336,7 @@ def exam(subject: str, kit: str = ROOT, seed: Optional[str] = None, out: Optiona
     name = (LB.SUBJECTS.get(subject) or {}).get(lang) or subject
     data = {"lang": lang, "dir": direction, "digits": first.get("digits") or "western", "subject": name,
             "level": cfg["level"], "title": xf["title"], "minutes": xf["minutes"] or cfg["minutes"], "total": cfg["points"],
-            "seed": seed, "code": "%s · %s · #%s" % (subject, WORDS.get(lang, WORDS["en"])["mock"], seed.replace("exam-", "")),
+            "seed": seed, "code": "%s · %s · #%s" % (name, WORDS.get(lang, WORDS["en"])["mock"], seed.replace("exam-", "")),
             "exercises": exercises, "lessons": page_lessons, "assets": assets}
     used = F.used_types([e["item"] for e in exercises] + [it for L in page_lessons for it in L.get("items") or []])
     title = "%s — %s" % (name, xf["title"] or WORDS.get(lang, WORDS["en"])["mock"])

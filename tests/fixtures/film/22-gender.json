@@ -1,0 +1,18 @@
+{
+ "about": "a word said to the child in both forms «{girl|boy|unknown}»: f, m, then unknown (the third form, else the boy's); braces with no | are left alone",
+ "kind": "gender",
+ "cases": [
+  "{تَذَكَّري|تَذَكَّرْ|أَتَذَكَّرُ}: الأَقْدَمُ عَلى اليَمينِ.",
+  "{أَحْسَنْتِ|أَحْسَنْتَ}!",
+  "Tu es { prête | prêt | prêt(e) } ? {Bravo|Bravo}.",
+  "يُجَسُّ النَّبْضُ عِنْدَ {المِعْصَمِ}.",
+  "{a|b|} c",
+  "no form here",
+  ""
+ ],
+ "expect": {
+  "f": ["تَذَكَّري: الأَقْدَمُ عَلى اليَمينِ.", "أَحْسَنْتِ!", "Tu es prête ? Bravo.", "يُجَسُّ النَّبْضُ عِنْدَ {المِعْصَمِ}.", "a c", "no form here", ""],
+  "m": ["تَذَكَّرْ: الأَقْدَمُ عَلى اليَمينِ.", "أَحْسَنْتَ!", "Tu es prêt ? Bravo.", "يُجَسُّ النَّبْضُ عِنْدَ {المِعْصَمِ}.", "b c", "no form here", ""],
+  "n": ["أَتَذَكَّرُ: الأَقْدَمُ عَلى اليَمينِ.", "أَحْسَنْتَ!", "Tu es prêt(e) ? Bravo.", "يُجَسُّ النَّبْضُ عِنْدَ {المِعْصَمِ}.", " c", "no form here", ""]
+ }
+}

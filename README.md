@@ -237,8 +237,8 @@ bash scripts/setup.sh
 
 Before the app, the kit built a round of files from four JSON specs: a 1-page summary PDF, a diagnostic exam PDF
 with two help tick boxes beside every question («☐ قُرِئَ لَهُ السُّؤال», «☐ أَجابَ شَفَهِيًّا»), a marking report,
-a single-file HTML game, a Prezi-style film and a one-page hub. They still work, for parents who want them
-(skill: `skills/mastery-tutor`). PDFs need Chrome; films need Chrome, Node, playwright-core and ffmpeg; voice
+a single-file HTML game, a film and a one-page hub. They still work, for parents who want them (skill:
+`skills/mastery-tutor`; the film is now `slk.py make`'s). PDFs need Chrome; an MP4 needs Node, playwright-core and ffmpeg; voice
 needs a `GEMINI_API_KEY` in `.env` (copy `.env.example`).
 
 Try them on the anonymised demo, `examples/history-3ap-demo/`:
@@ -249,7 +249,6 @@ python3 tools/validate_plan.py examples/history-3ap-demo/summary.json
 python3 tools/validate_plan.py examples/history-3ap-demo/exam.json
 python3 tools/validate_plan.py examples/history-3ap-demo/marking-sample.json
 python3 tools/validate_plan.py examples/history-3ap-demo/app.json
-python3 tools/validate_plan.py examples/history-3ap-demo/video_plan.json
 
 # 2. Build the 1-page visual summary PDF and the diagnostic exam PDF
 python3 tools/build_pdf.py examples/history-3ap-demo/summary.json --out /tmp/demo-summary.pdf
@@ -261,12 +260,9 @@ python3 tools/mark_exam.py examples/history-3ap-demo/marking-sample.json --out /
 # 4. Build the single-file offline study game (open it in any browser)
 python3 tools/build_app.py examples/history-3ap-demo/app.json --out /tmp/demo-study-app.html
 
-# 5. Compile and verify the Prezi-style film
-python3 tools/build_video.py examples/history-3ap-demo/video_plan.json \
-  --out /tmp/demo-film.html --cues-out /tmp/demo-sfx-cues.json
-node tools/verify.mjs /tmp/demo-film.html
+# 5. The film: `python3 slk.py make` makes it with the lesson (tools/build_video.py is retired)
 
-# 6. Build the one-page study hub (finds the PDFs, the game and the film)
+# 6. Build the one-page study hub (finds the PDFs and the game)
 python3 tools/build_hub.py examples/history-3ap-demo \
   --out examples/history-3ap-demo/index.html
 ```
