@@ -1,0 +1,33 @@
+{
+ "about": "timeline_train in its room at the foot of the board, beside another content (labels from params, no sequence on the board: the board stays)",
+ "lang": "ar",
+ "text": "",
+ "params": {
+  "labels": [
+   "مَجازِرُ 8 ماي 1945",
+   "اِنْدِلاعُ الثَّوْرَةِ 1954",
+   "عيدُ الاِسْتِقْلالِ 1962"
+  ]
+ },
+ "ctx": {
+  "room": {
+   "x": 56,
+   "y": 400,
+   "w": 1168,
+   "h": 174
+  },
+  "area": {
+   "x": 56,
+   "y": 78,
+   "w": 1168,
+   "h": 298
+  },
+  "base": 9
+ },
+ "p": [
+  0,
+  0.1,
+  0.5,
+  1
+ ]
+}

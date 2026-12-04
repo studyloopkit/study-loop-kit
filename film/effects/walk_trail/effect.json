@@ -1,20 +1,49 @@
 {
   "name": "walk_trail",
-  "version": 1,
+  "version": 2,
   "kind": "emphasis",
   "target": "stage",
-  "window": [0.08, 0.92],
+  "window": [
+    0.08,
+    0.92
+  ],
   "heavy": false,
-  "label": { "ar": "مَشْيٌ بِأَثَرٍ مُنَقَّط", "fr": "Trajet en pointillés", "en": "Walk with a trail" },
-  "about": "A small drawing (an emoji) walks, hops, flies or crawls across the foot of the stage in the reading direction, leaving a dotted trail.",
-  "about_ar": "رَسْمٌ صَغير (رَمْزٌ تَعْبيرِيّ) يَمْشي أَوْ يَقْفِزُ أَوْ يَطيرُ أَوْ يَزْحَفُ أَسْفَلَ المَسْرَحِ في اتِّجاهِ القِراءَة، تارِكًا أَثَرًا مُنَقَّطًا؛ يَتَمايَلُ أَوْ يُرَفْرِفُ أَوْ يَتَمَدَّد.",
-  "about_fr": "Un petit dessin (un emoji) marche, saute, vole ou rampe au bas de la scène dans le sens de lecture en laissant des pointillés ; il se dandine, bat des ailes ou s’étire.",
+  "label": {
+    "ar": "مَشْيٌ بِأَثَرٍ مُنَقَّط",
+    "fr": "Trajet en pointillés",
+    "en": "Walk with a trail"
+  },
+  "about": "A large drawing (an emoji) walks, hops, flies or crawls along the foot of the board in the reading direction, leaving a dotted trail.",
+  "about_ar": "رَسْمٌ كَبير (رَمْزٌ تَعْبيرِيّ) يَمْشي أَوْ يَقْفِزُ أَوْ يَطيرُ أَوْ يَزْحَفُ أَسْفَلَ اللَّوْحَةِ في اتِّجاهِ القِراءَة، تارِكًا أَثَرًا مُنَقَّطًا؛ يَتَمايَلُ أَوْ يُرَفْرِفُ أَوْ يَتَمَدَّد.",
+  "about_fr": "Un grand dessin (un emoji) marche, saute, vole ou rampe au pied du tableau dans le sens de lecture en laissant des pointillés ; il se dandine, bat des ailes ou s’étire.",
   "when": "For movement and journeys: how an animal moves (walk, hop, fly, crawl), a path from one place to another, the steps of a trip.",
   "params": {
     "type": "object",
     "properties": {
-      "icon": { "type": "string", "maxLength": 8, "default": "🐞", "examples": ["🐇", "🐌", "🐦"] },
-      "mode": { "type": "string", "enum": ["walk", "hop", "fly", "crawl"], "default": "walk" }
+      "icon": {
+        "type": "string",
+        "maxLength": 8,
+        "default": "🐞",
+        "examples": [
+          "🐇",
+          "🐌",
+          "🐦"
+        ]
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "walk",
+          "hop",
+          "fly",
+          "crawl"
+        ],
+        "default": "walk"
+      }
     }
+  },
+  "room": {
+    "side": "bottom",
+    "share": 0.34
   }
 }

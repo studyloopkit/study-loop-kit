@@ -13,24 +13,40 @@
   C.slide = {
     css: (typeof C.summaryCss === "string" ? C.summaryCss + "\n" : "") + [
       ".sl-callout{justify-content:center;align-items:center}",
-      ".sl-callout .c-callout{width:1080px;max-width:100%;padding:30px 40px;gap:28px;border-width:3px;border-inline-start-width:16px;border-radius:26px;box-shadow:0 10px 28px rgba(60,40,10,.12)}",
-      ".sl-callout .co-ic{width:72px;height:72px;margin-top:4px}",
-      ".sl-callout .co-head{font-size:40px;line-height:1.3;margin:0 0 10px}",
-      ".sl-callout .co-text{line-height:1.45;color:#2b2620}",
+      ".sl-callout .slc-in{width:100%;display:flex;justify-content:center}",
+      ".sl-callout .slc-in>div{min-width:0;max-width:100%}",
+      ".sl-callout .c-callout{width:1120px;max-width:100%;padding:26px 38px 30px;gap:26px;border-width:3px;border-inline-start-width:16px;border-radius:28px;box-shadow:0 26px 40px -22px rgba(110,60,10,.45),0 6px 14px -8px rgba(110,60,10,.2),inset 0 2px 0 rgba(255,255,255,.8)}",
+      ".sl-callout .co-ic{width:64px;height:64px;margin-top:2px}",
+      ".sl-callout .co-head{font-size:30px;line-height:1.3;margin:0 0 6px}",
+      ".sl-callout .co-text{line-height:1.5;color:#2b2620}",
       ".sl-callout .slc-key{background-repeat:no-repeat;border-radius:.2em}",
       ".sl-callout .co-ic{transform-origin:50% 50%}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // the zoom at which the card fits a w × h slot of a layout (an estimate from its words: lines of its font size)
+    fit: function (v, ctx, w, h) {
+      var text = C.lines(v).join(" "), len = text.length, fs = sizeOf(len), per = /[\u0600-\u06ff]/.test(text) ? 0.29 : 0.5;
+      var zs = [1, 0.92, 0.85, 0.78, 0.7, 0.62, 0.55, 0.5];
+      for (var i = 0; i < zs.length; i++) {
+        var iw = Math.max(120, Math.min(1120, w / zs[i] - 20) - 185), lines = Math.max(1, Math.ceil(len * per * fs / iw - 0.04));
+        if ((lines * fs * 1.5 + 110) * zs[i] <= h) return zs[i];
+      }
+      return 0.5;
+    },
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act, text = typeof v.text === "string" ? v.text : "";
-      var fs = F.size(text.length, [[60, 46], [120, 40], [200, 35]], 31);
+      // the rule's words: the board's subject (56 px or more on the 1080p frame: 38 px here)
+      var fs = sizeOf(text.length);
       var box = C.box(v, ctx, { block: true });
       if (t < 1) box = act(box, v, ctx, t);
       return "<div class=\"sl sl-callout\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"slc-in\" style=\"font-size:" + fs + "px\"><div" + A.unfold(A.win(t, 0, 0.16), ctx.dir === "rtl" ? "100% 0" : "0 0") + ">" + box + "</div></div></div>";
     }
   };
+
+  function sizeOf(len) { return SLK.film.size(len, [[45, 60], [80, 52], [130, 46], [200, 41]], 38); }
 
   // The choreography (SLK.act), on the box's own drawing (no second drawing: attributes on its tags): the card unfolds,
   // the icon pops, the heading is uncovered in the reading direction, then the text comes word by word (a list: line

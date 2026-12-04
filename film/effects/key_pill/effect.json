@@ -1,0 +1,61 @@
+{
+  "name": "key_pill",
+  "version": 1,
+  "kind": "emphasis",
+  "target": "stage",
+  "window": [
+    0,
+    1
+  ],
+  "heavy": false,
+  "label": {
+    "ar": "الكَلِمَةُ المِفْتاح",
+    "fr": "Le mot-clé en grand",
+    "en": "Key-word pill"
+  },
+  "about": "The rule's one to three key words stand in a big glossy pill at the foot of the board, each popping when the voice says it, with an optional icon.",
+  "about_ar": "كَلِماتُ القاعِدَةِ المِفْتاحِيَّة (واحِدَةٌ إِلى ثَلاث) تَقِفُ في حَبَّةٍ كَبيرَةٍ لامِعَةٍ أَسْفَلَ اللَّوْحَة، كُلٌّ تَقْفِزُ حينَ يَقولُها الصَّوْت.",
+  "about_fr": "Les un à trois mots-clés de la règle dans une grosse pastille brillante au pied du tableau, chacun surgit quand la voix le dit.",
+  "when": "A rule or trick whose words to keep are short (what follows its colon, two names to remember): make adds it by itself.",
+  "room": {
+    "side": "bottom",
+    "share": 0.3,
+    "wide": true
+  },
+  "sfx": [
+    {
+      "at": 0.5,
+      "sound": "pop",
+      "gain": -5
+    }
+  ],
+  "params": {
+    "type": "object",
+    "properties": {
+      "words": {
+        "type": "array",
+        "maxItems": 3,
+        "items": {
+          "type": "string",
+          "maxLength": 34
+        },
+        "default": []
+      },
+      "icon": {
+        "type": "string",
+        "maxLength": 4,
+        "default": ""
+      },
+      "color": {
+        "type": "string",
+        "enum": [
+          "blue",
+          "teal",
+          "orange",
+          "red"
+        ],
+        "default": "blue"
+      }
+    }
+  }
+}

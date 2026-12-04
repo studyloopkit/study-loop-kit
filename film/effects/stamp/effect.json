@@ -1,20 +1,50 @@
 {
   "name": "stamp",
-  "version": 1,
+  "version": 2,
   "kind": "emphasis",
   "target": "stage",
-  "window": [0.66, 0.86],
+  "window": [
+    0.66,
+    0.86
+  ],
   "heavy": true,
-  "label": { "ar": "خَتْم", "fr": "Tampon", "en": "Stamp" },
+  "label": {
+    "ar": "خَتْم",
+    "fr": "Tampon",
+    "en": "Stamp"
+  },
   "about": "A rubber stamp slams onto the board when the answer shows: it drops, hits, the board jolts, a small settle.",
   "about_ar": "خِتْمٌ يَنْزِلُ عَلى اللَّوْحَةِ حينَ يَظْهَرُ الجَواب: يَسْقُطُ وَيَضْرِبُ وَتَهْتَزُّ اللَّوْحَةُ قَليلًا.",
   "about_fr": "Un tampon s’abat sur le tableau quand la réponse apparaît : il tombe, frappe, le tableau tressaute un peu.",
   "params": {
     "type": "object",
     "properties": {
-      "text": { "type": "string", "maxLength": 24, "default": "", "examples": ["صَحيح"] },
-      "color": { "type": "string", "enum": ["red", "blue", "green"], "default": "red" },
-      "at": { "type": "string", "enum": ["end", "center", "start"], "default": "end" }
+      "text": {
+        "type": "string",
+        "maxLength": 24,
+        "default": "",
+        "examples": [
+          "صَحيح"
+        ]
+      },
+      "color": {
+        "type": "string",
+        "enum": [
+          "red",
+          "blue",
+          "green"
+        ],
+        "default": "red"
+      },
+      "at": {
+        "type": "string",
+        "enum": [
+          "end",
+          "center",
+          "start"
+        ],
+        "default": "end"
+      }
     }
   }
 }

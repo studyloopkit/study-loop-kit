@@ -1,6 +1,6 @@
 .fl-compare .fl-compare-cam{position:absolute;inset:0;transform-origin:50% 50%}
 .fl-compare .fl-compare-now{position:absolute;width:120px;height:8px;border-radius:6px;background:var(--fs-accent,#0b6e60)}
-.fl-compare .fl-compare-card .sl{padding:22px 26px}
-.fl-compare .fl-compare-hinge{position:absolute;top:310px;width:52px;height:52px;border-radius:50%;background:var(--fs-accent,#0b6e60);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}
+.fl-compare .fl-compare-card .sl{padding:8px 10px;justify-content:center}
+.fl-compare .fl-compare-hinge{position:absolute;width:52px;height:52px;border-radius:50%;background:var(--fs-accent,#0b6e60);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}
 .fl-compare .fl-compare-hinge b{font-weight:700;line-height:1}
 .fl-compare.fl-lite .fl-compare-hinge{box-shadow:none}

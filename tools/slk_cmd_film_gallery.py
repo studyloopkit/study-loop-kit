@@ -508,6 +508,32 @@ BOOT = r"""
       s4.appendChild(g4);
       main.appendChild(s4);
     }
+    // the illustrations (film/art/<pack>/, contract section 8.23): every sprite of every pack, its name for "art", its tags
+    var packs = SLK.filmkit.art || {}, pics = SLK.filmArt || {};
+    if (Object.keys(packs).length) {
+      var s7 = el("section", "fg-sec");
+      s7.appendChild(el("h2", null, T("art")));
+      s7.appendChild(el("p", "fg-hint", T("art_line")));
+      Object.keys(packs).sort().forEach(function (pn) {
+        var pk = packs[pn], lic = pk.licence || {};
+        s7.appendChild(el("h3", null, ((pk.label && pk.label[ui]) || pn) + " · " + (lic.name || "") + " · " + (lic.credit || "")));
+        var g7 = el("div", "fg-grid fg-art");
+        Object.keys(pk.sprites || {}).sort().forEach(function (sn) {
+          var sp = pk.sprites[sn], fig = el("figure", "fg-sprite"), im = doc.createElement("img");
+          im.src = (pics[pn] || {})[sn] || "";
+          im.alt = (sp.label && sp.label[ui]) || sn;
+          im.loading = "lazy";
+          fig.appendChild(im);
+          var cap = el("figcaption");
+          cap.appendChild(chip("\"sprite\": \"" + sn + "\""));
+          cap.appendChild(el("span", "fg-tags", ((sp.tags && sp.tags[ui]) || []).slice(0, 6).join(" · ")));
+          fig.appendChild(cap);
+          g7.appendChild(fig);
+        });
+        s7.appendChild(g7);
+      });
+      main.appendChild(s7);
+    }
     var s3 = el("section", "fg-sec fg-add");
     s3.appendChild(el("h2", null, T("add")));
     s3.appendChild(el("p", null, T("add_line")));
@@ -589,6 +615,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 .fg-scrub .fg-play{min-width:84px}
 .fg-range{flex:1;min-width:0;height:44px;accent-color:var(--brand)}
 .fg-grid.fg-hosts{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}
+.fg-grid.fg-art{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.fg-sprite{margin:0;padding:14px 12px 12px;border-radius:16px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:10px}
+.fg-sprite img{height:170px;max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(90,50,10,.18))}
+.fg-sprite figcaption{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.fg-tags{color:var(--muted);font-size:.82rem;line-height:1.4}
 .fg-poses{display:flex;flex-wrap:wrap;gap:6px;margin:4px 6px}
 .fg-pose{margin:0;width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#faf6ef;border:1px solid var(--line);border-radius:10px;padding:4px 2px}
 .fg-pose .fs-host-art{position:relative;display:block;width:50px;height:60px;background-repeat:no-repeat;background-position:50% 100%;background-size:contain}
@@ -629,6 +660,7 @@ WORDS = {
            "add_line": "مُجَلَّدٌ واحِد: film/styles/<الاسم> أَوْ film/effects/<الاسم>، ثُمَّ python3 slk.py bundle وَ python3 slk.py film-gallery. تَظْهَرُ هُنا وَحْدَها.",
            "add_link": "طَريقَةُ الإِضافَة (film/README.md)",
            "layouts": "تَرْتيبُ المَشاهِد", "layouts_line": "يَخْتارُ make لِكُلِّ مَشْهَدٍ تَرْتيبًا بِنَفْسِه، فَلا يَتَشابَهُ مَشْهَدانِ مُتَتالِيان: كُلُّ جُزْءٍ يَظْهَرُ حينَ يَذْكُرُهُ الصَّوْت، وَتُضاءُ كَلِماتُ القاعِدَةِ وَهِيَ تُقال.",
+           "art": "الرُّسوم", "art_line": "رُسومٌ تَقِفُ كَبيرَةً عَلى اللَّوْحَةِ بِجانِبِ النَّصّ: تَدْخُلُ بِقَفْزَة، تَتَنَفَّس، وَلَها ظِلٌّ ناعِم. يَخْتارُها make مِنْ كَلِماتِ الصَّوْت، وَأَضَعُ رُسومي في مُجَلَّدِ art/ بِجانِبِ الدَّرْس.",
            "hosts": "مُضيفو الأَفْلام", "hosts_line": "شَخْصِيَّةٌ صَغيرَةٌ بِجانِبِ اللَّوْحَة، لا تُغَطّيها: تَدْخُلُ في البِدايَة، تَتَكَلَّمُ مَعَ الصَّوْت، تُشيرُ إِلى صورَةِ الكِتاب، تَنْتَظِرُ دَوْرَ الطِّفْل، تَفْرَحُ بِالنَّجْمَة، وَتُوَدِّعُ في النِّهايَة. وَلا مُضيفَ في الرِّياضِيّات إِلّا إِذا اخْتَرْتُموه.",
            "licence": "الرُّخْصَة:",
            "p_she": "تَتَكَلَّمُ بِالمُؤَنَّث", "p_he": "يَتَكَلَّمُ بِالمُذَكَّر", "p_voice": "الصَّوْت:", "p_speaks": "لَها كَلِماتُها في:",
@@ -653,6 +685,7 @@ WORDS = {
            "add_line": "Un seul dossier : film/styles/<nom> ou film/effects/<nom>, puis python3 slk.py bundle et python3 slk.py film-gallery. Il apparaît ici tout seul.",
            "add_link": "Comment en ajouter un (film/README.md)",
            "layouts": "Mises en scène", "layouts_line": "make choisit seul une mise en scène par scène, jamais la même deux fois de suite : chaque partie arrive quand la voix la nomme, les mots de la règle s’allument quand ils sont dits.",
+           "art": "Les dessins", "art_line": "Des dessins qui se tiennent en grand sur le tableau, à côté du texte : ils entrent d’un bond, respirent, ont une ombre douce. make les choisit d’après les mots de la voix ; je pose les miens dans le dossier art/ à côté de la leçon.",
            "hosts": "Les hôtes des films", "hosts_line": "Un petit personnage à côté du tableau, jamais dessus : il entre au début, parle avec la voix, montre l’image du livre, attend le tour de l’enfant, se réjouit de l’étoile et dit au revoir à la fin. Aucun en maths, sauf si vous le choisissez.",
            "licence": "Licence :",
            "p_she": "parle au féminin", "p_he": "parle au masculin", "p_voice": "voix :", "p_speaks": "Ses propres répliques en :",
@@ -677,6 +710,7 @@ WORDS = {
            "add_line": "One folder: film/styles/<name> or film/effects/<name>, then python3 slk.py bundle and python3 slk.py film-gallery. It shows up here by itself.",
            "add_link": "How to add one (film/README.md)",
            "layouts": "Beat layouts", "layouts_line": "make picks a layout for every beat by itself, never the same twice in a row: each part comes when the voice names it, the rule's words light up as they are said.",
+           "art": "Illustrations", "art_line": "Drawings that stand large on the board beside the text: they spring in, breathe and stand on a soft shadow. make picks them from the voice's words; put your own in the art/ folder beside the lesson.",
            "hosts": "Film hosts", "hosts_line": "A small character beside the board, never on it: it enters at the start, talks with the voice, points at the book's picture, waits for the child's turn, cheers on the star and waves goodbye at the end. None in maths unless you choose one.",
            "licence": "Licence:",
            "p_she": "speaks as she", "p_he": "speaks as he", "p_voice": "voice:", "p_speaks": "Its own lines in:",

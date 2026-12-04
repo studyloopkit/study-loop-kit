@@ -11,11 +11,17 @@
   SLK.components = SLK.components || {};
   var C = SLK.components.word_order = SLK.components.word_order || {};
 
-  var GAP = 0.4, PAD = 0.9, ROW = 1.9, BETWEEN = 1.2; // em: gap between tiles, tile padding + border, row height, rows apart
+  var GAP = 0.4, PAD = 0.9, ROW = 1.62, BETWEEN = 0.5; // em: gap between tiles, tile padding + border, row height, rows apart
 
   function plainLen(s) { return Array.from(String(s).replace(/[ً-ٰٟـؐ-ؚۖ-ۭ]/g, "")).length; }
   function width(s) { return plainLen(s) * 0.52 + PAD; }
   function n3(x) { return String(Math.round(x * 1000) / 1000); }
+  // the heading: 44 px, smaller (down to 36 px) when a long prompt would not fit one line of w px; h = its height
+  function heading(text, w) {
+    var len = plainLen(text) * (/[\u0600-\u06ff]/.test(String(text)) ? 0.46 : 0.52), fs = len * 44 <= w ? 44 : len * 40 <= w ? 40 : 36;
+    return { h: Math.ceil(len * fs / w) * fs * 1.3, style: fs === 44 ? "" : "font-size:" + fs + "px" };
+  }
+  function styled(css, enter) { return !css ? enter : enter ? enter.replace(" style=\"", " style=\"" + css + ";") : " style=\"" + css + "\""; }
 
   // the tiles of a line in the right order, as indexes into line.tiles (the mixed order)
   function order(v, line) {
@@ -77,24 +83,29 @@
       return "<span class=\"swo-slot\"><span class=\"swo-tile swo-move" + (p > 0 && p < 1 ? " flying" : "") + "\"" + style + ">" + K.show(word, ctx) + "</span></span>";
     }).join("");
     var end = line.end ? "<span class=\"swo-end\"" + F.enter(endP, 0) + ">" + K.show(line.end, ctx) + "</span>" : "";
-    return "<div class=\"swo-pair\" dir=\"" + dir + "\"><div class=\"swo-row\">" + top + "</div>" +
+    return "<div class=\"sl-card swo-pair\" dir=\"" + dir + "\"><div class=\"swo-row\">" + top + "</div>" +
       "<div class=\"swo-row swo-to\">" + bottom + end + "</div></div>";
   }
 
   C.slide = {
     css: [
-      ".swo-list{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.9em}",
-      ".swo-in{display:flex;flex-direction:column;gap:1.1em}",
-      ".swo-pair{display:flex;flex-direction:column;gap:" + BETWEEN + "em}",
+      /* each sentence on its own card as wide as the board: its mixed words, and under them the sentence being built */
+      ".sl-word_order{gap:14px}",
+      ".swo-list{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}",
+      ".swo-in{display:flex;flex-direction:column;gap:12px}",
+      ".swo-pair{display:flex;flex-direction:column;gap:" + BETWEEN + "em;padding:12px 16px 14px;border-radius:26px}",
       ".swo-row{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:" + GAP + "em;height:" + ROW + "em}",
-      ".swo-tile{display:inline-block;white-space:nowrap;line-height:1.3;padding:.12em .4em;border-radius:.35em;border:2px solid #e4dccd;",
-      "background:#fffdf8;color:#2b2620;box-shadow:0 4px 10px rgba(60,40,10,.10)}",
-      ".swo-ghost.gone{background:transparent;box-shadow:none;border-style:dashed;color:transparent}",
+      ".swo-tile{display:inline-block;white-space:nowrap;line-height:1.3;padding:.08em .4em .12em;border-radius:.35em;border:2px solid #e4d6bb;",
+      "background:linear-gradient(180deg,#fff 0%,#fff6e3 100%);color:#2b2620;box-shadow:0 7px 12px -6px rgba(110,60,10,.45),inset 0 -3px 0 rgba(214,160,80,.2)}",
+      ".swo-ghost.gone{background:transparent;box-shadow:none;border-style:dashed;border-color:rgba(128,118,100,.4);color:transparent}",
       ".swo-slot{display:inline-block;border-radius:.35em;border:2px dashed rgba(128,118,100,.5)}",
-      ".swo-slot .swo-tile{display:block;margin:-2px;border-color:#0b6e60;font-weight:600}",
-      ".swo-move.flying{box-shadow:0 10px 22px rgba(60,40,10,.22)}",
+      ".swo-slot .swo-tile{display:block;margin:-2px;border-color:#0b6e60;font-weight:600;background:linear-gradient(180deg,#fff 0%,#e9f6f1 100%);box-shadow:0 7px 12px -6px rgba(0,70,60,.5),inset 0 -3px 0 rgba(11,110,96,.16)}",
+      ".swo-slot .swo-move.flying{box-shadow:0 14px 24px -8px rgba(60,40,10,.45)}",
       ".swo-end{font-weight:700;font-size:1.1em;padding:0 .05em}"
     ].join("\n"),
+
+    // the zoom at which the slide (drawn for the board's area, 1152 x 482 px) fits a w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
@@ -107,15 +118,18 @@
       var widest = lines.reduce(function (m, l) {
         return Math.max(m, l.tiles.reduce(function (a, x) { return a + width(x) + GAP; }, 0) + 0.6);
       }, 1);
-      var cap = lines.length === 1 ? 56 : lines.length === 2 ? 46 : 36;
-      var fs = Math.max(20, Math.min(cap, Math.floor(1120 / widest)));
+      // the board's area is about 1136 x 476 px, the heading in it: the words at the largest size at which the
+      // widest row fits a card (1090 px) and the cards (two rows of words each) fit the height
+      var prompt = w.prompt || tx.prompt, hd = heading(prompt, 1136), nl = lines.length;
+      var room = 476 - 14 - hd.h - nl * 30 - (nl - 1) * 12;
+      var fs = Math.max(20, Math.min(84, Math.floor(1090 / widest), Math.floor(room / (nl * (2 * ROW + BETWEEN)))));
       var body = lines.map(function (l) {
         var mine = ps.slice(k, k + l.tiles.length), endP = ps[k + l.tiles.length];
         k += l.tiles.length + 1;
         return pair(w, l, mine, endP, ctx);
       }).join("");
       return "<div class=\"sl sl-word_order\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.prompt || tx.prompt, ctx) + "</div>" +
+        "<div class=\"sl-head\"" + styled(hd.style, F.enter(head, 12)) + ">" + K.show(prompt, ctx) + "</div>" +
         "<div class=\"swo-list\" style=\"font-size:" + fs + "px\"><div class=\"swo-in\"" + F.enter(posed, 10) + ">" + body + "</div></div></div>";
     }
   };

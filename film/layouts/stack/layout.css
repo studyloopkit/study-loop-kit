@@ -1,5 +1,5 @@
 .fl-stack .fl-stack-cam{position:absolute;inset:0;transform-origin:50% 45%}
-.fl-stack .fl-stack-card .sl{padding:10px 18px;justify-content:center}
+.fl-stack .fl-stack-card .sl{padding:4px 14px;justify-content:center}
 .fl-stack .fl-stack-card .slc-in,.fl-stack .fl-stack-card .slc-in>div{width:100%}
-.fl-stack .fl-stack-card .c-callout{width:100%;padding:22px 32px}
-.fl-stack .fl-stack-now::after{content:"";position:absolute;top:50%;height:min(140px,60%);transform:translateY(-50%);inset-inline-start:-18px;width:8px;border-radius:6px;background:var(--fs-accent,#0b6e60)}
+.fl-stack .fl-stack-card .c-callout{width:100%;padding:16px 30px}
+.fl-stack .fl-stack-now::after{content:"";position:absolute;top:50%;height:min(140px,60%);transform:translateY(-50%);inset-inline-start:-14px;width:8px;border-radius:6px;background:var(--fs-accent,#0b6e60)}

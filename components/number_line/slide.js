@@ -52,27 +52,40 @@
     return out;
   }
 
-  function svg(inner) {
-    return "<svg class=\"snl-svg\" viewBox=\"0 -40 606 172\" role=\"img\" aria-hidden=\"true\">" + inner + "</svg>";
+  function svg(inner, maxH) {
+    return "<svg class=\"snl-svg\" viewBox=\"0 -40 606 172\" role=\"img\" aria-hidden=\"true\" style=\"max-height:" + maxH + "px\">" + inner + "</svg>";
   }
+
+  // the heading: 44 px, smaller (down to 36 px) when a long prompt would not fit one line of w px; h = its height
+  function heading(text, w) {
+    var s = String(text === undefined || text === null ? "" : text), ar = /[\u0600-\u06ff]/.test(s);
+    var len = Array.from(s.replace(/[ً-ٰٟـ]/g, "")).length * (ar ? 0.46 : 0.52), fs = len * 44 <= w ? 44 : len * 40 <= w ? 40 : 36;
+    return { h: Math.ceil(len * fs / w) * fs * 1.3, style: fs === 44 ? "" : "font-size:" + fs + "px" };
+  }
+  function styled(css, enter) { return !css ? enter : enter ? enter.replace(" style=\"", " style=\"" + css + ";") : " style=\"" + css + "\""; }
 
   C.slide = {
     css: [
-      ".snl-wrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:18px}",
-      ".snl-svg{display:block;width:100%;height:auto;max-height:420px;direction:ltr;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;overflow:visible}",
+      /* the line as wide as the board, its answers in one row of large cards under it */
+      ".sl-number_line{gap:16px}",
+      ".snl-wrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px}",
+      ".snl-svg{display:block;width:100%;height:auto;max-height:322px;direction:ltr;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;overflow:visible}",
       ".snl-mk{fill:var(--fs-accent,#0b6e60)}",
       ".snl-mk.on{filter:drop-shadow(0 0 5px rgba(183,121,31,.95))}",
       ".snl-jump{fill:none;stroke:var(--fs-accent,#0b6e60);stroke-width:4;stroke-linecap:round}",
       ".snl-jt{fill:var(--fs-accent,#0b6e60)}",
       ".snl-dot{fill:currentColor}.snl-dot.on{fill:var(--fs-accent,#0b6e60)}",
-      ".snl-row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 26px;font-size:38px;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700}",
-      ".snl-row .sl-card{padding:6px 22px;display:inline-flex;align-items:center;gap:.3em}",
-      ".snl-n{color:#6b6257;font-size:.75em}",
+      ".snl-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px;font-size:38px;line-height:1.3;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700}",
+      ".snl-row .sl-card{padding:7px .6em 9px;display:inline-flex;align-items:center;gap:.3em;border-radius:20px}",
+      ".snl-n{color:#6b6257;font-size:.7em}",
       ".snl-a{color:#0b6e60;display:inline-block;min-width:1.2em;text-align:center}",
       ".snl-sign{display:inline-block;min-width:1.3em;text-align:center;color:#0b6e60;border:3px dashed #d8cdb9;border-radius:999px;line-height:1.2}",
       ".snl-sign.done{border-style:solid;border-color:#0b6e60}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
+
+    // the zoom at which the slide (drawn for the board's area, 1152 x 482 px) fits a w x h slot of a layout
+    fit: function (v, ctx, w, h) { return Math.max(0.3, Math.min(1, w / 1152, h / 482)); },
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
@@ -141,10 +154,21 @@
         }).join("");
       }
       var ask = v.task === "add" || v.task === "sub" ? tx[v.task] : v.task === "place" ? tx.place : tx[v.task] || "";
+      // the answers' size: the largest at which their cards stand in one row of the board (else two rows), and the
+      // line takes the height that is left (the area under the heading: about 1136 x 400 px)
+      var em = qs.reduce(function (sum, q) {
+        var len = function (x) { return String(x === undefined ? "" : x).length * 0.6; };
+        return sum + 1.2 + (v.task === "compare" ? len(q.a) + len(q.b) + 2.3 : v.task === "add" || v.task === "sub" ? len(q.from) + len(q.d) + len(q.x) + 3.4 :
+          v.task === "place" ? len(q.x) : len(q.x) + 1.8);
+      }, 0);
+      var rfs = [44, 40, 36, 32].filter(function (f) { return em * f + (n - 1) * 24 <= 1120; })[0] || 30;
+      var rrows = rfs > 30 ? 1 : Math.max(1, Math.ceil((em * 30 + (n - 1) * 24) / 1120));
+      var prompt = v.prompt || ask || tx.prompt, hd = heading(prompt, 1136), H = 476 - 16 - hd.h;
+      var lineH = Math.max(150, Math.min(322, H - 16 - rrows * (rfs * 1.3 + 20) - (rrows - 1) * 12));
       return "<div class=\"sl sl-number_line\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || ask || tx.prompt, ctx) + "</div>" +
-        "<div class=\"snl-wrap\"><div" + F.enter(lineIn, 10) + ">" + svg(base(v, ctx) + marks) + "</div>" +
-        (row ? "<div class=\"snl-row\">" + row + "</div>" : "") + "</div></div>";
+        "<div class=\"sl-head\"" + styled(hd.style, F.enter(head, 12)) + ">" + K.show(prompt, ctx) + "</div>" +
+        "<div class=\"snl-wrap\"><div" + F.enter(lineIn, 10) + ">" + svg(base(v, ctx) + marks, row ? lineH : Math.min(322, H)) + "</div>" +
+        (row ? "<div class=\"snl-row\" style=\"font-size:" + rfs + "px\">" + row + "</div>" : "") + "</div></div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

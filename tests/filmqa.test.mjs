@@ -15,7 +15,7 @@ import path from "node:path";
 
 const T = globalThis.SLK_TEST;
 const ROOT = T ? T.ROOT : path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const CORE = ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmsay.js", "filmstage.js", "filmhost.js"];
+const CORE = ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmsay.js", "filmstage.js", "filmscene.js", "filmhost.js"];
 const plain = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 
 function loadKit() {
@@ -72,7 +72,7 @@ test("no empty dashed frame waits for a card: side, zoom and compare draw nothin
   const b = { id: "b", layout: "compare", items: ["f1", "k1"], text: "x x x x x x x x. أَتَذَكَّرُ: الزَّمانُ يَمْتَدُّ مِنَ الماضي إِلى الحاضِر." };
   b.say = S.film.sayBeat(b, { base: 12 });
   const left = (t) => +/class="fl-slot fl-compare-card[^"]*" style="left:([0-9.]+)px/.exec(S.film.layoutHtml("compare", b, AR, ctxOf(AR), t, {}))[1];
-  assert.equal(left(0.02), 360);
+  assert.equal(left(0.02), 335, "(1280 - (1280 - 60) / 2) / 2: the middle of the layout's own stage");
   assert.ok(left(1) > 640, "at rest the first column is on the reading-start side (right in Arabic): " + left(1));
 });
 
@@ -128,14 +128,16 @@ test("the recap's rows come at once (a short stagger), a row the voice names whe
 test("the recap's stamp lands on the heading's free end, smaller, never over the rows; elsewhere it stays where it was", () => {
   const run = (lang, recap) => S.film.fxRun("stamp", 1, { text: "مُمْتاز!", color: "green" }, Object.assign(S.film.ctx(lang === "ar" ? AR : FR), { seed: "x", text: "", parts: [], recap }));
   const ar = run("ar", true).html, fr = run("fr", true).html, plainAr = run("ar", false).html;
-  assert.match(ar, /class="fx-stamp fx-stamp-green" style="left:230px;top:92px;transform:translate\(-50%,-50%\) rotate\(-8deg\) scale\(0\.7\)"/);
-  assert.match(fr, /style="left:1050px;top:92px;/);
-  assert.match(plainAr, /style="left:244px;top:205px;transform:translate\(-50%,-50%\) rotate\(-8deg\)"/);
-  // its ink specks stay above the first row (the heading's line is about 40-140 px; the rows start lower)
-  for (const m of ar.matchAll(/fx-stamp-speck[^"]*" style="left:[0-9.]+px;top:([0-9.]+)px/g)) assert.ok(+m[1] < 140, "a speck at " + m[1]);
+  // on the recap: the upper corner of the board's area at the end of the reading line (the heading's line: the
+  // heading starts at the other end), smaller; nothing over the top row (y < 74)
+  assert.match(ar, /class="fx-stamp fx-stamp-green" style="left:206px;top:128px;transform:translate\(-50%,-50%\) rotate\(-8deg\) scale\(0\.7\)"/);
+  assert.match(fr, /style="left:1075px;top:128px;/);
+  assert.match(plainAr, /style="left:261px;top:162px;transform:translate\(-50%,-50%\) rotate\(-8deg\)"/);
+  // its ink specks stay on the heading's line, inside the area (the rows start lower)
+  for (const m of ar.matchAll(/fx-stamp-speck[^"]*" style="left:[0-9.]+px;top:([0-9.]+)px/g)) assert.ok(+m[1] >= 78 && +m[1] < 170, "a speck at " + m[1]);
   // compose tells a stage effect it is on the recap
   const c = S.film.compose({ id: "r", items: [], recap: true, effect: "stamp", params: { text: "!" } }, AR, S.film.ctx(AR), 1, { title: "t" });
-  assert.match(c.over.html, /top:92px/);
+  assert.match(c.over.html, /top:128px/);
 });
 
 test("the heartbeat says its rate in words («80 نَبْضَةً في الدَّقيقَة»), unless the script gives a label", () => {
@@ -170,10 +172,17 @@ test("every look's caption is as readable as the clean look's: its colours only 
         assert.doesNotMatch(body, /background-image/, name + ": no lines or texture behind the caption's words");
       }
     }
+    // the caption pill on the stage (contract §8.23) is the same on every look: no look restyles it
+    assert.doesNotMatch(css, /\.fs-cap/, name + ": the caption pill is the scene's own");
   }
-  // the player's own caption at 1080p (render mode) is not overridden by a look's selector
-  const ui = fs.readFileSync(path.join(ROOT, "app", "ui", "film.js"), "utf8");
-  assert.match(ui, /\.fu-render \.fu-stagewrap \.fu-cap\{height:108px;[^}]*font-size:36px/);
+  // the caption at 1080p is the pill on the stage (26 px on the 1280 stage = 39 px on the frame, dark words on a
+  // light pill: 7:1 and more); the band under the stage is not drawn in the MP4
+  const ui = fs.readFileSync(path.join(ROOT, "app", "ui", "film.js"), "utf8"), scene = fs.readFileSync(path.join(ROOT, "app", "core", "filmscene.js"), "utf8");
+  assert.match(ui, /\.fu-render \.fu-stagewrap \.fu-cap\{display:none\}/);
+  assert.match(ui, /\.fu-render \.fu-player \.fu-frame\{width:1920px/);
+  const tx = /\.fs-cap-tx\{[^}]*font-size:(\d+)px[^}]*color:(#[0-9a-f]{6})/.exec(scene);
+  assert.ok(tx && +tx[1] * 1.5 >= 36, "the caption's words on the 1080p frame");
+  assert.ok(contrast(tx[2], "#fffcf5") >= 7);
 });
 
 // ------------------------------------------------------------------ no answer before its moment (answer_leak)

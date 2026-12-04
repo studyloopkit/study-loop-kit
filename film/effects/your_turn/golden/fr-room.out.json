@@ -1,0 +1,34 @@
+{
+ "p": [
+  0,
+  0.3,
+  0.6,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-your_turn\" style=\"left:640px;top:485.5px;bottom:auto;transform:translate(-50%,0) translateY(0px) scale(1.0207)\" dir=\"ltr\" lang=\"fr\"><span class=\"fx-your_turn-i\" aria-hidden=\"true\">🎤</span><span class=\"fx-your_turn-t\">Je répète !</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-your_turn\" style=\"left:640px;top:485.5px;bottom:auto;transform:translate(-50%,0) translateY(0px) scale(1.0207)\" dir=\"ltr\" lang=\"fr\"><span class=\"fx-your_turn-i\" aria-hidden=\"true\">🎤</span><span class=\"fx-your_turn-t\">Je répète !</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

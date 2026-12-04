@@ -61,6 +61,18 @@ import slk_lesson as L  # noqa: E402
 import slk_media as M  # noqa: E402
 import slk_voice as V  # noqa: E402
 
+def _scene(b: Dict[str, Any]) -> bool:
+    """The beat shows illustrations ("art") or an effect that draws its own content in a room of the board."""
+    if isinstance(b.get("art"), list) and b["art"]:
+        return True
+    try:
+        import slk_filmkit as FK
+        spec = FK.registry()["effects"].get(b.get("effect") or "")
+    except Exception:
+        spec = None
+    return isinstance(spec, dict) and isinstance(spec.get("room"), dict)
+
+
 MAX_BYTES = 8 * 1024 * 1024
 MAX_SIDE = 6000
 MAX_BEAT_SECONDS = 40
@@ -168,7 +180,9 @@ def check(film_path: str, lesson_path: Optional[str] = None, strict: bool = Fals
             first, last = i == 0, i == len(beats) - 1 and len(beats) > 1
             if not first and not (last and b.get("recap")):
                 fx_text = isinstance(b.get("params"), dict) and isinstance(b["params"].get("text"), str) and b["params"]["text"].strip()
-                if not fx_text:
+                # a scene (contract section 8.23): its illustrations, or a moment that draws in its own room (a
+                # counter, sound pills), are what the beat shows
+                if not fx_text and not _scene(b):
                     finds.append(_f(b["id"], "empty", "the beat shows nothing but its caption (no item, no picture)",
                                     "Give it the items it talks about (\"items\": [\"f1\"]) or the book's picture "
                                     "(\"media\": {\"image\": \"sources/<photo>\", \"crop\": [x, y, w, h]}), or merge it "

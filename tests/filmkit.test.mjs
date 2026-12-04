@@ -16,7 +16,7 @@ const T = globalThis.SLK_TEST;
 const ROOT = T ? T.ROOT : path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const FILM = path.join(ROOT, "film");
 const FIX = path.join(ROOT, "tests", "fixtures", "filmkit");
-const CORE = ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmstage.js"];
+const CORE = ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmstage.js", "filmscene.js"];
 const plain = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 const readJson = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
 const UPDATE = process.env.SLK_UPDATE_GOLDEN || "";
@@ -189,13 +189,16 @@ for (const name of STYLES) {
 
 // ------------------------------------------------------------------ composing frames
 
+// the board's content inside its area (app/core/filmscene.js): what compose wraps the frame in
+const inArea = (h) => { const m = /^<div class="fs-area"[^>]*>([\s\S]*)<\/div>$/.exec(h); return m ? m[1] : h; };
 test("compose: unknown look and effect fall back (never a crash); the board is then the plain frame", () => {
   const lesson = lessonAt("packs/dz/3ap/history/t1-d1/lesson.json"), ctx = S.film.ctx(lesson);
   const beat = { id: "b", items: ["a7"] }, plainFrame = S.film.frame(beat, lesson, ctx, 0.5, "t");
   for (const opts of [{ style: "nope" }, { style: 7 }, {}]) {
     const c = S.film.compose(Object.assign({ effect: "no_such" }, beat), lesson, ctx, 0.5, Object.assign({ title: "t" }, opts));
     assert.equal(c.style, "clean");
-    assert.equal(c.board.html, plainFrame);
+    assert.equal(inArea(c.board.html), plainFrame);
+    assert.match(c.board.html, /^<div class="fs-area" style="left:56px;top:78px;width:1168px;height:496px">/, "the frame in the board's area");
     assert.equal(c.effect, null);
     assert.equal(c.over, null);
   }
@@ -208,7 +211,7 @@ test("compose: unknown look and effect fall back (never a crash); the board is t
   assert.ok(c2.board.html.length > 40 && c2.over === null);
   // "custom" (creative mode) is not drawn yet: the plain frame
   const c3 = S.film.compose({ id: "b", items: ["a7"], effect: "custom", custom: { any: 1 } }, lesson, ctx, 0.5, { title: "t" });
-  assert.equal(c3.board.html, plainFrame);
+  assert.equal(inArea(c3.board.html), plainFrame);
   // the hook a later script fills: SLK.film.custom gets the beat and gives layers; a throw leaves the plain frame
   const S3 = loadKit(), L3 = lessonAt("packs/dz/3ap/history/t1-d1/lesson.json", S3);
   S3.film.custom = (b, l, c, t) => ({ over: { html: "<i class=\"my\">" + S3.kit.esc(b.custom.any) + "</i>", style: "opacity:" + t, cls: "Bad Class!" } });
@@ -254,7 +257,8 @@ test("compose: text effects draw the title, else the slide's heading, else param
   assert.match(head.board.html, /fx-boxed-w[^>]*><span class="fx-boxed-t">الأَقْدَمَ<\/span>/, "the word is boxed whole");
   const band = S.film.compose({ id: "c", items: ["c1"], effect: "kashida", params: { text: "الزَّمان طَويل" } }, lesson, ctx, 1, {});
   assert.ok(band.band && /fs-band-in/.test(band.band.html));
-  assert.equal(band.board.cls, "fs-banded");
+  assert.equal(band.board.cls, "", "the band's room is cut from the board's area: the board is not scaled");
+  assert.match(band.board.html, /^<div class="fs-area" style="left:56px;top:182px;width:1168px;height:392px">/);
   // a train of dates takes the sequence's own steps, oldest first, with the lesson's digits
   const tr = S.film.compose({ id: "s", items: ["s1"], effect: "timeline_train" }, lesson, ctx, 1, {});
   assert.match(tr.over.html, /<b>1945<\/b>/);

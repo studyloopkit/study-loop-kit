@@ -1,0 +1,126 @@
+{
+ "about": "\"art\" on a beat (contract §8.23): a name alone, one object or a list; the known keys are kept as written (side, size, at, when, glow, beat, flip), a pack's name before a slash is fine",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": {
+  "slk": 1,
+  "kind": "outline",
+  "lesson": "dz/3ap/history/t1-d1",
+  "title": "t",
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "title",
+    "items": [],
+    "art": "heart"
+   },
+   {
+    "id": "b2",
+    "intent": "a fact",
+    "items": [
+     "a3"
+    ],
+    "art": [
+     {
+      "sprite": " child_sit_girl ",
+      "glow": true,
+      "side": "start",
+      "size": 0.8
+     },
+     {
+      "sprite": "demo/heart",
+      "when": " القَلْب ",
+      "beat": false,
+      "flip": true,
+      "at": [
+       0.2,
+       1
+      ],
+      "glow": [
+       0.5,
+       0.4
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b3",
+    "intent": "a fact",
+    "items": [
+     "a3"
+    ],
+    "art": {
+     "sprite": "sp-heart"
+    }
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1",
+   "b2",
+   "b3"
+  ],
+  "warnings": 0,
+  "outline": {
+   "slk": 1,
+   "kind": "outline",
+   "lesson": "dz/3ap/history/t1-d1",
+   "title": "t",
+   "beats": [
+    {
+     "id": "b1",
+     "intent": "title",
+     "items": [],
+     "art": [
+      {
+       "sprite": "heart"
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "intent": "a fact",
+     "items": [
+      "a3"
+     ],
+     "art": [
+      {
+       "sprite": "child_sit_girl",
+       "side": "start",
+       "size": 0.8,
+       "glow": true
+      },
+      {
+       "sprite": "demo/heart",
+       "at": [
+        0.2,
+        1
+       ],
+       "when": "القَلْب",
+       "glow": [
+        0.5,
+        0.4
+       ],
+       "beat": false,
+       "flip": true
+      }
+     ]
+    },
+    {
+     "id": "b3",
+     "intent": "a fact",
+     "items": [
+      "a3"
+     ],
+     "art": [
+      {
+       "sprite": "sp-heart"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

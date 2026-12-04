@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.2,
+  0.4,
+  0.6,
+  0.72,
+  0.8,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-counter fx-counter-sum\" style=\"left:56px;top:78px;width:1168px;height:496px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في 30 ثانِيَة</span><div class=\"fx-counter-row\" style=\"transform:translateY(99.2px) scale(1.22)\"><b class=\"fx-counter-n\" dir=\"ltr\" style=\"font-size:179px\"><i>10</i></b></div><div class=\"fx-counter-eqw\" style=\"font-size:84px\"><div class=\"fx-counter-eq\" style=\"opacity:0;transform:translateY(50px) scale(0.8)\"><b dir=\"ltr\"><span style=\"opacity:0;transform:scale(1.4)\">80</span> <span style=\"opacity:0;transform:scale(1.4)\">=</span> <span style=\"opacity:0;transform:scale(1.4)\">2</span> <span style=\"opacity:0;transform:scale(1.4)\">×</span> <span style=\"opacity:0;transform:scale(1.4)\">40</span></b><span class=\"fx-counter-u\">دَقَّةً في الدَّقيقَة</span></div></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-counter fx-counter-sum\" style=\"left:56px;top:78px;width:1168px;height:496px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في 30 ثانِيَة</span><div class=\"fx-counter-row\" style=\"transform:translateY(99.2px) scale(1.22)\"><b class=\"fx-counter-n\" dir=\"ltr\" style=\"font-size:179px\"><i>10</i></b></div><div class=\"fx-counter-eqw\" style=\"font-size:84px\"><div class=\"fx-counter-eq\" style=\"opacity:0;transform:translateY(50px) scale(0.8)\"><b dir=\"ltr\"><span style=\"opacity:0;transform:scale(1.4)\">80</span> <span style=\"opacity:0;transform:scale(1.4)\">=</span> <span style=\"opacity:0;transform:scale(1.4)\">2</span> <span style=\"opacity:0;transform:scale(1.4)\">×</span> <span style=\"opacity:0;transform:scale(1.4)\">40</span></b><span class=\"fx-counter-u\">دَقَّةً في الدَّقيقَة</span></div></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-counter fx-counter-sum\" style=\"left:56px;top:78px;width:1168px;height:496px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في 30 ثانِيَة</span><div class=\"fx-counter-row\" style=\"transform:translateY(99.2px) scale(1.22)\"><b class=\"fx-counter-n\" dir=\"ltr\" style=\"font-size:179px\"><i>20</i></b></div><div class=\"fx-counter-eqw\" style=\"font-size:84px\"><div class=\"fx-counter-eq\" style=\"opacity:0;transform:translateY(50px) scale(0.8)\"><b dir=\"ltr\"><span style=\"opacity:0;transform:scale(1.4)\">80</span> <span style=\"opacity:0;transform:scale(1.4)\">=</span> <span style=\"opacity:0;transform:scale(1.4)\">2</span> <span style=\"opacity:0;transform:scale(1.4)\">×</span> <span style=\"opacity:0;transform:scale(1.4)\">40</span></b><span class=\"fx-counter-u\">دَقَّةً في الدَّقيقَة</span></div></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-counter fx-counter-sum\" style=\"left:56px;top:78px;width:1168px;height:496px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في 30 ثانِيَة</span><div class=\"fx-counter-row\" style=\"transform:translateY(99.2px) scale(1.22)\"><b class=\"fx-counter-n\" dir=\"ltr\" style=\"font-size:179px\"><i>30</i></b></div><div class=\"fx-counter-eqw\" style=\"font-size:84px\"><div class=\"fx-counter-eq\" style=\"opacity:0;transform:translateY(50px) scale(0.8)\"><b dir=\"ltr\"><span style=\"opacity:0;transform:scale(1.4)\">80</span> <span style=\"opacity:0;transform:scale(1.4)\">=</span> <span style=\"opacity:0;transform:scale(1.4)\">2</span> <span style=\"opacity:0;transform:scale(1.4)\">×</span> <span style=\"opacity:0;transform:scale(1.4)\">40</span></b><span class=\"fx-counter-u\">دَقَّةً في الدَّقيقَة</span></div></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-counter fx-counter-sum\" style=\"left:56px;top:78px;width:1168px;height:496px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في 30 ثانِيَة</span><div class=\"fx-counter-row\" style=\"transform:translateY(99.2px) scale(1.22)\"><b class=\"fx-counter-n\" dir=\"ltr\" style=\"font-size:179px\"><i style=\"transform:scale(1.001)\">40</i></b></div><div class=\"fx-counter-eqw\" style=\"font-size:84px\"><div class=\"fx-counter-eq\" style=\"opacity:0;transform:translateY(50px) scale(0.8)\"><b dir=\"ltr\"><span style=\"opacity:0;transform:scale(1.4)\">80</span> <span style=\"opacity:0;transform:scale(1.4)\">=</span> <span style=\"opacity:0;transform:scale(1.4)\">2</span> <span style=\"opacity:0;transform:scale(1.4)\">×</span> <span style=\"opacity:0;transform:scale(1.4)\">40</span></b><span class=\"fx-counter-u\">دَقَّةً في الدَّقيقَة</span></div></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-counter fx-counter-sum\" style=\"left:56px;top:78px;width:1168px;height:496px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في 30 ثانِيَة</span><div class=\"fx-counter-row\"><b class=\"fx-counter-n\" dir=\"ltr\" style=\"font-size:179px\"><i>40</i></b></div><div class=\"fx-counter-eqw\" style=\"font-size:84px\"><div class=\"fx-counter-eq\"><b dir=\"ltr\"><span style=\"opacity:0;transform:scale(1.4)\">80</span> <span style=\"opacity:0;transform:scale(1.4)\">=</span> <span style=\"opacity:0;transform:scale(1.4)\">2</span> <span style=\"opacity:1;transform:scale(1.08)\">×</span> <span style=\"opacity:1;transform:scale(1.006)\">40</span></b><span class=\"fx-counter-u\">دَقَّةً في الدَّقيقَة</span></div></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-counter fx-counter-sum\" style=\"left:56px;top:78px;width:1168px;height:496px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في 30 ثانِيَة</span><div class=\"fx-counter-row\"><b class=\"fx-counter-n\" dir=\"ltr\" style=\"font-size:179px\"><i>40</i></b></div><div class=\"fx-counter-eqw\" style=\"font-size:84px\"><div class=\"fx-counter-eq\"><b dir=\"ltr\"><span>80</span> <span>=</span> <span>2</span> <span>×</span> <span>40</span></b><span class=\"fx-counter-u\">دَقَّةً في الدَّقيقَة</span></div></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-counter fx-counter-sum\" style=\"left:56px;top:78px;width:1168px;height:496px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في 30 ثانِيَة</span><div class=\"fx-counter-row\"><b class=\"fx-counter-n\" dir=\"ltr\" style=\"font-size:179px\"><i>40</i></b></div><div class=\"fx-counter-eqw\" style=\"font-size:84px\"><div class=\"fx-counter-eq\"><b dir=\"ltr\"><span>80</span> <span>=</span> <span>2</span> <span>×</span> <span>40</span></b><span class=\"fx-counter-u\">دَقَّةً في الدَّقيقَة</span></div></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-counter fx-counter-sum\" style=\"left:56px;top:78px;width:1168px;height:496px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في 30 ثانِيَة</span><div class=\"fx-counter-row\"><b class=\"fx-counter-n\" dir=\"ltr\" style=\"font-size:179px\"><i>40</i></b></div><div class=\"fx-counter-eqw\" style=\"font-size:84px\"><div class=\"fx-counter-eq\"><b dir=\"ltr\"><span>80</span> <span>=</span> <span>2</span> <span>×</span> <span>40</span></b><span class=\"fx-counter-u\">دَقَّةً في الدَّقيقَة</span></div></div></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

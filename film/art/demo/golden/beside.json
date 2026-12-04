@@ -1,0 +1,26 @@
+{
+ "about": "one illustration beside a card: its column at the end of the reading line (left in Arabic), entering when the voice names it",
+ "lang": "ar",
+ "beat": {
+  "id": "b5",
+  "items": [
+   "k1"
+  ],
+  "text": "عِنْدي حيلَة: نَعُدُّ نِصْفَ دَقيقَة.",
+  "art": [
+   {
+    "sprite": "stopwatch",
+    "size": 0.7,
+    "when": "نَعُدُّ"
+   }
+  ]
+ },
+ "index": 4,
+ "base": 7,
+ "t": [
+  0,
+  0.4,
+  0.7,
+  1
+ ]
+}

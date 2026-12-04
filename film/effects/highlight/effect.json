@@ -1,22 +1,57 @@
 {
   "name": "highlight",
-  "version": 1,
+  "version": 2,
   "kind": "emphasis",
   "target": "text",
-  "window": [0.15, 0.85],
+  "window": [
+    0.15,
+    0.85
+  ],
   "heavy": false,
-  "label": { "ar": "أَقْلامُ التَّلْوين", "fr": "Surligneurs", "en": "Highlighters" },
-  "about": "Up to three key words of the line are swept by coloured highlighters one after the other, each with a small question tag above it (what? where? when?).",
+  "label": {
+    "ar": "أَقْلامُ التَّلْوين",
+    "fr": "Surligneurs",
+    "en": "Highlighters"
+  },
+  "about": "Up to three key words of the line are swept by coloured highlighters one after the other, each with a small question tag beside it (what? where? when?).",
   "about_ar": "تُلَوَّنُ حَتّى ثَلاثِ كَلِماتٍ مُهِمَّةٍ في السَّطْرِ واحِدَةً بَعْدَ الأُخْرى، وَفَوْقَ كُلِّ واحِدَةٍ سُؤالُها الصَّغير (ماذا؟ أَيْنَ؟ مَتى؟).",
   "about_fr": "Jusqu’à trois mots clés de la ligne sont surlignés l’un après l’autre, chacun en sa couleur, avec sa petite question au-dessus (quoi ? où ? quand ?).",
   "when": "To take a sentence apart into its pieces (the event, the place, the time; subject and verb): words in the line's order of reading, tags = the question each one answers.",
   "params": {
     "type": "object",
     "properties": {
-      "words": { "type": "array", "maxItems": 3, "items": { "type": "string", "minLength": 1, "maxLength": 30 }, "default": [] },
-      "tags": { "type": "array", "maxItems": 3, "items": { "type": "string", "minLength": 1, "maxLength": 16 }, "default": [] },
-      "text": { "type": "string", "maxLength": 60, "default": "" }
+      "words": {
+        "type": "array",
+        "maxItems": 3,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "default": []
+      },
+      "tags": {
+        "type": "array",
+        "maxItems": 3,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "default": []
+      },
+      "text": {
+        "type": "string",
+        "maxLength": 60,
+        "default": ""
+      }
     }
   },
-  "sfx": [{ "at": 0.1, "sound": "pop", "gain": -16 }]
+  "sfx": [
+    {
+      "at": 0.1,
+      "sound": "pop",
+      "gain": -16
+    }
+  ]
 }

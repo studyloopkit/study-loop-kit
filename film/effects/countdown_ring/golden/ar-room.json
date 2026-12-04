@@ -1,0 +1,28 @@
+{
+ "about": "countdown_ring named on a beat: in its own column at the end of the reading line, the board never moved",
+ "lang": "ar",
+ "text": "",
+ "params": {
+  "seconds": 5
+ },
+ "ctx": {
+  "room": {
+   "x": 56,
+   "y": 78,
+   "w": 175,
+   "h": 496
+  },
+  "area": {
+   "x": 255,
+   "y": 78,
+   "w": 969,
+   "h": 496
+  }
+ },
+ "p": [
+  0,
+  0.3,
+  0.6,
+  1
+ ]
+}

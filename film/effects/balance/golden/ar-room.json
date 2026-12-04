@@ -1,0 +1,32 @@
+{
+ "about": "balance beside a card (its room: the larger part of the board at the reading start): the words sized to the room",
+ "lang": "ar",
+ "text": "",
+ "params": {
+  "left": "كيلوغْرام",
+  "right": "غْرام",
+  "tilt": "left"
+ },
+ "ctx": {
+  "room": {
+   "x": 570,
+   "y": 78,
+   "w": 654,
+   "h": 496
+  },
+  "area": {
+   "x": 56,
+   "y": 78,
+   "w": 490,
+   "h": 496
+  },
+  "base": 9
+ },
+ "p": [
+  0,
+  0.1,
+  0.3,
+  0.5,
+  1
+ ]
+}

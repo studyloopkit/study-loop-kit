@@ -12,14 +12,14 @@
    "bg": ""
   },
   {
-   "style": "transform-origin:100% 50%;transform:scale(.8)",
-   "html": "<div class=\"fx-counter\" style=\"left:20px\" dir=\"rtl\" lang=\"ar\"><b class=\"fx-counter-n\" dir=\"ltr\">5</b></div>",
+   "style": "",
+   "html": "<div class=\"fx-counter\" style=\"left:56px;top:78px;width:1168px;height:496px\" dir=\"rtl\" lang=\"ar\"><div class=\"fx-counter-row\"><b class=\"fx-counter-n\" dir=\"ltr\" style=\"font-size:230px\"><i>5</i></b></div></div>",
    "cls": "",
    "bg": ""
   },
   {
-   "style": "transform-origin:100% 50%;transform:scale(.8)",
-   "html": "<div class=\"fx-counter\" style=\"left:20px\" dir=\"rtl\" lang=\"ar\"><b class=\"fx-counter-n\" dir=\"ltr\">10</b></div>",
+   "style": "",
+   "html": "<div class=\"fx-counter\" style=\"left:56px;top:78px;width:1168px;height:496px\" dir=\"rtl\" lang=\"ar\"><div class=\"fx-counter-row\"><b class=\"fx-counter-n\" dir=\"ltr\" style=\"font-size:230px\"><i>10</i></b></div></div>",
    "cls": "",
    "bg": ""
   }

@@ -14,6 +14,9 @@
     else {
       inner = lc.slide(k);
       var p = parts[k];
+      // a card in a low area (under two illustrations, beside a moment) is drawn at the zoom at which it fits
+      var z = p.kind === "item" ? lc.fit(k, lc.w, lc.h, 1) : 1;
+      if (z < 1) inner = lc.slot(inner, [0, 0, lc.w, lc.h], z, "", "fl-card-fit");
       // a book picture: the photo moves inside its print (in, toward the reading start), eased over its part
       if (p.kind === "pic" && lc.cam) {
         var u = X.easeInOut(p.local), dx = (lc.rtl ? 1 : -1) * 18 * u;

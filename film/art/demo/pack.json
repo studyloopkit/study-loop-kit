@@ -1,0 +1,80 @@
+{
+  "name": "demo",
+  "version": 1,
+  "label": {"ar": "رُسومٌ تَجْريبِيَّة", "fr": "Dessins de démonstration", "en": "Demo drawings"},
+  "about": "A small original pack drawn in code for the kit: a heart character, a child sitting, a child sleeping, a stopwatch, two fingers, a stethoscope.",
+  "about_ar": "مَجْموعَةٌ صَغيرَةٌ أَصْلِيَّةٌ مَرْسومَةٌ بِالشِّيفْرَةِ لِهذِهِ العُدَّة: شَخْصِيَّةُ قَلْب، طِفْلٌ جالِس، طِفْلٌ نائِم، ساعَةُ تَوْقيت، إِصْبَعان، سَمّاعَةُ طَبيب.",
+  "about_fr": "Un petit lot original dessiné en code pour le kit : un personnage cœur, un enfant assis, un enfant qui dort, un chronomètre, deux doigts, un stéthoscope.",
+  "licence": {"name": "MIT", "credit": "Study Loop Kit"},
+  "drawing": true,
+  "sprites": {
+    "heart": {
+      "file": "heart.svg", "size": [400, 460], "anchor": [0.5, 1], "faces": "front", "kind": "character",
+      "label": {"ar": "القَلْب", "fr": "Le cœur", "en": "Heart"},
+      "tags": {
+        "ar": ["قلب", "القلب", "قلبي", "قلبك", "دقات", "دقة", "نبض", "النبض", "نبضات", "يدق", "ينبض", "الدم"],
+        "fr": ["coeur", "pouls", "battement", "battements", "bat", "battre", "sang", "cardiaque"],
+        "en": ["heart", "pulse", "heartbeat", "heartbeats", "beat", "beats", "blood", "cardiac"]
+      },
+      "beat": true
+    },
+    "child_sit_girl": {
+      "file": "child_sit_girl.svg", "size": [280, 460], "anchor": [0.49, 1], "faces": "left", "kind": "character",
+      "label": {"ar": "تِلْميذَةٌ جالِسَة", "fr": "Élève assise", "en": "Girl sitting"},
+      "tags": {
+        "ar": ["تلميذة", "طفلة", "بنت", "تلميذ", "طفل", "يد", "يدك", "صدر", "صدرك", "يجلس", "تجلس", "جالسة", "كرسي"],
+        "fr": ["eleve", "enfant", "fille", "main", "poitrine", "assis", "assise", "tabouret"],
+        "en": ["pupil", "child", "girl", "hand", "chest", "sitting", "sit", "stool"]
+      },
+      "glow": [0.55, 0.46],
+      "for": "f"
+    },
+    "child_sit_boy": {
+      "file": "child_sit_boy.svg", "size": [280, 460], "anchor": [0.49, 1], "faces": "left", "kind": "character",
+      "label": {"ar": "تِلْميذٌ جالِس", "fr": "Élève assis", "en": "Boy sitting"},
+      "tags": {
+        "ar": ["تلميذ", "طفل", "ولد", "تلميذة", "طفلة", "يد", "يدك", "صدر", "صدرك", "يجلس", "جالس", "كرسي"],
+        "fr": ["eleve", "enfant", "garcon", "main", "poitrine", "assis", "assise", "tabouret"],
+        "en": ["pupil", "child", "boy", "hand", "chest", "sitting", "sit", "stool"]
+      },
+      "glow": [0.55, 0.46],
+      "for": "m"
+    },
+    "child_sleep": {
+      "file": "child_sleep.svg", "size": [520, 310], "anchor": [0.5, 1], "faces": "front", "kind": "character",
+      "label": {"ar": "طِفْلٌ نائِم", "fr": "Enfant qui dort", "en": "Child sleeping"},
+      "tags": {
+        "ar": ["نوم", "النوم", "نائم", "نائمة", "ينام", "تنام", "سرير", "الليل", "ليلا", "راحة", "يرتاح"],
+        "fr": ["dort", "dormir", "sommeil", "lit", "nuit", "repos", "endormi", "endormie"],
+        "en": ["sleep", "sleeps", "sleeping", "asleep", "bed", "night", "rest", "resting"]
+      }
+    },
+    "stopwatch": {
+      "file": "stopwatch.svg", "size": [300, 360], "anchor": [0.5, 1], "faces": "front", "kind": "object",
+      "label": {"ar": "ساعَةُ التَّوْقيت", "fr": "Chronomètre", "en": "Stopwatch"},
+      "tags": {
+        "ar": ["ثانية", "ثواني", "ثوان", "دقيقة", "دقائق", "ساعة", "وقت", "زمن", "عد", "اعد", "نعد", "مؤقت"],
+        "fr": ["seconde", "secondes", "minute", "minutes", "chrono", "chronometre", "temps", "compter", "duree"],
+        "en": ["second", "seconds", "minute", "minutes", "stopwatch", "time", "count", "timer", "clock"]
+      }
+    },
+    "fingers": {
+      "file": "fingers.svg", "size": [230, 380], "anchor": [0.5, 1], "faces": "front", "kind": "object",
+      "label": {"ar": "إِصْبَعان", "fr": "Deux doigts", "en": "Two fingers"},
+      "tags": {
+        "ar": ["اصبع", "اصبعان", "اصبعين", "اصابع", "سبابة", "السبابة", "وسطى", "الوسطى", "معصم", "نجس"],
+        "fr": ["doigt", "doigts", "index", "majeur", "deux doigts", "poignet"],
+        "en": ["finger", "fingers", "index", "middle finger", "two fingers", "wrist"]
+      }
+    },
+    "stethoscope": {
+      "file": "stethoscope.svg", "size": [360, 380], "anchor": [0.5, 1], "faces": "front", "kind": "object",
+      "label": {"ar": "سَمّاعَةُ الطَّبيب", "fr": "Stéthoscope", "en": "Stethoscope"},
+      "tags": {
+        "ar": ["طبيب", "طبيبة", "الطبيب", "سماعة", "السماعة", "فحص", "يفحص", "يسمع"],
+        "fr": ["medecin", "docteur", "stethoscope", "ecouter", "examen", "ausculter"],
+        "en": ["doctor", "stethoscope", "listen", "listens", "checkup", "exam"]
+      }
+    }
+  }
+}

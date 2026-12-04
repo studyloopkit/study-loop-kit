@@ -1,2 +1,4 @@
 .fx-ken_burns .sl-pic-zoom{transform:none!important}
 .fx-ken_burns .sl-pic-zoom img{transform:translate(var(--kbx,0px),var(--kby,0px)) scale(var(--kbs,1));transform-origin:50% 50%}
+.fx-ken_burns .fs-print-move{transform:translate(var(--kbpx,0%),var(--kbpy,0%)) scale(var(--kbs,1))!important;transform-origin:50% 50%}
+.fx-ken_burns .fl-bleed-cam{transform-origin:50% 45%!important;transform:translate(var(--kbpx,0%),var(--kbpy,0%)) scale(var(--kbs,1))!important}

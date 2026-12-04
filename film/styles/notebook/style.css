@@ -5,7 +5,8 @@
 .fs-notebook .fs-nb-hole{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 45% 40%,#8a6040,#a8784a 60%);box-shadow:inset 0 2px 3px rgba(0,0,0,.45)}
 .fs-notebook .fs-nb-curl{position:absolute;bottom:16px;width:120px;height:90px;background:linear-gradient(135deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.08) 70%,rgba(255,255,255,.7) 72%,#efeadb 85%)}
 .fs-notebook .fs-nb-sun{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,248,220,0) 20%,rgba(255,248,220,.22) 40%,rgba(255,248,220,0) 60%)}
-.fs-notebook .sl{padding-inline-start:122px;padding-inline-end:56px;color:#1d2b5c}
+.fs-notebook .fs-panel{display:none}
+.fs-notebook .sl{color:#1d2b5c}
 .fs-notebook .sl-head,.fs-notebook .sl-title-main,.fs-notebook .fs-band-in{color:#1f3a8a}
 .fs-notebook .sl-title-main{text-decoration:underline;text-decoration-color:rgba(192,57,43,.7);text-decoration-thickness:4px;text-underline-offset:14px}
 .fs-notebook .sl-title-sub{color:#5b6b8c}

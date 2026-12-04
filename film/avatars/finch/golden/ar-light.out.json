@@ -1,57 +1,57 @@
 [
  {
-  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:26px;width:166.7px;height:200px\" data-pose=\"idle\"><i class=\"fs-host-art av-finch av-finch-idle-0\"></i></div>",
+  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:22px;width:250px;height:300px\" data-pose=\"idle\"><i class=\"fs-host-art av-finch av-finch-idle-0\"></i></div>",
   "room": {
-   "scale": 0.8339,
+   "scale": 1,
    "origin": "100% 0"
   },
   "box": {
    "x": 20,
-   "y": 494,
-   "w": 166.7,
-   "h": 200
+   "y": 398,
+   "w": 250,
+   "h": 300
   },
   "pose": "idle"
  },
  {
-  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:26px;width:166.7px;height:200px\" data-pose=\"idle\"><i class=\"fs-host-art av-finch av-finch-idle-0\"></i></div>",
+  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:22px;width:250px;height:300px\" data-pose=\"idle\"><i class=\"fs-host-art av-finch av-finch-idle-0\"></i></div>",
   "room": {
-   "scale": 0.8339,
+   "scale": 1,
    "origin": "100% 0"
   },
   "box": {
    "x": 20,
-   "y": 494,
-   "w": 166.7,
-   "h": 200
+   "y": 398,
+   "w": 250,
+   "h": 300
   },
   "pose": "idle"
  },
  {
-  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:26px;width:166.7px;height:200px\" data-pose=\"idle\"><i class=\"fs-host-art av-finch av-finch-idle-0\"></i></div>",
+  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:22px;width:250px;height:300px\" data-pose=\"idle\"><i class=\"fs-host-art av-finch av-finch-idle-0\"></i></div>",
   "room": {
-   "scale": 0.8339,
+   "scale": 1,
    "origin": "100% 0"
   },
   "box": {
    "x": 20,
-   "y": 494,
-   "w": 166.7,
-   "h": 200
+   "y": 398,
+   "w": 250,
+   "h": 300
   },
   "pose": "idle"
  },
  {
-  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:26px;width:166.7px;height:200px\" data-pose=\"idle\"><i class=\"fs-host-art av-finch av-finch-idle-0\"></i></div>",
+  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:22px;width:250px;height:300px\" data-pose=\"idle\"><i class=\"fs-host-art av-finch av-finch-idle-0\"></i></div>",
   "room": {
-   "scale": 0.8339,
+   "scale": 1,
    "origin": "100% 0"
   },
   "box": {
    "x": 20,
-   "y": 494,
-   "w": 166.7,
-   "h": 200
+   "y": 398,
+   "w": 250,
+   "h": 300
   },
   "pose": "idle"
  }

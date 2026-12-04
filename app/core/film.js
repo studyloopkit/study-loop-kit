@@ -55,8 +55,8 @@
   var ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
   var MAX_BEATS = 60, MAX_ITEMS = 4, INTENT_MAX = 200, TEXT_MAX = 700, TITLE_MAX = 160, ITEM_WORDS_MAX = 60;
   var OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "host", "beats"];
-  var BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media", "quiz", "layout"];
-  var MAX_MEDIA = 3;
+  var BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media", "quiz", "layout", "art"];
+  var MAX_MEDIA = 3, MAX_ART = 3;
   var NARRATION_KEYS = ["slk", "kind", "outline", "lang", "beats"];
   var NBEAT_KEYS = ["id", "text"];
   var WS = " \\t\\n\\r\\v\\f\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff";
@@ -266,6 +266,34 @@
     return out;
   }
 
+  // a beat's illustrations (contract §8.23): "art": [{"sprite": "<name>", "side"?: start | end, "size"?: 0.15-1, "at"?:
+  // [x, y], "when"?: a word of the narration, "glow"?: true | [x, y], "beat"?, "flip"?}] (a name alone is fine), at
+  // most 3; a bad one is dropped with a warning. Twin of beat_art in tools/slk_film.py.
+  var ART_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,40}(\/[A-Za-z0-9][A-Za-z0-9_-]{0,40})?$/;
+  function unit01(v) { return Array.isArray(v) && v.length === 2 && v.every(function (x) { return typeof x === "number" && isFinite(x) && x >= 0 && x <= 1; }); }
+  function beatArt(b, path, res) {
+    var out = [];
+    if (!has(b, "art") || b.art === null) return out;
+    var ap = joinKey(path, "art"), many = Array.isArray(b.art), list = many ? b.art : [b.art];
+    list.forEach(function (a, k) {
+      var pp = many ? joinIndex(ap, k) : ap, o = typeof a === "string" ? { sprite: a } : a;
+      var nm = isObj(o) && typeof o.sprite === "string" ? trim(o.sprite) : "";
+      if (!ART_NAME.test(nm)) { res.warnings.push({ path: pp, note: "illustration dropped: write {\"sprite\": \"<name>\"} (python3 slk.py card art)" }); return; }
+      if (out.length >= MAX_ART) { res.warnings.push({ path: pp, note: "illustration dropped: at most " + MAX_ART + " on a beat" }); return; }
+      var x = { sprite: nm };
+      if (o.side === "start" || o.side === "end") x.side = o.side;
+      if (typeof o.size === "number" && o.size >= 0.15 && o.size <= 1) x.size = o.size;
+      if (unit01(o.at)) x.at = [o.at[0], o.at[1]];
+      if (typeof o.when === "string" && trim(o.when) !== "" && cpLen(trim(o.when)) <= 40) x.when = trim(o.when);
+      if (typeof o.glow === "boolean") x.glow = o.glow;
+      else if (unit01(o.glow)) x.glow = [o.glow[0], o.glow[1]];
+      if (typeof o.beat === "boolean") x.beat = o.beat;
+      if (typeof o.flip === "boolean") x.flip = o.flip;
+      out.push(x);
+    });
+    return out;
+  }
+
   // ------------------------------------------------------------------ the outline
 
   function outline(input, opts) {
@@ -417,7 +445,7 @@
       var look = {};
       beatLook(b, path, kit, res, look);
       unknownKeys(b, BEAT_KEYS, path, res);
-      var med = beatMedia(b, path, res, errs);
+      var med = beatMedia(b, path, res, errs), arts = beatArt(b, path, res);
 
       if (errs.length) return reject(id);
       taken[id] = true;
@@ -425,6 +453,7 @@
       if (comp) beat.component = comp;
       ["effect", "params", "custom", "quiz", "layout"].forEach(function (k) { if (has(look, k)) beat[k] = look[k]; });
       if (med.length) beat.media = med;
+      if (arts.length) beat.art = arts;
       beats.push(beat);
       res.accepted.push(id);
     });
@@ -524,7 +553,7 @@
       if (!b) return;
       var x = { id: b.id, intent: b.intent, items: (b.items || []).slice() };
       if (b.component) x.component = b.component;
-      ["effect", "params", "custom", "media", "quiz", "layout"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
+      ["effect", "params", "custom", "media", "quiz", "layout", "art"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
       x.text = nb.text;
       out.push(x);
     });
@@ -566,7 +595,7 @@
     (isObj(o) && Array.isArray(o.beats) ? o.beats : []).forEach(function (b) {
       var s = beatSeconds(b, lesson), x = { id: b.id, intent: b.intent, items: (b.items || []).slice() };
       if (b.component) x.component = b.component;
-      ["effect", "params", "custom", "media", "quiz", "layout"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
+      ["effect", "params", "custom", "media", "quiz", "layout", "art"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
       x.seconds = s;
       total += s;
       beats.push(x);
@@ -856,6 +885,12 @@
   function picSlide(m, ctx, t) {
     var K = SLK.kit, url = ctx && typeof ctx.assetUrl === "function" ? ctx.assetUrl(m.image) : null;
     var alt = typeof m.alt === "string" ? m.alt : "", p1 = ease(phase(t, 0, 0.18)), zoom = 1 + 0.035 * ease(phase(t, 0, 1));
+    // on the film's stage (app/core/filmscene.js): a print from the child's book, at its honest size
+    if (url && typeof SLK.film.bookPrint === "function") {
+      var pr = SLK.film.bookPrint(m, url, ctx, [860, alt ? 360 : 420], { tilt: ctx.dir === "rtl" ? 1.2 : -1.2, move: "transform:scale(" + n3(zoom) + ")" });
+      if (pr) return "<div class=\"sl sl-pic sl-pic-book\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
+        "<div class=\"sl-pic-in\"" + (p1 < 1 ? " style=\"opacity:" + n3(p1) + ";transform:scale(" + n3(0.97 + 0.03 * p1) + ")\"" : "") + ">" + pr + "</div></div>";
+    }
     var pic = url ? K.picture(m, url, { box: [alt ? 1100 : 1160, alt ? 540 : 610], cls: "sl-pic-img" }) : "";
     if (!pic) {
       return "<div class=\"sl sl-pic sl-pic-none\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
@@ -935,9 +970,9 @@
     "color:#2b2620;font-family:\"Readex\",system-ui,-apple-system,\"Segoe UI\",\"Geeza Pro\",\"Noto Sans Arabic\",Tahoma,sans-serif;line-height:1.45}",
     ".slk-stage *{box-sizing:border-box}",
     ".sl{position:absolute;inset:0;padding:40px 60px 44px;display:flex;flex-direction:column;gap:22px}",
-    ".sl-head{font-family:\"Baloo\",\"Readex\",system-ui,\"Geeza Pro\",sans-serif;font-weight:700;font-size:40px;line-height:1.3;color:#0b6e60;overflow-wrap:anywhere}",
+    ".sl-head{font-family:\"Baloo\",\"Readex\",system-ui,\"Geeza Pro\",sans-serif;font-weight:700;font-size:44px;line-height:1.3;color:#0b6e60;overflow-wrap:anywhere}",
     ".sl-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}",
-    ".sl-card{background:#fff;border:2px solid #e4dccd;border-radius:18px;padding:10px 20px;box-shadow:0 6px 16px rgba(60,40,10,.10);overflow-wrap:anywhere}",
+    ".sl-card{background:linear-gradient(180deg,#fff 0%,#fffaf0 100%);border:2px solid #eadfcb;border-radius:22px;padding:12px 24px;box-shadow:0 18px 30px -18px rgba(110,60,10,.42),0 4px 10px -6px rgba(110,60,10,.2),inset 0 2px 0 rgba(255,255,255,.95),inset 0 -5px 0 rgba(214,160,80,.16);overflow-wrap:anywhere}",
     ".sl-ok{background:#e3f4e8;border-color:#17703c;color:#0f4f2a}",
     ".sl-bad{background:#fdeadf;border-color:#c2410c;color:#a3370a}",
     ".sl-dim{opacity:.38}",
@@ -948,10 +983,13 @@
     ".sl-title{align-items:center;justify-content:center;text-align:center;gap:26px}",
     ".sl-title-main{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;font-size:64px;line-height:1.3;color:#0b6e60;max-width:1080px;overflow-wrap:anywhere}",
     ".sl-title-sub{font-size:34px;color:#6b6257;max-width:1000px}",
-    ".sl-recap-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:rc}",
-    ".sl-recap-list li{display:flex;flex-direction:column;gap:2px;font-size:30px;line-height:1.35;counter-increment:rc}",
-    ".sl-recap-many .sl-recap-list{gap:6px}.sl-recap-many .sl-recap-list li{font-size:21px;line-height:1.25}.sl-recap-many .sl-recap-list b{font-size:23px}",
-    ".sl-recap-list b{color:#0b6e60;font-size:32px}.sl-recap-list b::before{content:counter(rc) \". \";color:#8fbfb5}",
+    ".sl-recap{gap:10px}",
+    ".sl-recap>.sl-head{font-size:48px}",
+    /* the heading keeps the area's first line (the recap's stamp lands on its free end); the rows sit in the middle of the rest */
+    ".sl-recap-list{list-style:none;margin:0;padding:0;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px;counter-reset:rc}",
+    ".sl-recap-list li{display:flex;flex-direction:column;gap:2px;font-size:34px;line-height:1.35;counter-increment:rc;padding:16px 30px 18px}",
+    ".sl-recap-many .sl-recap-list{gap:6px}.sl-recap-many .sl-recap-list li{font-size:22px;line-height:1.25;padding:6px 20px}.sl-recap-many .sl-recap-list b{font-size:24px}",
+    ".sl-recap-list b{color:#0b6e60;font-size:42px}.sl-recap-list b::before{content:counter(rc) \". \";color:#8fbfb5}",
     ".sl-paper{padding:30px 60px}",
     ".sl-paper-in{zoom:1.45;flex:1;min-height:0;overflow:hidden}",
     ".sl-paper-ask{justify-content:center}.sl-paper-ask .sl-paper-in{flex:none;background:#fff;border-radius:14px;padding:14px 18px;box-shadow:0 10px 30px -16px rgba(43,38,32,.45)}",

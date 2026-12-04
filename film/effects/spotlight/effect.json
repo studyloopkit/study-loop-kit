@@ -1,19 +1,45 @@
 {
   "name": "spotlight",
-  "version": 1,
+  "version": 2,
   "kind": "emphasis",
   "target": "stage",
-  "window": [0.1, 0.62],
+  "window": [
+    0.1,
+    0.62
+  ],
   "heavy": false,
-  "label": { "ar": "بُقْعَةُ ضَوْء", "fr": "Projecteur", "en": "Spotlight" },
+  "label": {
+    "ar": "بُقْعَةُ ضَوْء",
+    "fr": "Projecteur",
+    "en": "Spotlight"
+  },
   "about": "The room dims except one part of the board, which a soft spotlight keeps lit; the light comes back before the answer shows.",
   "about_ar": "تَخْفُتُ القاعَةُ إِلّا جُزْءًا مِنَ اللَّوْحَةِ يُضيئُهُ ضَوْءٌ ناعِم، ثُمَّ يَعودُ الضَّوْءُ قَبْلَ ظُهورِ الجَواب.",
   "about_fr": "La salle s’assombrit sauf une partie du tableau, sous un projecteur doux ; la lumière revient avant la réponse.",
   "params": {
     "type": "object",
     "properties": {
-      "focus": { "type": "string", "enum": ["center", "head", "start", "end", "top", "bottom"], "default": "center" },
-      "size": { "type": "string", "enum": ["small", "medium", "large"], "default": "medium" }
+      "focus": {
+        "type": "string",
+        "enum": [
+          "center",
+          "head",
+          "start",
+          "end",
+          "top",
+          "bottom"
+        ],
+        "default": "center"
+      },
+      "size": {
+        "type": "string",
+        "enum": [
+          "small",
+          "medium",
+          "large"
+        ],
+        "default": "medium"
+      }
     }
   }
 }

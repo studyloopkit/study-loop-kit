@@ -1,0 +1,39 @@
+{
+ "about": "the lesson's map beside the title (its room: the larger part at the reading start), eight parts",
+ "lang": "ar",
+ "text": "",
+ "params": {
+  "part": 0,
+  "labels": [
+   "الحَدَث",
+   "المَكان",
+   "الزَّمان",
+   "الخَطُّ الزَّمَنِيّ",
+   "القَرْن",
+   "العَقْد",
+   "السَّنَة",
+   "الفَصْل"
+  ]
+ },
+ "ctx": {
+  "room": {
+   "x": 570,
+   "y": 78,
+   "w": 654,
+   "h": 496
+  },
+  "area": {
+   "x": 56,
+   "y": 78,
+   "w": 490,
+   "h": 496
+  },
+  "base": 9
+ },
+ "p": [
+  0,
+  0.3,
+  0.6,
+  1
+ ]
+}

@@ -205,7 +205,8 @@ class TestStoryboardCommand(unittest.TestCase):
             self.assertNotIn("/* components/money/", page)
             body = page.split("<body", 1)[1]
             self.assertEqual(body.lower().count("<script"), body.lower().count("</script>"))
-            self.assertLess(len(page.encode("utf-8")), 940 * 1024)  # 900 before the host's lines (section 8.22)
+            # (the scene, app/core/filmscene.js, and the larger slides brought it from about 890 KB to about 975 KB)
+            self.assertLess(len(page.encode("utf-8")), 1024 * 1024)
 
     def test_check_and_problems(self):
         with tempfile.TemporaryDirectory() as tmp:

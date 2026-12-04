@@ -1,0 +1,24 @@
+{
+ "about": "stamp in a smaller content area (an illustration took a column), a long text at the reading start: drawn smaller, inside the area",
+ "lang": "fr",
+ "text": "",
+ "params": {
+  "text": "Règle importante",
+  "at": "start",
+  "color": "blue"
+ },
+ "ctx": {
+  "area": {
+   "x": 56,
+   "y": 78,
+   "w": 760,
+   "h": 496
+  }
+ },
+ "p": [
+  0,
+  0.2,
+  0.5,
+  1
+ ]
+}

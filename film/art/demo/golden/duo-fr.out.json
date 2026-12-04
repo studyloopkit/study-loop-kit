@@ -1,0 +1,32 @@
+{
+ "area": {
+  "x": 56,
+  "y": 390,
+  "w": 1168,
+  "h": 184
+ },
+ "room": null,
+ "actors": [
+  [
+   "child_sleep",
+   102.7,
+   113.3,
+   420.5,
+   250.7,
+   false
+  ],
+  [
+   "heart",
+   868.3,
+   136.8,
+   197.6,
+   227.2,
+   false
+  ]
+ ],
+ "frames": [
+  "",
+  "<div class=\"fs-actors\" aria-hidden=\"true\"><div class=\"fs-actor\" data-sprite=\"child_sleep\" style=\"left:102.7px;top:113.3px;width:420.5px;height:250.7px;transform-origin:50% 100%;transform:translateY(0px) scale(1,1)\"><img class=\"fs-actor-img\" alt=\"\" src=\"…\"></div><div class=\"fs-actor\" data-sprite=\"heart\" style=\"left:868.3px;top:136.8px;width:197.6px;height:227.2px;transform-origin:50% 100%;transform:translateY(0px) scale(1,1)\"><img class=\"fs-actor-img\" alt=\"\" src=\"…\"></div></div>",
+  "<div class=\"fs-actors\" aria-hidden=\"true\"><div class=\"fs-actor\" data-sprite=\"child_sleep\" style=\"left:102.7px;top:113.3px;width:420.5px;height:250.7px;transform-origin:50% 100%;transform:translateY(0px) scale(1,1)\"><img class=\"fs-actor-img\" alt=\"\" src=\"…\"></div><div class=\"fs-actor\" data-sprite=\"heart\" style=\"left:868.3px;top:136.8px;width:197.6px;height:227.2px;transform-origin:50% 100%;transform:translateY(0px) scale(1,1)\"><img class=\"fs-actor-img\" alt=\"\" src=\"…\"></div></div>"
+ ]
+}

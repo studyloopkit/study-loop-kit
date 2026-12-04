@@ -25,7 +25,8 @@
  *   autoplay?}) -> {play, pause, seek(seconds), next, prev, state()}
  *   beats = SLK.film.film(outline, narration). Each beat lasts as long as its narration clip (clips[id] = {src, dur},
  *   or opts.clip), else the device voice reads it (the beat waits for the voice to finish), else its caption shows
- *   for its reading time. Captions always on. Play / pause, previous / next beat. Light mode when frames are slow
+ *   for its reading time. Captions always on: a pill on the stage with the word being said lit (contract §8.23;
+ *   under the stage on a frame too small to read it). Play / pause, previous / next beat. Light mode when frames are slow
  *   (median frame over 42 ms, or prefers-reduced-motion, or ?light=1): no shadows or gradients, fewer redraws.
  *   For an MP4 export (optional, tools/render_stream.mjs): window.__ready, __duration, __cues, __size, __seek(t), __sfx.
  *   Question beats (SLK.film.quizPlan: a choice, true / false or cloze item last) get their thinking time (countdown,
@@ -187,7 +188,11 @@
     /* player */
     ".fu-player{max-width:1280px;margin:0 auto;padding:12px 16px 20px;display:flex;flex-direction:column;gap:10px}",
     ".fu-player h1{font-size:1.2em;margin:0;line-height:1.35;overflow-wrap:anywhere}",
-    ".fu-cap{min-height:3.2em;background:#2b2620;color:#fff;border-radius:12px;padding:8px 14px;font-size:clamp(16px,2.2vw,24px);line-height:1.45;text-align:center;overflow-wrap:anywhere}",
+    ".fu-cap{min-height:3.2em;background:#fffcf5;color:#2a1d12;border-radius:18px;box-shadow:0 0 0 1px rgba(214,170,110,.45),0 8px 18px -10px rgba(90,50,10,.4);padding:8px 14px;font-size:clamp(16px,2.2vw,24px);font-weight:600;line-height:1.45;text-align:center;overflow-wrap:anywhere}",
+    /* the stage carries its own caption pill when it is wide enough (fu-capin, set by the frame's fit): the one under it
+       then stays for screen readers only; on a small frame the stage's pill is hidden and this one shows */
+    ".fu-capin>.fu-cap{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
+    ".fu-stagewrap:not(.fu-capin) .fs-cap{display:none}",
     ".fu-bar{display:flex;align-items:center;justify-content:center;gap:8px}",
     ".fu-bar .fu-btn{min-width:52px;font-size:16px;flex:none}",
     ".fu-bar .fu-play{flex:0 1 220px;min-width:0}",
@@ -227,9 +232,9 @@
     ".fu-cell figcaption{font:13px/1.35 system-ui,sans-serif;color:#2b2620;max-height:3.9em;overflow:hidden}",
     ".fu-render .fu-player{max-width:none;padding:0;gap:0;width:1920px;height:1080px}.fu-render .fu-stagewrap{gap:0}",
     ".fu-render .fu-player>:not(.fu-stagewrap){display:none}",
-    ".fu-render .fu-player .fu-frame{width:1728px;min-width:0;margin:0 auto;border:0;border-radius:0}",
-    /* the caption is as large in every look (a look's style.css sets its colours only: tests/filmqa.test.mjs) */
-    ".fu-render .fu-stagewrap .fu-cap{height:108px;min-height:0;border-radius:0;font-size:36px;display:flex;align-items:center;justify-content:center}",
+    /* the MP4's frame is the stage itself at 1.5 (1920 × 1080): the caption is the pill on the stage, the same in every look */
+    ".fu-render .fu-player .fu-frame{width:1920px;min-width:0;margin:0 auto;border:0;border-radius:0}",
+    ".fu-render .fu-stagewrap .fu-cap{display:none}",
     /* the app's overlay */
     ".fu-over{position:fixed;inset:0;z-index:1000;background:#faf6ef;overflow:auto;-webkit-overflow-scrolling:touch}",
     ".fu-top{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:#faf6ef;border-bottom:1px solid var(--fu-line)}",
@@ -245,6 +250,8 @@
     var parts = [SLK.film.css, CHROME];
     // the film's looks and effects (app/filmkit.js, generated from film/): the layers, each look's and effect's css
     if (typeof SLK.film.stageCss === "string") parts.push(SLK.film.stageCss);
+    // the scene: the framed board, the top row, the caption pill, the illustrations (app/core/filmscene.js)
+    if (typeof SLK.film.sceneCss === "string") parts.push(SLK.film.sceneCss);
     // the film's host (app/core/filmhost.js) and each avatar's pictures (film/avatars/<name>/, in app/filmkit.js)
     if (typeof SLK.film.hostCss === "string") parts.push(SLK.film.hostCss);
     var avs = SLK.filmAvatars || {};
@@ -280,6 +287,9 @@
     var fit = function () {
       var w = box.clientWidth || 320;
       stage.style.transform = "scale(" + (w / 1280) + ")";
+      // the caption pill lives on the stage (contract §8.23); on a frame too small to read it there (under 640 px
+      // wide: 13 px letters), the pill under the stage shows the words instead
+      if (box.parentNode && box.parentNode.classList) box.parentNode.classList.toggle("fu-capin", w >= 640);
     };
     box._fit = fit;
     box._stage = stage;
@@ -287,9 +297,10 @@
   }
   // one frame in layers (SLK.film.compose): only a layer whose html, style or class changed is rewritten, so the
   // look's background is not parsed again on every frame
-  var LAYERS = ["bg", "host", "board", "band", "over", "quiz", "mark"];
+  var LAYERS0 = ["bg", "host", "board", "band", "over", "quiz", "mark"];
   function paint(stage, c) {
     if (!SLK.film.compose) return;
+    var LAYERS = SLK.film.LAYERS || LAYERS0;
     var L = stage._layers;
     if (!L || stage._cls !== c.cls) {
       stage.textContent = "";
@@ -618,11 +629,18 @@
       : typeof opts.assetUrl === "function" ? opts.assetUrl : null;
     var lang = lang2(opts.lang || lesson.lang), ctx = F.ctx(lesson, null, assetUrl), title = data.title || lesson.title || "";
     ctx.g = opts.gender === "f" || opts.gender === "m" ? opts.gender : null;
+    // the film's own illustrations (contract §8.23): data.art {name: {src, size, anchor?, glow?, beat?, faces?}} (the
+    // unit's art/ folder, written by make), else opts.art(name); a pack's sprites come from app/filmkit.js
+    var arts = isObj(data.art) ? data.art : null;
+    ctx.art = function (nm) { return arts && Object.prototype.hasOwnProperty.call(arts, nm) ? arts[nm] : typeof opts.art === "function" ? opts.art(nm) : null; };
     var lessonLang = String(lesson.lang || "ar").slice(0, 2);
     var clips = isObj(data.clips) ? data.clips : {};
     var look = SLK.film.look ? SLK.film.look(data.style) : "clean";
     // the film's host (contract §8.18): the parent's choice on this device (opts.host), the film's, the kit's
     var hostName = F.hostPick ? F.hostPick({ device: opts.host, script: data.host, kit: SLK.config && SLK.config.filmHost, lesson: lesson }) : null;
+    // the name on the caption pill: the host's (its avatar's label in the lesson's language)
+    var hostSpec = hostName && F.avatars ? F.avatars()[hostName] : null;
+    var hostWho = hostSpec && isObj(hostSpec.label) ? String(hostSpec.label[String(lesson.lang || "ar").slice(0, 2)] || "") : "";
     var wrap = el("div", "fu-root fu-player fs-" + look + "-page");
     wrap.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
     wrap.setAttribute("lang", lang);
@@ -812,8 +830,10 @@
       if (F.compose) {
         // the look and the beat's effect, in layers; the background follows the film's own clock; a question beat's
         // thinking time and answer (S.plans), the star counter on every beat of a film with questions
+        var crd = clips[beats[i].id] && S.modes[i] === "clip" && typeof clips[beats[i].id].credit === "string" ? clips[beats[i].id].credit : "";
         paint(box._stage, F.compose(beats[i], lesson, ctx, t, { title: title, style: look, light: S.light, time: S.tl.starts[i] + Math.min(sec, d), index: i,
-          quiz: S.plans[i] || null, base: S.base[i], seconds: S.base[i], stars: S.stars[i] || 0, hud: S.hud, host: hostOf(i) }));
+          quiz: S.plans[i] || null, base: S.base[i], seconds: S.base[i], stars: S.stars[i] || 0, hud: S.hud, host: hostOf(i),
+          cap: { chunks: chunks[i], who: hostWho, host: capRoom(beats[i], hostName, lesson, S.plans[i], i), credit: crd } }));
         if (SLK.creativeUi) SLK.creativeUi.sync(box._stage, t);
       } else {
         var html = F.frame(beats[i], lesson, ctx, t, title);
@@ -1137,7 +1157,16 @@
   //   (text drawn smaller than QA_MIN px at 1080p), dashed: [{w, h}] (an empty dashed frame), stage: its scale}
   // What is seen: an element and its ancestors' opacity multiplied (≥ 0.5 for words, ≥ 0.2 for a frame), not hidden,
   // inside the stage. The stage is drawn as the MP4 export draws it (1728 px wide in a 1920 × 1080 frame).
-  var QA_MIN = 18;
+  var QA_MIN = 24;
+  // what a film's quality pass sizes by its role (contract §8.23): the body of a rule or fact card, a question, its
+  // options (a statement to judge is one), a key number or key word; a component may mark its own (data-qa="<role>")
+  var QA_ROLES = {
+    rule: ".sl-callout .co-text, .sl-callout .co-list li, .sl-callout li, [data-qa=\"rule\"]",
+    question: ".sl-choice .sch-q, .sl-cloze .scz-text, [data-qa=\"question\"]",
+    option: ".sl-choice .sch-opt, .sl-truefalse .stf-row .sl-card, [data-qa=\"option\"]",
+    big: ".fx-counter-n, .fx-key_pill-p, .fl-word-title, .fl-word-key, [data-qa=\"big\"]"
+  };
+  var QA_BODY = ".sl-card, .c-callout, .fs-print, .fs-actor-img, .slk-pic, .fl-bleed-sharp, .fl-word-title, .fl-word-key, [data-qa]";
   function qaSeen(e, stage) {
     var o = 1;
     for (var x = e; x && x !== stage; x = x.parentElement) {
@@ -1208,10 +1237,59 @@
       out.ans[key] = (out.ans[key] || 0) + 1;
     });
     out.ink = Math.round(out.ink / 92.16) / 100; // a share of the stage (1280 × 720 = 100 %)
+    // the sizes by role on the 1080p frame (the smallest of each role shown), how many of each, the longest rule
+    out.roles = {}; out.count = {}; out.rlen = 0;
+    Object.keys(QA_ROLES).forEach(function (role) {
+      Array.prototype.forEach.call(stage.querySelectorAll(QA_ROLES[role]), function (e) {
+        var r = e.getBoundingClientRect(), txt = String(e.textContent || "").replace(/\s+/g, "");
+        if (!txt || !inside(r) || qaSeen(e, stage) < 0.5) return;
+        var cs = root.getComputedStyle(e), fs = parseFloat(cs.fontSize) || 0, sc = e.offsetWidth > 0 ? r.width / e.offsetWidth : k;
+        var px = Math.round(fs * sc * 10) / 10;
+        if (!(px > 0)) return;
+        out.count[role] = (out.count[role] || 0) + 1;
+        if (out.roles[role] === undefined || px < out.roles[role]) out.roles[role] = px;
+        if (role === "rule") out.rlen = Math.max(out.rlen, txt.length);
+      });
+    });
+    // the main content's box: what the board shows (its cards, pictures, illustrations, an effect's own drawing and
+    // every word), as a share of the board's area (SLK.film.AREA: 100 % = the whole area)
+    var A = SLK.film.AREA || { x: 56, y: 78, w: 1168, h: 496 };
+    var ar = { l: sr.left + A.x * k, t: sr.top + A.y * k, r: sr.left + (A.x + A.w) * k, b: sr.top + (A.y + A.h) * k }, bb = null;
+    var grow = function (r) {
+      var l = Math.max(ar.l, r.left), t = Math.max(ar.t, r.top), rr = Math.min(ar.r, r.right), b = Math.min(ar.b, r.bottom);
+      if (rr - l < 2 || b - t < 2) return;
+      bb = bb ? { l: Math.min(bb.l, l), t: Math.min(bb.t, t), r: Math.max(bb.r, rr), b: Math.max(bb.b, b) } : { l: l, t: t, r: rr, b: b };
+    };
+    Array.prototype.forEach.call(stage.querySelectorAll(".fs-board, .fs-band, .fs-over"), function (layer) {
+      Array.prototype.forEach.call(layer.querySelectorAll(QA_BODY + ", .fs-over > *, .fs-band > *"), function (e) {
+        if (e.closest(".fl-bleed-ctx, .fl-zoom-page") || qaSeen(e, stage) < 0.5) return;
+        if (!String(e.textContent || "").replace(/\s+/g, "") && !e.querySelector("img, svg") && !/^(IMG|svg|SPAN)$/i.test(e.tagName)) return;
+        grow(e.getBoundingClientRect());
+      });
+      var w2 = doc.createTreeWalker(layer, 4, null), nd;
+      while ((nd = w2.nextNode())) {
+        var pe2 = nd.parentElement;
+        if (!String(nd.nodeValue || "").replace(/\s+/g, "") || !pe2 || pe2.closest(".sl-dots, style, script") || qaSeen(pe2, stage) < 0.5) continue;
+        var rg2 = doc.createRange();
+        rg2.selectNodeContents(nd);
+        grow(rg2.getBoundingClientRect());
+      }
+    });
+    out.cover = bb ? Math.round(1000 * (bb.r - bb.l) * (bb.b - bb.t) / ((ar.r - ar.l) * (ar.b - ar.t))) / 10 : 0;
+    // a book picture drawn past its own pixels (the sharp ones: never the blurred page behind a picture)
+    out.up = 0;
+    Array.prototype.forEach.call(stage.querySelectorAll(".fs-board .slk-pic img, .fs-board img.slk-pic"), function (im) {
+      if (!im.naturalWidth || im.closest(".fl-bleed-ctx, .fl-zoom-page") || qaSeen(im, stage) < 0.5) return;
+      var r = im.getBoundingClientRect();
+      if (inside(r)) out.up = Math.max(out.up, Math.round(100 * r.width / im.naturalWidth) / 100);
+    });
     return out;
   }
   // the caption band: its size on the 1080p frame and its contrast (WCAG ratio of its words on its background)
   function qaCaption(cap, stage) {
+    // the caption is the pill on the stage (contract §8.23): its words' size on the 1080p frame, their contrast on the pill
+    var pill = stage ? stage.querySelector(".fs-cap .fs-cap-tx") : null, k = 1;
+    if (pill) { cap = pill; k = pill.offsetWidth > 0 ? pill.getBoundingClientRect().width / pill.offsetWidth : 1; }
     var cs = root.getComputedStyle(cap), rgb = function (v) { var m = /rgba?\(([^)]+)\)/.exec(v || ""); return m ? m[1].split(",").map(function (x) { return parseFloat(x); }) : null; };
     var lum = function (c) {
       var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
@@ -1223,7 +1301,7 @@
       if (c && (c.length < 4 || c[3] > 0.9)) bg = c;
     }
     var ratio = fg && bg ? (Math.max(lum(fg), lum(bg)) + 0.05) / (Math.min(lum(fg), lum(bg)) + 0.05) : 0;
-    return { px: Math.round(parseFloat(cs.fontSize) * 10) / 10, contrast: Math.round(ratio * 100) / 100, font: String(cs.fontFamily || "").slice(0, 60) };
+    return { px: Math.round(parseFloat(cs.fontSize) * k * 10) / 10, contrast: Math.round(ratio * 100) / 100, font: String(cs.fontFamily || "").slice(0, 60), stage: !!pill };
   }
 
   // the photo of an <img> as luminance, its long side at most 900 px (a canvas; null when the page may not read it)
@@ -1241,11 +1319,20 @@
     } catch (e) { return null; }
   }
 
+  // the room the caption pill leaves the host on a beat: false (no host), true (a modest one), "big" (the title, the recap)
+  function capHost(b, hostName, lesson, index) {
+    var F = SLK.film, hb = hostName && F.hostBeat ? F.hostBeat(b, lesson, index) : null;
+    return hb && hb.on ? (hb.role === "title" || hb.role === "recap" ? "big" : true) : false;
+  }
+  // a question beat keeps the whole column (the ring, the host big beside it)
+  function capRoom(b, hostName, lesson, plan, index) { return plan ? "big" : capHost(b, hostName, lesson, index); }
   function contactSheet(mount, beats, P) {
     injectCss();
     var F = SLK.film, K = SLK.kit, lesson = P.lesson || {}, pics = isObj(P.pictures) ? P.pictures : {};
     var ctx = F.ctx(lesson, null, function (p) { return Object.prototype.hasOwnProperty.call(pics, p) ? pics[p] : null; });
     ctx.g = P.gender === "f" || P.gender === "m" ? P.gender : null; // the labels as the player shows them
+    var artsP = isObj(P.art) ? P.art : null;
+    ctx.art = function (nm) { return artsP && Object.prototype.hasOwnProperty.call(artsP, nm) ? artsP[nm] : null; };
     var look = F.look ? F.look(P.outline && P.outline.style) : "clean", title = P.title || lesson.title || "";
     var hostName = F.hostPick ? F.hostPick({ device: P.hostQuery, script: P.outline && P.outline.host, kit: SLK.config && SLK.config.filmHost, lesson: lesson }) : null;
     var grid = el("div", "fu-sheet fs-" + look + "-page");
@@ -1265,7 +1352,8 @@
         box.appendChild(stage);
         cell.appendChild(box);
         var c = F.compose ? F.compose(b, lesson, ctx, t, { title: title, style: look, light: false, time: 0, index: i,
-          host: hostName ? { name: hostName, first: i === 0, last: false } : null }) : null;
+          host: hostName ? { name: hostName, first: i === 0, last: false } : null,
+          cap: { chunks: F.captions(b.text), host: capHost(b, hostName, lesson, i) } }) : null;
         if (c) paint(stage, c); else stage.innerHTML = F.frame(b, lesson, ctx, t, title);
         var cap = el("figcaption", null, (i + 1) + ". " + b.id + (n > 1 ? " (" + (k + 1) + "/" + n + ")" : "") + " — " + K.digits(F.captions(b.text)[0] || "", ctx));
         cap.setAttribute("dir", "auto");
@@ -1327,7 +1415,7 @@
       var hm = /[?&]host=([a-z][a-z0-9_]*)\b/.exec(q);
       if (/[?&]sheet=1\b/.test(q)) { SLK.filmUi.sheet = contactSheet(mount, beats, Object.assign({}, P, { hostQuery: hm ? hm[1] : null })); return; }
       var gm = /[?&]g=(f|m)\b/.exec(q) || (P.gender === "f" || P.gender === "m" ? [0, P.gender] : null);
-      SLK.filmUi.film = player(mount, { beats: beats, lesson: P.lesson, title: P.title, clips: P.clips || {}, style: P.outline && P.outline.style,
+      SLK.filmUi.film = player(mount, { beats: beats, lesson: P.lesson, title: P.title, clips: P.clips || {}, style: P.outline && P.outline.style, art: P.art || null,
         mode: P.outline && P.outline.mode, pictures: P.pictures || null, quiz: !(P.outline && P.outline.quiz === false), host: P.outline && P.outline.host,
         chapters: Array.isArray(P.chapters) ? P.chapters : null },
         { lang: lang, autoplay: /[?&]play=1\b/.test(q), gender: gm ? gm[1] : null, host: hm ? hm[1] : null });

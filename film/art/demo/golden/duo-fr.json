@@ -1,0 +1,28 @@
+{
+ "about": "French (left to right): two illustrations over a card, light mode (no motion, no shadow)",
+ "lang": "fr",
+ "beat": {
+  "id": "b9",
+  "items": [
+   "k1"
+  ],
+  "text": "Même quand je dors, mon cœur bat.",
+  "art": [
+   {
+    "sprite": "child_sleep"
+   },
+   {
+    "sprite": "heart",
+    "size": 0.8
+   }
+  ]
+ },
+ "index": 8,
+ "base": 6,
+ "light": true,
+ "t": [
+  0,
+  0.5,
+  1
+ ]
+}

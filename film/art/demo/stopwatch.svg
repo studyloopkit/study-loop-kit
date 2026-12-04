@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" width="300" height="360">
+<defs>
+<linearGradient id="stopwatch-rim" x1="10%" y1="5%" x2="90%" y2="95%">
+<stop offset="0%" stop-color="#ffffff"/>
+<stop offset="22%" stop-color="#dfe5ec"/>
+<stop offset="48%" stop-color="#a3aebb"/>
+<stop offset="66%" stop-color="#e3e9ef"/>
+<stop offset="100%" stop-color="#6d7786"/>
+</linearGradient>
+<linearGradient id="stopwatch-rim2" x1="10%" y1="5%" x2="90%" y2="95%">
+<stop offset="0%" stop-color="#68727f"/>
+<stop offset="50%" stop-color="#b9c2cd"/>
+<stop offset="100%" stop-color="#f8fafc"/>
+</linearGradient>
+<radialGradient id="stopwatch-dial" cx="42%" cy="38%" r="70%">
+<stop offset="0%" stop-color="#ffffff"/>
+<stop offset="70%" stop-color="#fbf8f1"/>
+<stop offset="100%" stop-color="#e9e3d6"/>
+</radialGradient>
+<radialGradient id="stopwatch-in" gradientUnits="userSpaceOnUse" cx="159" cy="226" r="122">
+<stop offset="80%" stop-color="#3b3a44" stop-opacity="0"/>
+<stop offset="100%" stop-color="#3b3a44" stop-opacity="0.6"/>
+</radialGradient>
+<linearGradient id="stopwatch-cyl" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#8c96a3"/>
+<stop offset="25%" stop-color="#f6f8fa"/>
+<stop offset="55%" stop-color="#b4bdc8"/>
+<stop offset="100%" stop-color="#5f6976"/>
+</linearGradient>
+<linearGradient id="stopwatch-cyl2" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#737d8a"/>
+<stop offset="30%" stop-color="#d5dbe2"/>
+<stop offset="100%" stop-color="#4f5864"/>
+</linearGradient>
+<linearGradient id="stopwatch-hand" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#ff6a55"/>
+<stop offset="100%" stop-color="#c81e25"/>
+</linearGradient>
+<radialGradient id="stopwatch-capg" cx="35%" cy="30%" r="80%">
+<stop offset="0%" stop-color="#ff8a74"/>
+<stop offset="60%" stop-color="#d8262b"/>
+<stop offset="100%" stop-color="#8f0f1a"/>
+</radialGradient>
+<linearGradient id="stopwatch-glass" x1="15%" y1="10%" x2="60%" y2="75%">
+<stop offset="0%" stop-color="#fff" stop-opacity="0.9"/>
+<stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<radialGradient id="stopwatch-sub" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#f3efe6"/>
+<stop offset="80%" stop-color="#ebe6da"/>
+<stop offset="100%" stop-color="#d6cfc0"/>
+</radialGradient>
+<clipPath id="stopwatch-dc"><circle cx="150" cy="216" r="112"/></clipPath>
+</defs>
+<!-- side pushers -->
+<g transform="rotate(-38 150 216)">
+<rect x="141" y="64" width="18" height="18" fill="url(#stopwatch-cyl2)"/>
+<rect x="135" y="50" width="30" height="18" rx="5" fill="url(#stopwatch-cyl)"/>
+</g>
+<g transform="rotate(38 150 216)">
+<rect x="141" y="64" width="18" height="18" fill="url(#stopwatch-cyl2)"/>
+<rect x="135" y="50" width="30" height="18" rx="5" fill="url(#stopwatch-cyl)"/>
+</g>
+<!-- crown -->
+<rect x="135" y="46" width="30" height="38" fill="url(#stopwatch-cyl2)"/>
+<rect x="131" y="52" width="38" height="9" rx="3" fill="url(#stopwatch-cyl)"/>
+<rect x="120" y="10" width="60" height="40" rx="9" fill="url(#stopwatch-cyl)"/>
+<path d="M131 14V46M139 13V47M147 12V48M155 12V48M163 13V47M171 14V46" fill="none" stroke="#56606c" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+<path d="M133 14V46M141 13V47M149 12V48M157 12V48M165 13V47" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+<rect x="120" y="10" width="60" height="7" rx="3.5" fill="#fff" opacity="0.6"/>
+<!-- case -->
+<circle cx="150" cy="216" r="140" fill="#5a6370"/>
+<circle cx="150" cy="216" r="138.5" fill="url(#stopwatch-rim)"/>
+<circle cx="150" cy="216" r="124" fill="url(#stopwatch-rim2)"/>
+<circle cx="150" cy="216" r="115" fill="#4d5560"/>
+<circle cx="150" cy="216" r="112" fill="url(#stopwatch-dial)"/>
+<path d="M36 158A128 128 0 0 1 112 84" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity="0.9"/>
+<path d="M262 276A128 128 0 0 1 222 322" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
+<!-- dial marks -->
+<circle cx="150" cy="216" r="99" fill="none" stroke="#7b8494" stroke-width="9" pathLength="600" stroke-dasharray="1.4 8.6" stroke-dashoffset="70%"/>
+<circle cx="150" cy="216" r="95.5" fill="none" stroke="#273142" stroke-width="16" pathLength="120" stroke-dasharray="0.8 9.2" stroke-dashoffset="40%"/>
+<circle cx="150" cy="216" r="84" fill="none" stroke="#e4ddcf" stroke-width="5"/>
+<!-- sub dial -->
+<circle cx="150" cy="166" r="27" fill="#c9c1b1"/>
+<circle cx="150" cy="166.8" r="25.5" fill="url(#stopwatch-sub)"/>
+<circle cx="150" cy="166.8" r="20" fill="none" stroke="#273142" stroke-width="5" pathLength="120" stroke-dasharray="1.2 8.8" stroke-dashoffset="60%" opacity="0.8"/>
+<path d="M150 167L139 153" stroke="#273142" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="150" cy="167" r="3.5" fill="#273142"/>
+<!-- accent arc -->
+<path d="M150 132A84 84 0 0 1 216.2 164.3" fill="none" stroke="#f6a437" stroke-width="5" stroke-linecap="round"/>
+<!-- hand -->
+<g clip-path="url(#stopwatch-dc)">
+<g transform="translate(4 6) rotate(52 150 216)" opacity="0.2">
+<path d="M146 240L148.6 118L151.4 118L154 240Z" fill="#2a2330"/>
+<circle cx="150" cy="246" r="8" fill="#2a2330"/>
+<circle cx="150" cy="216" r="12" fill="#2a2330"/>
+</g>
+<g transform="rotate(52 150 216)">
+<path d="M146 240L148.6 116Q150 112 151.4 116L154 240Z" fill="url(#stopwatch-hand)"/>
+<circle cx="150" cy="246" r="8" fill="url(#stopwatch-capg)"/>
+</g>
+<circle cx="150" cy="216" r="12" fill="url(#stopwatch-capg)"/>
+<circle cx="150" cy="216" r="4" fill="#f4f6f8"/>
+<circle cx="150" cy="216" r="112" fill="url(#stopwatch-in)"/>
+<path d="M150 104A112 112 0 0 0 44 252C70 190 130 150 226 134A112 112 0 0 0 150 104Z" fill="url(#stopwatch-glass)" opacity="0.3"/>
+</g>
+</svg>

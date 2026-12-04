@@ -9,8 +9,16 @@ It fails (exit 1) on what a child would see as a broken or unreadable film:
     empty_board   a beat whose board shows nothing (no picture, no words but a heading) for more than a quarter of the
                   time its narration plays (a recap on an empty card, a column waiting for its card)
     dashed        an empty dashed frame on the stage (a placeholder for a part not there yet)
-    small_text    words drawn smaller than 18 px on the 1080p frame (the brand mark left out)
-    caption       the caption band under the stage smaller than 30 px or with a contrast under 7:1 (every look)
+    small_text    words drawn smaller than 24 px on the 1080p frame (the brand mark left out)
+    small_rule    the body of a rule or fact card that is the beat's subject (one card, up to 130 letters) under
+                  56 px on the 1080p frame (44 px for a longer rule, or two cards and more)
+    small_question  a question under 52 px, its options (a statement to judge is one) under 44 px (33 px when there
+                  are more than four)
+    small_key     a key number or key word (a counter, a key-word pill, a title) under 120 px
+    sparse_board  the main content's box (cards, pictures, illustrations, an effect's own drawing, every word) covers
+                  less than 35 % of the board's area when the narration ends: a small card in an empty board
+    upscaled_picture  a book picture drawn past its own pixels x 1.25 (a pixelated scan as the hero)
+    caption       the caption pill on the stage smaller than 30 px or with a contrast under 7:1 (every look)
     answer_leak   a question's answer (a filled gap, the right option's tick, a verdict, a joining line, a card placed:
                   components mark them data-ans, or a right / wrong card) visible before its moment: the question
                   flow's answer (answer_reveal), or a question part's own answer step (app/core/filmstage.js asking)
@@ -35,9 +43,19 @@ if HERE not in sys.path:
 EMPTY_SHARE = 0.25   # the board may be empty at most a quarter of the narration (its first moment: the beat's cut)
 MIN_BODY = 4         # no picture and fewer letters than this outside a heading: an empty board (a heading alone, or
                      # nothing); a statement, an option, a card, a row or a title is content however short
-MIN_TEXT_PX = 18     # app/ui/film.js QA_MIN: the smallest words on the 1080p frame
+MIN_TEXT_PX = 24     # app/ui/film.js QA_MIN: the smallest words on the 1080p frame
 MIN_CAPTION_PX = 30
 MIN_CONTRAST = 7.0
+# the type scale tied to the stage (contract section 8.23), px on the 1080p frame
+MIN_RULE_PX = 56     # the body of a rule or fact card that is the beat's subject (one card, up to RULE_LETTERS letters)
+MIN_RULE_DENSE = 44  # a longer rule, or two cards and more
+RULE_LETTERS = 130
+MIN_QUESTION_PX = 52
+MIN_OPTION_PX = 44   # up to 4 options (a statement to judge is one)
+MIN_OPTION_DENSE = 33
+MIN_KEY_PX = 120     # a key number or key word
+MIN_COVER = 35.0     # % of the board's area the main content's box covers when the narration ends
+MAX_UPSCALE = 1.3    # a book picture's frame px per photo px (1.25 and a rounding margin)
 
 
 def page_of(target: str) -> Optional[str]:
@@ -77,6 +95,35 @@ def findings(report: Dict[str, Any]) -> List[Dict[str, Any]]:
         if leaks:
             add(bid, "answer_leak", "an answer shows before its moment (part %s, at %s of the beat)" % (
                 int(leaks[0][1]) + 1 if leaks[0][1].isdigit() else "?", ", ".join("%.2f" % u for u, _ in leaks[:5])))
+        # the type scale and the fill (contract section 8.23), where the narration ends: the last moments it plays
+        tail = said[-max(1, len(said) // 4):]
+
+        def low(role: str) -> Optional[float]:
+            vals = [float((s.get("roles") or {}).get(role)) for s in tail if isinstance((s.get("roles") or {}).get(role), (int, float))]
+            return min(vals) if vals else None
+
+        def most(role: str) -> int:
+            return max([int((s.get("count") or {}).get(role) or 0) for s in tail] or [0])
+        rule, question, option, key = low("rule"), low("question"), low("option"), low("big")
+        if rule is not None and question is None and option is None:
+            need = MIN_RULE_PX if most("rule") <= 1 and max([int(s.get("rlen") or 0) for s in tail] or [0]) <= RULE_LETTERS else MIN_RULE_DENSE
+            if rule < need - 0.5:
+                add(bid, "small_rule", "the rule's words are %.0f px at 1080p (at least %d)" % (rule, need))
+        if question is not None and question < MIN_QUESTION_PX - 0.5:
+            add(bid, "small_question", "the question is %.0f px at 1080p (at least %d)" % (question, MIN_QUESTION_PX))
+        if option is not None:
+            need = MIN_OPTION_PX if most("option") <= 4 else MIN_OPTION_DENSE
+            if option < need - 0.5:
+                add(bid, "small_question", "the options are %.0f px at 1080p (at least %d)" % (option, need))
+        if key is not None and key < MIN_KEY_PX - 0.5:
+            add(bid, "small_key", "a key number or key word is %.0f px at 1080p (at least %d)" % (key, MIN_KEY_PX))
+        covers = [float(s.get("cover")) for s in tail if isinstance(s.get("cover"), (int, float))]
+        if covers and max(covers) < MIN_COVER:
+            add(bid, "sparse_board", "the content's box covers %.0f%% of the board when the narration ends (at least %d%%): "
+                "a small card in an empty board" % (max(covers), MIN_COVER))
+        ups = [float(s.get("up") or 0) for s in samples]
+        if ups and max(ups) > MAX_UPSCALE:
+            add(bid, "upscaled_picture", "a book picture is drawn at %.2f times its own pixels (at most 1.25)" % max(ups))
         dashed = [d for s in samples for d in s.get("dashed") or []]
         if dashed:
             add(bid, "dashed", "an empty dashed frame (%dx%d px) waits on the stage" % (dashed[0].get("w", 0), dashed[0].get("h", 0)))

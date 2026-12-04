@@ -17,9 +17,9 @@
 
   C.slide = {
     css: [
-      ".stf-list{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px}",
-      ".stf-row{display:flex;align-items:center;gap:18px}",
-      ".stf-row .sl-card{flex:1;line-height:1.3}",
+      ".stf-list{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px}",
+      ".stf-row{display:flex;align-items:center;gap:20px}",
+      ".stf-row .sl-card{flex:1;line-height:1.4;padding:14px 28px 16px}",
       ".stf-fix{display:block;font-size:.78em;margin-top:4px;color:#17703c;font-weight:600}",
       ".stf-row .sl-tag{min-width:5.2em;text-align:center}",
       SLK.act ? SLK.act.css : ""
@@ -35,7 +35,8 @@
       // the sentences slide in from the reading start one after the other (0.14 - 0.6), then (from 0.66, after the
       // question flow asks at 0.63) their verdicts are stamped one by one (SLK.act): no verdict before every sentence
       var A = SLK.act, pa = A.stagger(t, n, 0.14, 0.6), pv = A.stagger(t, n, 0.66, 0.94), head = F.ease(F.phase(t, 0, 0.1));
-      var fs = F.size(n, [[3, 34], [4, 30], [6, 26], [8, 22]], 19);
+      // each sentence is read aloud by the child: large (44 px and more on the 1080p frame up to five sentences)
+      var fs = F.size(n, [[1, 50], [2, 44], [3, 38], [4, 34], [5, 30], [6, 26], [8, 22]], 19);
       var rows = list.map(function (s, i) {
         var a = pa[i], b = pv[i], judged = b >= 0.2;
         var cls = "sl-card" + (judged ? s.answer ? " sl-ok" : " sl-bad" : "");

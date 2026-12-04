@@ -13,13 +13,13 @@
   },
   {
    "style": "",
-   "html": "<div class=\"fx-pause_card-veil\"></div><div class=\"fx-pause_card\" style=\"transform:rotate(-0.47deg) scale(1.0067)\" dir=\"rtl\" lang=\"ar\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">أُوقِفُ الفيديو وَأُجيب</div></div>",
+   "html": "<div class=\"fx-pause_card-room\" style=\"left:56px;top:78px;width:1168px;height:496px\"><div class=\"fx-pause_card\" style=\"width:880px;font-size:64px;transform:rotate(-0.47deg) scale(1.0067)\" dir=\"rtl\" lang=\"ar\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">أُوقِفُ الفيديو وَأُجيب</div></div></div>",
    "cls": "",
    "bg": ""
   },
   {
    "style": "",
-   "html": "<div class=\"fx-pause_card-veil\"></div><div class=\"fx-pause_card\" dir=\"rtl\" lang=\"ar\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">أُوقِفُ الفيديو وَأُجيب</div></div>",
+   "html": "<div class=\"fx-pause_card-room\" style=\"left:56px;top:78px;width:1168px;height:496px\"><div class=\"fx-pause_card\" style=\"width:880px;font-size:64px\" dir=\"rtl\" lang=\"ar\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">أُوقِفُ الفيديو وَأُجيب</div></div></div>",
    "cls": "",
    "bg": ""
   }

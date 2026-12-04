@@ -1,5 +1,5 @@
-.fx-part_banner{position:absolute;top:10px;display:flex;align-items:center;gap:12px;max-width:1100px}
-.fx-part_banner.fx-part_banner-r{right:36px}
-.fx-part_banner.fx-part_banner-l{left:36px}
-.fx-part_banner-rib{font-family:"Baloo","Readex",system-ui,"Geeza Pro",sans-serif;font-weight:700;font-size:30px;line-height:1.3;color:#fff;padding:2px 30px 8px;border-radius:999px;background:linear-gradient(180deg,#1bb39c,#0d7a6b);box-shadow:0 12px 22px -10px rgba(0,70,60,.7),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.15);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.fx-part_banner-pg{flex:none;font-family:"Baloo","Readex",system-ui,"Geeza Pro",sans-serif;font-weight:700;font-size:24px;line-height:1.3;color:#6b3d00;padding:4px 18px 7px;border-radius:999px;background:linear-gradient(#ffd36a,#ffb020);box-shadow:0 8px 16px -8px rgba(120,60,0,.7),inset 0 -3px 0 rgba(0,0,0,.12);white-space:nowrap;unicode-bidi:isolate}
+.fx-part_banner{position:absolute;top:9px;display:flex;align-items:center;gap:12px;max-width:1030px}
+.fx-part_banner.fx-part_banner-r{right:46px}
+.fx-part_banner.fx-part_banner-l{left:46px}
+.fx-part_banner-rib{font-family:"Baloo","Readex",system-ui,"Geeza Pro",sans-serif;font-weight:700;font-size:27px;line-height:48px;height:50px;color:#fff;padding:0 30px 2px;border-radius:999px;background:linear-gradient(180deg,var(--fs-rib1,#1bb39c),var(--fs-rib2,#0d7a6b));box-shadow:0 12px 22px -10px rgba(0,70,60,.7),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.15);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fx-part_banner-pg{flex:none;font-family:"Baloo","Readex",system-ui,"Geeza Pro",sans-serif;font-weight:700;font-size:19px;line-height:34px;height:36px;color:#6b3d00;padding:0 16px 2px;border-radius:999px;background:linear-gradient(#ffd36a,#ffb020);box-shadow:0 8px 16px -8px rgba(120,60,0,.7),inset 0 -3px 0 rgba(0,0,0,.12);white-space:nowrap;unicode-bidi:isolate}

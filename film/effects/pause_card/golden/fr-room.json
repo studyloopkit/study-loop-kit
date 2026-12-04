@@ -1,0 +1,28 @@
+{
+ "about": "pause_card beside the content (French: the order on two lines, sized to the room)",
+ "lang": "fr",
+ "text": "",
+ "params": {
+  "text": "aux cinq questions"
+ },
+ "ctx": {
+  "room": {
+   "x": 570,
+   "y": 78,
+   "w": 654,
+   "h": 496
+  },
+  "area": {
+   "x": 56,
+   "y": 78,
+   "w": 490,
+   "h": 496
+  },
+  "base": 9
+ },
+ "p": [
+  0,
+  0.5,
+  1
+ ]
+}

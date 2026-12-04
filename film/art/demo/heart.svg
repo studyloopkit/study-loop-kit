@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 460" width="400" height="460">
+<defs>
+<radialGradient id="heart-body" cx="33%" cy="24%" r="90%">
+<stop offset="0%" stop-color="#ff8872"/>
+<stop offset="32%" stop-color="#f2463c"/>
+<stop offset="72%" stop-color="#cf222a"/>
+<stop offset="100%" stop-color="#9c111d"/>
+</radialGradient>
+<linearGradient id="heart-limb" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#e2383a"/>
+<stop offset="100%" stop-color="#a5141f"/>
+</linearGradient>
+<radialGradient id="heart-hand" cx="35%" cy="30%" r="80%">
+<stop offset="0%" stop-color="#ff7d6c"/>
+<stop offset="60%" stop-color="#e0343a"/>
+<stop offset="100%" stop-color="#a81521"/>
+</radialGradient>
+<linearGradient id="heart-art" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#ff8f7c"/>
+<stop offset="35%" stop-color="#e8433f"/>
+<stop offset="100%" stop-color="#a3161f"/>
+</linearGradient>
+<linearGradient id="heart-vein" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#b9d3f5"/>
+<stop offset="35%" stop-color="#7fa6e6"/>
+<stop offset="100%" stop-color="#4868b4"/>
+</linearGradient>
+<radialGradient id="heart-glow" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#fff" stop-opacity="0.8"/>
+<stop offset="50%" stop-color="#fff" stop-opacity="0.3"/>
+<stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="heart-dark" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#7a0914" stop-opacity="0.6"/>
+<stop offset="100%" stop-color="#7a0914" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="heart-cheek" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#ff9c98" stop-opacity="0.9"/>
+<stop offset="100%" stop-color="#ff9a8a" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="heart-eye" cx="40%" cy="60%" r="75%">
+<stop offset="0%" stop-color="#fff"/>
+<stop offset="70%" stop-color="#fbf6f2"/>
+<stop offset="100%" stop-color="#d9c6c4"/>
+</radialGradient>
+<radialGradient id="heart-iris" cx="40%" cy="35%" r="70%">
+<stop offset="0%" stop-color="#6b3a22"/>
+<stop offset="55%" stop-color="#3a1c12"/>
+<stop offset="100%" stop-color="#1c0c08"/>
+</radialGradient>
+<linearGradient id="heart-shoe" x1="0%" y1="0%" x2="60%" y2="100%">
+<stop offset="0%" stop-color="#5fd0c4"/>
+<stop offset="55%" stop-color="#2aa39b"/>
+<stop offset="100%" stop-color="#16736f"/>
+</linearGradient>
+<linearGradient id="heart-sole" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#fffdf8"/>
+<stop offset="100%" stop-color="#d9d2c6"/>
+</linearGradient>
+<linearGradient id="heart-ts1" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#7a0914" stop-opacity="0"/>
+<stop offset="100%" stop-color="#7a0914" stop-opacity="0.6"/>
+</linearGradient>
+<linearGradient id="heart-ts2" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#22306a" stop-opacity="0"/>
+<stop offset="100%" stop-color="#22306a" stop-opacity="0.6"/>
+</linearGradient>
+<radialGradient id="heart-cap" cx="35%" cy="30%" r="80%">
+<stop offset="0%" stop-color="#fff"/>
+<stop offset="100%" stop-color="#d8d2c8"/>
+</radialGradient>
+<clipPath id="heart-clip">
+<path d="M200 130C176 84 116 68 80 104C38 146 46 216 86 266C118 306 160 338 184 356Q200 368 216 356C240 338 282 306 314 266C354 216 362 146 320 104C284 68 224 84 200 130Z"/>
+</clipPath>
+<clipPath id="heart-mclip">
+<path d="M166 262Q200 272 234 262C233 292 218 308 200 308C182 308 167 292 166 262Z"/>
+</clipPath>
+<filter id="heart-blur" x="-20%" y="-20%" width="140%" height="140%">
+<feGaussianBlur stdDeviation="7"/>
+</filter>
+</defs>
+<!-- vessel stubs (behind body) -->
+<g>
+<path d="M214 128L222 52Q226 34 250 38Q272 44 270 62L258 128Z" fill="url(#heart-vein)"/>
+<ellipse cx="247" cy="49" rx="24" ry="10.5" transform="rotate(9 247 49)" fill="#a9c6f2"/>
+<ellipse cx="247" cy="50" rx="16" ry="6" transform="rotate(9 247 50)" fill="#2f4688"/>
+<path d="M138 132L132 38Q132 20 158 18Q184 20 184 38L190 132Z" fill="url(#heart-art)"/>
+<ellipse cx="158" cy="30" rx="26" ry="11.5" fill="#ff9d8a"/>
+<ellipse cx="158" cy="31" rx="17.5" ry="6.5" fill="#7c0d17"/>
+<path d="M138 132L134.5 76L186.5 76L190 132Z" fill="url(#heart-ts1)"/>
+<path d="M214 128L219.5 76L266 76L258 128Z" fill="url(#heart-ts2)"/>
+</g>
+<!-- arms (behind body) -->
+<g fill="none" stroke-linecap="round">
+<path d="M78 222C52 214 36 190 34 160" stroke="url(#heart-limb)" stroke-width="21"/>
+<path d="M74 215C54 206 42 186 40 164" stroke="#ff7a6a" stroke-width="5" opacity="0.6"/>
+<path d="M322 232C346 240 362 258 368 284" stroke="url(#heart-limb)" stroke-width="21"/>
+<path d="M326 226C346 232 360 246 366 262" stroke="#ff7a6a" stroke-width="5" opacity="0.5"/>
+</g>
+<!-- left hand (waving) -->
+<g>
+<ellipse cx="50" cy="150" rx="10" ry="15" transform="rotate(40 50 150)" fill="url(#heart-hand)"/>
+<ellipse cx="18" cy="124" rx="8.5" ry="15" transform="rotate(-28 18 124)" fill="url(#heart-hand)"/>
+<ellipse cx="31" cy="112" rx="8.5" ry="17" transform="rotate(-6 31 112)" fill="url(#heart-hand)"/>
+<ellipse cx="46" cy="116" rx="8.5" ry="16" transform="rotate(16 46 116)" fill="url(#heart-hand)"/>
+<circle cx="33" cy="140" r="21" fill="url(#heart-hand)"/>
+</g>
+<!-- right hand -->
+<g>
+<ellipse cx="356" cy="290" rx="9" ry="14" transform="rotate(50 356 290)" fill="url(#heart-hand)"/>
+<circle cx="372" cy="296" r="20" fill="url(#heart-hand)"/>
+<path d="M362 309Q372 316 383 309" fill="none" stroke="#8c0f1a" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+</g>
+<!-- shoes -->
+<g>
+<path d="M112 450Q106 432 124 420Q146 406 170 412Q188 418 190 436L190 450Z" fill="url(#heart-shoe)"/>
+<path d="M112 450Q106 432 124 420Q130 416 138 414Q150 428 144 450Z" fill="url(#heart-cap)"/>
+<path d="M108 445Q150 439 192 445L192 450Q192 457 184 457L116 457Q108 457 108 450Z" fill="url(#heart-sole)"/>
+<ellipse cx="165" cy="413" rx="17" ry="6.5" fill="#115a57"/>
+<path d="M150 424Q160 418 172 420" fill="none" stroke="#b5f0e8" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
+<path d="M288 450Q294 432 276 420Q254 406 230 412Q212 418 210 436L210 450Z" fill="url(#heart-shoe)"/>
+<path d="M288 450Q294 432 276 420Q270 416 262 414Q250 428 256 450Z" fill="url(#heart-cap)"/>
+<path d="M292 445Q250 439 208 445L208 450Q208 457 216 457L284 457Q292 457 292 450Z" fill="url(#heart-sole)"/>
+<ellipse cx="235" cy="413" rx="17" ry="6.5" fill="#115a57"/>
+<path d="M218 428Q224 419 238 420" fill="none" stroke="#b5f0e8" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
+</g>
+<!-- legs -->
+<g fill="none" stroke-linecap="round">
+<path d="M171 330L165 410" stroke="url(#heart-limb)" stroke-width="22"/>
+<path d="M229 330L235 410" stroke="url(#heart-limb)" stroke-width="22"/>
+<path d="M164 345L160 404" stroke="#ff7a6a" stroke-width="5" opacity="0.5"/>
+<path d="M223 345L228 404" stroke="#ff7a6a" stroke-width="5" opacity="0.5"/>
+</g>
+<!-- body -->
+<path d="M200 130C176 84 116 68 80 104C38 146 46 216 86 266C118 306 160 338 184 356Q200 368 216 356C240 338 282 306 314 266C354 216 362 146 320 104C284 68 224 84 200 130Z" fill="url(#heart-body)"/>
+<g clip-path="url(#heart-clip)">
+<ellipse cx="200" cy="112" rx="30" ry="40" fill="url(#heart-dark)"/>
+<ellipse cx="120" cy="136" rx="62" ry="40" transform="rotate(-32 120 136)" fill="url(#heart-glow)"/>
+<ellipse cx="262" cy="124" rx="46" ry="28" transform="rotate(-18 262 124)" fill="url(#heart-glow)" opacity="0.6"/>
+<path d="M352 190C346 250 290 306 214 362" fill="none" stroke="#ffa98c" stroke-width="10" opacity="0.8" filter="url(#heart-blur)"/>
+<path d="M92 124Q100 104 122 100Q134 100 126 110Q108 116 102 132Q94 138 92 124Z" fill="#fff" opacity="0.7"/>
+</g>
+<!-- face -->
+<ellipse cx="116" cy="254" rx="26" ry="17" fill="url(#heart-cheek)"/>
+<ellipse cx="284" cy="254" rx="26" ry="17" fill="url(#heart-cheek)"/>
+<ellipse cx="160" cy="208" rx="29" ry="35" fill="#8c0f1a" opacity="0.4"/>
+<ellipse cx="240" cy="208" rx="29" ry="35" fill="#8c0f1a" opacity="0.4"/>
+<ellipse cx="160" cy="206" rx="27" ry="33" fill="url(#heart-eye)"/>
+<ellipse cx="240" cy="206" rx="27" ry="33" fill="url(#heart-eye)"/>
+<circle cx="162" cy="211" r="17" fill="url(#heart-iris)"/>
+<circle cx="239" cy="211" r="17" fill="url(#heart-iris)"/>
+<circle cx="156" cy="204" r="6.5" fill="#fff"/>
+<circle cx="233" cy="204" r="6.5" fill="#fff"/>
+<circle cx="168" cy="219" r="3" fill="#fff" opacity="0.8"/>
+<circle cx="245" cy="219" r="3" fill="#fff" opacity="0.8"/>
+<path d="M136 162Q154 148 174 158" fill="none" stroke="#8c0f1a" stroke-width="6.5" stroke-linecap="round"/>
+<path d="M226 158Q246 148 264 162" fill="none" stroke="#8c0f1a" stroke-width="6.5" stroke-linecap="round"/>
+<path d="M166 262Q200 272 234 262C233 292 218 308 200 308C182 308 167 292 166 262Z" fill="#6a0a14"/>
+<g clip-path="url(#heart-mclip)">
+<ellipse cx="200" cy="306" rx="22" ry="15" fill="#ff8f8a"/>
+<path d="M166 260Q200 272 234 260L234 268Q200 280 166 268Z" fill="#fff" opacity="1"/>
+</g>
+<path d="M160 258Q164 264 170 264M240 258Q236 264 230 264" fill="none" stroke="#8c0f1a" stroke-width="4" stroke-linecap="round"/>
+</svg>

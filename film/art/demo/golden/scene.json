@@ -1,0 +1,32 @@
+{
+ "about": "a scene (no part): the child and the heart side by side over the sound pills' room, the child's chest glowing",
+ "lang": "ar",
+ "beat": {
+  "id": "b3",
+  "items": [],
+  "text": "دُق، دُق، دُق!",
+  "art": [
+   {
+    "sprite": "child_sit_girl",
+    "glow": true
+   },
+   {
+    "sprite": "heart"
+   }
+  ],
+  "effect": "sound_pills",
+  "params": {
+   "word": "دُق",
+   "count": 3
+  }
+ },
+ "index": 2,
+ "base": 6,
+ "t": [
+  0,
+  0.05,
+  0.2,
+  0.6,
+  1
+ ]
+}

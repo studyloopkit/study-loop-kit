@@ -1,0 +1,29 @@
+{
+ "about": "one illustration: from it across the board",
+ "lang": "fr",
+ "text": "",
+ "params": {
+  "color": "blue",
+  "dots": 2
+ },
+ "ctx": {
+  "actors": [
+   {
+    "name": "heart",
+    "x": 120,
+    "y": 120,
+    "w": 300,
+    "h": 345,
+    "gx": 270,
+    "gy": 275
+   }
+  ]
+ },
+ "p": [
+  0,
+  0.1,
+  0.3,
+  0.6,
+  1
+ ]
+}

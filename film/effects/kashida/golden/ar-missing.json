@@ -1,0 +1,13 @@
+{
+ "about": "the outline names a word that is not in this text: the line stays plain",
+ "lang": "ar",
+ "text": "يَمْتَدُّ مِنَ الماضي إِلى الحاضِر",
+ "params": {
+  "word": "الزَّمان"
+ },
+ "p": [
+  0,
+  0.5,
+  1
+ ]
+}

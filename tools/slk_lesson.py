@@ -75,6 +75,8 @@ IMPLICIT = {
     "type": {"type": "string", "minLength": 1},
     "media": {"type": "object", "required": ["image"],
               "properties": {"image": {"type": "string", "minLength": 1}, "alt": {"type": "string"}}},
+    # the item's illustrations in a film (contract section 8.23): [{"sprite": "<name>", …}] or names
+    "art": {"type": "array", "maxItems": 3},
     "hint": {"type": "string"},
 }
 
@@ -663,7 +665,7 @@ def _lint_glued(it: Dict[str, Any], index: int, comp: Any, warnings: List[dict])
 
 
 # Texts compared for repeats (see lintRepeats in lesson.js for the whole rule).
-_LINT_SKIP = {"id", "skill", "type", "hint", "media", "prompt", "title", "columns", "ends", "find"}
+_LINT_SKIP = {"id", "skill", "type", "hint", "media", "art", "prompt", "title", "columns", "ends", "find"}
 _WORDS_RE = re.compile("[" + _WS + "]+")
 _DIGITS_RE = re.compile("[0-9]+")
 

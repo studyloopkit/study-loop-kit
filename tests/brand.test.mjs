@@ -12,7 +12,7 @@ import path from "node:path";
 const T = globalThis.SLK_TEST;
 const ROOT = T ? T.ROOT : path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const CASES = JSON.parse(fs.readFileSync(path.join(ROOT, "tests", "fixtures", "brand", "cases.json"), "utf8")).cases;
-const CORE = ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmstage.js"];
+const CORE = ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmstage.js", "filmscene.js"];
 const SITE = "https://studyloopkit.org/";
 
 // the film's and the paper's scripts, as the pages load them; pages: the site address app/config.js would hold

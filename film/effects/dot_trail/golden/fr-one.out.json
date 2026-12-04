@@ -1,0 +1,41 @@
+{
+ "p": [
+  0,
+  0.1,
+  0.3,
+  0.6,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<svg class=\"fx-dot_trail\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><line x1=\"390\" y1=\"275\" x2=\"1174.5\" y2=\"275\" stroke=\"#a9d2f8\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"458.3\" cy=\"275\" r=\"11.5\" fill=\"#1f6fc4\"/></svg>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<svg class=\"fx-dot_trail\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><line x1=\"390\" y1=\"275\" x2=\"1194\" y2=\"275\" stroke=\"#a9d2f8\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"1194\" cy=\"275\" r=\"14\" fill=\"#a9d2f8\"/><circle cx=\"394\" cy=\"275\" r=\"0.7\" fill=\"#1f6fc4\"/><circle cx=\"796\" cy=\"275\" r=\"13\" fill=\"#1f6fc4\"/></svg>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<svg class=\"fx-dot_trail\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><line x1=\"390\" y1=\"275\" x2=\"1194\" y2=\"275\" stroke=\"#a9d2f8\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"1194\" cy=\"275\" r=\"14\" fill=\"#a9d2f8\"/><circle cx=\"699.5\" cy=\"275\" r=\"12.9\" fill=\"#1f6fc4\"/><circle cx=\"1101.5\" cy=\"275\" r=\"11.7\" fill=\"#1f6fc4\"/></svg>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<svg class=\"fx-dot_trail\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><line x1=\"390\" y1=\"275\" x2=\"1194\" y2=\"275\" stroke=\"#a9d2f8\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"1194\" cy=\"275\" r=\"14\" fill=\"#a9d2f8\"/><circle cx=\"591\" cy=\"275\" r=\"12.4\" fill=\"#1f6fc4\"/><circle cx=\"993\" cy=\"275\" r=\"12.4\" fill=\"#1f6fc4\"/></svg>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

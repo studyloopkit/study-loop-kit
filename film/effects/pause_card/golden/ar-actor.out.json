@@ -1,0 +1,20 @@
+{
+ "p": [
+  0,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-pause_card-room\" style=\"left:228px;top:78px;width:996px;height:496px\"><div class=\"fx-pause_card\" style=\"width:880px;font-size:64px\" dir=\"rtl\" lang=\"ar\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">أُوقِفُ الفيديو وَأُجيب</div><div class=\"fx-pause_card-s\">عَنِ الأَسْئِلَةِ الخَمْسَة</div></div></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

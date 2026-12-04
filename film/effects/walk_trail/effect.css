@@ -1,4 +1,4 @@
 .fx-walk_trail-svg{position:absolute;inset:0;width:1280px;height:720px;overflow:visible}
-.fx-walk_trail-path{fill:none;stroke:#e9750e;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 17;opacity:.85}
-.fx-walk_trail-who{position:absolute;font-size:84px;line-height:1;transform-origin:50% 80%;filter:drop-shadow(0 6px 6px rgba(80,40,0,.3))}
-.fx-walk_trail-shadow{position:absolute;width:68px;height:14px;border-radius:50%;background:radial-gradient(rgba(90,50,10,.3),rgba(90,50,10,0) 70%)}
+.fx-walk_trail-path{fill:none;stroke:#e9750e;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 19}
+.fx-walk_trail-who{position:absolute;line-height:1;transform-origin:50% 80%;filter:drop-shadow(0 8px 7px rgba(80,40,0,.3))}
+.fx-walk_trail-shadow{position:absolute;height:14px;border-radius:50%;background:radial-gradient(rgba(90,50,10,.32),rgba(90,50,10,0) 70%)}

@@ -146,7 +146,7 @@ class TestStarter(unittest.TestCase):
             js = r"""
 const vm = require("node:vm"), fs = require("node:fs"), path = require("node:path");
 const ROOT = process.argv[1], KIT = process.argv[2], ctx = vm.createContext({});
-for (const f of ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmstage.js", "filmhost.js"])
+for (const f of ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmstage.js", "filmscene.js", "filmhost.js"])
   vm.runInContext(fs.readFileSync(path.join(ROOT, "app", "core", f), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(KIT, "utf8"), ctx);
 const S = ctx.SLK, r = S.film.hostFrame("pebble", { role: "beat", s: 1.1, dur: 8, talk: [0.3, 7], env: "0123012301230123" }, { dir: "rtl", lang: "ar" });
@@ -186,7 +186,7 @@ class TestPick(unittest.TestCase):
         js = r"""
 const vm = require("node:vm"), fs = require("node:fs"), path = require("node:path");
 const ROOT = process.argv[1], ctx = vm.createContext({});
-for (const f of ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmstage.js", "filmhost.js"])
+for (const f of ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmstage.js", "filmscene.js", "filmhost.js"])
   vm.runInContext(fs.readFileSync(path.join(ROOT, "app", "core", f), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, "app", "filmkit.js"), "utf8"), ctx);
 const S = ctx.SLK, cases = JSON.parse(fs.readFileSync(path.join(ROOT, "tests", "fixtures", "avatars", "pick.json"), "utf8")).cases;
