@@ -649,9 +649,15 @@ def good_plan():
             "teacher": {"source": "photos:1", "notes": ["«مكتوبة»"]},
             "subjects": [
                 {"id": "history", "books": ["history-book"], "exam_formats": {"match": 3, "truefalse": 2},
+                 "exams": {"sources": ["history-exams"], "topics": [
+                     {"id": "time", "title": "الماضي والحاضر", "skills": ["أميّز الماضي من الحاضر"],
+                      "formats": ["match", "truefalse"], "weight": 3, "seen": ["history-exams:1"]},
+                     {"id": "timeline", "title": "الخط الزمني", "skills": ["أرتّب الأحداث على الخط الزمني"],
+                      "formats": ["sequence"], "weight": 2}]},
                  "lessons": [{"unit": "t1-time", "title": "الزمن", "pages": ["history-book:1-2"], "on_exam": True,
-                              "requirements": ["مكتوبة"]},
-                             {"unit": "t1-line", "title": "الخط الزمني", "pages": "history-book:3"}]},
+                              "requirements": ["مكتوبة"], "exam_topics": ["time"]},
+                             {"unit": "t1-line", "title": "الخط الزمني", "pages": "history-book:3",
+                              "exam_topics": ["timeline"]}]},
                 {"id": "arabic", "books": ["arabic-book", "arabic-activity"],
                  "lessons": [{"unit": "u1-brothers", "title": "الأخوان", "pages": ["arabic-book:1-2", "arabic-activity:1"]}]}],
             "order": ["arabic/u1-brothers", "history/t1-time"]}
@@ -682,8 +688,9 @@ class PlanTest(TmpCase):
         self.assertTrue(r["ok"], r["problems"])
         self.assertEqual((r["subjects"], r["lessons"], r["on_exam"]), (2, 3, 3))
         notes = " ".join(w["note"] for w in r["warnings"])
-        self.assertIn("exam formats", notes, "arabic has no exam formats: a warning, not a problem")
-        self.assertEqual(LB.check_lines(r)[-1], "PLAN OK 2 subjects, 3 lessons (3 on the exam)")
+        self.assertNotIn("exam formats", notes, "arabic has no exams: planned from the book's content, never a warning")
+        self.assertNotIn("exams", " ".join(p["path"] for p in r["warnings"]))
+        self.assertEqual(LB.check_lines(r)[-1], "PLAN OK 2 subjects, 3 lessons (3 on the exam), every exam topic prepared (2)")
         order = [l["path"] for l in LB.lessons_in_order(good_plan())]
         self.assertEqual(order, ["subjects/arabic/u1-brothers", "subjects/history/t1-time", "subjects/history/t1-line"])
         self.assertEqual(LB.lessons_in_order(good_plan())[2]["pages"], ["history-book:3"])

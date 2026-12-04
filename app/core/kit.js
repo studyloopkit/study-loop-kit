@@ -10,7 +10,8 @@
  *                                do_the_verb "from") and the device's answers (cloze fading: the word box shrinks with
  *                                the child's history). The shells pass the same env to play and paper, so the sheet
  *                                and the screen show the same stage; without env every component draws as before
- * SLK.kit.ctx(opts)              {lang, dir, digits, t, g, number, points, assetUrl} for render / mount
+ * SLK.kit.ctx(opts)              {lang, dir, digits, t, g, number, points, assetUrl, conventions} for render / mount
+ *                                 (opts.lesson or opts.country picks the country's conventions, SLK.conventions)
  *                                assetUrl(path) -> address of a lesson picture, or null (no picture can be shown)
  * SLK.kit.spec(name)             component.json of a component (from app/components.js)
  * SLK.kit.check(item, path, lesson?)  the loader's extra check (SLK.lesson.load opts.check): asks the component itself,
@@ -102,8 +103,12 @@
     var lang = opts.lang || "ar";
     var dir = opts.dir || (/^(ar|fa|ur|he)/.test(lang) ? "rtl" : "ltr");
     var g = opts.g || null;
+    // the country's conventions (conventions/<country>.json via SLK.conventions): from opts.conventions, opts.country
+    // or the lesson's curriculum / id (opts.lesson); none known -> the neutral default (the reading direction)
+    var CV = SLK.conventions, conv = opts.conventions || (CV && typeof CV.resolve === "function" ?
+      CV.resolve(opts.country || (opts.lesson ? CV.countryOf(opts.lesson) : null), lang) : null);
     return {
-      lang: lang, dir: dir, digits: opts.digits || "western", g: g,
+      lang: lang, dir: dir, digits: opts.digits || "western", g: g, conventions: conv,
       number: opts.number || null, points: opts.points || null,
       assetUrl: typeof opts.assetUrl === "function" ? opts.assetUrl : null,
       t: function (key, vars) {

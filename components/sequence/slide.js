@@ -34,9 +34,10 @@
       var num = function (i) { return K.show(String(i + 1), ctx); };
       var body;
       if (v.timeline) {
-        var grow = F.ease(F.phase(t, 0.1, 0.92)), origin = ctx.dir === "rtl" ? "100% 50%" : "0 50%";
+        var tdir = SLK.conventions ? SLK.conventions.timelineDir(ctx) : ctx.dir; // the country's way (SLK.conventions)
+        var grow = F.ease(F.phase(t, 0.1, 0.92)), origin = tdir === "rtl" ? "100% 50%" : "0 50%";
         var fs = F.size(n, [[4, 30], [6, 26], [8, 22]], 19);
-        body = "<div class=\"ssq-tl\">" +
+        body = "<div class=\"ssq-tl\"" + (tdir !== ctx.dir ? " dir=\"" + K.esc(tdir) + "\"" : "") + ">" +
           (ends ? "<div class=\"ssq-ends\"" + F.enter(head, 8) + "><span>" + K.show(ends.first, ctx) + "</span><span>" + K.show(ends.last, ctx) + "</span></div>" : "") +
           "<div class=\"ssq-track\"><div class=\"ssq-bar\" style=\"transform:scaleX(" + F.n3(grow) + ");transform-origin:" + origin + "\"></div></div>" +
           "<div class=\"ssq-row\" style=\"grid-template-columns:repeat(" + Math.max(1, n) + ",minmax(0,1fr));font-size:" + fs + "px\">" +

@@ -10,7 +10,7 @@ tools/slk_filmkit.py, film/README.md); --check covers it too.
 
 Each components/<name>/ folder holds component.json, and paper.js, play.js, optional sample.js, slide.js,
 summary.js, other *.js files, style.css and summary.css. The bundle is one classic script: a short prelude (SLK.components, SLK.specs,
-SLK.componentSchema, SLK.currencies from the curriculum profiles), then per component its component.json as SLK.specs[name], its style.css as a string
+SLK.componentSchema, SLK.currencies from the curriculum profiles, SLK.conventions from conventions/), then per component its component.json as SLK.specs[name], its style.css as a string
 (SLK.components[name].css), its summary.css as SLK.components[name].summaryCss, and
 its JS files verbatim (sample, paper, play, slide, then the rest by name: summary.js among them), and last SLK.cards = {lesson, all}: the
 texts of `card --lesson` and `card --all`, which the app copies for "Make one with my assistant" (plan G1). Folders whose name starts with "_" or
@@ -82,6 +82,8 @@ PRELUDE = """(function (root) {
   SLK.specs = SLK.specs || {};
   SLK.componentSchema = %s;
   SLK.currencies = %s;
+  SLK.conventions = SLK.conventions || {};
+  SLK.conventions.data = %s;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 """
 
@@ -251,7 +253,12 @@ def bundle_text(cdir: str = COMPONENTS_DIR) -> Tuple[str, List[str]]:
             parts.append(_read(os.path.join(folder, f)))
     problems += alias_clashes(specs)
     head = HEADER % (", ".join(names) if names else "(none)")
-    prelude = PRELUDE % (_js(COMPONENT_SCHEMA), _js(currencies()))
+    import slk_conventions as CV  # conventions/*.json as data + its loader (conventions/conventions.js)
+    CV._CACHE.pop(ROOT, None)
+    prelude = PRELUDE % (_js(COMPONENT_SCHEMA), _js(currencies()), _js(CV.data(ROOT)))
+    loader = os.path.join(ROOT, "conventions", "conventions.js")
+    if os.path.isfile(loader):
+        prelude += "\n/* conventions/conventions.js */\n" + _read(loader)
     if not problems:
         import slk_cmd_card as card  # here, not at the top: slk_cmd_card imports this module
         parts.append(CARDS_BLOCK % (_js(card.LESSON_FORMAT), _js(card.cards_text(specs))))

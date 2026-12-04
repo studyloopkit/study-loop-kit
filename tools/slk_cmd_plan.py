@@ -77,23 +77,46 @@ def run(args: argparse.Namespace) -> int:
             print("%d ready, %d being made, %d to do" % tuple(sum(1 for x in rows if x["status"] == k)
                                                            for k in ("ready", "making", "todo")))
         return 0
-    # a lesson being made first (a new conversation finishes it), then the exam's lessons, then the rest
-    nxt = RV.next_lesson(rows)
+    # a lesson being made first (a new conversation finishes it), then the teacher's list, then ONE question to the
+    # parent before the rest (list-first) unless the plan's "scope" holds the parent's own word
+    step = RV.plan_step(rows, plan)
+    nxt = step["next"]
     ready = sum(1 for x in rows if x["status"] == "ready")
     if args.json:
-        print(json.dumps({"next": {k: v for k, v in nxt.items() if k != "mtime"} if nxt else None, "done": nxt is None,
+        print(json.dumps({"next": dict({k: v for k, v in nxt.items() if k != "mtime"},
+                                       aims=LB.lesson_aims(plan, nxt["subject"], nxt["unit"])) if nxt else None,
+                          "ask": step["ask"], "left": len(step["rest"]), "done": nxt is None and not step["ask"],
                           "ready": ready, "total": len(rows)}, ensure_ascii=False, indent=1))
         return 0
+    if step["ask"]:
+        subs = []
+        for x in step["rest"]:
+            if x["subject"] not in subs:
+                subs.append(x["subject"])
+        print("ASK the teacher's list is ready (%d/%d lessons ready). Before the other %d lesson(s) (%s), ask the parent "
+              "ONE short question in their language, e.g. «قائمة المعلّم جاهزة. هل أُكمل الدروس الأخرى (%d)؟» / "
+              "\"The teacher's list is ready. Shall I go on with the other %d lessons?\"" % (
+                  ready, len(rows), len(step["rest"]), ", ".join(subs), len(step["rest"]), len(step["rest"])))
+        print("  their answer -> \"scope\" in %s: \"all\" (go on), \"list\" (stop here) or the subjects they name "
+              "([\"history\"]); then python3 %s plan next. Never ask when they already said (\"do everything\", "
+              "\"only history\"): write that scope and go on." % (os.path.join(LB.lib_dir(ROOT), "plan.json"), slk))
+        return 0
     if not nxt:
-        print("PLAN DONE: every lesson of the plan has its pack (%d/%d)" % (ready, len(rows)))
+        left = len(step["rest"])
+        print("PLAN DONE: every lesson %s has its pack (%d/%d)%s" % (
+            "of the plan" if not left else "the parent asked for", ready, len(rows),
+            "; %d other lesson(s) left out by the parent's word (\"scope\")" % left if left else ""))
         return 0
     print("NEXT %s%s  «%s»%s" % (nxt["path"], (" --pages " + " ".join(nxt["pages"])) if nxt["pages"] else "", nxt["title"],
                                 ("  requirements: " + "; ".join(nxt["requirements"])) if nxt["requirements"] else ""))
+    for line in LB.aims_lines(LB.lesson_aims(plan, nxt["subject"], nxt["unit"])):
+        print(line)
     if not nxt["pages"]:
         print("  no book pages (not in these books): write the lesson from the teacher's list, the subject's exams and "
               "the curriculum; the film shows the lesson's items (no book pictures)")
-    print("  %s (%d/%d ready): python3 %s make %s, then write lesson.json + film-script.json there and make again" % (
-        "being made" if nxt["status"] == "making" else "to do", ready, len(rows), slk, nxt["path"]))
+    print("  %s (%d/%d ready): python3 %s make %s, then write lesson.json + film-script.json there from those pages "
+          "(they are in the folder: never ask the parent for photos of them) and make again" % (
+              "being made" if nxt["status"] == "making" else "to do", ready, len(rows), slk, nxt["path"]))
     return 0
 
 

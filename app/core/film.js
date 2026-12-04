@@ -711,7 +711,8 @@
   function filmCtx(lesson, lang, assetUrl) {
     var L = lang || (isObj(lesson) && lesson.lang) || "ar";
     var c = SLK.kit.ctx({ lang: L, dir: isObj(lesson) && lesson.dir ? lesson.dir : undefined,
-      digits: isObj(lesson) && lesson.digits === "eastern" ? "eastern" : "western", assetUrl: assetUrl });
+      digits: isObj(lesson) && lesson.digits === "eastern" ? "eastern" : "western", assetUrl: assetUrl,
+      lesson: isObj(lesson) ? lesson : null });
     c.film = true;
     return c;
   }

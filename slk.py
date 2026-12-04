@@ -169,6 +169,14 @@ def cmd_check(args: argparse.Namespace) -> int:
     result = slk_lesson.load(text, _registry(args.components))
     if not args.components and result["lesson"] is not None:
         _app_checks(text, result, None if args.lesson == "-" else args.lesson)
+    if args.lesson != "-" and isinstance(result["lesson"], dict):
+        # from-the-book: a lesson made from the library's book pages names them on each skill (make stops on it)
+        import slk_library
+        unit = os.path.dirname(os.path.abspath(args.lesson))
+        subs = os.path.dirname(os.path.dirname(unit))
+        kit = os.path.dirname(subs) if os.path.basename(subs) == "subjects" else ROOT
+        for x in slk_library.page_refs(result["lesson"], unit, kit):
+            result["warnings"].append({"path": x["path"], "note": "%s (fix: %s)" % (x["note"], x["fix"])})
     # exit 1 on any error (contract section 10): lesson problems, or items left out by their component schema
     failed = (not result["ok"]) or bool(result["errors"]) or bool(result["rejected"])
 

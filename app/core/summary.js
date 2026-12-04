@@ -129,7 +129,7 @@
     opts = opts || {};
     var g = opts.g === "m" || opts.g === "f" ? opts.g : null, screen = !!opts.screen;
     var au = typeof opts.assetUrl === "function" ? opts.assetUrl : null;
-    var base = SLK.kit && SLK.kit.ctx ? SLK.kit.ctx({ lang: d.lang, dir: d.dir, digits: d.digits, g: g, assetUrl: au }) :
+    var base = SLK.kit && SLK.kit.ctx ? SLK.kit.ctx({ lang: d.lang, dir: d.dir, digits: d.digits, g: g, assetUrl: au, lesson: d }) :
       { lang: d.lang, dir: d.dir, digits: d.digits, g: g, assetUrl: au, t: function (k) { return k; } };
     base.screen = screen;
     base.words = function (key) { return words(d.lang, key, g); };
