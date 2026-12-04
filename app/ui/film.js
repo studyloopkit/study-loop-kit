@@ -906,7 +906,9 @@
       // the MP4 export (tools/render_stream.mjs): a seek draws one frame, nothing plays
       root.__size = { width: 1920, height: 1080 };
       root.__seek = function (sec) {
-        if (doc.body && !doc.body.classList.contains("fu-render")) { doc.body.classList.add("fu-render"); setLight(); wrap.classList.remove("slk-light"); box._fit(); }
+        // every frame is a pure function of time, so the export draws the full film (moving look, heavy effects);
+        // reduced motion is for live playback on a slow device only
+        if (doc.body && !doc.body.classList.contains("fu-render")) { doc.body.classList.add("fu-render"); S.light = false; wrap.classList.remove("slk-light"); box._fit(); }
         if (S.playing) pause();
         seek(sec);
         box._fit();
