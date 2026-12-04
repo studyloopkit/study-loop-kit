@@ -42,7 +42,9 @@ try:
 except ImportError:  # pragma: no cover
     import slk_voice as V  # type: ignore
 
-MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]  # text models, tried in order (404: the next)
+# text models, tried in order: a model the key cannot use (404) or still overloaded after one wait (503) -> the next
+# (2026-12: gemini-flash-latest often answers 503 "high demand"; newer keys get 404 on gemini-2.5-flash)
+MODELS = ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"]
 BATCH = 5                 # clips per transcription request
 BATCH_BYTES = 3_000_000   # audio bytes per request (inline data)
 GAP_S = 6.0               # seconds between two transcription requests (a text model's free tier: about 10 a minute)
@@ -342,6 +344,10 @@ def check_lines(lines: List[Dict[str, Any]], adir: str, post: Callable[[str, Dic
             if kind in ("minute", "busy") and not waited:
                 waited = True
                 sleep(min(60, V.retry_delay(text) or 20) if kind == "minute" else 20)
+                continue
+            if kind == "busy" and len(chain) > 1:  # still overloaded: the next model, with its own wait
+                chain.pop(0)
+                waited = False
                 continue
             res["stop"] = "quota" if kind == "minute" else kind if kind in ("key", "offline", "region") else "busy"
             return None

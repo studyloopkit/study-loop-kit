@@ -198,6 +198,15 @@ class CheckLinesTest(unittest.TestCase):
         self.assertIn(VC.MODELS[0], calls["urls"][0])
         self.assertIn(VC.MODELS[1], calls["urls"][1])
 
+    def test_an_overloaded_model_moves_on_after_one_wait(self):
+        busy = (503, json.dumps({"error": {"code": 503, "message": "This model is currently experiencing high demand.",
+                                           "status": "UNAVAILABLE"}}))
+        res, calls, slept = self.run_check([busy, busy, ["عددت 50 دقة في الدقيقة", "القلب ينبض باستمرار"]])
+        self.assertEqual((res["ok"], res["stop"]), (2, None))
+        self.assertEqual([VC.MODELS[0], VC.MODELS[0], VC.MODELS[1]],
+                         [next(m for m in VC.MODELS if m + ":" in u) for u in calls["urls"]])
+        self.assertIn(20, slept, "one wait on the first model")
+
     def test_a_bad_answer_goes_one_clip_per_request(self):
         res, calls, _ = self.run_check([["only one"], ["عددت 50 دقة في الدقيقة"], ["القلب ينبض باستمرار"]])
         self.assertEqual((res["ok"], calls["stt"]), (2, 3))
