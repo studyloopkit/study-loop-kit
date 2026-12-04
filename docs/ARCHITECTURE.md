@@ -1814,6 +1814,16 @@ pauses), parity fixture `tests/fixtures/filmsay/estimate.json`, the layouts' gol
   `<pre id="fu-qa-report">`; FAIL `empty_board` (no picture and words on under 3 % of the stage — a heading alone —
   for more than a quarter of the narration), `dashed`, `small_text` (under 18 px at 1080p, the brand mark left out),
   `caption` (under 30 px or 7:1). Exit 0 OK, 1 FAIL, 2 no page or no browser.
+- **No answer before its moment** (the lead's review: a cloze showed its answer before the child's turn). A component
+  slide whose item hides an answer declares `slide.ask` (its own t up to which none of its answers shows: choice 0.66,
+  cloze 0.235, truefalse 0.63 — every sentence now comes before any verdict —, match 0.45 — the partners wait in a
+  box in a mixed order and come to their row only with their line —, classify 0.19, a time line 0.35, label_image
+  0.19) and marks its answer elements `data-ans="1"`. The stage (`askWarp`, filmstage.js; also the plain frame):
+  the question flow's part is never played past `ask` before `answer_reveal` (the quick opening is capped at it);
+  any other question part is held at `ask` for its first `holdOf` share (3 s, 25-60 % of its time), then plays its
+  answer step. `askPoint` reads `slide.ask`. `SLK.film.asking(beat, lesson, ctx, t, {quiz, base})` says which
+  parts are still before their answer moment (from the beat's clock); slides on a layout carry `data-part`;
+  `film-qa` FAILs `answer_leak` when a visible answer (`data-ans`, `.sl-ok`, `.sl-bad`) belongs to such a part.
 
 ## 9. Curriculum profiles
 

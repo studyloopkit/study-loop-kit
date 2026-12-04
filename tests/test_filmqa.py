@@ -1,7 +1,7 @@
 """The films' quality pass (contract section 8.21 "Quality pass"): slk.py film-qa's rules on a page's report (pure, no
 browser), the rule table never putting a topic effect (heartbeat, walk_trail) on a beat that asks something (a match
 with no question flow included), the layouts' "together" key, and, with a Chromium browser, a real film page measured
-frame by frame (empty boards, empty dashed frames, small words, the caption). The Node side: tests/filmqa.test.mjs."""
+frame by frame (empty boards, empty dashed frames, small words, the caption, an answer before its moment). The Node side: tests/filmqa.test.mjs."""
 import io
 import json
 import os
@@ -47,6 +47,21 @@ class Rules(unittest.TestCase):
         self.assertEqual([x["rule"] for x in f], ["small_text"])
         self.assertIn("الأقدم", f[0]["note"])
         self.assertNotIn("ok", f[0]["note"])
+
+    def test_an_answer_before_its_moment_fails(self):
+        def at(asking, ans, u=0.5):
+            d = sample(u=u)
+            d["asking"], d["ans"] = asking, ans
+            return d
+        # the cloze of the question flow (part 2) shows a filled gap during the thinking time
+        f = Q.findings(self.report([at([1], {"1": 1}, 0.8)] + [sample()] * 11))
+        self.assertEqual([x["rule"] for x in f], ["answer_leak"])
+        self.assertIn("part 2", f[0]["note"])
+        self.assertIn("0.80", f[0]["note"])
+        # another part's answers (an earlier question past its answer step) are not a leak; nor answers after the moment
+        self.assertEqual(self.rules(self.report([at([1], {"0": 3}), at([], {"1": 2})] + [sample()] * 10)), [])
+        # a frame with no part marks: any answer while a part is asking
+        self.assertEqual(self.rules(self.report([at([0], {"?": 1})] + [sample()] * 11)), ["answer_leak"])
 
     def test_the_caption_band_is_large_and_contrasted_in_every_look(self):
         self.assertEqual(self.rules(self.report([sample()] * 12, {"px": 27, "contrast": 14})), ["caption"])

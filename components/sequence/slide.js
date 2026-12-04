@@ -29,6 +29,10 @@
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // a time line: no answer up to the slide's own t = 0.35 (the arrow and its two ends: the chips are the answer);
+    // a list shows its steps in order as a worked answer (no question part to hold)
+    ask: function (v) { return v && v.timeline ? 0.35 : null; },
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act;
       var steps = typeof C.steps === "function" ? C.steps(v) : (v.steps || []), n = steps.length;
@@ -54,7 +58,7 @@
           "<div class=\"ssq-track\"><div class=\"ssq-bar\" style=\"" + bar + "\"></div>" + rips + "</div>" +
           "<div class=\"ssq-row\" style=\"grid-template-columns:repeat(" + Math.max(1, n) + ",minmax(0,1fr));font-size:" + fs + "px\">" +
           steps.map(function (s, i) {
-            return "<div class=\"ssq-step\"" + A.move(ps[i], { y: -64, s: 0.7, fade: 0.25 }) + "><span class=\"sl-badge\"" + (ps[i] > 0 ? A.pop(A.win(ps[i], 0.35, 1), 0.3) : "") + ">" + num(i) + "</span>" +
+            return "<div class=\"ssq-step\"" + (ps[i] > 0 ? " data-ans=\"1\"" : "") + A.move(ps[i], { y: -64, s: 0.7, fade: 0.25 }) + "><span class=\"sl-badge\"" + (ps[i] > 0 ? A.pop(A.win(ps[i], 0.35, 1), 0.3) : "") + ">" + num(i) + "</span>" +
               "<div class=\"sl-card\">" + K.show(s, ctx) + "</div></div>";
           }).join("") + "</div></div>";
       } else {

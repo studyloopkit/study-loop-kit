@@ -1022,6 +1022,10 @@
           root.__seek(S.tl.starts[i] + Math.min(dur * u, dur - 0.001));
           var m = qaMeasure(stage);
           m.u = Math.round(u * 1000) / 1000;
+          // the question parts whose answer moment has not come (SLK.film.asking): none of their answers may show
+          var ask = F.asking ? F.asking(b, lesson, ctx, u, { quiz: S.plans[i] || null, base: S.base[i] }) : [];
+          m.asking = [];
+          ask.forEach(function (x, j) { if (x) m.asking.push(j); });
           m.said = dur * u <= said + 0.05;
           samples.push(m);
         }
@@ -1145,7 +1149,7 @@
     return o;
   }
   function qaMeasure(stage) {
-    var sr = stage.getBoundingClientRect(), k = sr.width / 1280 || 1, out = { content: 0, ink: 0, pics: 0, small: [], dashed: [], scale: Math.round(k * 1000) / 1000 };
+    var sr = stage.getBoundingClientRect(), k = sr.width / 1280 || 1, out = { content: 0, ink: 0, pics: 0, small: [], dashed: [], ans: {}, scale: Math.round(k * 1000) / 1000 };
     var inside = function (r) { return r.width > 1 && r.height > 1 && r.right > sr.left + 2 && r.left < sr.right - 2 && r.bottom > sr.top + 2 && r.top < sr.bottom - 2; };
     var board = stage.querySelectorAll(".fs-board, .fs-band");
     var walker, node, seenSmall = {};
@@ -1188,6 +1192,12 @@
       if (!inside(r) || r.width < 120 * k || r.height < 80 * k || qaSeen(e, stage) < 0.2) return;
       var words = String(e.textContent || "").replace(/\s+/g, "").length, pics = e.querySelectorAll("img, svg").length;
       if (!words && !pics) out.dashed.push({ w: Math.round(r.width / k), h: Math.round(r.height / k) });
+    });
+    // the answers shown (a component marks them data-ans; a right / wrong card), by the part that shows them
+    Array.prototype.forEach.call(stage.querySelectorAll(".fs-board [data-ans], .fs-board .sl-ok, .fs-board .sl-bad"), function (e) {
+      if (!inside(e.getBoundingClientRect()) || qaSeen(e, stage) < 0.3) return;
+      var pp = e.closest("[data-part]"), key = pp ? pp.getAttribute("data-part") : "?";
+      out.ans[key] = (out.ans[key] || 0) + 1;
     });
     out.ink = Math.round(out.ink / 92.16) / 100; // a share of the stage (1280 × 720 = 100 %)
     return out;

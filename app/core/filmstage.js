@@ -276,6 +276,9 @@
   var QUIZ = { choice: 2.4, truefalse: 2.2, cloze: 2.8 };
   // the slide's own time at which the question is asked and no answer shows (components/<type>/slide.js)
   function askPoint(type, item, lesson) {
+    var own = null;
+    try { own = askOf(SLK.film.variant(item, lesson), null); } catch (e0) { own = null; }
+    if (own !== null) return own;
     if (type === "choice") return 0.66;
     if (type === "cloze") return 0.235;
     var n = 1;
@@ -363,6 +366,7 @@
     if (isObj(opts.quiz) && (QUIZ[opts.quiz.type] || opts.quiz.mode === "ask") && SLK.film.split) {
       var inner = {};
       Object.keys(opts).forEach(function (k) { if (k !== "quiz") inner[k] = opts[k]; });
+      inner.qk = opts.quiz.k; // the part the question flow holds (the stage never plays it past its question)
       var at = quizAt(opts.quiz, beat, lesson, t, opts.base), o2 = withHud(composeBeat(beat, lesson, ctx, at.slide, inner), beat, ctx, inner);
       quizLayer(o2, beat, lesson, ctx, t, opts);
       return withHost(o2, beat, lesson, ctx, t, opts);
@@ -517,7 +521,7 @@
         if (h) return h;
       } catch (e) { /* the plain frame below */ }
     }
-    return F.frame(beat, lesson, ctx, t, opts && opts.title);
+    return F.frame(beat, lesson, ctx, t, opts && opts.title, { qk: opts && typeof opts.qk === "number" ? opts.qk : -1 });
   }
   // the photo around a crop, with the box's proportions, inside the page's inner 93 % (its margins hold page numbers
   // and a site's mark): o = {grow (the region is at least grow times the crop), aim: [x, y] (where the crop's centre
@@ -541,9 +545,30 @@
       ring: { x: +n((c[0] / 100 * W - x) * k, 1), y: +n((c[1] / 100 * H - y) * k, 1), w: +n(cw * k, 1), h: +n(ch * k, 1) } };
   }
   var LEAD_T = 0.3, LEAD_S = 1.0;
-  function leadIn(u, secs) {
+  function leadIn(u, secs, cap) {
     if (!(secs > LEAD_S / LEAD_T)) return u;
-    return Math.max(u, Math.min(LEAD_T, u * secs / LEAD_S * LEAD_T));
+    return Math.max(u, Math.min(LEAD_T, cap === undefined || cap === null ? 1 : cap, u * secs / LEAD_S * LEAD_T));
+  }
+  // a question's slide (components/<type>/slide.js "ask": the slide's own t up to which none of its answers shows,
+  // a number or function (v, ctx)) -> that t, or null for a component that shows no hidden answer
+  function askOf(v, ctx) {
+    var comp = v && SLK.components && SLK.components[v.type], a = comp && comp.slide ? comp.slide.ask : null;
+    if (typeof a === "function") { try { a = a(v, ctx); } catch (e) { a = null; } }
+    return typeof a === "number" && a > 0 && a < 1 ? a : null;
+  }
+  // QUESTION_S: the least time a question is shown asked (no answer) before its own answer step, when it is not the
+  // beat's question flow (which holds it through the thinking time)
+  var QUESTION_S = 3, HOLD = [0.25, 0.6];
+  function holdOf(secs) { return clamp(QUESTION_S / Math.max(0.1, +secs || 0), HOLD[0], HOLD[1]); }
+  // the slide's own t for its part's local u (0..1 of the part, secs long): the opening within a second (leadIn), never
+  // past the question (ask) before the answer moment: the question flow's part (flow) is held by quizAt; any other
+  // question part is asked for the first share of its time (holdOf), then plays its answer step in the rest
+  function askWarp(u, ask, secs, flow) {
+    u = clamp(+u || 0);
+    if (ask === null || ask === undefined || flow) return leadIn(u, secs, ask);
+    var h = holdOf(secs);
+    if (u <= h) return leadIn(ask * u / h, secs * h / Math.max(1e-6, ask), ask);
+    return ask + (1 - ask) * (u - h) / (1 - h);
   }
   function runLayout(nm, beat, lesson, ctx, t, opts) {
     var F = SLK.film, K = SLK.kit, c = F.cues(beat, lesson), base = c.say.base, light = !!opts.light, map = lessonItems(lesson);
@@ -578,8 +603,9 @@
         }
         // without steps on the voice: the slide's opening (its first line, first option, first row: its own t up to
         // LEAD_T) comes within LEAD_S seconds of the part, however long the part is said; the rest keeps its time
-        if (!warped && local === undefined) u = leadIn(u, (parts[j].end - parts[j].at) * base);
+        if (!warped && local === undefined) u = askWarp(u, askOf(v, ctx), (parts[j].end - parts[j].at) * base, j === opts.qk);
         try { html = F.slide(v, ctx, u); } catch (e2) { html = F.paperSlide(v, ctx, u); }
+        html = html.replace(/^<div class="sl /, "<div data-part=\"" + j + "\" class=\"sl ");
         return F.markWords(html, c.keys[j], t, { base: base, light: light, dir: ctx.dir, ctx: ctx });
       },
       keys: function (j) { return c.keys[j] || []; },
@@ -676,6 +702,27 @@
   SLK.film.boardHtml = boardHtml;
   SLK.film.layoutHtml = function (nm, beat, lesson, ctx, t, opts) { return runLayout(nm, beat, lesson, ctx, clamp(+t || 0), opts || {}); };
   SLK.film.layoutOf = layoutOf;
+  // asking(beat, lesson, ctx, t, {quiz, base}) -> [bool per part]: the part is a question (its slide has an "ask")
+  // whose answer moment has not come at the beat's t: the question flow's part until its answer (answer_reveal); any
+  // other question part until its own answer step (the first holdOf share of its time). Defined from the beat's clock,
+  // not from the slide's warped time, so film-qa's answer_leak catches a stage that plays a question too far.
+  function asking(beat, lesson, ctx, t, opts) {
+    var F = SLK.film, map = lessonItems(lesson), q = isObj(opts) && isObj(opts.quiz) ? opts.quiz : null;
+    var B = isObj(opts) && +opts.base > 0 ? +opts.base : (beat && beat.say && +beat.say.base > 0 ? +beat.say.base : 8);
+    var sp = F.split(beat, lesson, 0), n = sp.parts.length, tn = clamp(+t || 0), stage = null;
+    if (q) { var at = quizAt(q, beat, lesson, tn, B); stage = at.stage; tn = Math.min(1, tn * (B + q.think + q.reveal) / B); }
+    return sp.parts.map(function (p, j) {
+      if (p.kind !== "item" || !map[p.id]) return false;
+      var a = sp.cuts[j] || 0, e = j + 1 < n ? sp.cuts[j + 1] : 1;
+      if (askOf(F.variant(map[p.id], lesson), ctx) === null || tn < a) return false;
+      if (q && q.k === j) return stage !== "reveal";
+      return e > a && (tn - a) / (e - a) < holdOf((e - a) * B) - 1e-6;
+    });
+  }
+  SLK.film.asking = asking;
+  SLK.film.askOf = askOf;
+  SLK.film.askWarp = askWarp;
+  SLK.film.holdOf = holdOf;
   SLK.film.fx = FX;
   SLK.film.stageCss = CSS;
 })(typeof globalThis !== "undefined" ? globalThis : this);

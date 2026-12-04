@@ -4008,7 +4008,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
   // one beat's frame: the items one after the other (each gets its share of the beat: split), the title card for a
   // beat with no items, or the recap for the last beat with no items (beat.recap, set by plan/film)
-  function frame(beat, lesson, ctx, t, title) {
+  // o: {qk: the part the question flow holds (compose)}; a question part is never drawn past its question before its
+  // answer moment (SLK.film.askWarp, app/core/filmstage.js)
+  function frame(beat, lesson, ctx, t, title, o) {
     t = clamp01(+t || 0);
     var sp = split(beat, lesson, t), list = sp.list, map = lessonItems(lesson);
     if (!sp.parts.length) {
@@ -4019,10 +4021,18 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     }
     var n = sp.n, k = sp.k, local = sp.local;
     var html, part = sp.parts[k];
+    if (part.kind === "item" && typeof SLK.film.askWarp === "function" && !(beat && beat.quiz === "ask")) {
+      var vk = variantOf(map[list[k]], lesson), ak = SLK.film.askOf(vk, ctx);
+      if (ak !== null) {
+        var secs = ((k + 1 < n ? sp.cuts[k + 1] : 1) - sp.cuts[k]) * (beat && beat.say && +beat.say.base > 0 ? +beat.say.base : 8);
+        local = SLK.film.askWarp(local, ak, secs, !!(o && o.qk === k));
+      }
+    }
     if (part.kind === "pic") html = picSlide(part.media, ctx, local);
     else if (beat && beat.quiz === "ask") html = paperSlide(variantOf(map[list[k]], lesson), ctx, local, true);
     else {
       try { html = slide(variantOf(map[list[k]], lesson), ctx, local); } catch (e) { html = paperSlide(variantOf(map[list[k]], lesson), ctx, local); }
+      html = html.replace(/^<div class="sl /, "<div data-part=\"" + k + "\" class=\"sl ");
     }
     if (n > 1) {
       var dots = "";
@@ -4760,6 +4770,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   var QUIZ = { choice: 2.4, truefalse: 2.2, cloze: 2.8 };
   // the slide's own time at which the question is asked and no answer shows (components/<type>/slide.js)
   function askPoint(type, item, lesson) {
+    var own = null;
+    try { own = askOf(SLK.film.variant(item, lesson), null); } catch (e0) { own = null; }
+    if (own !== null) return own;
     if (type === "choice") return 0.66;
     if (type === "cloze") return 0.235;
     var n = 1;
@@ -4847,6 +4860,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     if (isObj(opts.quiz) && (QUIZ[opts.quiz.type] || opts.quiz.mode === "ask") && SLK.film.split) {
       var inner = {};
       Object.keys(opts).forEach(function (k) { if (k !== "quiz") inner[k] = opts[k]; });
+      inner.qk = opts.quiz.k; // the part the question flow holds (the stage never plays it past its question)
       var at = quizAt(opts.quiz, beat, lesson, t, opts.base), o2 = withHud(composeBeat(beat, lesson, ctx, at.slide, inner), beat, ctx, inner);
       quizLayer(o2, beat, lesson, ctx, t, opts);
       return withHost(o2, beat, lesson, ctx, t, opts);
@@ -5001,7 +5015,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         if (h) return h;
       } catch (e) { /* the plain frame below */ }
     }
-    return F.frame(beat, lesson, ctx, t, opts && opts.title);
+    return F.frame(beat, lesson, ctx, t, opts && opts.title, { qk: opts && typeof opts.qk === "number" ? opts.qk : -1 });
   }
   // the photo around a crop, with the box's proportions, inside the page's inner 93 % (its margins hold page numbers
   // and a site's mark): o = {grow (the region is at least grow times the crop), aim: [x, y] (where the crop's centre
@@ -5025,9 +5039,30 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       ring: { x: +n((c[0] / 100 * W - x) * k, 1), y: +n((c[1] / 100 * H - y) * k, 1), w: +n(cw * k, 1), h: +n(ch * k, 1) } };
   }
   var LEAD_T = 0.3, LEAD_S = 1.0;
-  function leadIn(u, secs) {
+  function leadIn(u, secs, cap) {
     if (!(secs > LEAD_S / LEAD_T)) return u;
-    return Math.max(u, Math.min(LEAD_T, u * secs / LEAD_S * LEAD_T));
+    return Math.max(u, Math.min(LEAD_T, cap === undefined || cap === null ? 1 : cap, u * secs / LEAD_S * LEAD_T));
+  }
+  // a question's slide (components/<type>/slide.js "ask": the slide's own t up to which none of its answers shows,
+  // a number or function (v, ctx)) -> that t, or null for a component that shows no hidden answer
+  function askOf(v, ctx) {
+    var comp = v && SLK.components && SLK.components[v.type], a = comp && comp.slide ? comp.slide.ask : null;
+    if (typeof a === "function") { try { a = a(v, ctx); } catch (e) { a = null; } }
+    return typeof a === "number" && a > 0 && a < 1 ? a : null;
+  }
+  // QUESTION_S: the least time a question is shown asked (no answer) before its own answer step, when it is not the
+  // beat's question flow (which holds it through the thinking time)
+  var QUESTION_S = 3, HOLD = [0.25, 0.6];
+  function holdOf(secs) { return clamp(QUESTION_S / Math.max(0.1, +secs || 0), HOLD[0], HOLD[1]); }
+  // the slide's own t for its part's local u (0..1 of the part, secs long): the opening within a second (leadIn), never
+  // past the question (ask) before the answer moment: the question flow's part (flow) is held by quizAt; any other
+  // question part is asked for the first share of its time (holdOf), then plays its answer step in the rest
+  function askWarp(u, ask, secs, flow) {
+    u = clamp(+u || 0);
+    if (ask === null || ask === undefined || flow) return leadIn(u, secs, ask);
+    var h = holdOf(secs);
+    if (u <= h) return leadIn(ask * u / h, secs * h / Math.max(1e-6, ask), ask);
+    return ask + (1 - ask) * (u - h) / (1 - h);
   }
   function runLayout(nm, beat, lesson, ctx, t, opts) {
     var F = SLK.film, K = SLK.kit, c = F.cues(beat, lesson), base = c.say.base, light = !!opts.light, map = lessonItems(lesson);
@@ -5062,8 +5097,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         }
         // without steps on the voice: the slide's opening (its first line, first option, first row: its own t up to
         // LEAD_T) comes within LEAD_S seconds of the part, however long the part is said; the rest keeps its time
-        if (!warped && local === undefined) u = leadIn(u, (parts[j].end - parts[j].at) * base);
+        if (!warped && local === undefined) u = askWarp(u, askOf(v, ctx), (parts[j].end - parts[j].at) * base, j === opts.qk);
         try { html = F.slide(v, ctx, u); } catch (e2) { html = F.paperSlide(v, ctx, u); }
+        html = html.replace(/^<div class="sl /, "<div data-part=\"" + j + "\" class=\"sl ");
         return F.markWords(html, c.keys[j], t, { base: base, light: light, dir: ctx.dir, ctx: ctx });
       },
       keys: function (j) { return c.keys[j] || []; },
@@ -5160,6 +5196,27 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   SLK.film.boardHtml = boardHtml;
   SLK.film.layoutHtml = function (nm, beat, lesson, ctx, t, opts) { return runLayout(nm, beat, lesson, ctx, clamp(+t || 0), opts || {}); };
   SLK.film.layoutOf = layoutOf;
+  // asking(beat, lesson, ctx, t, {quiz, base}) -> [bool per part]: the part is a question (its slide has an "ask")
+  // whose answer moment has not come at the beat's t: the question flow's part until its answer (answer_reveal); any
+  // other question part until its own answer step (the first holdOf share of its time). Defined from the beat's clock,
+  // not from the slide's warped time, so film-qa's answer_leak catches a stage that plays a question too far.
+  function asking(beat, lesson, ctx, t, opts) {
+    var F = SLK.film, map = lessonItems(lesson), q = isObj(opts) && isObj(opts.quiz) ? opts.quiz : null;
+    var B = isObj(opts) && +opts.base > 0 ? +opts.base : (beat && beat.say && +beat.say.base > 0 ? +beat.say.base : 8);
+    var sp = F.split(beat, lesson, 0), n = sp.parts.length, tn = clamp(+t || 0), stage = null;
+    if (q) { var at = quizAt(q, beat, lesson, tn, B); stage = at.stage; tn = Math.min(1, tn * (B + q.think + q.reveal) / B); }
+    return sp.parts.map(function (p, j) {
+      if (p.kind !== "item" || !map[p.id]) return false;
+      var a = sp.cuts[j] || 0, e = j + 1 < n ? sp.cuts[j + 1] : 1;
+      if (askOf(F.variant(map[p.id], lesson), ctx) === null || tn < a) return false;
+      if (q && q.k === j) return stage !== "reveal";
+      return e > a && (tn - a) / (e - a) < holdOf((e - a) * B) - 1e-6;
+    });
+  }
+  SLK.film.asking = asking;
+  SLK.film.askOf = askOf;
+  SLK.film.askWarp = askWarp;
+  SLK.film.holdOf = holdOf;
   SLK.film.fx = FX;
   SLK.film.stageCss = CSS;
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -7217,6 +7274,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // no answer shows up to the slide's own t = 0.66 (the tick comes at 0.7): the question flow holds it there
+    ask: 0.66,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
       var w = typeof C.view === "function" ? C.view(v) : v;
@@ -7232,7 +7292,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         return "<div class=\"" + cls + "\"" + A.move(ps[i], { y: 30, s: 0.9, curve: "soft" }) + ">" +
           (url ? "<img src=\"" + K.esc(url) + "\" alt=\"" + K.esc(o.alt || o.text) + "\">" : "") +
           "<span>" + K.show(o.text, ctx) + "</span>" +
-          (o.right ? "<span class=\"sch-mark\"" + A.stamp(rv) + ">✓</span>" : "") + "</div>";
+          (o.right ? "<span class=\"sch-mark\" data-ans=\"1\"" + A.stamp(rv) + ">✓</span>" : "") + "</div>";
       }).join("");
       return "<div class=\"sl sl-choice\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head sch-q\"" + F.enter(head, 12) + ">" + K.show(w.question, ctx) + "</div>" +
@@ -7637,9 +7697,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // no answer shows up to the slide's own t = 0.19 (the columns and the pool): the stage holds it there
+    ask: 0.19,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act;
-      var groups = C.groupNames(v), cards = C.cards(v);
+      var groups = C.groupNames(v), cards = C.cards(v), gone = A.stagger(t, cards.length, 0.2, 0.92);
       var colIn = F.ease(F.phase(t, 0.03, 0.12)); // in place before the pool fills (a column that still moves would hide it)
       var perCol = groups.map(function (g) { return cards.filter(function (m) { return C.groupsOf(v, m).indexOf(g) >= 0; }).length; });
       var most = perCol.reduce(function (a, b) { return Math.max(a, b); }, 0);
@@ -7649,7 +7712,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         var row = 0;
         var list = cards.map(function (m, k) {
           if (C.groupsOf(v, m).indexOf(g) < 0) return "";
-          return "<div class=\"sl-card scl-card\"" + fly(k, gi, row++) + ">" + K.show(m, ctx) + "</div>";
+          // a card leaving the pool for its column shows the answer (data-ans: film-qa's answer_leak)
+          return "<div class=\"sl-card scl-card\"" + (gone[k] > 0 ? " data-ans=\"1\"" : "") + fly(k, gi, row++) + ">" + K.show(m, ctx) + "</div>";
         }).join("");
         return "<div class=\"scl-col scl-g" + (gi % 4) + "\"" + F.enter(colIn, 14) + ">" +
           "<div class=\"scl-name\">" + K.show(g, ctx) + "</div>" +
@@ -8902,6 +8966,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // the slide's own t up to which no answer shows (the gaps empty): the question flow holds it there (filmstage)
+    ask: 0.235,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
       var w = typeof C.view === "function" ? C.view(v) : v;
@@ -8918,7 +8985,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         var ans = K.show(p.blank[0] || "", ctx);
         if (!p.hide) return "<span class=\"scz-gap given\"><span class=\"scz-ans\">" + ans + "</span></span>";
         var q = ps[k++], gl = q <= 0 && glow > 0.01 ? " style=\"background:rgba(183,121,31," + A.n(0.2 * glow) + ")\"" : "";
-        return "<span class=\"scz-gap" + (q >= 1 ? " done" : "") + "\"" + gl + "><span class=\"scz-ans\"" +
+        return "<span class=\"scz-gap" + (q >= 1 ? " done" : "") + "\"" + gl + "><span class=\"scz-ans\" data-ans=\"1\"" +
           (q > 0 && q < 1 ? A.move(q, { y: -46, s: 1.25, fade: 0.25, extra: "display:inline-block;position:relative;z-index:1;" }) : q <= 0 ? " style=\"opacity:0\"" : "") + ">" + ans + "</span></span>";
       }).join("");
       return "<div class=\"sl sl-cloze\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
@@ -13807,6 +13874,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // no answer shows up to the slide's own t = 0.19 (the picture, its numbers, the word box): the stage holds it there
+    ask: 0.19,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
       var w = typeof C.view === "function" ? C.view(v) : v, spots = Array.isArray(w.spots) ? w.spots : [];
@@ -13845,7 +13915,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
           style = "left:" + n3(lx) + "%;top:calc(" + n3(ly) + "% + " + n3(px) + "px)" + (posed >= 1 ? "" : ";opacity:" + n3(posed));
           if (p > 0) cls += " fly";
         }
-        return "<span class=\"" + cls + " asked\" dir=\"auto\" style=\"" + style + "\">" + K.show(s.text, ctx) + "</span>";
+        return "<span class=\"" + cls + " asked\"" + (p > 0 ? " data-ans=\"1\"" : "") + " dir=\"auto\" style=\"" + style + "\">" + K.show(s.text, ctx) + "</span>";
       }).join("");
       return "<div class=\"sl sl-label_image\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.prompt || tx.prompt, ctx) + "</div>" +
@@ -14329,9 +14399,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
 /* components/match/slide.js */
 /* match — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the same t,
- * every lesson text escaped. The first column comes in from the reading start, the second from the other side, then
- * pair by pair the joining line draws itself to its partner, which answers with a small nudge (SLK.act). At t = 1
- * every pair is joined (the answer), nothing moving.
+ * every lesson text escaped. The first column comes in from the reading start; the second column's words wait in a
+ * box under it in a mixed order (the question: no partner beside its item before the answer); then pair by pair the
+ * joining line draws itself and the partner comes into its row, its word in the box fading (SLK.act). At t = 1 every
+ * pair is joined (the answer), nothing moving.
  */
 (function (root) {
   "use strict";
@@ -14347,6 +14418,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       ".smt-head{font-weight:700;color:#6b6257;font-size:26px;text-align:center}",
       ".smt-grid .sl-card{text-align:center;line-height:1.3}",
       ".smt-b{border-color:#0b6e60}",
+      ".smt-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;margin-top:6px}",
+      ".smt-bank .sl-card{padding:4px 16px;border-style:solid;background:#fffdf8}",
       ".smt-arrow{height:6px;border-radius:3px;background:#0b6e60;position:relative}",
       ".smt-arrow i{position:absolute;top:-9px;width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent}",
       "[dir=ltr] .smt-arrow i{right:-4px;border-left:18px solid #0b6e60}",
@@ -14354,28 +14427,38 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // no answer shows up to the slide's own t = 0.45 (the items, the box of words): the stage holds it there
+    ask: 0.45,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act;
       var pairs = typeof C.pairs === "function" ? C.pairs(v) : (v.pairs || []), n = pairs.length;
       var head = F.ease(F.phase(t, 0, 0.1));
-      // the left column comes in, then the right one, then the lines draw themselves one by one (SLK.act)
+      // the first column comes in, then the box of words, then the lines draw themselves one by one (SLK.act)
       var pa = A.stagger(t, n, 0.08, 0.3, 0.12), pb = A.stagger(t, n, 0.24, 0.44, 0.12), pl = A.stagger(t, n, 0.46, 0.95);
       var heads = typeof C.heads === "function" ? C.heads(v) : null;
       var fs = F.size(n, [[4, 32], [6, 28], [8, 24]], 20), origin = ctx.dir === "rtl" ? "100% 50%" : "0 50%", sd = A.side(ctx);
       var rows = pairs.map(function (p, i) {
-        var a = pa[i], b = pb[i], l = pl[i];
+        var a = pa[i], l = pl[i];
         // the line grows from the first item; its head lands on the partner, which answers with a small nudge
         var line = l >= 1 ? ";transform:scaleX(1);transform-origin:" + origin : l <= 0 ? ";transform:scaleX(0);transform-origin:" + origin + ";opacity:0" :
           ";transform:scaleX(" + A.n(A.inOut(Math.min(1, l / 0.7))) + ");transform-origin:" + origin + ";--a:1";
-        var tip = A.win(l, 0.62, 1), nudge = l > 0.6 && l < 1 ? " style=\"transform:translateX(" + A.n(sd * 10 * A.bump(tip)) + "px) scale(" + A.n(1 + 0.05 * A.bump(tip)) + ");--a:1\"" : "";
+        // the partner comes into its row as the line reaches it (never before: its place beside the item is the answer)
+        var come = A.win(l, 0.45, 1);
         return "<div class=\"sl-card\"" + A.slide(a, ctx, 40) + ">" + K.show(p[0], ctx) + "</div>" +
-          "<div class=\"smt-arrow\"" + (line ? " style=\"" + line.slice(1) + "\"" : "") + "><i></i></div>" +
-          "<div class=\"sl-card smt-b\"" + (b < 1 ? A.move(b, { x: sd * 40, curve: "soft" }) : nudge) + ">" + K.show(p[1], ctx) + "</div>";
+          "<div class=\"smt-arrow\"" + (l > 0 ? " data-ans=\"1\"" : "") + (line ? " style=\"" + line.slice(1) + "\"" : "") + "><i></i></div>" +
+          "<div class=\"sl-card smt-b\"" + (come > 0 ? " data-ans=\"1\"" : "") + A.move(come, { x: sd * 40, curve: "soft" }) + ">" + K.show(p[1], ctx) + "</div>";
       }).join("");
+      // the box of the second column's words, in a mixed order (each turned by one place), fading as each is placed
+      var bank = n > 1 ? "<div class=\"smt-bank\" style=\"font-size:" + fs + "px\">" + pairs.map(function (p, i) {
+        var j = (i + 1) % n, q = pairs[j], used = A.win(pl[j], 0.45, 1), b = pb[i];
+        var st = b <= 0 ? " style=\"opacity:0\"" : b < 1 ? A.move(b, { y: 24, curve: "soft" }) : used > 0 ? " style=\"opacity:" + A.n(1 - 0.75 * used) + "\"" : "";
+        return "<span class=\"sl-card\"" + st + ">" + K.show(q[1], ctx) + "</span>";
+      }).join("") + "</div>" : "";
       var top = heads ? "<div class=\"smt-head\">" + K.show(heads[0], ctx) + "</div><div></div><div class=\"smt-head\">" + K.show(heads[1], ctx) + "</div>" : "";
       return "<div class=\"sl sl-match\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || F.pick(ctx, PROMPT), ctx) + "</div>" +
-        "<div class=\"smt-grid\" style=\"font-size:" + fs + "px\">" + top + rows + "</div></div>";
+        "<div class=\"smt-grid\" style=\"font-size:" + fs + "px\">" + top + rows + "</div>" + bank + "</div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -19661,6 +19744,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // a time line: no answer up to the slide's own t = 0.35 (the arrow and its two ends: the chips are the answer);
+    // a list shows its steps in order as a worked answer (no question part to hold)
+    ask: function (v) { return v && v.timeline ? 0.35 : null; },
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act;
       var steps = typeof C.steps === "function" ? C.steps(v) : (v.steps || []), n = steps.length;
@@ -19686,7 +19773,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
           "<div class=\"ssq-track\"><div class=\"ssq-bar\" style=\"" + bar + "\"></div>" + rips + "</div>" +
           "<div class=\"ssq-row\" style=\"grid-template-columns:repeat(" + Math.max(1, n) + ",minmax(0,1fr));font-size:" + fs + "px\">" +
           steps.map(function (s, i) {
-            return "<div class=\"ssq-step\"" + A.move(ps[i], { y: -64, s: 0.7, fade: 0.25 }) + "><span class=\"sl-badge\"" + (ps[i] > 0 ? A.pop(A.win(ps[i], 0.35, 1), 0.3) : "") + ">" + num(i) + "</span>" +
+            return "<div class=\"ssq-step\"" + (ps[i] > 0 ? " data-ans=\"1\"" : "") + A.move(ps[i], { y: -64, s: 0.7, fade: 0.25 }) + "><span class=\"sl-badge\"" + (ps[i] > 0 ? A.pop(A.win(ps[i], 0.35, 1), 0.3) : "") + ">" + num(i) + "</span>" +
               "<div class=\"sl-card\">" + K.show(s, ctx) + "</div></div>";
           }).join("") + "</div></div>";
       } else {
@@ -21794,8 +21881,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
 /* components/truefalse/slide.js */
 /* truefalse — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the same
- * t, every lesson text escaped. Sentence by sentence: the sentence slides in from the reading start, then its verdict
- * (true / false) is stamped beside it and, for a false one that carries it, the right sentence rises under it (SLK.act). At t = 1 every verdict is shown (the answer).
+ * t, every lesson text escaped. The sentences slide in from the reading start one after the other; only then (after
+ * the question is asked, slide.ask) each verdict (true / false) is stamped beside its sentence and, for a false one that
+ * carries it, the right sentence rises under it (SLK.act). At t = 1 every verdict is shown (the answer).
  */
 (function (root) {
   "use strict";
@@ -21819,20 +21907,24 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // every sentence is read before any verdict (no answer shows up to the slide's own t = 0.63): the question flow
+    // holds it there, then the verdicts are stamped one after the other
+    ask: 0.63,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, w = F.pick(ctx, W);
       var list = typeof C.list === "function" ? C.list(v) : (v.statements || []), n = list.length;
-      // the same windows as before (the question flow asks just before the last verdict, filmstage askPoint): each
-      // sentence slides in from the reading start, then its verdict is stamped (SLK.act)
-      var A = SLK.act, ps = A.stagger(t, n * 2, 0.14, 0.94), head = F.ease(F.phase(t, 0, 0.1));
+      // the sentences slide in from the reading start one after the other (0.14 - 0.6), then (from 0.66, after the
+      // question flow asks at 0.63) their verdicts are stamped one by one (SLK.act): no verdict before every sentence
+      var A = SLK.act, pa = A.stagger(t, n, 0.14, 0.6), pv = A.stagger(t, n, 0.66, 0.94), head = F.ease(F.phase(t, 0, 0.1));
       var fs = F.size(n, [[3, 34], [4, 30], [6, 26], [8, 22]], 19);
       var rows = list.map(function (s, i) {
-        var a = ps[2 * i], b = ps[2 * i + 1], judged = b >= 0.2;
+        var a = pa[i], b = pv[i], judged = b >= 0.2;
         var cls = "sl-card" + (judged ? s.answer ? " sl-ok" : " sl-bad" : "");
         var fix = !s.answer && typeof s.fix === "string" && s.fix ?
-          "<span class=\"stf-fix\"" + A.rise(A.win(b, 0.25, 1), 10) + ">" + K.esc(w.fix) + " " + K.show(s.fix, ctx) + "</span>" : "";
+          "<span class=\"stf-fix\" data-ans=\"1\"" + A.rise(A.win(b, 0.25, 1), 10) + ">" + K.esc(w.fix) + " " + K.show(s.fix, ctx) + "</span>" : "";
         return "<div class=\"stf-row\"" + A.slide(a, ctx, 50) + "><div class=\"" + cls + "\">" + K.show(s.text, ctx) + fix + "</div>" +
-          "<span class=\"sl-tag " + (s.answer ? "ok" : "bad") + "\"" + A.stamp(b) + ">" + K.esc(s.answer ? w.yes : w.no) + "</span></div>";
+          "<span class=\"sl-tag " + (s.answer ? "ok" : "bad") + "\" data-ans=\"1\"" + A.stamp(b) + ">" + K.esc(s.answer ? w.yes : w.no) + "</span></div>";
       }).join("");
       return "<div class=\"sl sl-truefalse\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || w.prompt, ctx) + "</div>" +
@@ -26645,6 +26737,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
           root.__seek(S.tl.starts[i] + Math.min(dur * u, dur - 0.001));
           var m = qaMeasure(stage);
           m.u = Math.round(u * 1000) / 1000;
+          // the question parts whose answer moment has not come (SLK.film.asking): none of their answers may show
+          var ask = F.asking ? F.asking(b, lesson, ctx, u, { quiz: S.plans[i] || null, base: S.base[i] }) : [];
+          m.asking = [];
+          ask.forEach(function (x, j) { if (x) m.asking.push(j); });
           m.said = dur * u <= said + 0.05;
           samples.push(m);
         }
@@ -26768,7 +26864,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     return o;
   }
   function qaMeasure(stage) {
-    var sr = stage.getBoundingClientRect(), k = sr.width / 1280 || 1, out = { content: 0, ink: 0, pics: 0, small: [], dashed: [], scale: Math.round(k * 1000) / 1000 };
+    var sr = stage.getBoundingClientRect(), k = sr.width / 1280 || 1, out = { content: 0, ink: 0, pics: 0, small: [], dashed: [], ans: {}, scale: Math.round(k * 1000) / 1000 };
     var inside = function (r) { return r.width > 1 && r.height > 1 && r.right > sr.left + 2 && r.left < sr.right - 2 && r.bottom > sr.top + 2 && r.top < sr.bottom - 2; };
     var board = stage.querySelectorAll(".fs-board, .fs-band");
     var walker, node, seenSmall = {};
@@ -26811,6 +26907,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       if (!inside(r) || r.width < 120 * k || r.height < 80 * k || qaSeen(e, stage) < 0.2) return;
       var words = String(e.textContent || "").replace(/\s+/g, "").length, pics = e.querySelectorAll("img, svg").length;
       if (!words && !pics) out.dashed.push({ w: Math.round(r.width / k), h: Math.round(r.height / k) });
+    });
+    // the answers shown (a component marks them data-ans; a right / wrong card), by the part that shows them
+    Array.prototype.forEach.call(stage.querySelectorAll(".fs-board [data-ans], .fs-board .sl-ok, .fs-board .sl-bad"), function (e) {
+      if (!inside(e.getBoundingClientRect()) || qaSeen(e, stage) < 0.3) return;
+      var pp = e.closest("[data-part]"), key = pp ? pp.getAttribute("data-part") : "?";
+      out.ans[key] = (out.ans[key] || 0) + 1;
     });
     out.ink = Math.round(out.ink / 92.16) / 100; // a share of the stage (1280 × 720 = 100 %)
     return out;

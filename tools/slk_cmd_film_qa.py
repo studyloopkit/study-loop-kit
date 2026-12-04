@@ -11,6 +11,9 @@ It fails (exit 1) on what a child would see as a broken or unreadable film:
     dashed        an empty dashed frame on the stage (a placeholder for a part not there yet)
     small_text    words drawn smaller than 18 px on the 1080p frame (the brand mark left out)
     caption       the caption band under the stage smaller than 30 px or with a contrast under 7:1 (every look)
+    answer_leak   a question's answer (a filled gap, the right option's tick, a verdict, a joining line, a card placed:
+                  components mark them data-ans, or a right / wrong card) visible before its moment: the question
+                  flow's answer (answer_reveal), or a question part's own answer step (app/core/filmstage.js asking)
 
 These are the kit's own drawing rules (layouts, effects, looks): a finding is a kit problem to report, not a reason to
 rewrite the lesson. Exit 0 = OK, 1 = FAIL, 2 = no film page or no browser.
@@ -61,6 +64,18 @@ def findings(report: Dict[str, Any]) -> List[Dict[str, Any]]:
         if said and len(empty) / float(len(said)) > EMPTY_SHARE:
             add(bid, "empty_board", "the board is empty for %d%% of the narration (at %s of the beat)" % (
                 round(100.0 * len(empty) / len(said)), ", ".join("%.2f" % float(s.get("u") or 0) for s in empty[:5])))
+        # an answer shown before its moment: a question part still asking (the flow's thinking time, or before its
+        # own answer step) whose answers (a filled gap, a tick, a verdict, a line, a placed card) are visible
+        leaks = []
+        for s in samples:
+            asking = [str(j) for j in s.get("asking") or []]
+            ans = s.get("ans") or {}
+            hit = [k for k in asking if int(ans.get(k) or 0) > 0] or (["?"] if asking and int(ans.get("?") or 0) > 0 else [])
+            if hit:
+                leaks.append((float(s.get("u") or 0), hit[0]))
+        if leaks:
+            add(bid, "answer_leak", "an answer shows before its moment (part %s, at %s of the beat)" % (
+                int(leaks[0][1]) + 1 if leaks[0][1].isdigit() else "?", ", ".join("%.2f" % u for u, _ in leaks[:5])))
         dashed = [d for s in samples for d in s.get("dashed") or []]
         if dashed:
             add(bid, "dashed", "an empty dashed frame (%dx%d px) waits on the stage" % (dashed[0].get("w", 0), dashed[0].get("h", 0)))

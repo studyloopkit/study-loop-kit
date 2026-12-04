@@ -74,7 +74,8 @@ board finds free space (the recap's stamp on the heading's line, `ctx.recap`); w
 more; every look's caption is as large as the clean look's (a look's `style.css` sets the caption's colours only,
 contrast 7:1 or more). `python3 slk.py film-qa <unit>` measures a film page frame by frame (each beat at 12 moments
 as the MP4 export draws it, `?qa=1`) and fails on a board empty for more than a quarter of its narration, an empty
-dashed frame, small words or a weak caption.
+dashed frame, small words, a weak caption or an answer seen before its moment (`answer_leak`: a component's
+`slide.ask` and its `data-ans` marks, `components/README.md`).
 
 The camera never sits still on a book picture (a push or pan in every layout), and stands back when the beat names a
 camera effect (`push_in`, `ken_burns`). A stage effect that owns the board (a train of dates, a spotlight, a map)

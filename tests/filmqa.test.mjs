@@ -91,14 +91,16 @@ test("a part the voice never names: right after the part before it on a layout t
 });
 
 test("a slide's opening comes within a second of its part, however long the part is said (no steps on the voice)", () => {
-  const ctx = ctxOf(AR), it = AR.items.find((x) => x.id === "c1"), base = 20;
-  const beat = { id: "b", layout: "card", items: ["c1"], text: "سُؤالٌ طَويلٌ جِدًّا يُقْرَأُ بِبُطْء" };
+  // a rule card (no hidden answer; a question part is held at its question instead: the next test)
+  const ctx = ctxOf(AR), it = AR.items.find((x) => x.id === "k1"), base = 20;
+  const beat = { id: "b", layout: "card", items: ["k1"], text: "قاعِدَةٌ طَويلَةٌ جِدًّا تُقْرَأُ بِبُطْء" };
   beat.say = S.film.sayBeat(beat, { base });
   const h = S.film.layoutHtml("card", beat, AR, ctx, 1.0 / base, {});
-  assert.ok(h.includes(S.film.slide(S.film.variant(it, AR), ctx, 0.3)), "1 s in, the slide is at its own t = 0.3");
+  const bare = (x) => x.replace(/ data-part="[0-9]+"/g, "");
+  assert.ok(bare(h).includes(S.film.slide(S.film.variant(it, AR), ctx, 0.3)), "1 s in, the slide is at its own t = 0.3");
   // a short part keeps its own time
   const short = Object.assign({}, beat, { say: S.film.sayBeat(beat, { base: 3 }) });
-  assert.ok(S.film.layoutHtml("card", short, AR, ctx, 0.1, {}).includes(S.film.slide(S.film.variant(it, AR), ctx, 0.1)));
+  assert.ok(bare(S.film.layoutHtml("card", short, AR, ctx, 0.1, {})).includes(S.film.slide(S.film.variant(it, AR), ctx, 0.1)));
 });
 
 test("the recap's rows come at once (a short stagger), a row the voice names when it is said; never an empty card", () => {
@@ -172,4 +174,91 @@ test("every look's caption is as readable as the clean look's: its colours only 
   // the player's own caption at 1080p (render mode) is not overridden by a look's selector
   const ui = fs.readFileSync(path.join(ROOT, "app", "ui", "film.js"), "utf8");
   assert.match(ui, /\.fu-render \.fu-stagewrap \.fu-cap\{height:108px;[^}]*font-size:36px/);
+});
+
+// ------------------------------------------------------------------ no answer before its moment (answer_leak)
+
+// the answer marks of a slide's HTML that would be seen: an element marked data-ans (a filled gap, a tick, a verdict, a
+// line, a placed card) or a right / wrong card, with neither it nor a parent at opacity 0 (with part: [part, tag])
+function shownAnswers(html, part) {
+  const stack = [], out = [];
+  for (const m of html.matchAll(/<(\/?)([a-zA-Z0-9]+)([^>]*?)(\/?)>/g)) {
+    const [, close, tag, attrs, self] = m;
+    if (close) { while (stack.length && stack.pop().tag !== tag) { /* unclosed inline */ } continue; }
+    const hidden = /style="[^"]*opacity:0(?![.0-9])/.test(attrs) || (stack.length && stack[stack.length - 1].hidden);
+    const mark = /\bdata-ans="1"/.test(attrs) || /class="[^"]*\bsl-(ok|bad)\b/.test(attrs);
+    const pm = /\bdata-part="([0-9]+)"/.exec(attrs), pt = pm ? +pm[1] : stack.length ? stack[stack.length - 1].part : -1;
+    if (mark && !hidden) out.push(part ? [pt, m[0].slice(0, 90)] : m[0].slice(0, 90));
+    if (!self && !/^(img|br|input|path|circle|ellipse|line|rect)$/i.test(tag)) stack.push({ tag, hidden, part: pt });
+  }
+  return out;
+}
+function goldenItems(name) {
+  const out = [{ lang: "ar", item: S.specs[name].example }], g = path.join(ROOT, "components", name, "golden");
+  if (fs.existsSync(g)) for (const f of fs.readdirSync(g).filter((x) => x.endsWith(".json") && !x.endsWith(".variant.json")).sort()) {
+    const c = JSON.parse(fs.readFileSync(path.join(g, f), "utf8"));
+    if (!c.refused && c.item) out.push({ lang: c.lang || "ar", item: c.item, f });
+  }
+  return out;
+}
+
+test("question slides: no answer shows up to their slide.ask (gaps empty, ticks, verdicts, lines, placed cards hidden); all at t = 1", () => {
+  const asked = Object.keys(S.components).filter((n) => S.components[n].slide && S.components[n].slide.ask !== undefined).sort();
+  for (const n of ["choice", "cloze", "truefalse", "match", "classify", "sequence", "label_image"]) assert.ok(asked.includes(n), n + " declares slide.ask");
+  let checked = 0;
+  for (const name of asked) {
+    for (const c of goldenItems(name)) {
+      let v;
+      try { v = S.film.variant(c.item); } catch (e) { continue; }
+      const ctx = S.film.ctx({ lang: c.lang, dir: c.lang === "ar" ? "rtl" : "ltr" });
+      const ask = S.film.askOf(v, ctx);
+      if (ask === null) continue;
+      for (const t of [0, 0.05, ask * 0.5, ask * 0.9, ask]) {
+        const h = S.components[name].slide.render(v, ctx, t);
+        assert.deepEqual(shownAnswers(h), [], `${name} ${c.f || "example"} t=${t.toFixed(3)} (ask ${ask})`);
+      }
+      assert.ok(shownAnswers(S.components[name].slide.render(v, ctx, 1)).length > 0, `${name} ${c.f || "example"}: its answers are marked (data-ans) and shown at t = 1`);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 10, "checked " + checked);
+  // the question flow asks where the slide says (filmstage askPoint reads slide.ask)
+  const tf = { id: "q", type: "truefalse", skill: "s", true: ["أ"], false: ["ب"] };
+  const plan = S.film.quizPlan([{ id: "b", items: ["q"] }], { lang: "ar", items: [tf] }, {})[0];
+  assert.equal(plan.ask, S.components.truefalse.slide.ask);
+});
+
+test("the stage never plays a question past its question before its moment: the flow's part held, any other one asked first", () => {
+  const ask = 0.235, secs = 12;
+  // the question flow's part: the quick opening (leadIn) never passes the question
+  for (const u of [0, 0.05, 0.1, 0.2, 0.235]) assert.ok(S.film.askWarp(u, ask, secs, true) <= ask + 1e-9, "flow u=" + u);
+  assert.equal(S.film.askWarp(0.6, ask, secs, true), 0.6, "the reveal plays on");
+  // another question part: asked for holdOf(secs) of its time, then its answer step, to t = 1
+  const h = S.film.holdOf(secs);
+  assert.ok(h >= 0.25 && h <= 0.6);
+  for (const u of [0, 0.1, h * 0.5, h]) assert.ok(S.film.askWarp(u, ask, secs, false) <= ask + 1e-9, "hold u=" + u);
+  assert.ok(S.film.askWarp(h + 0.05, ask, secs, false) > ask);
+  assert.equal(S.film.askWarp(1, ask, secs, false), 1);
+  // no ask (a component with no hidden answer): only the quick opening
+  assert.equal(S.film.askWarp(0.5, null, secs, false), 0.5);
+
+  // a real beat: a cloze first (not the flow's), then a true / false (the flow's): pulse b7's shape
+  const L = { lang: "ar", dir: "rtl", title: "t", skills: [{ id: "s", name: "s" }], items: [
+    { id: "c1", type: "cloze", skill: "s", text: "يَظْهَرُ نَشاطُهُ مِنْ خِلالِ {النَّبْضِ}، وَيُمْكِنُ جَسُّهُ في عِدَّةِ {أَماكِنَ}." },
+    { id: "t2", type: "truefalse", skill: "s", true: ["النَّبْضُ يُحَسُّ في عِدَّةِ أَماكِن"], false: ["النَّبْضُ يُحَسُّ في القَلْبِ وَحْدَه"] }] };
+  const ctx = S.film.ctx(L), text = "أُكْمِلُ الجُمْلَةَ بِالكَلِماتِ المُناسِبَة. النَّبْضُ يُحَسُّ في عِدَّةِ أَماكِنَ مِنَ الجِسْم، لا في القَلْبِ وَحْدَه.";
+  for (const layout of ["card", "desk", undefined]) {
+    const beat = { id: "b7", items: ["c1", "t2"], text, layout };
+    beat.say = S.film.sayBeat(beat, { base: 9 });
+    const q = S.film.quizPlan([beat], L, {})[0];
+    assert.equal(q.k, 1);
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40, c = S.film.compose(beat, L, ctx, t, { quiz: q, base: 9, title: "t" });
+      const asking = S.film.asking(beat, L, ctx, t, { quiz: q, base: 9 });
+      const leak = shownAnswers(c.board.html, true).filter(([j]) => asking[j]);
+      assert.deepEqual(leak, [], `${layout || "frame"} t=${t}: ${JSON.stringify(asking)}`);
+    }
+    // the answers do come: the true / false verdict in the flow's answer
+    assert.ok(shownAnswers(S.film.compose(beat, L, ctx, 1, { quiz: q, base: 9, title: "t" }).board.html).length > 0);
+  }
 });

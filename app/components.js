@@ -1539,6 +1539,9 @@
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // no answer shows up to the slide's own t = 0.66 (the tick comes at 0.7): the question flow holds it there
+    ask: 0.66,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
       var w = typeof C.view === "function" ? C.view(v) : v;
@@ -1554,7 +1557,7 @@
         return "<div class=\"" + cls + "\"" + A.move(ps[i], { y: 30, s: 0.9, curve: "soft" }) + ">" +
           (url ? "<img src=\"" + K.esc(url) + "\" alt=\"" + K.esc(o.alt || o.text) + "\">" : "") +
           "<span>" + K.show(o.text, ctx) + "</span>" +
-          (o.right ? "<span class=\"sch-mark\"" + A.stamp(rv) + ">✓</span>" : "") + "</div>";
+          (o.right ? "<span class=\"sch-mark\" data-ans=\"1\"" + A.stamp(rv) + ">✓</span>" : "") + "</div>";
       }).join("");
       return "<div class=\"sl sl-choice\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head sch-q\"" + F.enter(head, 12) + ">" + K.show(w.question, ctx) + "</div>" +
@@ -1959,9 +1962,12 @@
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // no answer shows up to the slide's own t = 0.19 (the columns and the pool): the stage holds it there
+    ask: 0.19,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act;
-      var groups = C.groupNames(v), cards = C.cards(v);
+      var groups = C.groupNames(v), cards = C.cards(v), gone = A.stagger(t, cards.length, 0.2, 0.92);
       var colIn = F.ease(F.phase(t, 0.03, 0.12)); // in place before the pool fills (a column that still moves would hide it)
       var perCol = groups.map(function (g) { return cards.filter(function (m) { return C.groupsOf(v, m).indexOf(g) >= 0; }).length; });
       var most = perCol.reduce(function (a, b) { return Math.max(a, b); }, 0);
@@ -1971,7 +1977,8 @@
         var row = 0;
         var list = cards.map(function (m, k) {
           if (C.groupsOf(v, m).indexOf(g) < 0) return "";
-          return "<div class=\"sl-card scl-card\"" + fly(k, gi, row++) + ">" + K.show(m, ctx) + "</div>";
+          // a card leaving the pool for its column shows the answer (data-ans: film-qa's answer_leak)
+          return "<div class=\"sl-card scl-card\"" + (gone[k] > 0 ? " data-ans=\"1\"" : "") + fly(k, gi, row++) + ">" + K.show(m, ctx) + "</div>";
         }).join("");
         return "<div class=\"scl-col scl-g" + (gi % 4) + "\"" + F.enter(colIn, 14) + ">" +
           "<div class=\"scl-name\">" + K.show(g, ctx) + "</div>" +
@@ -3224,6 +3231,9 @@
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // the slide's own t up to which no answer shows (the gaps empty): the question flow holds it there (filmstage)
+    ask: 0.235,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
       var w = typeof C.view === "function" ? C.view(v) : v;
@@ -3240,7 +3250,7 @@
         var ans = K.show(p.blank[0] || "", ctx);
         if (!p.hide) return "<span class=\"scz-gap given\"><span class=\"scz-ans\">" + ans + "</span></span>";
         var q = ps[k++], gl = q <= 0 && glow > 0.01 ? " style=\"background:rgba(183,121,31," + A.n(0.2 * glow) + ")\"" : "";
-        return "<span class=\"scz-gap" + (q >= 1 ? " done" : "") + "\"" + gl + "><span class=\"scz-ans\"" +
+        return "<span class=\"scz-gap" + (q >= 1 ? " done" : "") + "\"" + gl + "><span class=\"scz-ans\" data-ans=\"1\"" +
           (q > 0 && q < 1 ? A.move(q, { y: -46, s: 1.25, fade: 0.25, extra: "display:inline-block;position:relative;z-index:1;" }) : q <= 0 ? " style=\"opacity:0\"" : "") + ">" + ans + "</span></span>";
       }).join("");
       return "<div class=\"sl sl-cloze\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
@@ -8129,6 +8139,9 @@
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // no answer shows up to the slide's own t = 0.19 (the picture, its numbers, the word box): the stage holds it there
+    ask: 0.19,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
       var w = typeof C.view === "function" ? C.view(v) : v, spots = Array.isArray(w.spots) ? w.spots : [];
@@ -8167,7 +8180,7 @@
           style = "left:" + n3(lx) + "%;top:calc(" + n3(ly) + "% + " + n3(px) + "px)" + (posed >= 1 ? "" : ";opacity:" + n3(posed));
           if (p > 0) cls += " fly";
         }
-        return "<span class=\"" + cls + " asked\" dir=\"auto\" style=\"" + style + "\">" + K.show(s.text, ctx) + "</span>";
+        return "<span class=\"" + cls + " asked\"" + (p > 0 ? " data-ans=\"1\"" : "") + " dir=\"auto\" style=\"" + style + "\">" + K.show(s.text, ctx) + "</span>";
       }).join("");
       return "<div class=\"sl sl-label_image\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.prompt || tx.prompt, ctx) + "</div>" +
@@ -8651,9 +8664,10 @@
 
 /* components/match/slide.js */
 /* match — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the same t,
- * every lesson text escaped. The first column comes in from the reading start, the second from the other side, then
- * pair by pair the joining line draws itself to its partner, which answers with a small nudge (SLK.act). At t = 1
- * every pair is joined (the answer), nothing moving.
+ * every lesson text escaped. The first column comes in from the reading start; the second column's words wait in a
+ * box under it in a mixed order (the question: no partner beside its item before the answer); then pair by pair the
+ * joining line draws itself and the partner comes into its row, its word in the box fading (SLK.act). At t = 1 every
+ * pair is joined (the answer), nothing moving.
  */
 (function (root) {
   "use strict";
@@ -8669,6 +8683,8 @@
       ".smt-head{font-weight:700;color:#6b6257;font-size:26px;text-align:center}",
       ".smt-grid .sl-card{text-align:center;line-height:1.3}",
       ".smt-b{border-color:#0b6e60}",
+      ".smt-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;margin-top:6px}",
+      ".smt-bank .sl-card{padding:4px 16px;border-style:solid;background:#fffdf8}",
       ".smt-arrow{height:6px;border-radius:3px;background:#0b6e60;position:relative}",
       ".smt-arrow i{position:absolute;top:-9px;width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent}",
       "[dir=ltr] .smt-arrow i{right:-4px;border-left:18px solid #0b6e60}",
@@ -8676,28 +8692,38 @@
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // no answer shows up to the slide's own t = 0.45 (the items, the box of words): the stage holds it there
+    ask: 0.45,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act;
       var pairs = typeof C.pairs === "function" ? C.pairs(v) : (v.pairs || []), n = pairs.length;
       var head = F.ease(F.phase(t, 0, 0.1));
-      // the left column comes in, then the right one, then the lines draw themselves one by one (SLK.act)
+      // the first column comes in, then the box of words, then the lines draw themselves one by one (SLK.act)
       var pa = A.stagger(t, n, 0.08, 0.3, 0.12), pb = A.stagger(t, n, 0.24, 0.44, 0.12), pl = A.stagger(t, n, 0.46, 0.95);
       var heads = typeof C.heads === "function" ? C.heads(v) : null;
       var fs = F.size(n, [[4, 32], [6, 28], [8, 24]], 20), origin = ctx.dir === "rtl" ? "100% 50%" : "0 50%", sd = A.side(ctx);
       var rows = pairs.map(function (p, i) {
-        var a = pa[i], b = pb[i], l = pl[i];
+        var a = pa[i], l = pl[i];
         // the line grows from the first item; its head lands on the partner, which answers with a small nudge
         var line = l >= 1 ? ";transform:scaleX(1);transform-origin:" + origin : l <= 0 ? ";transform:scaleX(0);transform-origin:" + origin + ";opacity:0" :
           ";transform:scaleX(" + A.n(A.inOut(Math.min(1, l / 0.7))) + ");transform-origin:" + origin + ";--a:1";
-        var tip = A.win(l, 0.62, 1), nudge = l > 0.6 && l < 1 ? " style=\"transform:translateX(" + A.n(sd * 10 * A.bump(tip)) + "px) scale(" + A.n(1 + 0.05 * A.bump(tip)) + ");--a:1\"" : "";
+        // the partner comes into its row as the line reaches it (never before: its place beside the item is the answer)
+        var come = A.win(l, 0.45, 1);
         return "<div class=\"sl-card\"" + A.slide(a, ctx, 40) + ">" + K.show(p[0], ctx) + "</div>" +
-          "<div class=\"smt-arrow\"" + (line ? " style=\"" + line.slice(1) + "\"" : "") + "><i></i></div>" +
-          "<div class=\"sl-card smt-b\"" + (b < 1 ? A.move(b, { x: sd * 40, curve: "soft" }) : nudge) + ">" + K.show(p[1], ctx) + "</div>";
+          "<div class=\"smt-arrow\"" + (l > 0 ? " data-ans=\"1\"" : "") + (line ? " style=\"" + line.slice(1) + "\"" : "") + "><i></i></div>" +
+          "<div class=\"sl-card smt-b\"" + (come > 0 ? " data-ans=\"1\"" : "") + A.move(come, { x: sd * 40, curve: "soft" }) + ">" + K.show(p[1], ctx) + "</div>";
       }).join("");
+      // the box of the second column's words, in a mixed order (each turned by one place), fading as each is placed
+      var bank = n > 1 ? "<div class=\"smt-bank\" style=\"font-size:" + fs + "px\">" + pairs.map(function (p, i) {
+        var j = (i + 1) % n, q = pairs[j], used = A.win(pl[j], 0.45, 1), b = pb[i];
+        var st = b <= 0 ? " style=\"opacity:0\"" : b < 1 ? A.move(b, { y: 24, curve: "soft" }) : used > 0 ? " style=\"opacity:" + A.n(1 - 0.75 * used) + "\"" : "";
+        return "<span class=\"sl-card\"" + st + ">" + K.show(q[1], ctx) + "</span>";
+      }).join("") + "</div>" : "";
       var top = heads ? "<div class=\"smt-head\">" + K.show(heads[0], ctx) + "</div><div></div><div class=\"smt-head\">" + K.show(heads[1], ctx) + "</div>" : "";
       return "<div class=\"sl sl-match\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || F.pick(ctx, PROMPT), ctx) + "</div>" +
-        "<div class=\"smt-grid\" style=\"font-size:" + fs + "px\">" + top + rows + "</div></div>";
+        "<div class=\"smt-grid\" style=\"font-size:" + fs + "px\">" + top + rows + "</div>" + bank + "</div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -13983,6 +14009,10 @@
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // a time line: no answer up to the slide's own t = 0.35 (the arrow and its two ends: the chips are the answer);
+    // a list shows its steps in order as a worked answer (no question part to hold)
+    ask: function (v) { return v && v.timeline ? 0.35 : null; },
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act;
       var steps = typeof C.steps === "function" ? C.steps(v) : (v.steps || []), n = steps.length;
@@ -14008,7 +14038,7 @@
           "<div class=\"ssq-track\"><div class=\"ssq-bar\" style=\"" + bar + "\"></div>" + rips + "</div>" +
           "<div class=\"ssq-row\" style=\"grid-template-columns:repeat(" + Math.max(1, n) + ",minmax(0,1fr));font-size:" + fs + "px\">" +
           steps.map(function (s, i) {
-            return "<div class=\"ssq-step\"" + A.move(ps[i], { y: -64, s: 0.7, fade: 0.25 }) + "><span class=\"sl-badge\"" + (ps[i] > 0 ? A.pop(A.win(ps[i], 0.35, 1), 0.3) : "") + ">" + num(i) + "</span>" +
+            return "<div class=\"ssq-step\"" + (ps[i] > 0 ? " data-ans=\"1\"" : "") + A.move(ps[i], { y: -64, s: 0.7, fade: 0.25 }) + "><span class=\"sl-badge\"" + (ps[i] > 0 ? A.pop(A.win(ps[i], 0.35, 1), 0.3) : "") + ">" + num(i) + "</span>" +
               "<div class=\"sl-card\">" + K.show(s, ctx) + "</div></div>";
           }).join("") + "</div></div>";
       } else {
@@ -16116,8 +16146,9 @@
 
 /* components/truefalse/slide.js */
 /* truefalse — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the same
- * t, every lesson text escaped. Sentence by sentence: the sentence slides in from the reading start, then its verdict
- * (true / false) is stamped beside it and, for a false one that carries it, the right sentence rises under it (SLK.act). At t = 1 every verdict is shown (the answer).
+ * t, every lesson text escaped. The sentences slide in from the reading start one after the other; only then (after
+ * the question is asked, slide.ask) each verdict (true / false) is stamped beside its sentence and, for a false one that
+ * carries it, the right sentence rises under it (SLK.act). At t = 1 every verdict is shown (the answer).
  */
 (function (root) {
   "use strict";
@@ -16141,20 +16172,24 @@
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // every sentence is read before any verdict (no answer shows up to the slide's own t = 0.63): the question flow
+    // holds it there, then the verdicts are stamped one after the other
+    ask: 0.63,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, w = F.pick(ctx, W);
       var list = typeof C.list === "function" ? C.list(v) : (v.statements || []), n = list.length;
-      // the same windows as before (the question flow asks just before the last verdict, filmstage askPoint): each
-      // sentence slides in from the reading start, then its verdict is stamped (SLK.act)
-      var A = SLK.act, ps = A.stagger(t, n * 2, 0.14, 0.94), head = F.ease(F.phase(t, 0, 0.1));
+      // the sentences slide in from the reading start one after the other (0.14 - 0.6), then (from 0.66, after the
+      // question flow asks at 0.63) their verdicts are stamped one by one (SLK.act): no verdict before every sentence
+      var A = SLK.act, pa = A.stagger(t, n, 0.14, 0.6), pv = A.stagger(t, n, 0.66, 0.94), head = F.ease(F.phase(t, 0, 0.1));
       var fs = F.size(n, [[3, 34], [4, 30], [6, 26], [8, 22]], 19);
       var rows = list.map(function (s, i) {
-        var a = ps[2 * i], b = ps[2 * i + 1], judged = b >= 0.2;
+        var a = pa[i], b = pv[i], judged = b >= 0.2;
         var cls = "sl-card" + (judged ? s.answer ? " sl-ok" : " sl-bad" : "");
         var fix = !s.answer && typeof s.fix === "string" && s.fix ?
-          "<span class=\"stf-fix\"" + A.rise(A.win(b, 0.25, 1), 10) + ">" + K.esc(w.fix) + " " + K.show(s.fix, ctx) + "</span>" : "";
+          "<span class=\"stf-fix\" data-ans=\"1\"" + A.rise(A.win(b, 0.25, 1), 10) + ">" + K.esc(w.fix) + " " + K.show(s.fix, ctx) + "</span>" : "";
         return "<div class=\"stf-row\"" + A.slide(a, ctx, 50) + "><div class=\"" + cls + "\">" + K.show(s.text, ctx) + fix + "</div>" +
-          "<span class=\"sl-tag " + (s.answer ? "ok" : "bad") + "\"" + A.stamp(b) + ">" + K.esc(s.answer ? w.yes : w.no) + "</span></div>";
+          "<span class=\"sl-tag " + (s.answer ? "ok" : "bad") + "\" data-ans=\"1\"" + A.stamp(b) + ">" + K.esc(s.answer ? w.yes : w.no) + "</span></div>";
       }).join("");
       return "<div class=\"sl sl-truefalse\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || w.prompt, ctx) + "</div>" +

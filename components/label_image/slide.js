@@ -30,6 +30,9 @@
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // no answer shows up to the slide's own t = 0.19 (the picture, its numbers, the word box): the stage holds it there
+    ask: 0.19,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
       var w = typeof C.view === "function" ? C.view(v) : v, spots = Array.isArray(w.spots) ? w.spots : [];
@@ -68,7 +71,7 @@
           style = "left:" + n3(lx) + "%;top:calc(" + n3(ly) + "% + " + n3(px) + "px)" + (posed >= 1 ? "" : ";opacity:" + n3(posed));
           if (p > 0) cls += " fly";
         }
-        return "<span class=\"" + cls + " asked\" dir=\"auto\" style=\"" + style + "\">" + K.show(s.text, ctx) + "</span>";
+        return "<span class=\"" + cls + " asked\"" + (p > 0 ? " data-ans=\"1\"" : "") + " dir=\"auto\" style=\"" + style + "\">" + K.show(s.text, ctx) + "</span>";
       }).join("");
       return "<div class=\"sl sl-label_image\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.prompt || tx.prompt, ctx) + "</div>" +

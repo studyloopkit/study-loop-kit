@@ -139,7 +139,8 @@ board finds free space (the recap&#x27;s stamp on the heading&#x27;s line, <code
 more; every look&#x27;s caption is as large as the clean look&#x27;s (a look&#x27;s <code class="nw">style.css</code> sets the caption&#x27;s colours only,
 contrast 7:1 or more). <code class="nw">python3 slk.py film-qa &lt;unit&gt;</code> measures a film page frame by frame (each beat at 12 moments
 as the MP4 export draws it, <code class="nw">?qa=1</code>) and fails on a board empty for more than a quarter of its narration, an empty
-dashed frame, small words or a weak caption.</p>
+dashed frame, small words, a weak caption or an answer seen before its moment (<code class="nw">answer_leak</code>: a component&#x27;s
+<code class="nw">slide.ask</code> and its <code class="nw">data-ans</code> marks, <code class="nw">components/README.md</code>).</p>
 <p>The camera never sits still on a book picture (a push or pan in every layout), and stands back when the beat names a
 camera effect (<code class="nw">push_in</code>, <code class="nw">ken_burns</code>). A stage effect that owns the board (a train of dates, a spotlight, a map)
 keeps the <code class="nw">card</code>. The host is off where the layout fills the screen (<code class="nw">bleed</code>, <code class="nw">compare</code>) and, on an explain beat (a

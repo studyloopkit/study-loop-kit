@@ -895,7 +895,9 @@
 
   // one beat's frame: the items one after the other (each gets its share of the beat: split), the title card for a
   // beat with no items, or the recap for the last beat with no items (beat.recap, set by plan/film)
-  function frame(beat, lesson, ctx, t, title) {
+  // o: {qk: the part the question flow holds (compose)}; a question part is never drawn past its question before its
+  // answer moment (SLK.film.askWarp, app/core/filmstage.js)
+  function frame(beat, lesson, ctx, t, title, o) {
     t = clamp01(+t || 0);
     var sp = split(beat, lesson, t), list = sp.list, map = lessonItems(lesson);
     if (!sp.parts.length) {
@@ -906,10 +908,18 @@
     }
     var n = sp.n, k = sp.k, local = sp.local;
     var html, part = sp.parts[k];
+    if (part.kind === "item" && typeof SLK.film.askWarp === "function" && !(beat && beat.quiz === "ask")) {
+      var vk = variantOf(map[list[k]], lesson), ak = SLK.film.askOf(vk, ctx);
+      if (ak !== null) {
+        var secs = ((k + 1 < n ? sp.cuts[k + 1] : 1) - sp.cuts[k]) * (beat && beat.say && +beat.say.base > 0 ? +beat.say.base : 8);
+        local = SLK.film.askWarp(local, ak, secs, !!(o && o.qk === k));
+      }
+    }
     if (part.kind === "pic") html = picSlide(part.media, ctx, local);
     else if (beat && beat.quiz === "ask") html = paperSlide(variantOf(map[list[k]], lesson), ctx, local, true);
     else {
       try { html = slide(variantOf(map[list[k]], lesson), ctx, local); } catch (e) { html = paperSlide(variantOf(map[list[k]], lesson), ctx, local); }
+      html = html.replace(/^<div class="sl /, "<div data-part=\"" + k + "\" class=\"sl ");
     }
     if (n > 1) {
       var dots = "";
