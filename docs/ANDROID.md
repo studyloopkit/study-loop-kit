@@ -166,8 +166,8 @@ keytool -genkeypair -v -keystore study-loop-release.jks -alias study-loop \
 
 - Keep `study-loop-release.jks` **outside the repository** (`*.jks`, `*.keystore`, `*.p12` are git-ignored anyway),
   with two copies in two places (for example an encrypted USB stick and a password manager's file storage), and the
-  passwords in a password manager. Never send it by chat or email; never put it in CI unless CI is the only builder,
-  and then only as an encrypted secret.
+  passwords in a password manager. Never send it by chat or email; the release workflow (the only builder) reads it from
+  two encrypted repository secrets, never from a file in the repository.
 - Build a release with the key from environment variables (the command refuses without them and never makes a key):
 
 ```bash
@@ -184,12 +184,21 @@ python3 slk.py apk --release     # dist/study-loop-<version>.apk
 
 ## Publishing a release
 
+GitHub builds, signs and publishes it (`.github/workflows/release.yml`); nobody builds a release by hand.
+
 1. Raise `SLK.version` in `app/core/slk.js` (the versionCode grows with it; a phone refuses a lower one).
-2. Choose the final application id in `android/studyloop.properties` **before the first public release** (the
-   placeholder `org.studyloopkit.app` is neutral; changing the id later makes a separate app).
-3. `python3 slk.py ci`, then `python3 slk.py apk --release`, then `python3 slk.py apk --check`.
-4. On GitHub: *Releases → Draft a new release*, tag `v<version>`, attach `dist/study-loop-<version>.apk`, paste the
-   SHA-256 and the certificate fingerprint. The app's release notice finds it within a week.
+2. Push the matching tag: `git tag v<version> && git push origin v<version>`.
+3. The **Release** workflow checks that the tag is `v` + `SLK.version`, runs `python3 slk.py ci`, builds
+   `study-loop-<version>.apk` signed with the project key, verifies it (`apk --check`, `apksigner`), and publishes the
+   GitHub Release with the APK and notes in three languages (install steps, the APK's SHA-256 and the signing
+   certificate's fingerprint, `tools/release_notes.py`). The site's Android buttons (`releases/latest`) and the app's
+   release notice find it at once.
+
+The key lives only in two repository secrets (*Settings → Secrets and variables → Actions*): `SLK_KEYSTORE_B64` (the
+`.jks` file, base64) and `SLK_KEYSTORE_PASSWORD` (the store and the key share it; the alias is `study-loop`). The
+workflow writes the key to the runner's temporary folder for the build and deletes it after. *Run workflow* by hand
+(no tag) builds the signed APK as a downloadable artifact without publishing anything. The application id
+(`android/studyloop.properties`, `org.studyloopkit.app`) is final since the first release.
 
 ## Installing on a phone (for the README and the parents' guide)
 
