@@ -52,7 +52,7 @@ DEMO: Dict[str, Dict[str, Any]] = {
     "your_turn": {"items": ["c1"], "params": {}},
     "answer_reveal": {"items": ["c1"], "params": {}},
     "star_reward": {"items": ["c1"], "params": {}},
-    "pause_card": {"items": [], "params": {"ar": {"text": "وَأُجيبُ عَنِ الأَسْئِلَةِ الخَمْسَة"}, "fr": {"text": "Les questions 1 à 5"}}},
+    "pause_card": {"items": [], "params": {"ar": {"text": "عَنِ الأَسْئِلَةِ الخَمْسَة"}, "fr": {"text": "Les questions 1 à 5"}}},
     "wipe": {"items": ["f1"], "params": {}},
     "part_banner": {"items": ["f1"], "params": {"ar": {"page": "12"}, "fr": {"page": "12"}}},
     "parts_map": {"items": [], "params": {"ar": {"labels": ["الحَدَث", "المَكان", "الزَّمان", "الخَطُّ الزَّمَنِيّ"]},

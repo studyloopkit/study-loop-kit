@@ -14,7 +14,7 @@
   "params": {
     "type": "object",
     "properties": {
-      "text": { "type": "string", "maxLength": 60, "default": "", "examples": ["وَأُجيبُ عَنِ الأَسْئِلَةِ الخَمْسَة"] }
+      "text": { "type": "string", "maxLength": 60, "default": "", "examples": ["عَنِ الأَسْئِلَةِ الخَمْسَة"] }
     }
   }
 }
