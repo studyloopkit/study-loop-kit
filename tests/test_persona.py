@@ -150,8 +150,9 @@ class Folders(unittest.TestCase):
         self.assertEqual(AV.line(h, "greeting", "ar", "m"), "أَهْلًا يا بَطَل! أَنا هُدى.")
         self.assertEqual(AV.stamp_text(h, "ar", "f"), "أَحْسَنْتِ يا بَطَلَة!")
         self.assertLessEqual(len(AV.stamp_text(h, "ar", None)), AV.STAMP_MAX)
-        # the licence of the owner's own art is his to set: the folder says so until he does
-        self.assertEqual(h["licence"], {"name": "to be set by the owner", "credit": "Study Loop Kit / the owner"})
+        # her art is shared for Study Loop only: its licence is not the kit's MIT
+        self.assertEqual(h["licence"]["name"], "Study Loop use only (ask for other uses)")  # her author's choice: not MIT
+        self.assertIn("permission", h["licence"]["credit"])
         self.assertEqual(h["faces"], "right")
 
     def test_the_hoopoe_pictures_are_small_transparent_webp(self):
