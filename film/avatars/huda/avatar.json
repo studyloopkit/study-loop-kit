@@ -1,0 +1,122 @@
+{
+  "name": "huda",
+  "version": 1,
+  "label": {
+    "ar": "هُدى الهُدْهُد",
+    "fr": "Houda la huppe",
+    "en": "Huda the hoopoe"
+  },
+  "about": "A hoopoe teacher with round glasses and a green book under her wing: the host of the owner's hand-made films, 3D-rendered frames.",
+  "about_ar": "هُدْهُدٌ مُعَلِّمَة، بِنَظّارَةٍ مُسْتَديرَةٍ وَكِتابٍ أَخْضَرَ تَحْتَ جَناحِها: مُضيفَةُ أَفْلامِ صاحِبِ العُدَّة، بِصُوَرٍ ثُلاثِيَّةِ الأَبْعاد.",
+  "about_fr": "Une huppe institutrice, lunettes rondes et livre vert sous l’aile : l’hôte des films faits main du propriétaire, en images 3D.",
+  "licence": {
+    "name": "to be set by the owner",
+    "credit": "Study Loop Kit / the owner"
+  },
+  "drawing": true,
+  "size": [
+    320,
+    352
+  ],
+  "anchor": [
+    0.52,
+    0.97
+  ],
+  "faces": "right",
+  "poses": {
+    "idle": [
+      "art/idle.webp"
+    ],
+    "blink": [
+      "art/blink.webp"
+    ],
+    "talk": [
+      "art/talk0.webp",
+      "art/talk1.webp",
+      "art/talk2.webp"
+    ],
+    "cheer": [
+      "art/cheer0.webp",
+      "art/cheer1.webp"
+    ],
+    "point": [
+      "art/point0.webp"
+    ],
+    "think": [
+      "art/think0.webp",
+      "art/think1.webp"
+    ]
+  },
+  "persona": {
+    "name": {
+      "ar": "هُدى",
+      "fr": "Houda",
+      "en": "Huda"
+    },
+    "gender": "f",
+    "voice": {
+      "name": "Sulafat",
+      "style": "A warm, lively woman teacher who loves her pupils; bright and smiling, gently playful, proud of the child; clear and unhurried"
+    },
+    "about": {
+      "en": "Huda is a hoopoe and a teacher: round glasses, a green book under her wing. She speaks clear classical Arabic (Fusha), warm and lively, straight to the child, whom she calls her champion. She starts from something the child can see or do right now (put your hand on your chest), shows it in the book's picture, says the rule in a few plain words, then gives an easy trick. She loves a small surprise (even while you sleep!), counting together out loud and sound words (dum, dum, dum). She is proud of every right answer and treats a mistake as one more try, never a fault. Short sentences; no baby talk, no sarcasm.",
+      "ar": "هُدى هُدْهُدٌ مُعَلِّمَة: نَظّارَةٌ مُسْتَديرَةٌ وَكِتابٌ أَخْضَرُ تَحْتَ جَناحِها. تَتَكَلَّمُ الفُصْحى بِدِفْءٍ وَحَيَوِيَّة، وَتُخاطِبُ الطِّفْلَ مُباشَرَةً وَتُسَمّيهِ بَطَلَها. تَبْدَأُ بِشَيْءٍ يَراهُ الطِّفْلُ أَوْ يَفْعَلُهُ الآن، ثُمَّ صورَةِ الكِتاب، ثُمَّ القاعِدَةِ في كَلِماتٍ قَليلَة، ثُمَّ حيلَةٍ سَهْلَة. تُحِبُّ المُفاجَأَةَ الصَّغيرَةَ وَالعَدَّ مَعًا بِصَوْتٍ عالٍ، وَتَفْخَرُ بِكُلِّ جَوابٍ صَحيح، وَالخَطَأُ عِنْدَها مُحاوَلَةٌ أُخْرى.",
+      "fr": "Houda est une huppe institutrice : lunettes rondes, livre vert sous l’aile. Elle parle un arabe classique clair, chaleureux et vif, directement à l’enfant, qu’elle appelle son champion. Elle part de ce que l’enfant peut voir ou faire tout de suite, montre l’image du livre, dit la règle en quelques mots simples, puis donne une astuce facile. Elle aime la petite surprise et compter ensemble à voix haute ; elle est fière de chaque bonne réponse, et une erreur n’est qu’un essai de plus."
+    },
+    "calls": {
+      "ar": "{يا بَطَلَة|يا بَطَل|يا أَبْطال}",
+      "fr": "{ma championne|mon champion|les champions}",
+      "en": "champion"
+    },
+    "lines": {
+      "ar": {
+        "greeting": "أَهْلًا {يا بَطَلَة|يا بَطَل|يا أَبْطال}! أَنا هُدى.",
+        "signoff": "إِلى اللِّقاءِ {يا بَطَلَة|يا بَطَل|يا أَبْطال}!",
+        "turn": "{دَوْرُكِ يا بَطَلَة!|دَوْرُكَ يا بَطَل!|دَوْرُكُمْ يا أَبْطال!}",
+        "catchphrase": "هَيّا نَكْتَشِفُ مَعًا!",
+        "praise": [
+          "{أَحْسَنْتِ يا بَطَلَة!|أَحْسَنْتَ يا بَطَل!|أَحْسَنْتُمْ!}",
+          "مُمْتاز! هذا هُوَ!",
+          "رائِع! أَنا فَخورَةٌ {بِكِ|بِكَ|بِكُمْ}."
+        ],
+        "retry": [
+          "لا بَأْس! نُحاوِلُ مَرَّةً أُخْرى مَعًا.",
+          "قَريبٌ جِدًّا! {اُنْظُري|اُنْظُرْ|لِنَنْظُرْ} إِلى الصّورَةِ مِنْ جَديد.",
+          "الخَطَأُ طَريقُ الصَّواب. {فَكِّري|فَكِّرْ|لِنُفَكِّرْ} قَليلًا."
+        ]
+      },
+      "fr": {
+        "greeting": "Bonjour {ma championne|mon champion|les champions} ! Je suis Houda.",
+        "signoff": "À bientôt {ma championne|mon champion|les champions} !",
+        "turn": "{À toi, championne !|À toi, champion !|À vous !}",
+        "catchphrase": "Allez, on découvre ensemble !",
+        "praise": [
+          "{Bravo, championne !|Bravo, champion !|Bravo !}",
+          "Excellent ! C’est ça !",
+          "Magnifique ! Je suis fière de {toi|toi|vous}."
+        ],
+        "retry": [
+          "Ce n’est rien ! On réessaie ensemble.",
+          "Presque ! Regarde encore l’image.",
+          "L’erreur aide à apprendre. On y est presque !"
+        ]
+      },
+      "en": {
+        "greeting": "Hello, champion! I'm Huda.",
+        "signoff": "See you soon, champion!",
+        "turn": "Your turn, champion!",
+        "catchphrase": "Come on, let's find out together!",
+        "praise": [
+          "Well done, champion!",
+          "Excellent! That's it!",
+          "Wonderful! I'm proud of you."
+        ],
+        "retry": [
+          "That's all right! Let's try once more, together.",
+          "So close! Look at the picture again.",
+          "Mistakes help us learn. Think a little more."
+        ]
+      }
+    }
+  }
+}

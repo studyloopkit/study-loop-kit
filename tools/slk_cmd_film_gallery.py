@@ -301,6 +301,51 @@ BOOT = r"""
       lic.appendChild(chip(spec.licence.name));
       lic.appendChild(el("span", "fg-small", " " + spec.licence.credit));
       c.appendChild(lic);
+      // the character (avatar.json "persona"): who it is, how it talks, its own lines as a child the kit does not
+      // know hears them (the page's language when the character speaks it, else its first)
+      var pz = SLK.film.hostPersona ? SLK.film.hostPersona(name) : null;
+      if (pz) {
+        var box = el("div", "fg-persona");
+        var who = el("p", "fg-who");
+        who.appendChild(el("strong", null, (pz.name && (pz.name[ui] || pz.name.en)) || name));
+        who.appendChild(el("span", "fg-small", " · " + T(pz.gender === "f" ? "p_she" : "p_he") + " · " + T("p_voice") + " "));
+        who.appendChild(chip((pz.voice && pz.voice.name) || "?"));
+        box.appendChild(who);
+        var ab = pz.about || {}, al = ab[ui] ? ui : "en";
+        var abp = el("p", "fg-about", ab[al] || "");
+        abp.setAttribute("dir", al === "ar" ? "rtl" : "ltr");
+        abp.setAttribute("lang", al);
+        box.appendChild(abp);
+        var ll = pz.lines[ui] ? ui : ["ar", "fr", "en"].filter(function (l) { return pz.lines[l]; })[0];
+        var said = el("div", "fg-lines");
+        said.setAttribute("dir", ll === "ar" ? "rtl" : "ltr");
+        said.setAttribute("lang", ll);
+        // what it calls a girl, a boy, and a child the film does not know
+        var cl = pz.calls && typeof pz.calls[ll] === "string" ? pz.calls[ll] : "";
+        if (cl) {
+          var crow = el("p", "fg-say"), seen = {};
+          crow.appendChild(el("span", "fg-small", T("p_calls")));
+          ["f", "m", null].forEach(function (g) {
+            var w = String(SLK.film.gendered(cl, g)).replace(/\s+/g, " ").trim();
+            if (!w || seen[w]) return;
+            seen[w] = 1;
+            crow.appendChild(el("q", "fg-bubble", w));
+          });
+          said.appendChild(crow);
+        }
+        [["greeting", 0], ["turn", 0], ["praise", 0], ["praise", 1], ["retry", 0], ["catchphrase", 0], ["signoff", 0]].forEach(function (kv) {
+          var text = SLK.film.hostLine(name, kv[0], { lang: ll, g: null }, kv[1]);
+          if (!text) return;
+          var row = el("p", "fg-say");
+          row.appendChild(el("span", "fg-small", T("p_" + kv[0])));
+          row.appendChild(el("q", "fg-bubble", text));
+          said.appendChild(row);
+        });
+        box.appendChild(said);
+        var langs = ["ar", "fr", "en"].filter(function (l) { return pz.lines[l]; });
+        box.appendChild(el("p", "fg-small", T("p_speaks") + " " + langs.join(" · ")));
+        c.appendChild(box);
+      }
     }
     if (kind === "effect") {
       var props = (spec.params && spec.params.properties) || {}, keys = Object.keys(props);
@@ -455,6 +500,7 @@ BOOT = r"""
     var avs = SLK.filmkit.avatars || {};
     if (Object.keys(avs).length) {
       var s4 = el("section", "fg-sec");
+      s4.id = "hosts"; // site/film.html#hosts
       s4.appendChild(el("h2", null, T("hosts")));
       s4.appendChild(el("p", "fg-hint", T("hosts_line")));
       var g4 = el("div", "fg-grid fg-hosts");
@@ -476,6 +522,8 @@ BOOT = r"""
   }
   render();
   if (!still) root.requestAnimationFrame(tick);
+  // a link to a section the page built (site/film.html#hosts)
+  try { var hh = /^#([a-z]{2,16})$/.exec(root.location.hash || ""), ht = hh ? doc.getElementById(hh[1]) : null; if (ht) ht.scrollIntoView(); } catch (e) { /* no location */ }
   root.addEventListener("resize", function () { previews.forEach(function (pv) { pv.w = 0; pv.first = true; }); if (still) tick(0); });
 })(typeof globalThis !== "undefined" ? globalThis : this);
 """
@@ -544,6 +592,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 .fg-poses{display:flex;flex-wrap:wrap;gap:6px;margin:4px 6px}
 .fg-pose{margin:0;width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#faf6ef;border:1px solid var(--line);border-radius:10px;padding:4px 2px}
 .fg-pose .fs-host-art{position:relative;display:block;width:50px;height:60px;background-repeat:no-repeat;background-position:50% 100%;background-size:contain}
+.fg-persona{margin:6px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--soft);display:flex;flex-direction:column;gap:8px}
+.fg-persona p{margin:0}
+.fg-who strong{font-size:1.15rem}
+.fg-lines{display:flex;flex-direction:column;gap:6px}
+.fg-say{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fg-say .fg-small{flex:0 0 7.5em}
+.fg-say .fg-bubble{max-width:calc(100% - 8.5em)}
+.fg-bubble{quotes:none;background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:3px 12px;font-weight:600;overflow-wrap:anywhere}
+.fg-bubble::before,.fg-bubble::after{content:""}
 .fg-pose figcaption{font-size:11px;color:#59625d;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
 .fg-add{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:22px 24px;margin-bottom:56px}
 .fg-add p{color:var(--muted)}
@@ -574,9 +631,12 @@ WORDS = {
            "layouts": "تَرْتيبُ المَشاهِد", "layouts_line": "يَخْتارُ make لِكُلِّ مَشْهَدٍ تَرْتيبًا بِنَفْسِه، فَلا يَتَشابَهُ مَشْهَدانِ مُتَتالِيان: كُلُّ جُزْءٍ يَظْهَرُ حينَ يَذْكُرُهُ الصَّوْت، وَتُضاءُ كَلِماتُ القاعِدَةِ وَهِيَ تُقال.",
            "hosts": "مُضيفو الأَفْلام", "hosts_line": "شَخْصِيَّةٌ صَغيرَةٌ بِجانِبِ اللَّوْحَة، لا تُغَطّيها: تَدْخُلُ في البِدايَة، تَتَكَلَّمُ مَعَ الصَّوْت، تُشيرُ إِلى صورَةِ الكِتاب، تَنْتَظِرُ دَوْرَ الطِّفْل، تَفْرَحُ بِالنَّجْمَة، وَتُوَدِّعُ في النِّهايَة. وَلا مُضيفَ في الرِّياضِيّات إِلّا إِذا اخْتَرْتُموه.",
            "licence": "الرُّخْصَة:",
+           "p_she": "تَتَكَلَّمُ بِالمُؤَنَّث", "p_he": "يَتَكَلَّمُ بِالمُذَكَّر", "p_voice": "الصَّوْت:", "p_speaks": "لَها كَلِماتُها في:",
+           "p_calls": "تُنادي الطِّفْل", "p_greeting": "التَّحِيَّة", "p_turn": "دَوْرُ الطِّفْل", "p_praise": "المَدْح", "p_retry": "بَعْدَ الخَطَأ",
+           "p_catchphrase": "عِبارَتُها", "p_signoff": "الوَداع",
            "comps": "الوَحَداتُ عَلى اللَّوْحَة", "comps_line": "كُلُّ وَحْدَةٍ تَتَحَرَّكُ بِطَريقَتِها: البِطاقاتُ تَطيرُ إِلى أَعْمِدَتِها، الخُطوطُ تُرْسَمُ، الأَجْوِبَةُ تَنْزِلُ في أَماكِنِها. حَرِّكوا الشَّريطَ لِتَرَوْا كُلَّ لَحْظَة.",
            "play": "تَشْغيل", "pause": "إيقاف", "progress": "التَّقَدُّم", "comp_name": "نَوْعُ البَنْد:",
-           "add_host": "مُضيفٌ مِنْ عِنْدي: python3 slk.py avatar new <الاسم> يَكْتُبُ مُجَلَّدًا يَعْمَلُ في film/avatars/<الاسم>، ثُمَّ أَضَعُ رُسوماتي مَكانَ رُسوماتِه (خَلْفِيَّةٌ شَفّافَة، رَسْمٌ لا صورَةُ طِفْلٍ حَقيقِيّ، رُخْصَةٌ تَسْمَحُ بِالمُشارَكَة)."},
+           "add_host": "مُضيفٌ مِنْ عِنْدي: python3 slk.py avatar new <الاسم> يَكْتُبُ مُجَلَّدًا يَعْمَلُ في film/avatars/<الاسم>، ثُمَّ أَضَعُ رُسوماتي مَكانَ رُسوماتِه (خَلْفِيَّةٌ شَفّافَة، رَسْمٌ لا صورَةُ طِفْلٍ حَقيقِيّ، رُخْصَةٌ تَسْمَحُ بِالمُشارَكَة) وَأَكْتُبُ شَخْصِيَّتَهُ: اِسْمُه، طَريقَةُ كَلامِه، تَحِيَّتُهُ وَمَدْحُهُ وَصَوْتُه (CONTRIBUTING.md)."},
     "fr": {
            "brand": "Study Loop", "brand2": "حلقة المراجعة", "menu": "Pages du projet", "lang": "Langue",
            "theme": "Basculer entre mode clair et mode sombre", "chip": "Galerie des films",
@@ -595,9 +655,12 @@ WORDS = {
            "layouts": "Mises en scène", "layouts_line": "make choisit seul une mise en scène par scène, jamais la même deux fois de suite : chaque partie arrive quand la voix la nomme, les mots de la règle s’allument quand ils sont dits.",
            "hosts": "Les hôtes des films", "hosts_line": "Un petit personnage à côté du tableau, jamais dessus : il entre au début, parle avec la voix, montre l’image du livre, attend le tour de l’enfant, se réjouit de l’étoile et dit au revoir à la fin. Aucun en maths, sauf si vous le choisissez.",
            "licence": "Licence :",
+           "p_she": "parle au féminin", "p_he": "parle au masculin", "p_voice": "voix :", "p_speaks": "Ses propres répliques en :",
+           "p_calls": "Appelle l’enfant", "p_greeting": "Bonjour", "p_turn": "À l’enfant", "p_praise": "Bravo", "p_retry": "Après une erreur",
+           "p_catchphrase": "Sa phrase", "p_signoff": "Au revoir",
            "comps": "Les modules au tableau", "comps_line": "Chaque module bouge à sa façon : les cartes volent vers leur colonne, les traits se tracent, les réponses glissent à leur place. Faites glisser la barre pour voir chaque instant.",
            "play": "Lecture", "pause": "Pause", "progress": "Avancement", "comp_name": "Le type de l’item :",
-           "add_host": "Mon propre hôte : python3 slk.py avatar new <nom> écrit un dossier qui marche dans film/avatars/<nom> ; je remplace ses dessins par les miens (fond transparent, un dessin et jamais la photo d’un vrai enfant, une licence qui permet le partage)."},
+           "add_host": "Mon propre hôte : python3 slk.py avatar new <nom> écrit un dossier qui marche dans film/avatars/<nom> ; je remplace ses dessins par les miens (fond transparent, un dessin et jamais la photo d’un vrai enfant, une licence qui permet le partage) et j’écris son caractère : son nom, sa façon de parler, son bonjour, ses bravos, sa voix (CONTRIBUTING.md)."},
     "en": {
            "brand": "Study Loop", "brand2": "حلقة المراجعة", "menu": "Project pages", "lang": "Language",
            "theme": "Switch between light and dark mode", "chip": "Film gallery",
@@ -616,9 +679,12 @@ WORDS = {
            "layouts": "Beat layouts", "layouts_line": "make picks a layout for every beat by itself, never the same twice in a row: each part comes when the voice names it, the rule's words light up as they are said.",
            "hosts": "Film hosts", "hosts_line": "A small character beside the board, never on it: it enters at the start, talks with the voice, points at the book's picture, waits for the child's turn, cheers on the star and waves goodbye at the end. None in maths unless you choose one.",
            "licence": "Licence:",
+           "p_she": "speaks as she", "p_he": "speaks as he", "p_voice": "voice:", "p_speaks": "Its own lines in:",
+           "p_calls": "Calls the child", "p_greeting": "Greeting", "p_turn": "Your turn", "p_praise": "Praise", "p_retry": "After a mistake",
+           "p_catchphrase": "Catchphrase", "p_signoff": "Sign-off",
            "comps": "Modules on the board", "comps_line": "Each module moves its own way: cards fly to their column, lines draw themselves, answers slide into place. Drag the bar to see any moment.",
            "play": "Play", "pause": "Pause", "progress": "Progress", "comp_name": "The item type:",
-           "add_host": "Your own host: python3 slk.py avatar new <name> writes a working folder in film/avatars/<name>; replace its drawings with yours (a transparent background, a drawing and never a photo of a real child, a licence that allows sharing)."},
+           "add_host": "Your own host: python3 slk.py avatar new <name> writes a working folder in film/avatars/<name>; replace its drawings with yours (a transparent background, a drawing and never a photo of a real child, a licence that allows sharing) and write its character: its name, the way it talks, its greeting, its praise, its voice (CONTRIBUTING.md)."},
 }
 
 

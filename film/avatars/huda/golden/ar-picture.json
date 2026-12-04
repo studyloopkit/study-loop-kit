@@ -1,0 +1,22 @@
+{
+  "about": "a book picture beat: the host points toward the board",
+  "lang": "ar",
+  "role": "beat",
+  "dur": 9,
+  "point": [
+    [
+      0.35,
+      2.3
+    ]
+  ],
+  "talk": [
+    0.3,
+    8.1
+  ],
+  "times": [
+    0.2,
+    0.8,
+    1.6,
+    3.0
+  ]
+}

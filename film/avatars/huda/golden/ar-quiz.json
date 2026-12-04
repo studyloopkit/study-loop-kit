@@ -1,0 +1,19 @@
+{
+  "about": "a question beat: your turn (the host steps up beside the ring), then a cheer on the star",
+  "lang": "ar",
+  "role": "beat",
+  "dur": 14,
+  "quiz": [
+    8,
+    5,
+    2.4
+  ],
+  "times": [
+    7.0,
+    8.2,
+    10.5,
+    13.0,
+    13.9,
+    14
+  ]
+}

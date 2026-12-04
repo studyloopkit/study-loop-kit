@@ -43,7 +43,7 @@ Set up, update: KIT/SETUP.md (step 6).
    Per skill a `callout` rule + a trick; a book scheme or map: 1 `diagram`.
 3. `slk.py card script`; write `film-script.json`: teach each skill, then ask. Every beat SHOWS something: its
    items, or the book's picture: `"media": {"image": "sources/<photo>", "crop": [x, y, w, h]}`, ALWAYS cropped to
-   the one picture, % of the photo. One sentence per part: pictures first, then items.
+   the one picture, % of the photo. The voice talks TO the child; never reads a card.
 4. `python3 slk.py make <unit>` (timeout 600000): `slk.py check`, film, frames, PDFs, `index.html`, the app.
    Not `PACK OK`: do each `fix:`, run it again.
 5. LOOK at `<unit>/frames/sheet.png` (a still on doubt). Empty or wrong scene: fix the script,

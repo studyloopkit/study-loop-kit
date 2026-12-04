@@ -1,10 +1,13 @@
 """slk.py avatar - the films' hosts (film/avatars/<name>/, contract section 8.18, film/README.md "An avatar").
 Python 3.9 stdlib only.
 
-    python3 slk.py avatar list                 each avatar: its name, label, poses, licence; and who hosts by default
-    python3 slk.py avatar check                every avatar folder against the contract (exit 1 on a problem)
-    python3 slk.py avatar new <name>           a working starter folder to replace with your own pictures, bundled and
-                                               with its golden outputs written, so the tests pass at once
+    python3 slk.py avatar list                 each avatar: its name, label, poses, licence, its character (name,
+                                               voice, greeting); and who hosts by default
+    python3 slk.py avatar check                every avatar folder against the contract: pictures and persona (exit 1
+                                               on a problem)
+    python3 slk.py avatar new <name>           a working starter folder to replace with your own pictures and your
+                                               own character (a starter persona), bundled and with its golden outputs
+                                               written, so the tests pass at once
     python3 slk.py avatar new <name> --no-goldens   the files only
 
 Nothing outside film/avatars/<name>/ and app/filmkit.js (+ app/components.js, unchanged) is written.
@@ -39,6 +42,12 @@ def run(args: argparse.Namespace) -> int:
             print("%s  %s  poses: %s  licence: %s (%s)" % (k, (v.get("label") or {}).get("en", k),
                   ", ".join("%s %d" % (p, len(poses[p])) for p in sorted(poses)),
                   (v.get("licence") or {}).get("name", "?"), (v.get("licence") or {}).get("credit", "?")))
+            p = AV.persona(v)
+            if p:
+                print("    character: %s (%s), voice %s; speaks %s; %s" % (
+                    (p.get("name") or {}).get("en", k), AV.WHO.get(p.get("gender"), AV.WHO["m"])[0], AV.voice_of(v)[0] or "?",
+                    ", ".join(l for l in AV.LANGS if isinstance(p["lines"].get(l), dict)),
+                    " · ".join("«%s»" % AV.line(v, "greeting", l) for l in AV.LANGS if AV.line(v, "greeting", l))))
         kd = AV.kit_default()
         print("kit default (app/config.js filmHost): %s -> %s" % (kd, AV.pick(kit=kd) or "none"))
         return 0
@@ -60,8 +69,10 @@ def run(args: argparse.Namespace) -> int:
         return 2
     print("wrote film/avatars/%s/: %s" % (args.name, ", ".join(res["files"])))
     nxt = ("next: replace the pictures in film/avatars/%s/art/ (python3 slk.py card avatars: the rules), its label, "
-           "about and licence in avatar.json, then python3 slk.py avatar check && python3 slk.py bundle && "
-           "SLK_UPDATE_GOLDEN=%s node tests/run.mjs && python3 slk.py film-gallery" % (args.name, args.name))
+           "about and licence in avatar.json, and REWRITE its \"persona\" (the character: name, how it talks, its own "
+           "lines, its voice), then python3 slk.py avatar check && python3 slk.py bundle && "
+           "SLK_UPDATE_GOLDEN=%s node tests/run.mjs && python3 slk.py film-gallery (CONTRIBUTING.md \"A film host\")"
+           % (args.name, args.name))
     if args.no_goldens:
         print(nxt)
         return 0
