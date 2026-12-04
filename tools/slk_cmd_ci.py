@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -46,6 +47,41 @@ def steps(root: str = ROOT) -> List[Tuple[str, List[str]]]:
     return out
 
 
+def _call(cmd: List[str]) -> Tuple[int, List[str]]:
+    """Run a step, its output shown as it comes; on GitHub the lines are also kept for _annotate."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return subprocess.call(cmd, cwd=ROOT), []
+    p = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                         encoding="utf-8", errors="replace")
+    lines: List[str] = []
+    assert p.stdout is not None
+    for line in p.stdout:
+        sys.stdout.write(line)
+        lines.append(line.rstrip("\n"))
+    return p.wait(), lines
+
+
+def failure_lines(lines: List[str], limit: int = 120) -> List[str]:
+    """The lines that say what failed: unittest FAIL/ERROR blocks, node "not ok" blocks, else the last lines."""
+    keep: List[str] = []
+    on = False
+    for line in lines:
+        if re.match(r"^(FAIL|ERROR): |^not ok |^# Subtest: .*\bfail", line) or "Traceback" in line:
+            on = True
+        elif on and (re.match(r"^(-{20,}|={20,}|ok \d+ |# Subtest: )", line)):
+            on = False
+        if on:
+            keep.append(line)
+    return (keep or lines[-40:])[:limit]
+
+
+def _annotate(name: str, lines: List[str]) -> None:
+    """A GitHub annotation anyone can read on the run's page, signed in or not (the full log needs a sign-in)."""
+    msg = "\n".join(failure_lines(lines))[:60000]
+    msg = msg.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+    print("::error title=ci %s failed::%s" % (name.replace(":", " ").replace(",", " "), msg))
+
+
 def _add_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--list", action="store_true", help="print the steps only")
 
@@ -65,10 +101,12 @@ def run(args: argparse.Namespace) -> int:
             failed.append(name)
             continue
         t0 = time.time()
-        code = subprocess.call(cmd, cwd=ROOT)
+        code, lines = _call(cmd)
         print("-- %s: %s (%.1f s)" % (name, "ok" if code == 0 else "FAILED (exit %d)" % code, time.time() - t0))
         if code != 0:
             failed.append(name)
+            if os.environ.get("GITHUB_ACTIONS") == "true":
+                _annotate(name, lines)
     print("")
     if failed:
         print("ci: FAILED: " + ", ".join(failed))
