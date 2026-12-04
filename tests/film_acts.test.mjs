@@ -174,24 +174,33 @@ test("classify: the cards wait in a pool at the foot of the board (its tray), th
   assert.ok(xs.length >= 2);
 });
 
-test("match: the left column comes in, then the right one, then the lines draw themselves one by one in the reading direction", () => {
+test("match: the left column comes in, then a box of the partners in a mixed order; each partner comes to its row only with its line", () => {
   const item = golden("match", "fr-words"), r = (t) => draw("match", item, "fr", t);
-  const left = landed(r, /<div class="sl-card"([^>]*)>/g, 5), right = landed(r, /<div class="sl-card smt-b"([^>]*)>/g, 5);
-  const lines = landed(r, /<div class="smt-arrow" style="([^"]*)"/g, 5).map((x, i) => x);
-  assert.ok(ok(left) && ok(right), left + " / " + right);
-  assert.ok(Math.max(...left) <= Math.min(...right) + 0.1, "the left column first: " + left + " / " + right);
+  const left = landed(r, /<div class="sl-card"([^>]*)>/g, 5), right = landed(r, /<div class="sl-card smt-b"(?: data-ans="1")?([^>]*)>/g, 5);
+  const box = landed(r, /<div class="smt-bank"[^>]*>(?:<span class="sl-card"([^>]*)>[^<]*<\/span>)/g, 1);
+  assert.ok(ok(left) && ok(right) && ok(box), left + " / " + right + " / " + box);
+  assert.ok(Math.max(...left) <= box[0] + 0.1, "the left column first: " + left + " / " + box);
+  // no partner beside its item before the question is asked (slide.ask): its place is the answer
+  const ask = S.components.match.slide.ask;
+  assert.ok(Math.min(...right) > ask, "partners after the question: " + right);
+  assert.ok(!/smt-b" data-ans/.test(r(ask)) && !/smt-arrow" data-ans/.test(r(ask)));
   // a line is drawn when its style is the plain scaleX(1)
   const drawn = [];
   for (let k = 0; k < 5; k++) {
     for (let i = 0; i <= 400; i++) {
-      const m = [...r(i / 400).matchAll(/<div class="smt-arrow" style="([^"]*)"/g)][k];
+      const m = [...r(i / 400).matchAll(/<div class="smt-arrow"(?: data-ans="1")? style="([^"]*)"/g)][k];
       if (m && /^transform:scaleX\(1\);/.test(m[1])) { drawn.push(i / 400); break; }
     }
   }
   assert.equal(drawn.length, 5);
-  assert.ok(increasing(drawn) && drawn[0] > Math.max(...right) - 0.01, "the lines after both columns, one by one: " + drawn);
-  assert.match(draw("match", golden("match", "ar-dates"), "ar", 0.6), /transform-origin:100% 50%/, "RTL: the line grows from the right");
-  void lines;
+  assert.ok(increasing(drawn) && drawn[0] > ask, "the lines after the question, one by one: " + drawn);
+  // the box holds the partners in another order than the rows (each turned by one place)
+  const rows = [...r(1).matchAll(/<div class="sl-card smt-b" data-ans="1">([^<]*)</g)].map((m) => m[1]);
+  const boxed = [...r(1).matchAll(/<span class="sl-card"[^>]*>([^<]*)<\/span>/g)].map((m) => m[1]);
+  assert.equal(boxed.length, rows.length);
+  assert.notDeepEqual(boxed, rows);
+  assert.deepEqual([...boxed].sort(), [...rows].sort());
+  assert.match(draw("match", golden("match", "ar-dates"), "ar", 0.8), /transform-origin:100% 50%/, "RTL: the line grows from the right");
 });
 
 test("sequence (time line): the line draws itself in the country's direction first, then the chips drop onto it in order", () => {
@@ -222,25 +231,27 @@ test("cloze: the gaps glow softly before the question is asked (still at the ask
   const item = golden("cloze", "fr-bank-true"), r = (t) => draw("cloze", item, "fr", t);
   assert.match(r(0.15), /class="scz-gap" style="background:rgba\(183,121,31,/, "a soft glow");
   assert.ok(!/scz-gap" style=/.test(r(0.235)), "still when the question flow asks (filmstage askPoint 0.235)");
-  assert.ok(!/scz-ans" style="[^"]*--a/.test(r(0.235)), "no answer on its way at the ask point");
-  const ans = landed(r, /<span class="scz-ans"([^>]*)>/g, 3);
+  assert.ok(!/scz-ans" data-ans="1" style="[^"]*--a/.test(r(0.235)), "no answer on its way at the ask point");
+  assert.equal(S.components.cloze.slide.ask, 0.235);
+  const ans = landed(r, /<span class="scz-ans" data-ans="1"([^>]*)>/g, 3);
   assert.ok(ok(ans) && increasing(ans) && ans[0] > 0.24, String(ans));
-  assert.match(r(0.25), /scz-ans" style="[^"]*translate\(0px,-[^"]*display:inline-block/, "it comes down into its gap");
+  assert.match(r(0.25), /scz-ans" data-ans="1" style="[^"]*translate\(0px,-[^"]*display:inline-block/, "it comes down into its gap");
 });
 
 test("true / false and choice: the verdict is stamped; the question flow still asks before any answer shows", () => {
   const tf = golden("truefalse", "fr-science"), r = (t) => draw("truefalse", tf, "fr", t);
-  assert.match(r(0.3), /class="sl-tag (ok|bad)" style="[^"]*scale\(1\.[^"]*rotate\(-/, "stamped: large and turned, then it settles");
+  assert.match(r(0.7), /class="sl-tag (ok|bad)" data-ans="1" style="[^"]*scale\(1\.[^"]*rotate\(-/, "stamped: large and turned, then it settles");
   assert.match(r(0.16), /class="stf-row" style="[^"]*translate\(-/, "a sentence slides in from the reading start (LTR)");
   assert.match(draw("truefalse", golden("truefalse", "ar-time"), "ar", 0.16), /class="stf-row" style="[^"]*translate\(\d/, "RTL: from the right");
-  // the flow's ask point (app/core/filmstage.js askPoint): just before the last verdict
-  const N = S.components.truefalse.list(S.film.variant(tf)).length, ask = 0.14 + 0.8 / (2 * N) * (2 * N - 1) - 0.003;
-  assert.equal((r(ask).match(/sl-ok|sl-bad/g) || []).length, N - 1, "the last verdict is not shown at the ask point");
-  assert.equal((r(ask).match(/class="sl-tag (ok|bad)" style="opacity:0"/g) || []).length, 1);
+  // every sentence before any verdict: at the flow's ask point (slide.ask, filmstage askPoint) no verdict shows
+  const N = S.components.truefalse.list(S.film.variant(tf)).length, ask = S.components.truefalse.slide.ask;
+  assert.equal((r(ask).match(/sl-ok|sl-bad/g) || []).length, 0, "no verdict at the ask point");
+  assert.equal((r(ask).match(/class="sl-tag (ok|bad)" data-ans="1" style="opacity:0"/g) || []).length, N);
+  assert.equal((r(ask).match(/class="stf-row" style=/g) || []).length, 0, "every sentence in place at the ask point");
   const ch = golden("choice", "fr-multi"), c = (t) => draw("choice", ch, "fr", t);
-  assert.ok(!/sl-ok/.test(c(0.66)) && /sch-mark" style="opacity:0"/.test(c(0.66)), "nothing marked when the flow asks (0.66)");
-  assert.match(c(0.74), /class="sch-mark" style="[^"]*scale\(/, "the tick is stamped");
-  assert.match(c(1), /class="sch-mark">✓</);
+  assert.ok(!/sl-ok/.test(c(0.66)) && /sch-mark" data-ans="1" style="opacity:0"/.test(c(0.66)), "nothing marked when the flow asks (0.66)");
+  assert.match(c(0.74), /class="sch-mark" data-ans="1" style="[^"]*scale\(/, "the tick is stamped");
+  assert.match(c(1), /class="sch-mark" data-ans="1">✓</);
 });
 
 test("callout: the card unfolds, the icon pops, the heading is uncovered, the words come in reading order, key words marked then at rest", () => {

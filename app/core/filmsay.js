@@ -17,10 +17,13 @@
  * SLK.film.cues(beat, lesson) -> {n, parts, at: [t], end: [t], tok: [word index], keys: [[{word, at}]], say}
  *        each part appears when the narration first names it: the part's own words (a picture's description, an
  *        item's shown words, a callout's kind word «أ\u064eت\u064eذ\u064eك\u064e\u0651ر\u064f» / « À retenir ») found in order in the narration; with
- *        one sentence per part (the script card's rule) inside its own sentence. A part not found sits between its
- *        neighbours. The first part is there from the start. keys: up to 3 key words of a rule or fact part that the
+ *        one sentence per part (the script card's rule) inside its own sentence. A part not found comes right after
+ *        the part before it (0.45 s) on a layout that keeps its parts together (layout.json "together"), else it sits
+ *        between its neighbours. The first part is there from the start. keys: up to 3 key words of a rule or fact part that the
  *        voice says (numbers first, then the longest), each with the moment it is said. Kept per beat object.
  * SLK.film.cueSplit(beat, lesson, t) -> the shape of SLK.film.split (k, local, n, cuts, list, parts, synced)
+ * SLK.film.recapCues(beat, lesson, texts) -> {at: [t per row], base}: the recap's rows, the first at once, each next
+ *        when the voice names it, else right after the one before (never a third of the beat on an empty card)
  * SLK.film.markWords(html, keys, t, o) -> html     each key word whose moment has come gets a marker sweep
  *        (<mark class="fs-kw">), first occurrence outside tags, the whole word only; o = {base, light, dir}
  * SLK.film.captionSay(chunks, map, u) -> the caption chunk holding the word said at u (null without a map)
@@ -37,7 +40,7 @@
   var STRONG = /[.!?؟…:：]["»”)\]]*$/;
   var WEAK = /[,،;؛]["»”)\]]*$/;
   var REST = { 1: 6, 0: 3 };
-  var LEAD = 0.3, EARLY = 0.15, SWEEP = 0.55;
+  var LEAD = 0.3, EARLY = 0.15, SWEEP = 0.55, STAGGER = 0.45;
   var LETTER = /\p{L}/u, DIGIT = /\p{Nd}/u, MARKS = /[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08ffـ]/g;
 
   function isObj(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
@@ -213,7 +216,12 @@
       var hit = mention(fw, Math.max(0, from), to, pws[k]);
       tok.push(perSentence && hit < 0 ? starts[k] : hit);
     }
-    // a part never named sits between its neighbours
+    // a part the voice never names: on a layout that keeps the parts together on the board (layout.json "together":
+    // side, zoom, compare) it comes right after the part before it (a short stagger), so the board never waits empty
+    // for it; on a layout that shows one part at a time it sits between its neighbours (each keeps its screen time)
+    var lay = beat && typeof beat.layout === "string" && SLK.filmkit && SLK.filmkit.layouts ? SLK.filmkit.layouts[beat.layout] : null;
+    var together = !!(lay && lay.together), unnamed = [];
+    for (var u0 = 0; u0 < n; u0++) unnamed.push(tok[u0] < 0);
     for (var a = 0; a < n; a++) {
       if (tok[a] >= 0) continue;
       var b = a;
@@ -227,6 +235,7 @@
       if (k2 === 0 || !N) return k2 === 0 ? 0 : k2 / n;
       return clamp(w[Math.min(N - 1, x)][0] - EARLY / base);
     });
+    if (together) for (var g = 1; g < n; g++) if (unnamed[g]) at[g] = Math.min(at[g], clamp(at[g - 1] + STAGGER / base));
     for (var z = 1; z < n; z++) if (at[z] < at[z - 1]) at[z] = at[z - 1];
     var end = at.map(function (x, k3) { return k3 + 1 < n ? at[k3 + 1] : 1; });
     // key words: the rule's or the fact's words the voice says in its part's span (numbers first, then the words of
@@ -255,6 +264,24 @@
     var out = { n: n, parts: ps, at: at, end: end, tok: tok, keys: keys, say: { w: w, base: base }, synced: true };
     if (memo && beat && typeof beat === "object") memo.set(beat, { lesson: lesson, say: say, text: beat.text, out: out });
     return out;
+  }
+  // the recap's rows (texts: one per row, its skill's name and line): the first comes at once after the heading,
+  // each next one when the voice names it (two of its content words within six, in order), else right after the
+  // row before it (a short stagger): the recap never sits on an empty card -> {at: [0..1 per row], base}
+  function recapCues(beat, lesson, texts) {
+    var lang = isObj(lesson) && lesson.lang ? lesson.lang : "ar", say = beat && isObj(beat.say) && Array.isArray(beat.say.w) ? beat.say : null;
+    var ws = tokens(beat && beat.text), N = ws.length, fw = ws.map(function (x) { return fold(x, lang); });
+    var w = say && say.w.length === N ? say.w : estimate(beat && beat.text, 0.04, 0.9), base = say && +say.base > 0 ? +say.base : 8;
+    var at = [], from = 0, prev = 0.15 / base;
+    (Array.isArray(texts) ? texts : []).forEach(function (txt, i) {
+      var seen = {}, pw = { words: [], cue: [] };
+      tokens(String(txt || "")).forEach(function (x) { var f = fold(x, lang); if (content(f, lang) && !seen[f]) { seen[f] = 1; pw.words.push(f); } });
+      var j = i > 0 && N ? mention(fw, from, N, pw) : -1, a = prev + STAGGER / base;
+      if (j >= 0) { from = j + 1; a = Math.max(prev + 0.15 / base, clamp(w[j][0] - EARLY / base)); }
+      at.push(clamp(a));
+      prev = a;
+    });
+    return { at: at, base: base };
   }
   function prevKnown(tok) { for (var i = tok.length - 1; i >= 0; i--) if (tok[i] >= 0) return tok[i]; return -1; }
 
@@ -356,11 +383,12 @@
   SLK.film.sayLive = sayLive;
   SLK.film.cues = cues;
   SLK.film.cueSplit = cueSplit;
+  SLK.film.recapCues = recapCues;
   SLK.film.markWords = markWords;
   SLK.film.stepWarp = stepWarp;
   SLK.film.stepsOf = stepsOf;
   SLK.film.foldWord = fold;
-  SLK.film.SAY = { LEAD: LEAD, EARLY: EARLY, SWEEP: SWEEP };
+  SLK.film.SAY = { LEAD: LEAD, EARLY: EARLY, SWEEP: SWEEP, STAGGER: STAGGER };
   SLK.film.kwCss = [
     ".fs-kw{color:inherit;background-color:transparent;background-image:linear-gradient(var(--fs-kw,rgba(255,196,0,.5)),var(--fs-kw,rgba(255,196,0,.5)));background-repeat:no-repeat;border-radius:.12em;padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}"
   ].join("\n");

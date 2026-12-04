@@ -1,5 +1,5 @@
 /* compare — two items side by side, the first on the reading-start side: each column comes when the voice names it
- * (the other waits as a dashed outline), a hinge between them; the column being said is marked. For a beat that shows
+ * (nothing is drawn where the other will come), a hinge between them; the column being said is marked. For a beat that shows
  * two items of different kinds (a rule and its watch-out, a statement and a diagram). Pure of lc.t.
  */
 (function (root) {
@@ -14,9 +14,11 @@
     if (items.length !== 2 || items.length !== parts.length) return SLK.filmLayouts.card(parts, lc);
     var x0 = (1280 - 2 * W - GAP) / 2, xs = lc.rtl ? [x0 + W + GAP, x0] : [x0, x0 + W + GAP], html = "";
     var v = lc.cam ? X.easeInOut(lc.t) : 0;
+    // alone, the first column stands in the middle; it steps to its side as the second comes
+    var p2 = parts[items[1]], e2 = !p2.shown ? 0 : lc.light ? 1 : X.settle(p2.on, 0.5, 0.66, 0.7);
     items.forEach(function (j, q) {
-      var p = parts[j], x = xs[q];
-      if (!p.shown) { html += "<div class=\"fl-compare-wait\" style=\"left:" + n(x, 1) + "px;top:" + TOP + "px;width:" + W + "px;height:" + H + "px\"></div>"; return; }
+      var p = parts[j], x = q === 0 ? X.mix((1280 - W) / 2, xs[0], Math.min(1, Math.max(0, e2))) : xs[q];
+      if (!p.shown) return; // nothing waits where the column will come (an empty frame looks broken)
       var e = lc.light ? 1 : X.settle(p.on, 0.5, 0.66, 0.7), from = (q === 0) === lc.rtl ? 1 : -1;
       var st = e < 1 ? "opacity:" + n(Math.min(1, p.on * 2), 3) + ";transform:translateX(" + n(from * 90 * (1 - e), 1) + "px) rotate(" + n(from * 2.5 * (1 - e), 2) + "deg)" : "";
       html += "<div class=\"fl-compare-col" + (p.cur ? " fl-compare-now" : "") + "\" style=\"left:" + n(x - 8, 1) + "px;top:" + n(TOP - 8, 1) + "px;width:" + (W + 16) + "px;height:" + (H + 16) + "px" + (st ? ";" + st : "") + "\"></div>";

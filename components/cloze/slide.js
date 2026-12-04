@@ -22,6 +22,9 @@
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // the slide's own t up to which no answer shows (the gaps empty): the question flow holds it there (filmstage)
+    ask: 0.235,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
       var w = typeof C.view === "function" ? C.view(v) : v;
@@ -38,7 +41,7 @@
         var ans = K.show(p.blank[0] || "", ctx);
         if (!p.hide) return "<span class=\"scz-gap given\"><span class=\"scz-ans\">" + ans + "</span></span>";
         var q = ps[k++], gl = q <= 0 && glow > 0.01 ? " style=\"background:rgba(183,121,31," + A.n(0.2 * glow) + ")\"" : "";
-        return "<span class=\"scz-gap" + (q >= 1 ? " done" : "") + "\"" + gl + "><span class=\"scz-ans\"" +
+        return "<span class=\"scz-gap" + (q >= 1 ? " done" : "") + "\"" + gl + "><span class=\"scz-ans\" data-ans=\"1\"" +
           (q > 0 && q < 1 ? A.move(q, { y: -46, s: 1.25, fade: 0.25, extra: "display:inline-block;position:relative;z-index:1;" }) : q <= 0 ? " style=\"opacity:0\"" : "") + ">" + ans + "</span></span>";
       }).join("");
       return "<div class=\"sl sl-cloze\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +

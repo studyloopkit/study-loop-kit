@@ -7,6 +7,7 @@
   "about_fr": "L’image du livre du côté où la lecture commence ; la règle se construit de l’autre côté, carte après carte, quand la voix la nomme.",
   "when": "A beat with a book picture and up to three light items (rule, trick, fact, a short question): the picture stays while the rule builds.",
   "fits": ["picture", "picture_rule"],
+  "together": true,
   "rank": 2,
   "host": "explain"
 }

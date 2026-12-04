@@ -3983,7 +3983,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
   // the closing beat with no items: what the lesson asks the child to know, one line per skill (its name, then its
   // first fact or its own summary), never the opening title card again
-  function recapSlide(lesson, ctx, t, title) {
+  function recapSlide(lesson, ctx, t, title, beat) {
     var K = SLK.kit, L = isObj(lesson) ? lesson : {}, items = Array.isArray(L.items) ? L.items : [];
     var rows = (Array.isArray(L.skills) ? L.skills : []).filter(function (s) { return isObj(s) && typeof s.name === "string" && s.name; }).slice(0, 8).map(function (s) {
       var fact = items.filter(function (it) { return isObj(it) && it.skill === s.id && it.type === "fact" && typeof it.back === "string" && it.back; })[0];
@@ -3991,7 +3991,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       return { name: s.name, line: headWords(String(line).replace(WS_RUN, " "), 110) };
     });
     if (!rows.length) return null;
-    var p = steps(t, rows.length + 1, 0.05, 0.85);
+    // the heading at once, the first row right after it, each next row when the voice names it (SLK.film.recapCues,
+    // app/core/filmsay.js), else right after the row before: never a third of the beat on an empty card
+    var p;
+    if (beat && typeof SLK.film.recapCues === "function") {
+      var rc = SLK.film.recapCues(beat, lesson, rows.map(function (r) { return r.name + " " + r.line; })), b = rc.base;
+      p = [ease(clamp01(t * b / 0.4))].concat(rc.at.map(function (a) { return ease(clamp01((t - a) * b / 0.5)); }));
+    } else p = steps(t, rows.length + 1, 0.02, 0.4);
     return "<div class=\"sl sl-recap" + (rows.length > 5 ? " sl-recap-many" : "") + "\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
       "<div class=\"sl-head\"" + enter(p[0], 16) + ">" + K.show(pick(ctx, RECAP_WORD), ctx) + "</div><ol class=\"sl-recap-list\">" +
       rows.map(function (r, i) {
@@ -4002,21 +4008,31 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
   // one beat's frame: the items one after the other (each gets its share of the beat: split), the title card for a
   // beat with no items, or the recap for the last beat with no items (beat.recap, set by plan/film)
-  function frame(beat, lesson, ctx, t, title) {
+  // o: {qk: the part the question flow holds (compose)}; a question part is never drawn past its question before its
+  // answer moment (SLK.film.askWarp, app/core/filmstage.js)
+  function frame(beat, lesson, ctx, t, title, o) {
     t = clamp01(+t || 0);
     var sp = split(beat, lesson, t), list = sp.list, map = lessonItems(lesson);
     if (!sp.parts.length) {
-      if (beat && beat.recap) { var rc = recapSlide(lesson, ctx, t, title); if (rc) return rc; }
+      if (beat && beat.recap) { var rc = recapSlide(lesson, ctx, t, title, beat); if (rc) return rc; }
       var main = title || (isObj(lesson) && lesson.title) || "";
       var sub = isObj(lesson) && lesson.title && lesson.title !== main ? lesson.title : "";
       return titleSlide(main, sub, ctx, t);
     }
     var n = sp.n, k = sp.k, local = sp.local;
     var html, part = sp.parts[k];
+    if (part.kind === "item" && typeof SLK.film.askWarp === "function" && !(beat && beat.quiz === "ask")) {
+      var vk = variantOf(map[list[k]], lesson), ak = SLK.film.askOf(vk, ctx);
+      if (ak !== null) {
+        var secs = ((k + 1 < n ? sp.cuts[k + 1] : 1) - sp.cuts[k]) * (beat && beat.say && +beat.say.base > 0 ? +beat.say.base : 8);
+        local = SLK.film.askWarp(local, ak, secs, !!(o && o.qk === k));
+      }
+    }
     if (part.kind === "pic") html = picSlide(part.media, ctx, local);
     else if (beat && beat.quiz === "ask") html = paperSlide(variantOf(map[list[k]], lesson), ctx, local, true);
     else {
       try { html = slide(variantOf(map[list[k]], lesson), ctx, local); } catch (e) { html = paperSlide(variantOf(map[list[k]], lesson), ctx, local); }
+      html = html.replace(/^<div class="sl /, "<div data-part=\"" + k + "\" class=\"sl ");
     }
     if (n > 1) {
       var dots = "";
@@ -4098,10 +4114,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
  * SLK.film.cues(beat, lesson) -> {n, parts, at: [t], end: [t], tok: [word index], keys: [[{word, at}]], say}
  *        each part appears when the narration first names it: the part's own words (a picture's description, an
  *        item's shown words, a callout's kind word «أ\u064eت\u064eذ\u064eك\u064e\u0651ر\u064f» / « À retenir ») found in order in the narration; with
- *        one sentence per part (the script card's rule) inside its own sentence. A part not found sits between its
- *        neighbours. The first part is there from the start. keys: up to 3 key words of a rule or fact part that the
+ *        one sentence per part (the script card's rule) inside its own sentence. A part not found comes right after
+ *        the part before it (0.45 s) on a layout that keeps its parts together (layout.json "together"), else it sits
+ *        between its neighbours. The first part is there from the start. keys: up to 3 key words of a rule or fact part that the
  *        voice says (numbers first, then the longest), each with the moment it is said. Kept per beat object.
  * SLK.film.cueSplit(beat, lesson, t) -> the shape of SLK.film.split (k, local, n, cuts, list, parts, synced)
+ * SLK.film.recapCues(beat, lesson, texts) -> {at: [t per row], base}: the recap's rows, the first at once, each next
+ *        when the voice names it, else right after the one before (never a third of the beat on an empty card)
  * SLK.film.markWords(html, keys, t, o) -> html     each key word whose moment has come gets a marker sweep
  *        (<mark class="fs-kw">), first occurrence outside tags, the whole word only; o = {base, light, dir}
  * SLK.film.captionSay(chunks, map, u) -> the caption chunk holding the word said at u (null without a map)
@@ -4118,7 +4137,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   var STRONG = /[.!?؟…:：]["»”)\]]*$/;
   var WEAK = /[,،;؛]["»”)\]]*$/;
   var REST = { 1: 6, 0: 3 };
-  var LEAD = 0.3, EARLY = 0.15, SWEEP = 0.55;
+  var LEAD = 0.3, EARLY = 0.15, SWEEP = 0.55, STAGGER = 0.45;
   var LETTER = /\p{L}/u, DIGIT = /\p{Nd}/u, MARKS = /[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08ffـ]/g;
 
   function isObj(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
@@ -4294,7 +4313,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       var hit = mention(fw, Math.max(0, from), to, pws[k]);
       tok.push(perSentence && hit < 0 ? starts[k] : hit);
     }
-    // a part never named sits between its neighbours
+    // a part the voice never names: on a layout that keeps the parts together on the board (layout.json "together":
+    // side, zoom, compare) it comes right after the part before it (a short stagger), so the board never waits empty
+    // for it; on a layout that shows one part at a time it sits between its neighbours (each keeps its screen time)
+    var lay = beat && typeof beat.layout === "string" && SLK.filmkit && SLK.filmkit.layouts ? SLK.filmkit.layouts[beat.layout] : null;
+    var together = !!(lay && lay.together), unnamed = [];
+    for (var u0 = 0; u0 < n; u0++) unnamed.push(tok[u0] < 0);
     for (var a = 0; a < n; a++) {
       if (tok[a] >= 0) continue;
       var b = a;
@@ -4308,6 +4332,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       if (k2 === 0 || !N) return k2 === 0 ? 0 : k2 / n;
       return clamp(w[Math.min(N - 1, x)][0] - EARLY / base);
     });
+    if (together) for (var g = 1; g < n; g++) if (unnamed[g]) at[g] = Math.min(at[g], clamp(at[g - 1] + STAGGER / base));
     for (var z = 1; z < n; z++) if (at[z] < at[z - 1]) at[z] = at[z - 1];
     var end = at.map(function (x, k3) { return k3 + 1 < n ? at[k3 + 1] : 1; });
     // key words: the rule's or the fact's words the voice says in its part's span (numbers first, then the words of
@@ -4336,6 +4361,24 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     var out = { n: n, parts: ps, at: at, end: end, tok: tok, keys: keys, say: { w: w, base: base }, synced: true };
     if (memo && beat && typeof beat === "object") memo.set(beat, { lesson: lesson, say: say, text: beat.text, out: out });
     return out;
+  }
+  // the recap's rows (texts: one per row, its skill's name and line): the first comes at once after the heading,
+  // each next one when the voice names it (two of its content words within six, in order), else right after the
+  // row before it (a short stagger): the recap never sits on an empty card -> {at: [0..1 per row], base}
+  function recapCues(beat, lesson, texts) {
+    var lang = isObj(lesson) && lesson.lang ? lesson.lang : "ar", say = beat && isObj(beat.say) && Array.isArray(beat.say.w) ? beat.say : null;
+    var ws = tokens(beat && beat.text), N = ws.length, fw = ws.map(function (x) { return fold(x, lang); });
+    var w = say && say.w.length === N ? say.w : estimate(beat && beat.text, 0.04, 0.9), base = say && +say.base > 0 ? +say.base : 8;
+    var at = [], from = 0, prev = 0.15 / base;
+    (Array.isArray(texts) ? texts : []).forEach(function (txt, i) {
+      var seen = {}, pw = { words: [], cue: [] };
+      tokens(String(txt || "")).forEach(function (x) { var f = fold(x, lang); if (content(f, lang) && !seen[f]) { seen[f] = 1; pw.words.push(f); } });
+      var j = i > 0 && N ? mention(fw, from, N, pw) : -1, a = prev + STAGGER / base;
+      if (j >= 0) { from = j + 1; a = Math.max(prev + 0.15 / base, clamp(w[j][0] - EARLY / base)); }
+      at.push(clamp(a));
+      prev = a;
+    });
+    return { at: at, base: base };
   }
   function prevKnown(tok) { for (var i = tok.length - 1; i >= 0; i--) if (tok[i] >= 0) return tok[i]; return -1; }
 
@@ -4437,11 +4480,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   SLK.film.sayLive = sayLive;
   SLK.film.cues = cues;
   SLK.film.cueSplit = cueSplit;
+  SLK.film.recapCues = recapCues;
   SLK.film.markWords = markWords;
   SLK.film.stepWarp = stepWarp;
   SLK.film.stepsOf = stepsOf;
   SLK.film.foldWord = fold;
-  SLK.film.SAY = { LEAD: LEAD, EARLY: EARLY, SWEEP: SWEEP };
+  SLK.film.SAY = { LEAD: LEAD, EARLY: EARLY, SWEEP: SWEEP, STAGGER: STAGGER };
   SLK.film.kwCss = [
     ".fs-kw{color:inherit;background-color:transparent;background-image:linear-gradient(var(--fs-kw,rgba(255,196,0,.5)),var(--fs-kw,rgba(255,196,0,.5)));background-repeat:no-repeat;border-radius:.12em;padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}"
   ].join("\n");
@@ -4726,6 +4770,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   var QUIZ = { choice: 2.4, truefalse: 2.2, cloze: 2.8 };
   // the slide's own time at which the question is asked and no answer shows (components/<type>/slide.js)
   function askPoint(type, item, lesson) {
+    var own = null;
+    try { own = askOf(SLK.film.variant(item, lesson), null); } catch (e0) { own = null; }
+    if (own !== null) return own;
     if (type === "choice") return 0.66;
     if (type === "cloze") return 0.235;
     var n = 1;
@@ -4813,6 +4860,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     if (isObj(opts.quiz) && (QUIZ[opts.quiz.type] || opts.quiz.mode === "ask") && SLK.film.split) {
       var inner = {};
       Object.keys(opts).forEach(function (k) { if (k !== "quiz") inner[k] = opts[k]; });
+      inner.qk = opts.quiz.k; // the part the question flow holds (the stage never plays it past its question)
       var at = quizAt(opts.quiz, beat, lesson, t, opts.base), o2 = withHud(composeBeat(beat, lesson, ctx, at.slide, inner), beat, ctx, inner);
       quizLayer(o2, beat, lesson, ctx, t, opts);
       return withHost(o2, beat, lesson, ctx, t, opts);
@@ -4876,7 +4924,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       // what stage effects may use: the child's gender when the player knows it (f | m), the lesson's skills (a map of
       // its parts), the beat's own skill and its book pages, the beat's seconds, the stars earned before this beat
       g: ctx.g === "f" || ctx.g === "m" ? ctx.g : null, skills: skillNames(lesson).map(function (x) { return K.digits(x, ctx); }),
-      label: K.digits(sk.name, ctx), pages: K.digits(sk.pages, ctx), secs: +opts.seconds > 0 ? +opts.seconds : 0, stars: Math.max(0, Math.floor(+opts.stars || 0)) };
+      label: K.digits(sk.name, ctx), pages: K.digits(sk.pages, ctx), secs: +opts.seconds > 0 ? +opts.seconds : 0, stars: Math.max(0, Math.floor(+opts.stars || 0)),
+      // the closing recap (its rows fill the board's width: an effect that lands on the board finds free space)
+      recap: recap };
 
     if (spec.target === "text") {
       var given = typeof params.text === "string" && params.text.trim() ? K.digits(params.text, ctx) : "";
@@ -4965,7 +5015,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         if (h) return h;
       } catch (e) { /* the plain frame below */ }
     }
-    return F.frame(beat, lesson, ctx, t, opts && opts.title);
+    return F.frame(beat, lesson, ctx, t, opts && opts.title, { qk: opts && typeof opts.qk === "number" ? opts.qk : -1 });
   }
   // the photo around a crop, with the box's proportions, inside the page's inner 93 % (its margins hold page numbers
   // and a site's mark): o = {grow (the region is at least grow times the crop), aim: [x, y] (where the crop's centre
@@ -4987,6 +5037,32 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     var k = box[0] / rw;
     return { html: K.picture({ image: m.image, crop: crop, size: z, alt: m.alt }, url, { box: box, cls: "fl-region" }),
       ring: { x: +n((c[0] / 100 * W - x) * k, 1), y: +n((c[1] / 100 * H - y) * k, 1), w: +n(cw * k, 1), h: +n(ch * k, 1) } };
+  }
+  var LEAD_T = 0.3, LEAD_S = 1.0;
+  function leadIn(u, secs, cap) {
+    if (!(secs > LEAD_S / LEAD_T)) return u;
+    return Math.max(u, Math.min(LEAD_T, cap === undefined || cap === null ? 1 : cap, u * secs / LEAD_S * LEAD_T));
+  }
+  // a question's slide (components/<type>/slide.js "ask": the slide's own t up to which none of its answers shows,
+  // a number or function (v, ctx)) -> that t, or null for a component that shows no hidden answer
+  function askOf(v, ctx) {
+    var comp = v && SLK.components && SLK.components[v.type], a = comp && comp.slide ? comp.slide.ask : null;
+    if (typeof a === "function") { try { a = a(v, ctx); } catch (e) { a = null; } }
+    return typeof a === "number" && a > 0 && a < 1 ? a : null;
+  }
+  // QUESTION_S: the least time a question is shown asked (no answer) before its own answer step, when it is not the
+  // beat's question flow (which holds it through the thinking time)
+  var QUESTION_S = 3, HOLD = [0.25, 0.6];
+  function holdOf(secs) { return clamp(QUESTION_S / Math.max(0.1, +secs || 0), HOLD[0], HOLD[1]); }
+  // the slide's own t for its part's local u (0..1 of the part, secs long): the opening within a second (leadIn), never
+  // past the question (ask) before the answer moment: the question flow's part (flow) is held by quizAt; any other
+  // question part is asked for the first share of its time (holdOf), then plays its answer step in the rest
+  function askWarp(u, ask, secs, flow) {
+    u = clamp(+u || 0);
+    if (ask === null || ask === undefined || flow) return leadIn(u, secs, ask);
+    var h = holdOf(secs);
+    if (u <= h) return leadIn(ask * u / h, secs * h / Math.max(1e-6, ask), ask);
+    return ask + (1 - ask) * (u - h) / (1 - h);
   }
   function runLayout(nm, beat, lesson, ctx, t, opts) {
     var F = SLK.film, K = SLK.kit, c = F.cues(beat, lesson), base = c.say.base, light = !!opts.light, map = lessonItems(lesson);
@@ -5015,10 +5091,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         if (p.kind === "pic") return F.picSlide(p.media, ctx, u);
         var it = map[p.id], v = F.variant(it, lesson), comp = SLK.components && SLK.components[it.type];
         if (beat && beat.quiz === "ask") return F.paperSlide(v, ctx, u, true);
+        var warped = false;
         if (comp && comp.slide && typeof comp.slide.steps === "function") {
-          try { u = F.stepWarp(u, F.stepsOf(beat, lesson, j, comp.slide.steps(v, ctx))); } catch (e1) { /* its own time */ }
+          try { var st = F.stepsOf(beat, lesson, j, comp.slide.steps(v, ctx)); if (st.length) { u = F.stepWarp(u, st); warped = true; } } catch (e1) { /* its own time */ }
         }
+        // without steps on the voice: the slide's opening (its first line, first option, first row: its own t up to
+        // LEAD_T) comes within LEAD_S seconds of the part, however long the part is said; the rest keeps its time
+        if (!warped && local === undefined) u = askWarp(u, askOf(v, ctx), (parts[j].end - parts[j].at) * base, j === opts.qk);
         try { html = F.slide(v, ctx, u); } catch (e2) { html = F.paperSlide(v, ctx, u); }
+        html = html.replace(/^<div class="sl /, "<div data-part=\"" + j + "\" class=\"sl ");
         return F.markWords(html, c.keys[j], t, { base: base, light: light, dir: ctx.dir, ctx: ctx });
       },
       keys: function (j) { return c.keys[j] || []; },
@@ -5115,6 +5196,27 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   SLK.film.boardHtml = boardHtml;
   SLK.film.layoutHtml = function (nm, beat, lesson, ctx, t, opts) { return runLayout(nm, beat, lesson, ctx, clamp(+t || 0), opts || {}); };
   SLK.film.layoutOf = layoutOf;
+  // asking(beat, lesson, ctx, t, {quiz, base}) -> [bool per part]: the part is a question (its slide has an "ask")
+  // whose answer moment has not come at the beat's t: the question flow's part until its answer (answer_reveal); any
+  // other question part until its own answer step (the first holdOf share of its time). Defined from the beat's clock,
+  // not from the slide's warped time, so film-qa's answer_leak catches a stage that plays a question too far.
+  function asking(beat, lesson, ctx, t, opts) {
+    var F = SLK.film, map = lessonItems(lesson), q = isObj(opts) && isObj(opts.quiz) ? opts.quiz : null;
+    var B = isObj(opts) && +opts.base > 0 ? +opts.base : (beat && beat.say && +beat.say.base > 0 ? +beat.say.base : 8);
+    var sp = F.split(beat, lesson, 0), n = sp.parts.length, tn = clamp(+t || 0), stage = null;
+    if (q) { var at = quizAt(q, beat, lesson, tn, B); stage = at.stage; tn = Math.min(1, tn * (B + q.think + q.reveal) / B); }
+    return sp.parts.map(function (p, j) {
+      if (p.kind !== "item" || !map[p.id]) return false;
+      var a = sp.cuts[j] || 0, e = j + 1 < n ? sp.cuts[j + 1] : 1;
+      if (askOf(F.variant(map[p.id], lesson), ctx) === null || tn < a) return false;
+      if (q && q.k === j) return stage !== "reveal";
+      return e > a && (tn - a) / (e - a) < holdOf((e - a) * B) - 1e-6;
+    });
+  }
+  SLK.film.asking = asking;
+  SLK.film.askOf = askOf;
+  SLK.film.askWarp = askWarp;
+  SLK.film.holdOf = holdOf;
   SLK.film.fx = FX;
   SLK.film.stageCss = CSS;
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -7172,6 +7274,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // no answer shows up to the slide's own t = 0.66 (the tick comes at 0.7): the question flow holds it there
+    ask: 0.66,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
       var w = typeof C.view === "function" ? C.view(v) : v;
@@ -7187,7 +7292,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         return "<div class=\"" + cls + "\"" + A.move(ps[i], { y: 30, s: 0.9, curve: "soft" }) + ">" +
           (url ? "<img src=\"" + K.esc(url) + "\" alt=\"" + K.esc(o.alt || o.text) + "\">" : "") +
           "<span>" + K.show(o.text, ctx) + "</span>" +
-          (o.right ? "<span class=\"sch-mark\"" + A.stamp(rv) + ">✓</span>" : "") + "</div>";
+          (o.right ? "<span class=\"sch-mark\" data-ans=\"1\"" + A.stamp(rv) + ">✓</span>" : "") + "</div>";
       }).join("");
       return "<div class=\"sl sl-choice\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head sch-q\"" + F.enter(head, 12) + ">" + K.show(w.question, ctx) + "</div>" +
@@ -7587,13 +7692,17 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       ".scl-g2{border-color:#7a3e8c;background:#f3e8f6}.scl-g2 .scl-name{color:#6a2f7c}",
       ".scl-g3{border-color:#2563a6;background:#e5eef8}.scl-g3 .scl-name{color:#1f528a}",
       ".slk-light .scl-tray{display:none}",
-      ".scl-tray{position:absolute;left:52px;right:52px;z-index:0;border:3px dashed rgba(128,118,100,.55);border-radius:22px;background:rgba(255,253,248,.92)}",
+      // the pool's tray: a soft, borderless shade (an empty dashed frame looks broken once its cards have left)
+      ".scl-tray{position:absolute;left:52px;right:52px;z-index:0;border-radius:22px;background:rgba(236,228,214,.55);box-shadow:inset 0 2px 10px rgba(60,40,10,.10)}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // no answer shows up to the slide's own t = 0.19 (the columns and the pool): the stage holds it there
+    ask: 0.19,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act;
-      var groups = C.groupNames(v), cards = C.cards(v);
+      var groups = C.groupNames(v), cards = C.cards(v), gone = A.stagger(t, cards.length, 0.2, 0.92);
       var colIn = F.ease(F.phase(t, 0.03, 0.12)); // in place before the pool fills (a column that still moves would hide it)
       var perCol = groups.map(function (g) { return cards.filter(function (m) { return C.groupsOf(v, m).indexOf(g) >= 0; }).length; });
       var most = perCol.reduce(function (a, b) { return Math.max(a, b); }, 0);
@@ -7603,7 +7712,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         var row = 0;
         var list = cards.map(function (m, k) {
           if (C.groupsOf(v, m).indexOf(g) < 0) return "";
-          return "<div class=\"sl-card scl-card\"" + fly(k, gi, row++) + ">" + K.show(m, ctx) + "</div>";
+          // a card leaving the pool for its column shows the answer (data-ans: film-qa's answer_leak)
+          return "<div class=\"sl-card scl-card\"" + (gone[k] > 0 ? " data-ans=\"1\"" : "") + fly(k, gi, row++) + ">" + K.show(m, ctx) + "</div>";
         }).join("");
         return "<div class=\"scl-col scl-g" + (gi % 4) + "\"" + F.enter(colIn, 14) + ">" +
           "<div class=\"scl-name\">" + K.show(g, ctx) + "</div>" +
@@ -8856,6 +8966,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // the slide's own t up to which no answer shows (the gaps empty): the question flow holds it there (filmstage)
+    ask: 0.235,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
       var w = typeof C.view === "function" ? C.view(v) : v;
@@ -8872,7 +8985,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         var ans = K.show(p.blank[0] || "", ctx);
         if (!p.hide) return "<span class=\"scz-gap given\"><span class=\"scz-ans\">" + ans + "</span></span>";
         var q = ps[k++], gl = q <= 0 && glow > 0.01 ? " style=\"background:rgba(183,121,31," + A.n(0.2 * glow) + ")\"" : "";
-        return "<span class=\"scz-gap" + (q >= 1 ? " done" : "") + "\"" + gl + "><span class=\"scz-ans\"" +
+        return "<span class=\"scz-gap" + (q >= 1 ? " done" : "") + "\"" + gl + "><span class=\"scz-ans\" data-ans=\"1\"" +
           (q > 0 && q < 1 ? A.move(q, { y: -46, s: 1.25, fade: 0.25, extra: "display:inline-block;position:relative;z-index:1;" }) : q <= 0 ? " style=\"opacity:0\"" : "") + ">" + ans + "</span></span>";
       }).join("");
       return "<div class=\"sl sl-cloze\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
@@ -13761,6 +13874,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // no answer shows up to the slide's own t = 0.19 (the picture, its numbers, the word box): the stage holds it there
+    ask: 0.19,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, tx = C.text(ctx);
       var w = typeof C.view === "function" ? C.view(v) : v, spots = Array.isArray(w.spots) ? w.spots : [];
@@ -13799,7 +13915,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
           style = "left:" + n3(lx) + "%;top:calc(" + n3(ly) + "% + " + n3(px) + "px)" + (posed >= 1 ? "" : ";opacity:" + n3(posed));
           if (p > 0) cls += " fly";
         }
-        return "<span class=\"" + cls + " asked\" dir=\"auto\" style=\"" + style + "\">" + K.show(s.text, ctx) + "</span>";
+        return "<span class=\"" + cls + " asked\"" + (p > 0 ? " data-ans=\"1\"" : "") + " dir=\"auto\" style=\"" + style + "\">" + K.show(s.text, ctx) + "</span>";
       }).join("");
       return "<div class=\"sl sl-label_image\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.prompt || tx.prompt, ctx) + "</div>" +
@@ -14283,9 +14399,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
 /* components/match/slide.js */
 /* match — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the same t,
- * every lesson text escaped. The first column comes in from the reading start, the second from the other side, then
- * pair by pair the joining line draws itself to its partner, which answers with a small nudge (SLK.act). At t = 1
- * every pair is joined (the answer), nothing moving.
+ * every lesson text escaped. The first column comes in from the reading start; the second column's words wait in a
+ * box under it in a mixed order (the question: no partner beside its item before the answer); then pair by pair the
+ * joining line draws itself and the partner comes into its row, its word in the box fading (SLK.act). At t = 1 every
+ * pair is joined (the answer), nothing moving.
  */
 (function (root) {
   "use strict";
@@ -14301,6 +14418,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       ".smt-head{font-weight:700;color:#6b6257;font-size:26px;text-align:center}",
       ".smt-grid .sl-card{text-align:center;line-height:1.3}",
       ".smt-b{border-color:#0b6e60}",
+      ".smt-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;margin-top:6px}",
+      ".smt-bank .sl-card{padding:4px 16px;border-style:solid;background:#fffdf8}",
       ".smt-arrow{height:6px;border-radius:3px;background:#0b6e60;position:relative}",
       ".smt-arrow i{position:absolute;top:-9px;width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent}",
       "[dir=ltr] .smt-arrow i{right:-4px;border-left:18px solid #0b6e60}",
@@ -14308,28 +14427,38 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // no answer shows up to the slide's own t = 0.45 (the items, the box of words): the stage holds it there
+    ask: 0.45,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act;
       var pairs = typeof C.pairs === "function" ? C.pairs(v) : (v.pairs || []), n = pairs.length;
       var head = F.ease(F.phase(t, 0, 0.1));
-      // the left column comes in, then the right one, then the lines draw themselves one by one (SLK.act)
+      // the first column comes in, then the box of words, then the lines draw themselves one by one (SLK.act)
       var pa = A.stagger(t, n, 0.08, 0.3, 0.12), pb = A.stagger(t, n, 0.24, 0.44, 0.12), pl = A.stagger(t, n, 0.46, 0.95);
       var heads = typeof C.heads === "function" ? C.heads(v) : null;
       var fs = F.size(n, [[4, 32], [6, 28], [8, 24]], 20), origin = ctx.dir === "rtl" ? "100% 50%" : "0 50%", sd = A.side(ctx);
       var rows = pairs.map(function (p, i) {
-        var a = pa[i], b = pb[i], l = pl[i];
+        var a = pa[i], l = pl[i];
         // the line grows from the first item; its head lands on the partner, which answers with a small nudge
         var line = l >= 1 ? ";transform:scaleX(1);transform-origin:" + origin : l <= 0 ? ";transform:scaleX(0);transform-origin:" + origin + ";opacity:0" :
           ";transform:scaleX(" + A.n(A.inOut(Math.min(1, l / 0.7))) + ");transform-origin:" + origin + ";--a:1";
-        var tip = A.win(l, 0.62, 1), nudge = l > 0.6 && l < 1 ? " style=\"transform:translateX(" + A.n(sd * 10 * A.bump(tip)) + "px) scale(" + A.n(1 + 0.05 * A.bump(tip)) + ");--a:1\"" : "";
+        // the partner comes into its row as the line reaches it (never before: its place beside the item is the answer)
+        var come = A.win(l, 0.45, 1);
         return "<div class=\"sl-card\"" + A.slide(a, ctx, 40) + ">" + K.show(p[0], ctx) + "</div>" +
-          "<div class=\"smt-arrow\"" + (line ? " style=\"" + line.slice(1) + "\"" : "") + "><i></i></div>" +
-          "<div class=\"sl-card smt-b\"" + (b < 1 ? A.move(b, { x: sd * 40, curve: "soft" }) : nudge) + ">" + K.show(p[1], ctx) + "</div>";
+          "<div class=\"smt-arrow\"" + (l > 0 ? " data-ans=\"1\"" : "") + (line ? " style=\"" + line.slice(1) + "\"" : "") + "><i></i></div>" +
+          "<div class=\"sl-card smt-b\"" + (come > 0 ? " data-ans=\"1\"" : "") + A.move(come, { x: sd * 40, curve: "soft" }) + ">" + K.show(p[1], ctx) + "</div>";
       }).join("");
+      // the box of the second column's words, in a mixed order (each turned by one place), fading as each is placed
+      var bank = n > 1 ? "<div class=\"smt-bank\" style=\"font-size:" + fs + "px\">" + pairs.map(function (p, i) {
+        var j = (i + 1) % n, q = pairs[j], used = A.win(pl[j], 0.45, 1), b = pb[i];
+        var st = b <= 0 ? " style=\"opacity:0\"" : b < 1 ? A.move(b, { y: 24, curve: "soft" }) : used > 0 ? " style=\"opacity:" + A.n(1 - 0.75 * used) + "\"" : "";
+        return "<span class=\"sl-card\"" + st + ">" + K.show(q[1], ctx) + "</span>";
+      }).join("") + "</div>" : "";
       var top = heads ? "<div class=\"smt-head\">" + K.show(heads[0], ctx) + "</div><div></div><div class=\"smt-head\">" + K.show(heads[1], ctx) + "</div>" : "";
       return "<div class=\"sl sl-match\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || F.pick(ctx, PROMPT), ctx) + "</div>" +
-        "<div class=\"smt-grid\" style=\"font-size:" + fs + "px\">" + top + rows + "</div></div>";
+        "<div class=\"smt-grid\" style=\"font-size:" + fs + "px\">" + top + rows + "</div>" + bank + "</div>";
     }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -19615,6 +19744,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // a time line: no answer up to the slide's own t = 0.35 (the arrow and its two ends: the chips are the answer);
+    // a list shows its steps in order as a worked answer (no question part to hold)
+    ask: function (v) { return v && v.timeline ? 0.35 : null; },
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, A = SLK.act;
       var steps = typeof C.steps === "function" ? C.steps(v) : (v.steps || []), n = steps.length;
@@ -19640,7 +19773,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
           "<div class=\"ssq-track\"><div class=\"ssq-bar\" style=\"" + bar + "\"></div>" + rips + "</div>" +
           "<div class=\"ssq-row\" style=\"grid-template-columns:repeat(" + Math.max(1, n) + ",minmax(0,1fr));font-size:" + fs + "px\">" +
           steps.map(function (s, i) {
-            return "<div class=\"ssq-step\"" + A.move(ps[i], { y: -64, s: 0.7, fade: 0.25 }) + "><span class=\"sl-badge\"" + (ps[i] > 0 ? A.pop(A.win(ps[i], 0.35, 1), 0.3) : "") + ">" + num(i) + "</span>" +
+            return "<div class=\"ssq-step\"" + (ps[i] > 0 ? " data-ans=\"1\"" : "") + A.move(ps[i], { y: -64, s: 0.7, fade: 0.25 }) + "><span class=\"sl-badge\"" + (ps[i] > 0 ? A.pop(A.win(ps[i], 0.35, 1), 0.3) : "") + ">" + num(i) + "</span>" +
               "<div class=\"sl-card\">" + K.show(s, ctx) + "</div></div>";
           }).join("") + "</div></div>";
       } else {
@@ -21748,8 +21881,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
 /* components/truefalse/slide.js */
 /* truefalse — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the same
- * t, every lesson text escaped. Sentence by sentence: the sentence slides in from the reading start, then its verdict
- * (true / false) is stamped beside it and, for a false one that carries it, the right sentence rises under it (SLK.act). At t = 1 every verdict is shown (the answer).
+ * t, every lesson text escaped. The sentences slide in from the reading start one after the other; only then (after
+ * the question is asked, slide.ask) each verdict (true / false) is stamped beside its sentence and, for a false one that
+ * carries it, the right sentence rises under it (SLK.act). At t = 1 every verdict is shown (the answer).
  */
 (function (root) {
   "use strict";
@@ -21773,20 +21907,24 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // every sentence is read before any verdict (no answer shows up to the slide's own t = 0.63): the question flow
+    // holds it there, then the verdicts are stamped one after the other
+    ask: 0.63,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, w = F.pick(ctx, W);
       var list = typeof C.list === "function" ? C.list(v) : (v.statements || []), n = list.length;
-      // the same windows as before (the question flow asks just before the last verdict, filmstage askPoint): each
-      // sentence slides in from the reading start, then its verdict is stamped (SLK.act)
-      var A = SLK.act, ps = A.stagger(t, n * 2, 0.14, 0.94), head = F.ease(F.phase(t, 0, 0.1));
+      // the sentences slide in from the reading start one after the other (0.14 - 0.6), then (from 0.66, after the
+      // question flow asks at 0.63) their verdicts are stamped one by one (SLK.act): no verdict before every sentence
+      var A = SLK.act, pa = A.stagger(t, n, 0.14, 0.6), pv = A.stagger(t, n, 0.66, 0.94), head = F.ease(F.phase(t, 0, 0.1));
       var fs = F.size(n, [[3, 34], [4, 30], [6, 26], [8, 22]], 19);
       var rows = list.map(function (s, i) {
-        var a = ps[2 * i], b = ps[2 * i + 1], judged = b >= 0.2;
+        var a = pa[i], b = pv[i], judged = b >= 0.2;
         var cls = "sl-card" + (judged ? s.answer ? " sl-ok" : " sl-bad" : "");
         var fix = !s.answer && typeof s.fix === "string" && s.fix ?
-          "<span class=\"stf-fix\"" + A.rise(A.win(b, 0.25, 1), 10) + ">" + K.esc(w.fix) + " " + K.show(s.fix, ctx) + "</span>" : "";
+          "<span class=\"stf-fix\" data-ans=\"1\"" + A.rise(A.win(b, 0.25, 1), 10) + ">" + K.esc(w.fix) + " " + K.show(s.fix, ctx) + "</span>" : "";
         return "<div class=\"stf-row\"" + A.slide(a, ctx, 50) + "><div class=\"" + cls + "\">" + K.show(s.text, ctx) + fix + "</div>" +
-          "<span class=\"sl-tag " + (s.answer ? "ok" : "bad") + "\"" + A.stamp(b) + ">" + K.esc(s.answer ? w.yes : w.no) + "</span></div>";
+          "<span class=\"sl-tag " + (s.answer ? "ok" : "bad") + "\" data-ans=\"1\"" + A.stamp(b) + ">" + K.esc(s.answer ? w.yes : w.no) + "</span></div>";
       }).join("");
       return "<div class=\"sl sl-truefalse\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || w.prompt, ctx) + "</div>" +
@@ -22622,7 +22760,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   };
   var s = SLK.filmStyles["museum"] = SLK.filmStyles["museum"] || {};
   s.spec = SLK.filmkit.styles["museum"];
-  s.css = ".fs-museum{--fs-accent:#8c3b2a;--fs-ink:#2a2522;--fs-muted:#6e6358;--fs-sheet:#f1ebe0;--fs-sheet-img:radial-gradient(ellipse 70% 60% at 50% 0%,#fbf7ef,#e8e0d1);--fx-chalk:#8c3b2a;--fx-sheen:#ffe9b8}\n.fs-museum .fs-bg{background:#e6ded0;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .22 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E\"),linear-gradient(180deg,#d9cfbd 0,#ece5d8 9%,#efe8db 70%,#ddd3c2 100%)}\n.fs-museum .fs-mu-cone{position:absolute;left:50%;top:-40px;width:1100px;height:820px;margin-left:-550px;background:radial-gradient(ellipse 50% 62% at 50% 6%,rgba(255,246,222,.85),rgba(255,246,222,.35) 45%,rgba(255,246,222,0) 72%)}\n.fs-museum .fs-mu-rail{position:absolute;left:0;right:0;top:6px;height:5px;background:linear-gradient(180deg,#b9a88d,#8f7c62);box-shadow:0 2px 3px rgba(60,40,20,.25)}\n.fs-museum .fs-mu-frame{position:absolute;top:20px;bottom:20px;left:24px;right:24px;border:10px solid #3b2f27;outline:1px solid #b89a62;outline-offset:-4px;box-shadow:0 18px 38px rgba(50,35,20,.32),0 3px 8px rgba(50,35,20,.25),inset 0 0 0 6px #f4eee3,inset 0 0 0 7px #d9ccb5}\n.fs-museum .fs-mu-mat{position:absolute;top:36px;bottom:36px;left:40px;right:40px;background:#f6f1e7;background-image:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(255,252,242,1),rgba(246,241,231,0) 70%)}\n.fs-museum .fs-mu-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,248,225,.9);box-shadow:0 0 4px rgba(255,240,200,.8)}\n.fs-museum .sl{padding:56px 76px 52px;color:#2a2522}\n.fs-museum .sl-head,.fs-museum .sl-title-main,.fs-museum .fs-band-in{font-family:\"Scheherazade\",\"Noto Naskh Arabic\",\"Iowan Old Style\",\"Palatino\",Georgia,\"Times New Roman\",serif;color:#2a2522;font-weight:700}\n.fs-museum .sl-head{font-size:44px;letter-spacing:.01em}\n.fs-museum .sl-title-main{font-size:72px;line-height:1.25}\n.fs-museum .sl-title-main::after{content:\"\";display:block;width:180px;height:3px;margin:22px auto 0;background:linear-gradient(90deg,rgba(176,138,74,0),#b08a4a,rgba(176,138,74,0))}\n.fs-museum .sl-title-sub{color:#6e6358;font-family:\"Scheherazade\",\"Noto Naskh Arabic\",Georgia,serif;font-size:36px}\n.fs-museum .sl-card{border-color:#d8cdb9;border-width:1.5px;border-radius:6px;box-shadow:0 1px 0 rgba(60,40,20,.08),0 10px 22px rgba(60,40,20,.14)}\n.fs-museum .sl-card:not(.sl-ok):not(.sl-bad){background:#fbf8f1}\n.fs-museum .sl-badge{background:#8c3b2a}\n.fs-museum .sl-dots i.on{background:#8c3b2a}\n.fs-museum .ssq-bar{background:#8c3b2a}\n.fs-museum .sft-front{color:#2a2522;font-family:\"Scheherazade\",\"Noto Naskh Arabic\",Georgia,serif}\n.fs-museum.fs-light .fs-bg{background-image:none}\n.fs-museum.fs-light .fs-mu-frame{box-shadow:inset 0 0 0 6px #f4eee3}\n.fs-museum.fs-light .sl-card{box-shadow:none}\n.fs-museum-page .fu-cap{background:#f7f2e8;color:#2a2522;border:1px solid #d8cdb9;font-family:\"Scheherazade\",\"Noto Naskh Arabic\",Georgia,serif;font-size:clamp(18px,2.4vw,27px)}\n";
+  s.css = ".fs-museum{--fs-accent:#8c3b2a;--fs-ink:#2a2522;--fs-muted:#6e6358;--fs-sheet:#f1ebe0;--fs-sheet-img:radial-gradient(ellipse 70% 60% at 50% 0%,#fbf7ef,#e8e0d1);--fx-chalk:#8c3b2a;--fx-sheen:#ffe9b8}\n.fs-museum .fs-bg{background:#e6ded0;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .22 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E\"),linear-gradient(180deg,#d9cfbd 0,#ece5d8 9%,#efe8db 70%,#ddd3c2 100%)}\n.fs-museum .fs-mu-cone{position:absolute;left:50%;top:-40px;width:1100px;height:820px;margin-left:-550px;background:radial-gradient(ellipse 50% 62% at 50% 6%,rgba(255,246,222,.85),rgba(255,246,222,.35) 45%,rgba(255,246,222,0) 72%)}\n.fs-museum .fs-mu-rail{position:absolute;left:0;right:0;top:6px;height:5px;background:linear-gradient(180deg,#b9a88d,#8f7c62);box-shadow:0 2px 3px rgba(60,40,20,.25)}\n.fs-museum .fs-mu-frame{position:absolute;top:20px;bottom:20px;left:24px;right:24px;border:10px solid #3b2f27;outline:1px solid #b89a62;outline-offset:-4px;box-shadow:0 18px 38px rgba(50,35,20,.32),0 3px 8px rgba(50,35,20,.25),inset 0 0 0 6px #f4eee3,inset 0 0 0 7px #d9ccb5}\n.fs-museum .fs-mu-mat{position:absolute;top:36px;bottom:36px;left:40px;right:40px;background:#f6f1e7;background-image:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(255,252,242,1),rgba(246,241,231,0) 70%)}\n.fs-museum .fs-mu-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,248,225,.9);box-shadow:0 0 4px rgba(255,240,200,.8)}\n.fs-museum .sl{padding:56px 76px 52px;color:#2a2522}\n.fs-museum .sl-head,.fs-museum .sl-title-main,.fs-museum .fs-band-in{font-family:\"Scheherazade\",\"Noto Naskh Arabic\",\"Iowan Old Style\",\"Palatino\",Georgia,\"Times New Roman\",serif;color:#2a2522;font-weight:700}\n.fs-museum .sl-head{font-size:44px;letter-spacing:.01em}\n.fs-museum .sl-title-main{font-size:72px;line-height:1.25}\n.fs-museum .sl-title-main::after{content:\"\";display:block;width:180px;height:3px;margin:22px auto 0;background:linear-gradient(90deg,rgba(176,138,74,0),#b08a4a,rgba(176,138,74,0))}\n.fs-museum .sl-title-sub{color:#6e6358;font-family:\"Scheherazade\",\"Noto Naskh Arabic\",Georgia,serif;font-size:36px}\n.fs-museum .sl-card{border-color:#d8cdb9;border-width:1.5px;border-radius:6px;box-shadow:0 1px 0 rgba(60,40,20,.08),0 10px 22px rgba(60,40,20,.14)}\n.fs-museum .sl-card:not(.sl-ok):not(.sl-bad){background:#fbf8f1}\n.fs-museum .sl-badge{background:#8c3b2a}\n.fs-museum .sl-dots i.on{background:#8c3b2a}\n.fs-museum .ssq-bar{background:#8c3b2a}\n.fs-museum .sft-front{color:#2a2522;font-family:\"Scheherazade\",\"Noto Naskh Arabic\",Georgia,serif}\n.fs-museum.fs-light .fs-bg{background-image:none}\n.fs-museum.fs-light .fs-mu-frame{box-shadow:inset 0 0 0 6px #f4eee3}\n.fs-museum.fs-light .sl-card{box-shadow:none}\n.fs-museum-page .fu-cap{background:#2a2522;color:#fbf6ec;border-top:3px solid #8c3b2a}\n";
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* film/styles/museum/bg.js */
@@ -22688,7 +22826,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   };
   var s = SLK.filmStyles["notebook"] = SLK.filmStyles["notebook"] || {};
   s.spec = SLK.filmkit.styles["notebook"];
-  s.css = ".fs-notebook{--fs-accent:#c0392b;--fs-ink:#1f3a8a;--fs-muted:#5b6b8c;--fs-sheet:#fdfcf6;--fs-sheet-img:repeating-linear-gradient(0deg,rgba(80,120,200,.16) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(90deg,rgba(80,120,200,.16) 0 1px,rgba(0,0,0,0) 1px 32px);--fx-chalk:#1f3a8a;--fx-sheen:#ffe1d6}\n.fs-notebook .fs-bg{background:#b98a5c;background-image:repeating-linear-gradient(92deg,rgba(90,55,25,.10) 0 3px,rgba(0,0,0,0) 3px 17px),linear-gradient(180deg,#c99a6a,#a8784a)}\n.fs-notebook .fs-nb-page{position:absolute;top:14px;bottom:16px;left:22px;right:22px;border-radius:3px;background-color:#fdfcf6;background-image:repeating-linear-gradient(0deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(90deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(0deg,rgba(80,120,200,.10) 0 1px,rgba(0,0,0,0) 1px 8px);box-shadow:0 1px 0 #e8e4d6,0 3px 0 #f3f0e5,0 5px 0 #e3dfd0,0 16px 34px rgba(50,30,10,.45)}\n.fs-notebook .fs-nb-margin{position:absolute;top:14px;bottom:16px;width:2px;background:rgba(214,60,60,.65);box-shadow:4px 0 0 rgba(214,60,60,.25)}\n.fs-notebook .fs-nb-hole{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 45% 40%,#8a6040,#a8784a 60%);box-shadow:inset 0 2px 3px rgba(0,0,0,.45)}\n.fs-notebook .fs-nb-curl{position:absolute;bottom:16px;width:120px;height:90px;background:linear-gradient(135deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.08) 70%,rgba(255,255,255,.7) 72%,#efeadb 85%)}\n.fs-notebook .fs-nb-sun{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,248,220,0) 20%,rgba(255,248,220,.22) 40%,rgba(255,248,220,0) 60%)}\n.fs-notebook .sl{padding-inline-start:122px;padding-inline-end:56px;color:#1d2b5c}\n.fs-notebook .sl-head,.fs-notebook .sl-title-main,.fs-notebook .fs-band-in{color:#1f3a8a}\n.fs-notebook .sl-title-main{text-decoration:underline;text-decoration-color:rgba(192,57,43,.7);text-decoration-thickness:4px;text-underline-offset:14px}\n.fs-notebook .sl-title-sub{color:#5b6b8c}\n.fs-notebook .sl-card{box-shadow:0 1px 0 rgba(31,58,138,.10),0 8px 16px rgba(40,50,80,.14)}\n.fs-notebook .sl-badge{background:#1f3a8a}\n.fs-notebook .sl-dots i.on{background:#1f3a8a}\n.fs-notebook .ssq-bar{background:#1f3a8a}\n.fs-notebook .sft-front{color:#1f3a8a}\n.fs-notebook.fs-light .fs-bg{background-image:none}\n.fs-notebook.fs-light .fs-nb-page{box-shadow:none;background-image:repeating-linear-gradient(0deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(90deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px)}\n.fs-notebook.fs-light .sl-card{box-shadow:none}\n.fs-notebook-page .fu-cap{background:#fdfcf6;color:#1f3a8a;border:1px solid #c9d3ea;background-image:repeating-linear-gradient(0deg,rgba(80,120,200,.18) 0 1px,rgba(0,0,0,0) 1px 22px)}\n";
+  s.css = ".fs-notebook{--fs-accent:#c0392b;--fs-ink:#1f3a8a;--fs-muted:#5b6b8c;--fs-sheet:#fdfcf6;--fs-sheet-img:repeating-linear-gradient(0deg,rgba(80,120,200,.16) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(90deg,rgba(80,120,200,.16) 0 1px,rgba(0,0,0,0) 1px 32px);--fx-chalk:#1f3a8a;--fx-sheen:#ffe1d6}\n.fs-notebook .fs-bg{background:#b98a5c;background-image:repeating-linear-gradient(92deg,rgba(90,55,25,.10) 0 3px,rgba(0,0,0,0) 3px 17px),linear-gradient(180deg,#c99a6a,#a8784a)}\n.fs-notebook .fs-nb-page{position:absolute;top:14px;bottom:16px;left:22px;right:22px;border-radius:3px;background-color:#fdfcf6;background-image:repeating-linear-gradient(0deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(90deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(0deg,rgba(80,120,200,.10) 0 1px,rgba(0,0,0,0) 1px 8px);box-shadow:0 1px 0 #e8e4d6,0 3px 0 #f3f0e5,0 5px 0 #e3dfd0,0 16px 34px rgba(50,30,10,.45)}\n.fs-notebook .fs-nb-margin{position:absolute;top:14px;bottom:16px;width:2px;background:rgba(214,60,60,.65);box-shadow:4px 0 0 rgba(214,60,60,.25)}\n.fs-notebook .fs-nb-hole{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 45% 40%,#8a6040,#a8784a 60%);box-shadow:inset 0 2px 3px rgba(0,0,0,.45)}\n.fs-notebook .fs-nb-curl{position:absolute;bottom:16px;width:120px;height:90px;background:linear-gradient(135deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.08) 70%,rgba(255,255,255,.7) 72%,#efeadb 85%)}\n.fs-notebook .fs-nb-sun{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,248,220,0) 20%,rgba(255,248,220,.22) 40%,rgba(255,248,220,0) 60%)}\n.fs-notebook .sl{padding-inline-start:122px;padding-inline-end:56px;color:#1d2b5c}\n.fs-notebook .sl-head,.fs-notebook .sl-title-main,.fs-notebook .fs-band-in{color:#1f3a8a}\n.fs-notebook .sl-title-main{text-decoration:underline;text-decoration-color:rgba(192,57,43,.7);text-decoration-thickness:4px;text-underline-offset:14px}\n.fs-notebook .sl-title-sub{color:#5b6b8c}\n.fs-notebook .sl-card{box-shadow:0 1px 0 rgba(31,58,138,.10),0 8px 16px rgba(40,50,80,.14)}\n.fs-notebook .sl-badge{background:#1f3a8a}\n.fs-notebook .sl-dots i.on{background:#1f3a8a}\n.fs-notebook .ssq-bar{background:#1f3a8a}\n.fs-notebook .sft-front{color:#1f3a8a}\n.fs-notebook.fs-light .fs-bg{background-image:none}\n.fs-notebook.fs-light .fs-nb-page{box-shadow:none;background-image:repeating-linear-gradient(0deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(90deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px)}\n.fs-notebook.fs-light .sl-card{box-shadow:none}\n.fs-notebook-page .fu-cap{background:#fdfcf6;color:#1a2f73;border:1px solid #c9d3ea;font-weight:600}\n";
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* film/styles/notebook/bg.js */
@@ -23278,9 +23416,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       "fr": "Battements de cœur",
       "en": "Heartbeat"
     },
-    "about": "A glossy heart beside the board beats at the given rate (a lub-dub swell per beat) and sends out rings; the rate is written under it (80 / min).",
-    "about_ar": "قَلْبٌ لامِعٌ بِجانِبِ اللَّوْحَةِ يَنْبِضُ بِالسُّرْعَةِ المُعْطاة (نَبْضَتانِ في كُلِّ دَقَّة) وَتَخْرُجُ مِنْهُ حَلَقات؛ وَتُكْتَبُ السُّرْعَةُ تَحْتَه (80 / د).",
-    "about_fr": "Un cœur brillant à côté du tableau bat au rythme donné (un double battement par pulsation) et lance des ondes ; le rythme est écrit dessous (80 / min).",
+    "about": "A glossy heart beside the board beats at the given rate (a lub-dub swell per beat) and sends out rings; the rate under it in words (80 beats per minute).",
+    "about_ar": "قَلْبٌ لامِعٌ بِجانِبِ اللَّوْحَةِ يَنْبِضُ بِالسُّرْعَةِ المُعْطاة (نَبْضَتانِ في كُلِّ دَقَّة) وَتَخْرُجُ مِنْهُ حَلَقات؛ وَتُكْتَبُ السُّرْعَةُ تَحْتَه (80 نَبْضَةً في الدَّقيقَة).",
+    "about_fr": "Un cœur brillant à côté du tableau bat au rythme donné (un double battement par pulsation) et lance des ondes ; le rythme est écrit dessous (80 battements par minute).",
     "when": "For the heart, the pulse, effort and rest (bpm: the rate the lesson gives, faster after effort), or any steady rhythm the lesson counts.",
     "params": {
       "type": "object",
@@ -23296,7 +23434,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
           "maxLength": 24,
           "default": "",
           "examples": [
-            "نَبْضَة / دَقيقَة"
+            "نَبْضَةً في الدَّقيقَة"
           ]
         }
       }
@@ -23308,14 +23446,16 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 /* heartbeat — a heart that beats at a rate (film/README.md; the owner's beat() and ripples(): sci1build.py). The board
  * shrinks to 0.8 toward its reading-start side; on the free end side a glossy heart beats params.bpm times a minute of
  * the beat (its length: ctx.secs, 8 s when unknown), each beat a quick double swell (lub-dub), and a ring leaves it
- * on each beat, growing and fading. Under it: the rate («80 / د», « 80 / min ») and params.label. At p = 1 the heart
+ * on each beat, growing and fading. Under it: the rate in words («80 نَبْضَةً في الدَّقيقَة», « 80 battements par
+ * minute »; params.label replaces the words after the number). At p = 1 the heart
  * rests at its size, with no ring.
  */
 (function (root) {
   "use strict";
   var SLK = root.SLK = root.SLK || {};
   SLK.filmfx = SLK.filmfx || {};
-  var MIN = { ar: "د", fr: "min", en: "min" };
+  // the rate in words a child reads at once («80 / د» was unclear)
+  var UNIT = { ar: "نَبْضَةً في الدَّقيقَة", fr: "battements par minute", en: "beats per minute" };
   var EAST = "٠١٢٣٤٥٦٧٨٩";
   var HEART = "<path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/>" +
     "<path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/>";
@@ -23339,20 +23479,20 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         rings += "<i class=\"fx-heartbeat-ring\" style=\"left:" + (cx - 90) + "px;top:" + (cy - 90) + "px;transform:scale(" + n(0.45 + 1.15 * X.ease(a), 3) + ");opacity:" + n(0.85 * (1 - a)) + "\"></i>";
       }
     }
-    var label = String(P.label || "").replace(/\s+/g, " ").trim(), rate = bpm + " / " + X.pick(ctx, MIN);
+    var label = String(P.label || "").replace(/\s+/g, " ").trim() || X.pick(ctx, UNIT), rate = String(bpm);
     if (ctx.digits === "eastern") rate = rate.replace(/[0-9]/g, function (d) { return EAST.charAt(+d); });
     var hs = n(s * inn, 4);
     var html = rings + "<div class=\"fx-heartbeat\" style=\"left:" + (cx - 85) + "px;top:" + (cy - 85) + "px" + (hs !== "1" ? ";transform:scale(" + hs + ")" : "") + "\">" +
       "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\">" + DEFS + HEART + "</svg></div>" +
-      "<div class=\"fx-heartbeat-rate\" style=\"left:" + (cx - 120) + "px;top:" + (cy + 96) + "px\" dir=\"" + X.esc(ctx.dir) + "\" lang=\"" + X.esc(ctx.lang) + "\">" +
-      "<b dir=\"" + X.esc(ctx.dir) + "\">" + X.esc(rate) + "</b>" + (label ? "<span>" + X.esc(label) + "</span>" : "") + "</div>";
+      "<div class=\"fx-heartbeat-rate\" style=\"left:" + (cx - 125) + "px;top:" + (cy + 96) + "px\" dir=\"" + X.esc(ctx.dir) + "\" lang=\"" + X.esc(ctx.lang) + "\">" +
+      "<b>" + X.esc(rate) + "</b> <span>" + X.esc(label) + "</span></div>";
     return { html: html, style: board };
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 (function (root) {
   "use strict";
   var SLK = root.SLK, f = SLK.filmfx["heartbeat"];
-  if (typeof f === "function") { f.spec = SLK.filmkit.effects["heartbeat"]; f.css = ".fx-heartbeat{position:absolute;width:170px;height:170px;transform-origin:50% 55%;filter:drop-shadow(0 16px 18px rgba(140,20,50,.35))}\n.fx-heartbeat svg{width:170px;height:170px;overflow:visible}\n.fx-heartbeat-ring{position:absolute;width:180px;height:180px;border-radius:50%;border:6px solid #e2456c}\n.fx-heartbeat-rate{position:absolute;width:240px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}\n.fx-heartbeat-rate b{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;font-size:40px;line-height:1.2;color:#c42452;white-space:nowrap}\n.fx-heartbeat-rate span{font-family:\"Readex\",system-ui,\"Geeza Pro\",sans-serif;font-size:22px;line-height:1.3;color:#6b4a3a}\n"; }
+  if (typeof f === "function") { f.spec = SLK.filmkit.effects["heartbeat"]; f.css = ".fx-heartbeat{position:absolute;width:170px;height:170px;transform-origin:50% 55%;filter:drop-shadow(0 16px 18px rgba(140,20,50,.35))}\n.fx-heartbeat svg{width:170px;height:170px;overflow:visible}\n.fx-heartbeat-ring{position:absolute;width:180px;height:180px;border-radius:50%;border:6px solid #e2456c}\n.fx-heartbeat-rate{position:absolute;width:250px;text-align:center;line-height:1.25;color:#7a2a3e}\n.fx-heartbeat-rate b{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;font-size:44px;line-height:1.1;color:#c42452;white-space:nowrap}\n.fx-heartbeat-rate span{font-family:\"Readex\",system-ui,\"Geeza Pro\",sans-serif;font-weight:600;font-size:26px;line-height:1.3;color:#7a2a3e}\n"; }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* ================================================================ effect highlight */
@@ -24259,6 +24399,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 /* stamp — a rubber stamp slams onto the board (film/README.md). Pure function of p: it drops from above (larger,
  * blurred, turning), hits at p = 0.3 (the board jolts, a ring of air, ink specks), squashes a little and settles.
  * At p = 1 it rests, turned -8°, with its specks. Text: params.text, else "Right" in the lesson's language.
+ * On the recap (ctx.recap: its rows run the board's whole width) it never lands on a row: a little smaller, on the
+ * heading's line at its free end (the heading is short and sits at the reading start), its specks kept above the rows.
  */
 (function (root) {
   "use strict";
@@ -24271,18 +24413,21 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     var X = ctx.fx, n = X.n, rtl = ctx.dir === "rtl";
     var text = String(P.text || "").replace(/\s+/g, " ").trim() || X.pick(ctx, WORD);
     var center = P.at === "center", x = center ? 640 : ((P.at === "start") === rtl ? 1036 : 244), y = center ? 360 : 205;
+    // the recap: on the heading's line, at the end where the reading line ends (never over the rows' words)
+    var recap = !!ctx.recap && !center, zk = recap ? 0.7 : 1;
+    if (recap) { x = rtl ? 230 : 1050; y = 92; }
     var color = P.color === "blue" || P.color === "green" ? P.color : "red";
     if (p <= 0) return {};
     var style = "", ring = "", specks = "", board = "";
     if (p < HIT) {
       var q = p / HIT, e = q * q;
       style = "left:" + x + "px;top:" + y + "px;opacity:" + n(Math.min(1, q * 2.5)) +
-        ";transform:translate(-50%,-50%) rotate(" + n(-22 + 14 * e, 2) + "deg) scale(" + n(2.6 - 1.6 * e) + ")" +
+        ";transform:translate(-50%,-50%) rotate(" + n(-22 + 14 * e, 2) + "deg) scale(" + n(zk * (2.6 - 1.6 * e)) + ")" +
         ";filter:blur(" + n(8 * (1 - e), 2) + "px)";
     } else {
       var d = p - HIT, rest = p >= 1;
       var squash = rest ? 0 : 0.075 * Math.exp(-d * 16) * Math.cos(d * 52);
-      style = "left:" + x + "px;top:" + y + "px;transform:translate(-50%,-50%) rotate(-8deg)" + (squash ? " scale(" + n(1 - squash, 4) + "," + n(1 + squash * 0.6, 4) + ")" : "");
+      style = "left:" + x + "px;top:" + y + "px;transform:translate(-50%,-50%) rotate(-8deg)" + (squash ? " scale(" + n(zk * (1 - squash), 4) + "," + n(zk * (1 + squash * 0.6), 4) + ")" : zk < 1 ? " scale(" + zk + ")" : "");
       if (!rest) {
         var jy = 7 * Math.exp(-d * 20) * Math.sin(d * 64), jx = 3 * Math.exp(-d * 20) * Math.sin(d * 47 + 1);
         if (Math.abs(jy) > 0.05 || Math.abs(jx) > 0.05) board = "transform:translate(" + n(jx, 2) + "px," + n(jy, 2) + "px)";
@@ -24291,8 +24436,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       }
       var rng = ctx.rng, k = X.clamp(d / 0.08);
       for (var i = 0; i < 9; i++) {
-        var a = rng() * Math.PI * 2, rr = 150 + rng() * 70, s = 3 + rng() * 6;
-        var sx = x + Math.cos(a) * rr, sy = y + Math.sin(a) * rr * 0.5;
+        var a = rng() * Math.PI * 2, rr = (150 + rng() * 70) * zk, s = 3 + rng() * 6;
+        var sx = x + Math.cos(a) * rr, sy = y + Math.sin(a) * rr * (recap ? 0.25 : 0.5);
         specks += "<i class=\"fx-stamp-speck fx-stamp-" + color + "\" style=\"left:" + n(sx, 1) + "px;top:" + n(sy, 1) + "px;width:" + n(s, 1) + "px;height:" + n(s, 1) + "px" +
           (k < 1 ? ";opacity:" + n(0.8 * k) : "") + "\"></i>";
       }
@@ -24906,7 +25051,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       "fr": "La page en plein écran",
       "en": "Full-bleed page"
     },
-    "about": "The book page fills the screen, then the focus pulls to its picture (the page blurs around it), a ring draws round it, the rule comes as a caption band.",
+    "about": "The book page fills the screen, blurred and shaded around its sharp picture (never readable); a ring draws round it, the rule comes as a caption band.",
     "about_ar": "صَفْحَةُ الكِتابِ تَمْلَأُ الشّاشَة؛ تَقْتَرِبُ الكاميرا مِنَ التَّفْصيل، وَتُرْسَمُ حَوْلَهُ دائِرَة، وَتَأْتي القاعِدَةُ في شَريطٍ أَسْفَل.",
     "about_fr": "La page du livre remplit l’écran ; la caméra s’approche du détail, un cercle se dessine autour, la règle arrive en bandeau.",
     "when": "An explain beat with one book picture and its rule (and trick) cards: the picture first, then the rule said over it.",
@@ -24923,8 +25068,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* film/layouts/bleed/layout.js */
-/* bleed — the book page fills the screen around its picture, then the focus pulls to the picture: the page around it
- * blurs, greys and dims (its text and a site's mark become a soft backdrop, never readable), the picture stays sharp and lifts a little, a
+/* bleed — the book page fills the screen around its picture, the focus already on the picture: the page around it is
+ * blurred, greyed and dimmed from the first frame (its text and a site's mark a soft backdrop, never readable), the picture sharp, lifting a little, a
  * hand-drawn ring draws itself around it, the camera pushes slowly toward it, and the rule comes as a caption band
  * at the foot when the voice says it (its key words lit as they are said). Only the page's inner part is shown (its
  * margins hold page numbers and a site's mark). Light mode: no blur, the page dimmed, the ring drawn. Pure of lc.t.
@@ -24952,7 +25097,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     var p = pj >= 0 ? parts[pj] : null, r = p ? lc.region(p.media, [W, H], { grow: 1.45, aim: [0.5, 0.4], maxh: 0.58 }) : null;
     if (!r || !r.html || !r.ring) return SLK.filmLayouts.card(parts, lc);
     var s0 = (lc.t - p.at) * lc.base, ring = r.ring, html = "";
-    // the focus pull: the page sharp at first, then soft and darker around the picture (0.3 - 1.5 s)
+    // the page around the picture is past reading from the first frame (blurred, greyed, shaded: its other texts and a
+    // site's mark never show); the picture lifts off it over 0.3 - 1.5 s
     var f = lc.light ? 1 : X.easeInOut(X.clamp((s0 - 0.3) / 1.2));
     var u = lc.cam ? X.easeInOut(X.clamp((lc.t - p.at) / Math.max(0.05, 1 - p.at))) : 0;
     var rx = ring.x + ring.w / 2, ry = ring.y + ring.h / 2;
@@ -24962,8 +25108,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     tx = Math.min(0, Math.max(W - sc * W, tx)); ty = Math.min(0, Math.max(H - sc * H, ty));
     var show = lc.light ? 1 : X.clamp(p.on * 1.6);
     html += "<div class=\"fl-bleed-cam\" style=\"transform:translate(" + n(tx, 1) + "px," + n(ty, 1) + "px) scale(" + n(sc, 4) + ")" + (show < 1 ? ";opacity:" + n(show, 3) : "") + "\">";
-    html += "<div class=\"fl-bleed-ctx\"" + (lc.light ? " style=\"opacity:0.18\"" : " style=\"filter:blur(" + n(14 * f, 2) + "px) saturate(" + n(1 - 0.75 * f, 3) + ")\"") + ">" + r.html + "</div>";
-    html += "<div class=\"fl-bleed-shade\" style=\"opacity:" + n(0.6 * f, 3) + "\"></div>";
+    html += "<div class=\"fl-bleed-ctx\"" + (lc.light ? " style=\"opacity:0.18\"" : " style=\"filter:blur(14px) saturate(.25)\"") + ">" + r.html + "</div>";
+    html += "<div class=\"fl-bleed-shade\" style=\"opacity:0.6\"></div>";
     var lift = lc.light ? 0 : f;
     html += "<div class=\"fl-bleed-sharp\" style=\"left:" + n(ring.x, 1) + "px;top:" + n(ring.y, 1) + "px;width:" + n(ring.w, 1) + "px;height:" + n(ring.h, 1) + "px" +
       (lift ? ";box-shadow:0 " + n(16 * lift, 1) + "px " + n(40 * lift, 1) + "px rgba(0,0,0," + n(0.45 * lift, 3) + ")" : "") + "\">" + lc.pic(p.media, [ring.w, ring.h], "fl-bleed-pic") + "</div>";
@@ -25087,6 +25233,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     "fits": [
       "two"
     ],
+    "together": true,
     "rank": 1,
     "host": "off"
   };
@@ -25094,7 +25241,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
 /* film/layouts/compare/layout.js */
 /* compare — two items side by side, the first on the reading-start side: each column comes when the voice names it
- * (the other waits as a dashed outline), a hinge between them; the column being said is marked. For a beat that shows
+ * (nothing is drawn where the other will come), a hinge between them; the column being said is marked. For a beat that shows
  * two items of different kinds (a rule and its watch-out, a statement and a diagram). Pure of lc.t.
  */
 (function (root) {
@@ -25109,9 +25256,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     if (items.length !== 2 || items.length !== parts.length) return SLK.filmLayouts.card(parts, lc);
     var x0 = (1280 - 2 * W - GAP) / 2, xs = lc.rtl ? [x0 + W + GAP, x0] : [x0, x0 + W + GAP], html = "";
     var v = lc.cam ? X.easeInOut(lc.t) : 0;
+    // alone, the first column stands in the middle; it steps to its side as the second comes
+    var p2 = parts[items[1]], e2 = !p2.shown ? 0 : lc.light ? 1 : X.settle(p2.on, 0.5, 0.66, 0.7);
     items.forEach(function (j, q) {
-      var p = parts[j], x = xs[q];
-      if (!p.shown) { html += "<div class=\"fl-compare-wait\" style=\"left:" + n(x, 1) + "px;top:" + TOP + "px;width:" + W + "px;height:" + H + "px\"></div>"; return; }
+      var p = parts[j], x = q === 0 ? X.mix((1280 - W) / 2, xs[0], Math.min(1, Math.max(0, e2))) : xs[q];
+      if (!p.shown) return; // nothing waits where the column will come (an empty frame looks broken)
       var e = lc.light ? 1 : X.settle(p.on, 0.5, 0.66, 0.7), from = (q === 0) === lc.rtl ? 1 : -1;
       var st = e < 1 ? "opacity:" + n(Math.min(1, p.on * 2), 3) + ";transform:translateX(" + n(from * 90 * (1 - e), 1) + "px) rotate(" + n(from * 2.5 * (1 - e), 2) + "deg)" : "";
       html += "<div class=\"fl-compare-col" + (p.cur ? " fl-compare-now" : "") + "\" style=\"left:" + n(x - 8, 1) + "px;top:" + n(TOP - 8, 1) + "px;width:" + (W + 16) + "px;height:" + (H + 16) + "px" + (st ? ";" + st : "") + "\"></div>";
@@ -25126,7 +25275,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 (function (root) {
   "use strict";
   var SLK = root.SLK, f = SLK.filmLayouts["compare"];
-  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["compare"]; f.css = ".fl-compare .fl-compare-cam{position:absolute;inset:0;transform-origin:50% 50%}\n.fl-compare .fl-compare-col{position:absolute;border-radius:26px;background:rgba(255,255,255,.55);box-shadow:0 18px 40px -22px rgba(60,40,10,.4)}\n.fl-compare .fl-compare-now{box-shadow:0 0 0 4px var(--fs-accent,#0b6e60),0 18px 40px -22px rgba(60,40,10,.4)}\n.fl-compare .fl-compare-wait{position:absolute;border:3px dashed rgba(120,100,70,.25);border-radius:26px}\n.fl-compare .fl-compare-card .sl{padding:22px 26px}\n.fl-compare .fl-compare-hinge{position:absolute;top:310px;width:52px;height:52px;border-radius:50%;background:var(--fs-accent,#0b6e60);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}\n.fl-compare .fl-compare-hinge b{font-weight:700;line-height:1}\n.fl-compare.fl-lite .fl-compare-col{box-shadow:none;border:2px solid #e4dccd}\n.fl-compare.fl-lite .fl-compare-now{border-color:var(--fs-accent,#0b6e60)}\n.fl-compare.fl-lite .fl-compare-hinge{box-shadow:none}\n"; }
+  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["compare"]; f.css = ".fl-compare .fl-compare-cam{position:absolute;inset:0;transform-origin:50% 50%}\n.fl-compare .fl-compare-col{position:absolute;border-radius:26px;background:rgba(255,255,255,.55);box-shadow:0 18px 40px -22px rgba(60,40,10,.4)}\n.fl-compare .fl-compare-now{box-shadow:0 0 0 4px var(--fs-accent,#0b6e60),0 18px 40px -22px rgba(60,40,10,.4)}\n.fl-compare .fl-compare-card .sl{padding:22px 26px}\n.fl-compare .fl-compare-hinge{position:absolute;top:310px;width:52px;height:52px;border-radius:50%;background:var(--fs-accent,#0b6e60);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}\n.fl-compare .fl-compare-hinge b{font-weight:700;line-height:1}\n.fl-compare.fl-lite .fl-compare-col{box-shadow:none;border:2px solid #e4dccd}\n.fl-compare.fl-lite .fl-compare-now{border-color:var(--fs-accent,#0b6e60)}\n.fl-compare.fl-lite .fl-compare-hinge{box-shadow:none}\n"; }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* ================================================================ layout desk */
@@ -25212,6 +25361,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       "picture",
       "picture_rule"
     ],
+    "together": true,
     "rank": 2,
     "host": "explain"
   };
@@ -25252,7 +25402,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   }
 
   // the cards of parts `list` in area g.items (a column, or a row in reading order): each comes in when said, the
-  // one being said marked; a dashed outline waits where a card will come
+  // one being said marked; nothing is drawn where a card will come
   function stack(parts, list, g, lc) {
     var X = lc.fx, n = X.n, m = Math.max(1, list.length), gap = 18, A = g.items, out = "", anchors = [];
     var cw = g.row ? (A[2] - gap * (m - 1)) / m : A[2], ch = g.row ? A[3] : (A[3] - gap * (m - 1)) / m;
@@ -25260,7 +25410,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     list.forEach(function (j, q) {
       var p = parts[j], x = g.row ? (lc.rtl ? A[0] + A[2] - cw - q * (cw + gap) : A[0] + q * (cw + gap)) : A[0], y = g.row ? A[1] : A[1] + q * (ch + gap);
       anchors.push([g.row ? x + cw / 2 : x, g.row ? y : y + ch / 2, p, x, y, cw, ch]);
-      if (!p.shown) { out += "<div class=\"fl-side-wait\" style=\"left:" + n(x, 1) + "px;top:" + n(y, 1) + "px;width:" + n(cw, 1) + "px;height:" + n(ch, 1) + "px\"></div>"; return; }
+      if (!p.shown) return; // nothing waits where a card will come (an empty frame looks broken)
       var e = lc.light ? 1 : X.settle(p.on, 0.5, 0.68, 0.7), dx = (lc.rtl ? -1 : 1) * 70 * (1 - e);
       var st = e < 1 ? "opacity:" + n(Math.min(1, p.on * 2), 3) + ";transform:" + (g.row ? "translateY(" + n(60 * (1 - e), 1) + "px)" : "translateX(" + n(dx, 1) + "px)") : "";
       out += lc.slot(lc.slide(j), [x, y, cw, ch], z, st, "fl-side-card" + (p.cur && lc.n > 1 ? " fl-side-now" : ""));
@@ -25312,7 +25462,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 (function (root) {
   "use strict";
   var SLK = root.SLK, f = SLK.filmLayouts["side"];
-  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["side"]; f.css = ".fl-side .fl-side-print{position:absolute;top:34px;margin:0;padding:12px 12px 10px;border-radius:8px;background:#fff;box-shadow:0 22px 44px -16px rgba(60,40,10,.42),0 2px 6px rgba(60,40,10,.12);transform-origin:50% 0}\n.fl-side .fl-side-clip{position:relative;overflow:hidden;border-radius:3px;line-height:0;display:flex;justify-content:center}\n.fl-side .fl-side-move{transform-origin:50% 45%}\n.fl-side .fl-side-print figcaption{margin:10px 4px 0;font-size:24px;line-height:1.35;color:#4a4238;text-align:center;overflow-wrap:anywhere}\n.fl-side .fl-side-wait{position:absolute;border:3px dashed rgba(120,100,70,.22);border-radius:22px}\n.fl-side .fl-side-card .sl{padding:18px 22px}\n.fl-side .fl-side-now::after{content:\"\";position:absolute;top:50%;height:min(150px,70%);transform:translateY(-50%);inset-inline-start:-14px;width:8px;border-radius:6px;background:var(--fs-accent,#0b6e60)}\n.fl-side .fl-side-line{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;fill:none;stroke:var(--fs-accent,#0b6e60);stroke-width:4;stroke-linecap:round;opacity:.55}\n.fl-side .fl-side-line circle{fill:var(--fs-accent,#0b6e60);stroke:none}\n.fl-side.fl-lite .fl-side-print{box-shadow:none;border:2px solid #e4dccd}\n"; }
+  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["side"]; f.css = ".fl-side .fl-side-print{position:absolute;top:34px;margin:0;padding:12px 12px 10px;border-radius:8px;background:#fff;box-shadow:0 22px 44px -16px rgba(60,40,10,.42),0 2px 6px rgba(60,40,10,.12);transform-origin:50% 0}\n.fl-side .fl-side-clip{position:relative;overflow:hidden;border-radius:3px;line-height:0;display:flex;justify-content:center}\n.fl-side .fl-side-move{transform-origin:50% 45%}\n.fl-side .fl-side-print figcaption{margin:10px 4px 0;font-size:24px;line-height:1.35;color:#4a4238;text-align:center;overflow-wrap:anywhere}\n.fl-side .fl-side-card .sl{padding:18px 22px}\n.fl-side .fl-side-now::after{content:\"\";position:absolute;top:50%;height:min(150px,70%);transform:translateY(-50%);inset-inline-start:-14px;width:8px;border-radius:6px;background:var(--fs-accent,#0b6e60)}\n.fl-side .fl-side-line{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;fill:none;stroke:var(--fs-accent,#0b6e60);stroke-width:4;stroke-linecap:round;opacity:.55}\n.fl-side .fl-side-line circle{fill:var(--fs-accent,#0b6e60);stroke:none}\n.fl-side.fl-lite .fl-side-print{box-shadow:none;border:2px solid #e4dccd}\n"; }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* ================================================================ layout word */
@@ -25414,7 +25564,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       "fr": "Dans la page du livre",
       "en": "Into the book page"
     },
-    "about": "Two-plane camera into the book page: a ring finds the picture, the page blurs behind as the picture lifts off it; the rule builds beside it.",
+    "about": "Two-plane camera into the book page (blurred, never readable): a ring finds the sharp picture, which lifts off it; the rule builds beside it.",
     "about_ar": "كاميرا بِمُسْتَوَيَيْن داخِلَ صَفْحَةِ الكِتاب: دائِرَةٌ تَجِدُ الصّورَة، وَالصَّفْحَةُ تَنْعُمُ خَلْفَها وَهِيَ تَرْتَفِع؛ وَالقاعِدَةُ تُبْنى بِجانِبِها.",
     "about_fr": "Caméra à deux plans dans la page : un cercle trouve l’image, la page se floute derrière quand l’image s’en détache ; la règle se construit à côté.",
     "when": "A beat with a cropped book picture (where it sits on its page matters) and a few light items: the child sees where the picture is in the book.",
@@ -25423,6 +25573,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       "picture_rule",
       "picture_only"
     ],
+    "together": true,
     "rank": 3,
     "needs": [
       "crop"
@@ -25432,16 +25583,19 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* film/layouts/zoom/layout.js */
-/* zoom — into the book page: the whole page shows first, a ring finds the picture on it, then the two-plane camera
- * dives in: the page falls behind (it grows toward the picture, blurs and dims) while the picture lifts off it and
- * lands as a print on the reading-start side; the rule builds on the other side as the voice names it. Light mode
- * (or a beat whose own effect moves the camera): the page still and dimmed behind, the print in place. Pure of lc.t.
+/* zoom — into the book page: the whole page is there from the first frame, but never readable (blurred, greyed and
+ * veiled: its other texts and a site's mark are only a soft backdrop); only the picture's crop is sharp on it, a ring
+ * finds it, then the two-plane camera dives in: the page falls behind (it grows toward the picture) while the picture
+ * lifts off it and lands as a print on the reading-start side; the rule builds on the other side as the voice names
+ * it. Light mode (or a beat whose own effect moves the camera): the page faint behind, the print in place. Pure of lc.t.
  */
 (function (root) {
   "use strict";
   var SLK = root.SLK = root.SLK || {};
   SLK.filmLayouts = SLK.filmLayouts || {};
   var FIND = [0.1, 0.8], DIVE = [0.6, 1.9];
+  // the page behind the picture: past reading on every frame (as the bleed layout's page)
+  var SOFT = "filter:blur(14px) saturate(.25) brightness(.96)";
 
   SLK.filmLayouts.zoom = function (parts, lc) {
     var X = lc.fx, n = X.n, side = SLK.filmLayouts.side, pics = [], items = [];
@@ -25462,9 +25616,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     var sc = 1 + (Z - 1) * dive, cx = d.x + d.w / 2, cy = d.y + d.h / 2;
     var page = lc.pic({ image: m.image, size: z, alt: "" }, [pw, ph], "fl-zoom-img");
     var html = "<div class=\"fl-zoom-page\" style=\"left:" + n(left, 1) + "px;top:" + n(top0, 1) + "px;width:" + n(pw, 1) + "px;height:" + n(ph, 1) + "px;transform-origin:" +
-      n(cx - left, 1) + "px " + n(cy - top0, 1) + "px;transform:scale(" + n(sc, 4) + ")" + (lc.light ? ";opacity:.32" : ";filter:blur(" + n(6 * dive, 2) + "px) brightness(" + n(1 - 0.12 * dive, 3) + ")") + "\">" + page + "</div>";
-    if (!still) html += "<div class=\"fl-zoom-veil\" style=\"opacity:" + n(0.45 * dive, 3) + "\"></div>";
-    else html += "<div class=\"fl-zoom-veil\" style=\"opacity:.45\"></div>";
+      n(cx - left, 1) + "px " + n(cy - top0, 1) + "px;transform:scale(" + n(sc, 4) + ")" + (lc.light ? ";opacity:.18" : ";" + SOFT) + "\">" + page + "</div>";
+    html += "<div class=\"fl-zoom-veil\" style=\"opacity:" + (still ? ".6" : n(0.6 + 0.25 * dive, 3)) + "\"></div>";
+    // before the dive: the picture's crop, sharp, in its place on the soft page (the ring finds it there)
+    if (!still && s < DIVE[0] - 0.05) html += "<div class=\"fl-zoom-sharp\" style=\"left:" + n(d.x, 1) + "px;top:" + n(d.y, 1) + "px;width:" + n(d.w, 1) + "px;height:" + n(d.h, 1) + "px\">" +
+      lc.pic(m, [d.w, d.h], "fl-zoom-pic") + "</div>";
     // the ring that finds the picture on the page, before the dive
     if (!still && s < DIVE[1]) {
       var r = X.clamp((s - FIND[0]) / (FIND[1] - FIND[0])), fade = 1 - X.clamp((s - DIVE[0]) / 0.5), len = Math.PI * (d.w + d.h) / 2 * 1.1;
@@ -25492,7 +25648,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 (function (root) {
   "use strict";
   var SLK = root.SLK, f = SLK.filmLayouts["zoom"];
-  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["zoom"]; f.css = ".fl-zoom{background:#e9e1d3;border-radius:16px}\n.fl-zoom .fl-zoom-page{position:absolute;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.35)}\n.fl-zoom .fl-zoom-page .slk-pic{margin:0}\n.fl-zoom .fl-zoom-veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(250,246,239,.55),rgba(250,246,239,.9))}\n.fl-zoom .fl-zoom-ring{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;fill:none;stroke:#f08a24;stroke-width:6;stroke-linecap:round}\n.fl-zoom .fl-zoom-fly{position:absolute;transform-origin:0 0;background:#fff;border-radius:6px;box-shadow:0 26px 50px -18px rgba(0,0,0,.5);line-height:0}\n.fl-zoom .fl-zoom-panel{position:absolute;border-radius:28px;background:rgba(255,253,248,.9);box-shadow:0 20px 50px -24px rgba(40,28,12,.5)}\n.fl-zoom .fl-side-print{position:absolute;top:34px;margin:0;padding:12px 12px 10px;border-radius:8px;background:#fff;box-shadow:0 22px 44px -16px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.2);transform-origin:50% 0}\n.fl-zoom .fl-side-clip{position:relative;overflow:hidden;border-radius:3px;line-height:0;display:flex;justify-content:center}\n.fl-zoom .fl-side-move{transform-origin:50% 45%}\n.fl-zoom .fl-side-print figcaption{margin:10px 4px 0;font-size:24px;line-height:1.35;color:#4a4238;text-align:center;overflow-wrap:anywhere}\n.fl-zoom .fl-side-wait{position:absolute;border:3px dashed rgba(120,100,70,.25);border-radius:22px}\n.fl-zoom .fl-side-card .sl{padding:18px 22px}\n.fl-zoom .fl-side-now::after{content:\"\";position:absolute;top:50%;height:min(150px,70%);transform:translateY(-50%);inset-inline-start:-14px;width:8px;border-radius:6px;background:var(--fs-accent,#0b6e60)}\n.fl-zoom .sl-dots{bottom:4px}\n.fl-zoom.fl-lite .fl-zoom-veil{background:rgba(250,246,239,.86)}\n.fl-zoom.fl-lite .fl-zoom-panel{box-shadow:none}\n.fl-zoom.fl-lite .fl-side-print{box-shadow:none}\n"; }
+  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["zoom"]; f.css = ".fl-zoom{background:#e9e1d3;border-radius:16px}\n.fl-zoom .fl-zoom-page{position:absolute;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.35)}\n.fl-zoom .fl-zoom-page .slk-pic{margin:0}\n.fl-zoom .fl-zoom-veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(236,230,220,.5),rgba(236,230,220,.92))}\n.fl-zoom .fl-zoom-sharp{position:absolute;line-height:0;border-radius:3px;box-shadow:0 10px 26px -10px rgba(0,0,0,.45)}\n.fl-zoom .fl-zoom-sharp .slk-pic{margin:0}\n.fl-zoom .fl-zoom-ring{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;fill:none;stroke:#f08a24;stroke-width:6;stroke-linecap:round}\n.fl-zoom .fl-zoom-fly{position:absolute;transform-origin:0 0;background:#fff;border-radius:6px;box-shadow:0 26px 50px -18px rgba(0,0,0,.5);line-height:0}\n.fl-zoom .fl-zoom-panel{position:absolute;border-radius:28px;background:rgba(255,253,248,.9);box-shadow:0 20px 50px -24px rgba(40,28,12,.5)}\n.fl-zoom .fl-side-print{position:absolute;top:34px;margin:0;padding:12px 12px 10px;border-radius:8px;background:#fff;box-shadow:0 22px 44px -16px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.2);transform-origin:50% 0}\n.fl-zoom .fl-side-clip{position:relative;overflow:hidden;border-radius:3px;line-height:0;display:flex;justify-content:center}\n.fl-zoom .fl-side-move{transform-origin:50% 45%}\n.fl-zoom .fl-side-print figcaption{margin:10px 4px 0;font-size:24px;line-height:1.35;color:#4a4238;text-align:center;overflow-wrap:anywhere}\n.fl-zoom .fl-side-card .sl{padding:18px 22px}\n.fl-zoom .fl-side-now::after{content:\"\";position:absolute;top:50%;height:min(150px,70%);transform:translateY(-50%);inset-inline-start:-14px;width:8px;border-radius:6px;background:var(--fs-accent,#0b6e60)}\n.fl-zoom .sl-dots{bottom:4px}\n.fl-zoom.fl-lite .fl-zoom-veil{background:rgba(250,246,239,.7)}\n.fl-zoom.fl-lite .fl-zoom-panel{box-shadow:none}\n.fl-zoom.fl-lite .fl-side-print{box-shadow:none}\n"; }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* ================================================================ avatar finch */
@@ -25787,7 +25943,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     ".fu-render .fu-player{max-width:none;padding:0;gap:0;width:1920px;height:1080px}.fu-render .fu-stagewrap{gap:0}",
     ".fu-render .fu-player>:not(.fu-stagewrap){display:none}",
     ".fu-render .fu-player .fu-frame{width:1728px;min-width:0;margin:0 auto;border:0;border-radius:0}",
-    ".fu-render .fu-cap{height:108px;min-height:0;border-radius:0;font-size:36px;display:flex;align-items:center;justify-content:center}",
+    /* the caption is as large in every look (a look's style.css sets its colours only: tests/filmqa.test.mjs) */
+    ".fu-render .fu-stagewrap .fu-cap{height:108px;min-height:0;border-radius:0;font-size:36px;display:flex;align-items:center;justify-content:center}",
     /* the app's overlay */
     ".fu-over{position:fixed;inset:0;z-index:1000;background:#faf6ef;overflow:auto;-webkit-overflow-scrolling:touch}",
     ".fu-top{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:#faf6ef;border-bottom:1px solid var(--fu-line)}",
@@ -26563,7 +26720,38 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
           root.__seek(S.tl.starts[si] + Math.min(S.tl.durations[si] * at, S.tl.durations[si] - 0.001));
         }
       }
+      // ?qa=1[&moments=N]: the film's quality pass (slk.py film-qa reads it with the browser's --dump-dom): each beat
+      // drawn at N moments as the MP4 export draws it, measured (SLK.filmUi.qaMeasure)
+      if (/[?&]qa=1\b/.test(q)) {
+        var mm = /[?&]moments=([0-9]{1,2})\b/.exec(q);
+        setTimeout(function () { qaRun(Math.max(4, Math.min(40, mm ? +mm[1] : 12))); }, 250);
+      }
       if (opts.autoplay) play();
+    }
+    function qaRun(N) {
+      var rows = [], stage = box._stage;
+      beats.forEach(function (b, i) {
+        var samples = [], dur = S.tl.durations[i], said = S.base[i] > 0 ? Math.min(dur, S.base[i]) : dur;
+        for (var j = 0; j < N; j++) {
+          var u = (j + 0.5) / N;
+          root.__seek(S.tl.starts[i] + Math.min(dur * u, dur - 0.001));
+          var m = qaMeasure(stage);
+          m.u = Math.round(u * 1000) / 1000;
+          // the question parts whose answer moment has not come (SLK.film.asking): none of their answers may show
+          var ask = F.asking ? F.asking(b, lesson, ctx, u, { quiz: S.plans[i] || null, base: S.base[i] }) : [];
+          m.asking = [];
+          ask.forEach(function (x, j) { if (x) m.asking.push(j); });
+          m.said = dur * u <= said + 0.05;
+          samples.push(m);
+        }
+        rows.push({ beat: b.id, index: i, layout: b.layout || "", effect: b.effect || "", recap: !!b.recap, secs: Math.round(dur * 10) / 10, samples: samples });
+      });
+      var rep = doc.createElement("pre");
+      rep.id = "fu-qa-report";
+      rep.hidden = true;
+      rep.textContent = JSON.stringify({ look: look, beats: rows, caption: qaCaption(cap, stage) });
+      doc.body.appendChild(rep);
+      root.__qaReady = true;
     }
     // clips the app keeps (opts.clip) are looked up first; then the device's voices may still be loading
     var waits = [];
@@ -26657,6 +26845,94 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     if (debug) out.stats = stats;
     return out;
   }
+  // ------------------------------------------------------------------ the quality pass (?qa=1, slk.py film-qa)
+  // qaMeasure(stage) -> {content (the letters on the board), ink (% of the stage its words cover: a heading alone
+  //   about 1-2, a title or a card 5+), pics (pictures shown), minpx,
+  //   small: [{px, text}]
+  //   (text drawn smaller than QA_MIN px at 1080p), dashed: [{w, h}] (an empty dashed frame), stage: its scale}
+  // What is seen: an element and its ancestors' opacity multiplied (≥ 0.5 for words, ≥ 0.2 for a frame), not hidden,
+  // inside the stage. The stage is drawn as the MP4 export draws it (1728 px wide in a 1920 × 1080 frame).
+  var QA_MIN = 18;
+  function qaSeen(e, stage) {
+    var o = 1;
+    for (var x = e; x && x !== stage; x = x.parentElement) {
+      var cs = root.getComputedStyle(x);
+      if (cs.display === "none" || cs.visibility === "hidden") return 0;
+      o *= +cs.opacity;
+      if (o < 0.05) return 0;
+    }
+    return o;
+  }
+  function qaMeasure(stage) {
+    var sr = stage.getBoundingClientRect(), k = sr.width / 1280 || 1, out = { content: 0, ink: 0, pics: 0, small: [], dashed: [], ans: {}, scale: Math.round(k * 1000) / 1000 };
+    var inside = function (r) { return r.width > 1 && r.height > 1 && r.right > sr.left + 2 && r.left < sr.right - 2 && r.bottom > sr.top + 2 && r.top < sr.bottom - 2; };
+    var board = stage.querySelectorAll(".fs-board, .fs-band");
+    var walker, node, seenSmall = {};
+    // the words: every text node of the stage (the brand mark left out)
+    walker = doc.createTreeWalker(stage, 4, null);
+    while ((node = walker.nextNode())) {
+      var txt = String(node.nodeValue || "").replace(/\s+/g, ""), pe = node.parentElement;
+      if (!txt || !pe || pe.closest(".fs-mark, .fs-bg, style, script")) continue;
+      var rg = doc.createRange();
+      rg.selectNodeContents(node);
+      var rr = rg.getBoundingClientRect();
+      if (!inside(rr)) continue;
+      var op = qaSeen(pe, stage);
+      if (op < 0.5) continue;
+      var inBoard = false;
+      for (var bi = 0; bi < board.length; bi++) if (board[bi].contains(pe)) inBoard = true;
+      if (inBoard) {
+        out.content += txt.replace(/[^\p{L}\p{N}]/gu, "").length;
+        // the room its words take on the stage (a big title fills a board, a heading alone does not)
+        Array.prototype.forEach.call(rg.getClientRects(), function (q) { out.ink += q.width * q.height / (k * k); });
+      }
+      // its size on the 1080p frame: the font size times every scale above it (transforms, zoom)
+      var cs = root.getComputedStyle(pe), fs = parseFloat(cs.fontSize) || 0, sc = pe.offsetWidth > 0 ? pe.getBoundingClientRect().width / pe.offsetWidth : k;
+      var px = fs * sc;
+      if (px > 0 && (!out.minpx || px < out.minpx)) out.minpx = Math.round(px * 10) / 10;
+      if (px > 0 && px < QA_MIN && !seenSmall[txt.slice(0, 24)]) {
+        seenSmall[txt.slice(0, 24)] = 1;
+        out.small.push({ px: Math.round(px * 10) / 10, text: txt.slice(0, 24) });
+      }
+    }
+    // the pictures and the dashed frames
+    Array.prototype.forEach.call(stage.querySelectorAll(".fs-board img, .fs-band img, .fs-board svg image"), function (im) {
+      var r = im.getBoundingClientRect();
+      if (inside(r) && r.width * r.height > 0.01 * sr.width * sr.height && qaSeen(im, stage) >= 0.5) out.pics++;
+    });
+    Array.prototype.forEach.call(stage.querySelectorAll(".fs-board *, .fs-band *, .fs-over *, .fs-quiz *"), function (e) {
+      var cs = root.getComputedStyle(e);
+      if ([cs.borderTopStyle, cs.borderRightStyle, cs.borderBottomStyle, cs.borderLeftStyle].filter(function (v) { return v === "dashed"; }).length < 3) return;
+      var r = e.getBoundingClientRect();
+      if (!inside(r) || r.width < 120 * k || r.height < 80 * k || qaSeen(e, stage) < 0.2) return;
+      var words = String(e.textContent || "").replace(/\s+/g, "").length, pics = e.querySelectorAll("img, svg").length;
+      if (!words && !pics) out.dashed.push({ w: Math.round(r.width / k), h: Math.round(r.height / k) });
+    });
+    // the answers shown (a component marks them data-ans; a right / wrong card), by the part that shows them
+    Array.prototype.forEach.call(stage.querySelectorAll(".fs-board [data-ans], .fs-board .sl-ok, .fs-board .sl-bad"), function (e) {
+      if (!inside(e.getBoundingClientRect()) || qaSeen(e, stage) < 0.3) return;
+      var pp = e.closest("[data-part]"), key = pp ? pp.getAttribute("data-part") : "?";
+      out.ans[key] = (out.ans[key] || 0) + 1;
+    });
+    out.ink = Math.round(out.ink / 92.16) / 100; // a share of the stage (1280 × 720 = 100 %)
+    return out;
+  }
+  // the caption band: its size on the 1080p frame and its contrast (WCAG ratio of its words on its background)
+  function qaCaption(cap, stage) {
+    var cs = root.getComputedStyle(cap), rgb = function (v) { var m = /rgba?\(([^)]+)\)/.exec(v || ""); return m ? m[1].split(",").map(function (x) { return parseFloat(x); }) : null; };
+    var lum = function (c) {
+      var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+    };
+    var fg = rgb(cs.color), bg = null;
+    for (var x = cap; x && !bg; x = x.parentElement) {
+      var c = rgb(root.getComputedStyle(x).backgroundColor);
+      if (c && (c.length < 4 || c[3] > 0.9)) bg = c;
+    }
+    var ratio = fg && bg ? (Math.max(lum(fg), lum(bg)) + 0.05) / (Math.min(lum(fg), lum(bg)) + 0.05) : 0;
+    return { px: Math.round(parseFloat(cs.fontSize) * 10) / 10, contrast: Math.round(ratio * 100) / 100, font: String(cs.fontFamily || "").slice(0, 60) };
+  }
+
   // the photo of an <img> as luminance, its long side at most 900 px (a canvas; null when the page may not read it)
   function grayOf(im) {
     try {
@@ -27076,7 +27352,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     return { label: "🎯 " + T(appLang(), "child_film"), cls: "btn-film btn-child-film", onClick: function () { openChildFilm(lesson.id, id); } };
   }
 
-  SLK.filmUi = { edgeCut: edgeCut, storyboard: storyboard, player: player, css: css, paint: paint, still: still, words: WORDS, take: take, lessonButton: lessonButton,
+  SLK.filmUi = { edgeCut: edgeCut, qaMeasure: qaMeasure, qaCaption: qaCaption, QA_MIN: QA_MIN, storyboard: storyboard, player: player, css: css, paint: paint, still: still, words: WORDS, take: take, lessonButton: lessonButton,
     films: films, openFilm: openFilm, openBoard: openBoard, keepFilms: keepFilms, childFilms: childFilms, openChildFilm: openChildFilm,
     childButton: childButton, childLimits: childLimits, skillsOf: skillsOf, hostRow: hostRow, appHost: appHost };
 

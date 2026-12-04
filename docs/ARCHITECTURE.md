@@ -1793,6 +1793,37 @@ pauses), parity fixture `tests/fixtures/filmsay/estimate.json`, the layouts' gol
   a diagram or a book picture, never a question).
 - **film-check** reads the layouts through the outline (no warning for the key); its rules (empty beats, pictures,
   teaching order…) are unchanged; the stills are the layouts' frames at each part's end.
+- **Quality pass** (a frame-by-frame review of two real films, 5 moments per beat; `tests/filmqa.test.mjs`,
+  `tests/test_filmqa.py`). The page around a book picture is never readable: `zoom` and `bleed` blur (14 px), grey and
+  veil it from the first frame, only the crop sharp (light mode: the page at opacity 0.18). No empty dashed frame
+  waits for a part (`side`, `zoom`, `compare`, the classify tray: nothing, or a soft borderless shade); `compare`'s
+  first column stands in the middle until the second comes. `layout.json "together": true` (side, zoom, compare): a
+  part the voice never names comes right after the part before it (`STAGGER` 0.45 s), not between its neighbours;
+  one-part-at-a-time layouts keep the old rule. A slide without voice-matched steps reaches its own t = 0.3 (its first
+  line, option, row) within 1 s of its part (`leadIn`, filmstage.js). The recap's rows (`SLK.film.recapCues`): the
+  first at once, each next when the voice names it, else right after the one before. Stage effects get `ctx.recap`;
+  the stamp then lands smaller on the heading's line at its free end, its specks above the rows. The rule table never
+  puts a topic effect (heartbeat, walk_trail) on a beat that shows an asking item (a match with no question flow
+  included). The heartbeat writes its rate in words («80 نَبْضَةً في الدَّقيقَة», « 80 battements par minute »;
+  `params.label` replaces the words). A look's `style.css` sets only the caption's colours (no size, font shorthand,
+  zoom; contrast 7:1 or more); museum's band is dark with light words, notebook's has no lines behind the words; the
+  1080p caption rule (`.fu-render .fu-stagewrap .fu-cap`, 36 px) outranks any look. `slk.py film-qa <unit|film.html>
+  [--moments N] [--json]` (`tools/slk_cmd_film_qa.py`): the film page with `?qa=1` draws each beat at N moments (12)
+  as the MP4 export does and measures them (`SLK.filmUi.qaMeasure`: words on the board and the share of the stage
+  they cover, pictures, text size on the 1080p frame, empty dashed frames; `qaCaption`: size and contrast) into
+  `<pre id="fu-qa-report">`; FAIL `empty_board` (no picture and words on under 3 % of the stage — a heading alone —
+  for more than a quarter of the narration), `dashed`, `small_text` (under 18 px at 1080p, the brand mark left out),
+  `caption` (under 30 px or 7:1). Exit 0 OK, 1 FAIL, 2 no page or no browser.
+- **No answer before its moment** (the lead's review: a cloze showed its answer before the child's turn). A component
+  slide whose item hides an answer declares `slide.ask` (its own t up to which none of its answers shows: choice 0.66,
+  cloze 0.235, truefalse 0.63 — every sentence now comes before any verdict —, match 0.45 — the partners wait in a
+  box in a mixed order and come to their row only with their line —, classify 0.19, a time line 0.35, label_image
+  0.19) and marks its answer elements `data-ans="1"`. The stage (`askWarp`, filmstage.js; also the plain frame):
+  the question flow's part is never played past `ask` before `answer_reveal` (the quick opening is capped at it);
+  any other question part is held at `ask` for its first `holdOf` share (3 s, 25-60 % of its time), then plays its
+  answer step. `askPoint` reads `slide.ask`. `SLK.film.asking(beat, lesson, ctx, t, {quiz, base})` says which
+  parts are still before their answer moment (from the beat's clock); slides on a layout carry `data-part`;
+  `film-qa` FAILs `answer_leak` when a visible answer (`data-ans`, `.sl-ok`, `.sl-bad`) belongs to such a part.
 
 ## 9. Curriculum profiles
 
@@ -1829,7 +1860,7 @@ Every command runs from any folder (`python3 /full/path/StudyLoop/slk.py …`): 
 | `make <subjects/<subject>/<unit>> [--photos …] [--pages <source>:<pages> …] [--no-voice] [--no-pdf] [--no-frames] [--no-serve] [--no-open] [--open] [--json]` | the whole pack of a unit after the assistant wrote `lesson.json` + `film-script.json`: photos or the library's pages (`--pages`, or the plan's pages), check, film, film-check + stills, PDFs (the test in the exam's formats), the app, `index.html`, `state.json` (§8.13, §8.14) |
 | `digest <folder> [--force] [--json]` · `digest --look <source>:<pages>` | a folder of books, exams and the teacher's list → `library/library.json` + numbered contact sheets (no install: scanned pages' own JPEGs, macOS PDFKit, PyMuPDF, pdftoppm); readable pages of a table of contents (§8.14) |
 | `plan check` · `plan next` · `plan status` · `plan page [--no-open]` | the revision plan `library/plan.json` (`card plan`): validated with `fix:` lines (and the revision page written when OK); the next lesson to make (one being made first); ready / making / to do; the revision page `library/index.html` written and opened (§8.14, §8.15) |
-| `film <film-script.json> [--lesson F] [-o DIR] [--no-voice]` · `film-check <film.json|folder> [--json] [--frames DIR] [--no-frames] [--auto]` | the default film from one script (no storyboard); is it ready (no empty beat, pictures there), stills to look at (§8.13); `card script` |
+| `film <film-script.json> [--lesson F] [-o DIR] [--no-voice]` · `film-check <film.json|folder> [--json] [--frames DIR] [--no-frames] [--auto]` · `film-qa <folder|film.html> [--moments N] [--json]` | the default film from one script (no storyboard); is it ready (no empty beat, pictures there), stills to look at (§8.13); `card script`; the film frame by frame: empty boards, empty dashed frames, small words, the caption (§8.21) |
 | `pdf <lesson> [-o F] [--seed S] [--pdf]` · `sheet <lesson> [--recipe check|review] [--seed S] [-o F] [--pdf]` | `pdf` = `summary`; `--pdf` prints with a Chromium already on the computer (summary.pdf; check.pdf + check-key.pdf), else the page prints from any browser (§8.9, §8.13) |
 | `install [--dry-run] [--copy] [--project DIR] [--only claude,agents,antigravity,cursor] [--home DIR] [--uninstall]` · `install --check [--strict]` | link (or copy, with a marker file) `skills/` into `~/.claude/skills` (Claude Code), `~/.agents/skills` (Codex, Cursor) and `~/.gemini/config/skills` (Antigravity, always copied; `~/.cursor/skills` only with `--only cursor`), the folders each assistant's docs name; only what is ours is ever replaced or removed (a broken link counts as ours only when it pointed into a folder named like this kit); `--check` lists the optional tools |
 | `test` | run Node and Python tests |

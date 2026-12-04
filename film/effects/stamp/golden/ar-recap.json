@@ -1,0 +1,8 @@
+{
+ "about": "the recap: smaller, on the heading's line at its free end (never over the rows), specks kept above the rows",
+ "lang": "ar",
+ "text": "",
+ "params": { "text": "مُمْتاز!", "color": "green" },
+ "ctx": { "recap": true },
+ "p": [0, 0.15, 0.3, 0.5, 1]
+}

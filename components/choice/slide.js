@@ -19,6 +19,9 @@
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
+    // no answer shows up to the slide's own t = 0.66 (the tick comes at 0.7): the question flow holds it there
+    ask: 0.66,
+
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
       var w = typeof C.view === "function" ? C.view(v) : v;
@@ -34,7 +37,7 @@
         return "<div class=\"" + cls + "\"" + A.move(ps[i], { y: 30, s: 0.9, curve: "soft" }) + ">" +
           (url ? "<img src=\"" + K.esc(url) + "\" alt=\"" + K.esc(o.alt || o.text) + "\">" : "") +
           "<span>" + K.show(o.text, ctx) + "</span>" +
-          (o.right ? "<span class=\"sch-mark\"" + A.stamp(rv) + ">✓</span>" : "") + "</div>";
+          (o.right ? "<span class=\"sch-mark\" data-ans=\"1\"" + A.stamp(rv) + ">✓</span>" : "") + "</div>";
       }).join("");
       return "<div class=\"sl sl-choice\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head sch-q\"" + F.enter(head, 12) + ">" + K.show(w.question, ctx) + "</div>" +

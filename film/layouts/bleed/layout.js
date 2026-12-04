@@ -1,5 +1,5 @@
-/* bleed — the book page fills the screen around its picture, then the focus pulls to the picture: the page around it
- * blurs, greys and dims (its text and a site's mark become a soft backdrop, never readable), the picture stays sharp and lifts a little, a
+/* bleed — the book page fills the screen around its picture, the focus already on the picture: the page around it is
+ * blurred, greyed and dimmed from the first frame (its text and a site's mark a soft backdrop, never readable), the picture sharp, lifting a little, a
  * hand-drawn ring draws itself around it, the camera pushes slowly toward it, and the rule comes as a caption band
  * at the foot when the voice says it (its key words lit as they are said). Only the page's inner part is shown (its
  * margins hold page numbers and a site's mark). Light mode: no blur, the page dimmed, the ring drawn. Pure of lc.t.
@@ -27,7 +27,8 @@
     var p = pj >= 0 ? parts[pj] : null, r = p ? lc.region(p.media, [W, H], { grow: 1.45, aim: [0.5, 0.4], maxh: 0.58 }) : null;
     if (!r || !r.html || !r.ring) return SLK.filmLayouts.card(parts, lc);
     var s0 = (lc.t - p.at) * lc.base, ring = r.ring, html = "";
-    // the focus pull: the page sharp at first, then soft and darker around the picture (0.3 - 1.5 s)
+    // the page around the picture is past reading from the first frame (blurred, greyed, shaded: its other texts and a
+    // site's mark never show); the picture lifts off it over 0.3 - 1.5 s
     var f = lc.light ? 1 : X.easeInOut(X.clamp((s0 - 0.3) / 1.2));
     var u = lc.cam ? X.easeInOut(X.clamp((lc.t - p.at) / Math.max(0.05, 1 - p.at))) : 0;
     var rx = ring.x + ring.w / 2, ry = ring.y + ring.h / 2;
@@ -37,8 +38,8 @@
     tx = Math.min(0, Math.max(W - sc * W, tx)); ty = Math.min(0, Math.max(H - sc * H, ty));
     var show = lc.light ? 1 : X.clamp(p.on * 1.6);
     html += "<div class=\"fl-bleed-cam\" style=\"transform:translate(" + n(tx, 1) + "px," + n(ty, 1) + "px) scale(" + n(sc, 4) + ")" + (show < 1 ? ";opacity:" + n(show, 3) : "") + "\">";
-    html += "<div class=\"fl-bleed-ctx\"" + (lc.light ? " style=\"opacity:0.18\"" : " style=\"filter:blur(" + n(14 * f, 2) + "px) saturate(" + n(1 - 0.75 * f, 3) + ")\"") + ">" + r.html + "</div>";
-    html += "<div class=\"fl-bleed-shade\" style=\"opacity:" + n(0.6 * f, 3) + "\"></div>";
+    html += "<div class=\"fl-bleed-ctx\"" + (lc.light ? " style=\"opacity:0.18\"" : " style=\"filter:blur(14px) saturate(.25)\"") + ">" + r.html + "</div>";
+    html += "<div class=\"fl-bleed-shade\" style=\"opacity:0.6\"></div>";
     var lift = lc.light ? 0 : f;
     html += "<div class=\"fl-bleed-sharp\" style=\"left:" + n(ring.x, 1) + "px;top:" + n(ring.y, 1) + "px;width:" + n(ring.w, 1) + "px;height:" + n(ring.h, 1) + "px" +
       (lift ? ";box-shadow:0 " + n(16 * lift, 1) + "px " + n(40 * lift, 1) + "px rgba(0,0,0," + n(0.45 * lift, 3) + ")" : "") + "\">" + lc.pic(p.media, [ring.w, ring.h], "fl-bleed-pic") + "</div>";

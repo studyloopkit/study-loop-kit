@@ -1,13 +1,16 @@
-/* zoom — into the book page: the whole page shows first, a ring finds the picture on it, then the two-plane camera
- * dives in: the page falls behind (it grows toward the picture, blurs and dims) while the picture lifts off it and
- * lands as a print on the reading-start side; the rule builds on the other side as the voice names it. Light mode
- * (or a beat whose own effect moves the camera): the page still and dimmed behind, the print in place. Pure of lc.t.
+/* zoom — into the book page: the whole page is there from the first frame, but never readable (blurred, greyed and
+ * veiled: its other texts and a site's mark are only a soft backdrop); only the picture's crop is sharp on it, a ring
+ * finds it, then the two-plane camera dives in: the page falls behind (it grows toward the picture) while the picture
+ * lifts off it and lands as a print on the reading-start side; the rule builds on the other side as the voice names
+ * it. Light mode (or a beat whose own effect moves the camera): the page faint behind, the print in place. Pure of lc.t.
  */
 (function (root) {
   "use strict";
   var SLK = root.SLK = root.SLK || {};
   SLK.filmLayouts = SLK.filmLayouts || {};
   var FIND = [0.1, 0.8], DIVE = [0.6, 1.9];
+  // the page behind the picture: past reading on every frame (as the bleed layout's page)
+  var SOFT = "filter:blur(14px) saturate(.25) brightness(.96)";
 
   SLK.filmLayouts.zoom = function (parts, lc) {
     var X = lc.fx, n = X.n, side = SLK.filmLayouts.side, pics = [], items = [];
@@ -28,9 +31,11 @@
     var sc = 1 + (Z - 1) * dive, cx = d.x + d.w / 2, cy = d.y + d.h / 2;
     var page = lc.pic({ image: m.image, size: z, alt: "" }, [pw, ph], "fl-zoom-img");
     var html = "<div class=\"fl-zoom-page\" style=\"left:" + n(left, 1) + "px;top:" + n(top0, 1) + "px;width:" + n(pw, 1) + "px;height:" + n(ph, 1) + "px;transform-origin:" +
-      n(cx - left, 1) + "px " + n(cy - top0, 1) + "px;transform:scale(" + n(sc, 4) + ")" + (lc.light ? ";opacity:.32" : ";filter:blur(" + n(6 * dive, 2) + "px) brightness(" + n(1 - 0.12 * dive, 3) + ")") + "\">" + page + "</div>";
-    if (!still) html += "<div class=\"fl-zoom-veil\" style=\"opacity:" + n(0.45 * dive, 3) + "\"></div>";
-    else html += "<div class=\"fl-zoom-veil\" style=\"opacity:.45\"></div>";
+      n(cx - left, 1) + "px " + n(cy - top0, 1) + "px;transform:scale(" + n(sc, 4) + ")" + (lc.light ? ";opacity:.18" : ";" + SOFT) + "\">" + page + "</div>";
+    html += "<div class=\"fl-zoom-veil\" style=\"opacity:" + (still ? ".6" : n(0.6 + 0.25 * dive, 3)) + "\"></div>";
+    // before the dive: the picture's crop, sharp, in its place on the soft page (the ring finds it there)
+    if (!still && s < DIVE[0] - 0.05) html += "<div class=\"fl-zoom-sharp\" style=\"left:" + n(d.x, 1) + "px;top:" + n(d.y, 1) + "px;width:" + n(d.w, 1) + "px;height:" + n(d.h, 1) + "px\">" +
+      lc.pic(m, [d.w, d.h], "fl-zoom-pic") + "</div>";
     // the ring that finds the picture on the page, before the dive
     if (!still && s < DIVE[1]) {
       var r = X.clamp((s - FIND[0]) / (FIND[1] - FIND[0])), fade = 1 - X.clamp((s - DIVE[0]) / 0.5), len = Math.PI * (d.w + d.h) / 2 * 1.1;

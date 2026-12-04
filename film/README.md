@@ -49,10 +49,10 @@ auto_layout`), never the same twice in a row; a script may name one (`"layout": 
 | Layout | What it draws | Fits |
 |---|---|---|
 | `word` | the title's words pop in as they are said; or a rule's key word large above its card | title, one rule card |
-| `bleed` | the book page fills the screen, the focus pulls to its picture (the page blurs), a ring draws round it, the rule as a caption band | a picture with its rule / trick (needs a crop) |
+| `bleed` | the book page fills the screen, blurred, greyed and shaded from the first frame around its sharp picture, a ring draws round it, the rule as a caption band | a picture with its rule / trick (needs a crop) |
 | `side` | the picture on the reading-start side, the rule building card by card on the other (a wide picture across the top, the cards under it) | a picture and up to 3 light items |
-| `zoom` | two-plane camera into the book page: a ring finds the picture, the page falls behind and blurs as the picture lifts off it | a cropped picture and a few items |
-| `compare` | two items side by side, the first on the reading-start side | two items of different kinds |
+| `zoom` | two-plane camera into the book page (never readable: blurred and veiled from the first frame, only the picture sharp): a ring finds the picture, the page falls behind as the picture lifts off it | a cropped picture and a few items |
+| `compare` | two items side by side, the first on the reading-start side (alone, it stands in the middle until the second comes) | two items of different kinds |
 | `desk` | each part on a sheet of paper lying on the desk, tilted, settling flat while it is read | a question, one item, the recap |
 | `card` | one part at a time, centred, a drifting camera, a Ken Burns on pictures (every layout's fallback) | anything |
 
@@ -60,10 +60,22 @@ A layout is one folder, `film/layouts/<name>/`:
 
 | File | What it holds |
 |---|---|
-| `layout.json` | `name`, `version`, `label` {ar, fr, en}, `about` (+ `about_ar`, `about_fr`), `when`, `fits` (the beat shapes it draws: title, recap, question, busy, picture, picture_rule, picture_only, two, rule, any), `rank` (1 first … 9 last), optional `needs: ["crop"]` and `host` (off \| explain). Shape: `LAYOUT_SCHEMA` in `tools/slk_filmkit.py` |
+| `layout.json` | `name`, `version`, `label` {ar, fr, en}, `about` (+ `about_ar`, `about_fr`), `when`, `fits` (the beat shapes it draws: title, recap, question, busy, picture, picture_rule, picture_only, two, rule, any), `rank` (1 first … 9 last), optional `needs: ["crop"]`, `host` (off \| explain) and `together` (true: the parts stay on the board together, so a part the voice never names comes right after the one before it, 0.45 s, never late into an empty board; side, zoom, compare). Shape: `LAYOUT_SCHEMA` in `tools/slk_filmkit.py` |
 | `layout.js` | `SLK.filmLayouts.<name> = function (parts, lc) -> {html, cls?}`: pure of `lc.t` (the same purity check as effects). `parts`: each part's kind, item type, picture, `at` / `end`, `on` (its entrance), `local`, `shown`, `cur`; `lc`: lang, dir, rtl, light, `cam` (false when the beat's own effect moves the camera), t, base (seconds), the helpers `slide(j)` (the part drawn by its component, steps on the voice, key words lit), `pic`, `region` (the page around a crop), `slot`, `said`, `keys`, `mark`, `frame`, `fx` |
 | `layout.css` | every selector starts with `.fl-<name>`; light mode: `.fl-<name>.fl-lite` |
 | `golden/<case>.json` | `{about, lesson, beat, base, t: [..], light?}`; the tests keep `<case>.out.json` (`SLK_UPDATE_GOLDEN=<name> node tests/run.mjs`) |
+
+**Quality rules** (a frame-by-frame review of two real films; `tests/filmqa.test.mjs`, `tests/test_filmqa.py`): the
+page around a book picture is never readable (blurred, greyed, veiled from the first frame: its other texts and a
+site's mark never show); nothing waits where a part will come (no empty dashed frame: an empty area, at most a soft
+borderless shade); a slide's opening (its first line, option or row) comes within a second of its part however long
+the part is said; the recap's rows come at once, a row the voice names when it is said; an effect that lands on the
+board finds free space (the recap's stamp on the heading's line, `ctx.recap`); words on the 1080p frame are 18 px or
+more; every look's caption is as large as the clean look's (a look's `style.css` sets the caption's colours only,
+contrast 7:1 or more). `python3 slk.py film-qa <unit>` measures a film page frame by frame (each beat at 12 moments
+as the MP4 export draws it, `?qa=1`) and fails on a board empty for more than a quarter of its narration, an empty
+dashed frame, small words, a weak caption or an answer seen before its moment (`answer_leak`: a component's
+`slide.ask` and its `data-ans` marks, `components/README.md`).
 
 The camera never sits still on a book picture (a push or pan in every layout), and stands back when the beat names a
 camera effect (`push_in`, `ken_burns`). A stage effect that owns the board (a train of dates, a spotlight, a map)
@@ -90,7 +102,7 @@ slide for contrast (the cards stay light paper).
 | File | What it holds |
 |---|---|
 | `effect.json` | `name`, `version`, `kind` (entrance \| emphasis \| transition \| camera), `target` (text: it draws a text; stage: it moves the board and draws an overlay), `window` [a, b] (the part of the beat it plays in: `p` = 0 → 1 between `t` = a and b), `heavy` (true when it blurs, turns in 3D or redraws much), `label` {ar, fr, en}, `about`, `params` (a schema: `{"type":"object","properties":{…}}`, every property with a `default`; texts with `maxLength`). Shape: `EFFECT_SCHEMA` |
-| `effect.js` | `SLK.filmfx.<name> = function (p, params, ctx) -> {style?, html?, cls?, bg?}`: a pure function of `p` (seek-safe: no timers, no clock, no `Math.random`; `ctx.rng` is seeded); `params` come with their defaults; escape every text with `ctx.fx.esc`; `ctx` = {lang, dir, digits, text (target text: the title, the slide's heading, or `params.text`; its digits already set), parts (a sequence's steps, oldest first), light, seed, t, w, h, fx: the helpers clamp, mix, ease, easeIn, easeInOut, smooth, spring(u, response, damping), settle(p, response, damping, span), n(x, d) (a short number), clusters, words, isArabic, kashida(word, n), stretchable, longest, findWord, hand(rng, w, h, wob), esc, pick(ctx, {ar, fr, en}) — app/core/filmstage.js}. Text target: `html` replaces the text, `style`/`cls` go on its element. Stage target: `style` on the board, `html` in the overlay, `bg` on the background |
+| `effect.js` | `SLK.filmfx.<name> = function (p, params, ctx) -> {style?, html?, cls?, bg?}`: a pure function of `p` (seek-safe: no timers, no clock, no `Math.random`; `ctx.rng` is seeded); `params` come with their defaults; escape every text with `ctx.fx.esc`; `ctx` = {lang, dir, digits, text (target text: the title, the slide's heading, or `params.text`; its digits already set), parts (a sequence's steps, oldest first), recap (true on the closing recap: its rows fill the board's width; find free space), light, seed, t, w, h, fx: the helpers clamp, mix, ease, easeIn, easeInOut, smooth, spring(u, response, damping), settle(p, response, damping, span), n(x, d) (a short number), clusters, words, isArabic, kashida(word, n), stretchable, longest, findWord, hand(rng, w, h, wob), esc, pick(ctx, {ar, fr, en}) — app/core/filmstage.js}. Text target: `html` replaces the text, `style`/`cls` go on its element. Stage target: `style` on the board, `html` in the overlay, `bg` on the background |
 | `effect.json` (optional keys) | `when` (one line: when to use it, shown by `card effects`), `auto: "question"` (the film adds it by itself to question beats; see below), `sfx` (its sounds: `[{"at": 0..1 of its window, "sound": whoosh \| click \| chime \| shimmer \| pop, "gain"?: dB, "each"?: "second"}]`) |
 | `effect.css` | optional; every selector starts with `.fx-<name>` |
 | `golden/<case>.json` | `{about, lang, text, parts?, params, light?, p?}` where `p` is a **list** of values 0..1 (`[0, 0.5, 1]`; default: ten values from 0 to 1); the tests keep `<case>.out.json` |

@@ -870,7 +870,7 @@
 
   // the closing beat with no items: what the lesson asks the child to know, one line per skill (its name, then its
   // first fact or its own summary), never the opening title card again
-  function recapSlide(lesson, ctx, t, title) {
+  function recapSlide(lesson, ctx, t, title, beat) {
     var K = SLK.kit, L = isObj(lesson) ? lesson : {}, items = Array.isArray(L.items) ? L.items : [];
     var rows = (Array.isArray(L.skills) ? L.skills : []).filter(function (s) { return isObj(s) && typeof s.name === "string" && s.name; }).slice(0, 8).map(function (s) {
       var fact = items.filter(function (it) { return isObj(it) && it.skill === s.id && it.type === "fact" && typeof it.back === "string" && it.back; })[0];
@@ -878,7 +878,13 @@
       return { name: s.name, line: headWords(String(line).replace(WS_RUN, " "), 110) };
     });
     if (!rows.length) return null;
-    var p = steps(t, rows.length + 1, 0.05, 0.85);
+    // the heading at once, the first row right after it, each next row when the voice names it (SLK.film.recapCues,
+    // app/core/filmsay.js), else right after the row before: never a third of the beat on an empty card
+    var p;
+    if (beat && typeof SLK.film.recapCues === "function") {
+      var rc = SLK.film.recapCues(beat, lesson, rows.map(function (r) { return r.name + " " + r.line; })), b = rc.base;
+      p = [ease(clamp01(t * b / 0.4))].concat(rc.at.map(function (a) { return ease(clamp01((t - a) * b / 0.5)); }));
+    } else p = steps(t, rows.length + 1, 0.02, 0.4);
     return "<div class=\"sl sl-recap" + (rows.length > 5 ? " sl-recap-many" : "") + "\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
       "<div class=\"sl-head\"" + enter(p[0], 16) + ">" + K.show(pick(ctx, RECAP_WORD), ctx) + "</div><ol class=\"sl-recap-list\">" +
       rows.map(function (r, i) {
@@ -889,21 +895,31 @@
 
   // one beat's frame: the items one after the other (each gets its share of the beat: split), the title card for a
   // beat with no items, or the recap for the last beat with no items (beat.recap, set by plan/film)
-  function frame(beat, lesson, ctx, t, title) {
+  // o: {qk: the part the question flow holds (compose)}; a question part is never drawn past its question before its
+  // answer moment (SLK.film.askWarp, app/core/filmstage.js)
+  function frame(beat, lesson, ctx, t, title, o) {
     t = clamp01(+t || 0);
     var sp = split(beat, lesson, t), list = sp.list, map = lessonItems(lesson);
     if (!sp.parts.length) {
-      if (beat && beat.recap) { var rc = recapSlide(lesson, ctx, t, title); if (rc) return rc; }
+      if (beat && beat.recap) { var rc = recapSlide(lesson, ctx, t, title, beat); if (rc) return rc; }
       var main = title || (isObj(lesson) && lesson.title) || "";
       var sub = isObj(lesson) && lesson.title && lesson.title !== main ? lesson.title : "";
       return titleSlide(main, sub, ctx, t);
     }
     var n = sp.n, k = sp.k, local = sp.local;
     var html, part = sp.parts[k];
+    if (part.kind === "item" && typeof SLK.film.askWarp === "function" && !(beat && beat.quiz === "ask")) {
+      var vk = variantOf(map[list[k]], lesson), ak = SLK.film.askOf(vk, ctx);
+      if (ak !== null) {
+        var secs = ((k + 1 < n ? sp.cuts[k + 1] : 1) - sp.cuts[k]) * (beat && beat.say && +beat.say.base > 0 ? +beat.say.base : 8);
+        local = SLK.film.askWarp(local, ak, secs, !!(o && o.qk === k));
+      }
+    }
     if (part.kind === "pic") html = picSlide(part.media, ctx, local);
     else if (beat && beat.quiz === "ask") html = paperSlide(variantOf(map[list[k]], lesson), ctx, local, true);
     else {
       try { html = slide(variantOf(map[list[k]], lesson), ctx, local); } catch (e) { html = paperSlide(variantOf(map[list[k]], lesson), ctx, local); }
+      html = html.replace(/^<div class="sl /, "<div data-part=\"" + k + "\" class=\"sl ");
     }
     if (n > 1) {
       var dots = "";

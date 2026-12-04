@@ -17,4 +17,4 @@
 .fs-notebook.fs-light .fs-bg{background-image:none}
 .fs-notebook.fs-light .fs-nb-page{box-shadow:none;background-image:repeating-linear-gradient(0deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(90deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px)}
 .fs-notebook.fs-light .sl-card{box-shadow:none}
-.fs-notebook-page .fu-cap{background:#fdfcf6;color:#1f3a8a;border:1px solid #c9d3ea;background-image:repeating-linear-gradient(0deg,rgba(80,120,200,.18) 0 1px,rgba(0,0,0,0) 1px 22px)}
+.fs-notebook-page .fu-cap{background:#fdfcf6;color:#1a2f73;border:1px solid #c9d3ea;font-weight:600}
