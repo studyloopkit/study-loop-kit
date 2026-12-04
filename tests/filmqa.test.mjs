@@ -172,7 +172,7 @@ test("every look's caption is as readable as the clean look's: its colours only 
         assert.doesNotMatch(body, /background-image/, name + ": no lines or texture behind the caption's words");
       }
     }
-    // the caption pill on the stage (contract §8.22) is the same on every look: no look restyles it
+    // the caption pill on the stage (contract §8.23) is the same on every look: no look restyles it
     assert.doesNotMatch(css, /\.fs-cap/, name + ": the caption pill is the scene's own");
   }
   // the caption at 1080p is the pill on the stage (26 px on the 1280 stage = 39 px on the frame, dark words on a

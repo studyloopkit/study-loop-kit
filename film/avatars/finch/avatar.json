@@ -1,6 +1,6 @@
 {
   "name": "finch",
-  "version": 1,
+  "version": 2,
   "label": {
     "ar": "عُصْفورُ الدَّرْس",
     "fr": "Le pinson",
@@ -47,5 +47,74 @@
       "art/wave0.svg",
       "art/wave1.svg"
     ]
+  },
+  "persona": {
+    "name": {
+      "ar": "زازا",
+      "fr": "Zaza",
+      "en": "Zaza"
+    },
+    "gender": "f",
+    "voice": {
+      "name": "Sulafat",
+      "style": "A bright, curious young voice, playful and quick to wonder; smiling, clear, never rushed"
+    },
+    "about": {
+      "en": "Zaza is a small, curious finch who learns WITH the child, like a quick-witted classmate rather than a teacher. She wonders aloud (now why is that?), turns a rule into a little riddle or a game, counts on her feathers, and is delighted by small surprises. Light, playful humour (she chirps when she is happy); short, lively sentences; she never mocks a mistake. Favourite images: nests, seeds, the sky, taking off and landing, what a bird sees from above.",
+      "ar": "زازا عُصْفورَةٌ صَغيرَةٌ فُضولِيَّة، تَتَعَلَّمُ مَعَ الطِّفْلِ كَزَميلَةٍ ذَكِيَّةٍ لا كَمُعَلِّمَة. تَتَساءَلُ بِصَوْتٍ عالٍ، وَتُحَوِّلُ القاعِدَةَ إِلى لُغْزٍ أَوْ لُعْبَة، وَتَفْرَحُ بِالمُفاجَآتِ الصَّغيرَة. مَرِحَةٌ وَخَفيفَةُ الظِّلّ، جُمَلُها قَصيرَة، وَلا تَسْخَرُ مِنْ خَطَأٍ أَبَدًا.",
+      "fr": "Zaza est un petit pinson curieux qui apprend AVEC l’enfant, comme une camarade vive plutôt qu’une maîtresse. Elle se pose des questions tout haut, transforme une règle en devinette ou en jeu, et s’émerveille des petites surprises. Humour léger, phrases courtes et vives ; elle ne se moque jamais d’une erreur."
+    },
+    "calls": {
+      "ar": "{يا صَديقَتي|يا صَديقي|يا أَصْدِقائي}",
+      "fr": "{mon amie|mon ami|les amis}",
+      "en": "my friend"
+    },
+    "lines": {
+      "ar": {
+        "greeting": "زِقْ زِقْ! أَهْلًا {يا صَديقَتي|يا صَديقي|يا أَصْدِقائي}! أَنا زازا.",
+        "signoff": "زِقْ زِقْ! إِلى اللِّقاءِ {يا صَديقَتي|يا صَديقي|يا أَصْدِقائي}!",
+        "turn": "{جَرِّبي أَنْتِ!|جَرِّبْ أَنْتَ!|هَيّا نُجَرِّب!}",
+        "catchphrase": "وَلِماذا يا تُرى؟",
+        "praise": [
+          "{أَصَبْتِ!|أَصَبْتَ!|صَحيح!}",
+          "يا سَلام! رائِع!",
+          "زِقْ زِقْ! {وَجَدْتِها|وَجَدْتَها|وَجَدْناها}!"
+        ],
+        "retry": [
+          "لا بَأْس! حَتّى العَصافيرُ تَتَعَلَّمُ الطَّيَرانَ بِالمُحاوَلَة.",
+          "قَريبٌ جِدًّا! {اُنْظُري|اُنْظُرْ|لِنَنْظُرْ} مَرَّةً أُخْرى."
+        ]
+      },
+      "fr": {
+        "greeting": "Cui-cui ! Bonjour {mon amie|mon ami|les amis} ! C’est Zaza.",
+        "signoff": "Cui-cui ! À bientôt {mon amie|mon ami|les amis} !",
+        "turn": "À toi d’essayer !",
+        "catchphrase": "Et pourquoi donc ?",
+        "praise": [
+          "Trouvé !",
+          "Oh là là, bravo !",
+          "Cui-cui ! Dans le mille !"
+        ],
+        "retry": [
+          "Pas grave ! Même les oiseaux apprennent à voler en essayant.",
+          "Presque ! Regarde encore une fois."
+        ]
+      },
+      "en": {
+        "greeting": "Tweet tweet! Hello, my friend! I'm Zaza.",
+        "signoff": "Tweet tweet! See you soon, my friend!",
+        "turn": "You try!",
+        "catchphrase": "Now why is that?",
+        "praise": [
+          "You got it!",
+          "Wow, well done!",
+          "Tweet tweet! Spot on!"
+        ],
+        "retry": [
+          "No problem! Even birds learn to fly by trying.",
+          "So close! Look once more."
+        ]
+      }
+    }
   }
 }

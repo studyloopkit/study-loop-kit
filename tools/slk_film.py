@@ -73,35 +73,64 @@ Words spoken over the film: one text per beat the parent KEPT, in the kept order
 - Digits are fine (1954): the voice says them as words; film-check warns on a number it cannot say: write that one in words.
 - Then: python3 slk.py video outline.json narration.json --lesson <lesson.json> (a film page; nothing to render)."""
 
-SCRIPT_CARD = """## script (the default film: plan and words together, no storyboard; contract sections 8.13, 8.19)
+SCRIPT_CARD = """## script (the default film: plan and words together, no storyboard; contract sections 8.13, 8.19, 8.22)
 Write film-script.json next to lesson.json; `python3 slk.py make <unit folder>` (or `slk.py film film-script.json`) builds it.
-TEACH, THEN ASK. Each skill is a station: ONE explain beat first = the book's picture + the rule (a callout item,
-kind "remember", the book's or teacher's words) + one example + one trick (callout kind "trick": an easy way to
-remember); THEN 1-2 practice beats (its questions). Missing callouts: add them to lesson.json (new ids).
+TEACH, THEN ASK. Each skill is a station: the book's picture, the rule (a callout item, kind "remember", the book's
+or teacher's words, SHORT), one example, one trick (callout kind "trick": an easy way to remember), THEN 1-2
+practice beats (its questions). Missing callouts: add them to lesson.json (new ids).
 {"slk":1,"kind":"script","lesson":"<lesson id>","title":"<film title>","beats":[
- {"id":"b1","items":[],"text":"<what the voice says>"},
- {"id":"b2","items":["k1","k2"],"media":{"image":"sources/p21.jpg","crop":[8,12,84,40],"alt":"<what it shows>"},
-  "text":"<about the picture>. <the rule, with one example>. <the trick>."},
- {"id":"b3","items":["c1"],"text":"<what to notice, why the answer is right>."}]}
-- The voice TEACHES: the rule, an example, why; never only the task («أَضَعُ عَلامَةً…», « Je coche… »): the screen
-  shows it. film-check FAILS a film that asks a skill before teaching it, or whose narration is mostly instructions.
-- 6-12 beats: title (items []), per skill its explain beat then its practice, recap last (items []). A common
-  mistake: a callout kind "careful" (pink: «X، لا Y») after the practice.
-- items: 0-3 lesson item ids the beat shows (slides with the answers, step by step).
+ {"id":"b1","items":[],"text":"<the hook>"},
+ {"id":"b2","items":[],"media":{"image":"sources/p21.jpg","crop":[8,12,84,40],"alt":"<what it shows>"},"text":"<look…>"},
+ {"id":"b3","items":["k1"],"text":"<the rule, said another way>"},
+ {"id":"b4","items":["c1"],"text":"<what to look at>"}]}
+THE VOICE IS THE HOST TALKING TO THE CHILD, never a reader of the screen. 10-16 short beats, ONE idea each:
+a hook (a question, or something to do now) > an example from the child's life (the book's picture) > the rule in
+short spoken lines > a vivid image or a surprise > "let's count / try together" > the questions > praise + recap.
+- 2nd person: every word said TO the child in three forms {girl|boy|unknown} (the third: "we" or a neutral word);
+  make picks the child's. No child's name.
+- The card is short; the voice NEVER reads it word for word: it says it another way, with the why and an example.
+  On a question beat: what to look at, never the answer, never only the task («أَضَعُ عَلامَةً…»).
+- A line: 22 words at most. A beat: about 14 s (30 words), one part (a picture OR an item) reads best; with 2-3
+  parts (4 at most), ONE SENTENCE PER PART, in order, pictures first (the screen changes part at each sentence).
+Examples (the tone, not the words):
+ ar «{ضَعي|ضَعْ|لِنَضَعْ} قَلَمًا في الشَّمْس. أَيْنَ ظِلُّه؟ وَلِماذا يَطولُ في المَساء؟» · «مُفاجَأَة: عِنْدَ الظُّهْرِ يَكادُ الظِّلُّ يَخْتَفي تَحْتَ القَدَمَيْن!»
+ fr « Pose ta main au soleil. Tu vois son ombre ? » · « Soleil bas : l’ombre s’étire. Soleil haut : elle rétrécit. On mesure ensemble ? »
+ en "Look at the lamp post in the picture. Where is its shadow?" · "Let's count the steps together: one, two, three…"
+film-check FAILS (each line says the fix): a skill asked before it is taught, mostly instructions, a card read word
+for word (reads_cards), explain beats that never speak to the child (third_person), a line over 34 words
+(long_line), an opening with no hook (no_hook).
+- Beats: title first (items []), per skill its explain beats then its practice, recap last (items []). A common
+  mistake: a callout kind "careful" (pink: «X، لا Y») after the practice. items: 0-3 lesson item ids a beat shows.
 - media: the BOOK'S OWN PICTURE (a photo in sources/) wherever the book shows something (tools, engravings, a map, a
   scene): {"image": path from the lesson folder, "crop": [x, y, w, h] = left, top, width, height in PERCENT of the photo,
   "alt": a few words}. ALWAYS crop to the one picture, inside its frame, leaving out captions, text and watermarks
   (read the box off the photo; a whole page is unreadable on screen; never cut through lines of text). Up to 3 per
   beat; pictures show first, then the items. Qur'an verses: the quran item only, never a picture of them.
-- text: 1-4 short sentences (<= 60 words), lesson language, Arabic fully vowelled. ONE SENTENCE PER PART, in order:
-  each picture is a part and each item is a part, pictures first (1 picture + 2 items: 3 sentences); so 4 parts at
-  most in a beat. The screen changes part at each sentence. Digits are fine (the voice says them; film-check warns
-  on one it cannot say: write that one in words). No child's name. Speak in the first person (أَتَذَكَّرُ); a word
-  said TO the child: {girl|boy|unknown}, e.g. {أَحْسَنْتِ|أَحْسَنْتَ|مُمْتاز}: make picks the child's.
+- text: lesson language, Arabic fully vowelled. Digits are fine (the voice says them; film-check warns on one it
+  cannot say: write that one in words).
 - Look, effects, layouts and illustrations: make picks them (the subject's look; part banners, zooms on pictures, a
   stamp on the recap; a sound word said three times, a count or a rule's key words staged large; drawings that fit
   the words, from the unit's art/ folder or a pack; a layout per beat, each part shown when the voice names it). Name
   one only to change that (card effects, card layouts, card art)."""
+
+
+def script_card(host: Optional[str] = None, lang: Optional[str] = None) -> str:
+    """`card script [--host NAME] [--lang ar|fr|en]`: the script card, then the character of the film's host (its
+    persona: tools/slk_avatars.py persona_block) so the narration is written in that voice. host: an avatar's name;
+    None = the kit's (app/config.js filmHost, auto = the kit's own host); "none" = no character."""
+    out = SCRIPT_CARD
+    try:
+        import slk_avatars as AV
+        reg = AV.registry()
+        name = AV.pick(script=host, kit=AV.kit_default(), names=sorted(reg))
+        block = AV.persona_block(name, reg[name], lang) if name else ""
+        others = [k for k in sorted(reg) if k != name and AV.persona(reg[k])]
+    except Exception:  # a broken avatar folder must not break the card
+        name, block, others = None, "", []
+    if block:
+        out += "\n" + block + "\n(In maths there is no host: the same way of talking, without its name and lines." + (
+            " Another host: python3 slk.py card script --host %s.)" % " | ".join(others) if others else ")")
+    return out
 
 
 def _with_kit(card: str) -> str:
@@ -612,7 +641,7 @@ def _unit01(v: Any) -> bool:
 
 
 def beat_art(b: Dict[str, Any], path: str, res: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """A beat's illustrations (contract §8.22): "art": [{"sprite": "<name>", "side"?, "size"?, "at"?, "when"?, "glow"?,
+    """A beat's illustrations (contract §8.23): "art": [{"sprite": "<name>", "side"?, "size"?, "at"?, "when"?, "glow"?,
     "beat"?, "flip"?}] (a name alone is fine), at most 3; a bad one is dropped with a warning. Twin of beatArt in
     app/core/film.js."""
     out: List[Dict[str, Any]] = []

@@ -1,0 +1,58 @@
+[
+ {
+  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:22px;width:272.7px;height:300px\" data-pose=\"idle\"><i class=\"fs-host-art av-huda av-huda-idle-0\"></i></div>",
+  "room": {
+   "scale": 1,
+   "origin": "100% 0"
+  },
+  "box": {
+   "x": 20,
+   "y": 398,
+   "w": 272.7,
+   "h": 300
+  },
+  "pose": "idle"
+ },
+ {
+  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:22px;width:272.7px;height:300px\" data-pose=\"idle\"><i class=\"fs-host-art av-huda av-huda-idle-0\"></i></div>",
+  "room": {
+   "scale": 1,
+   "origin": "100% 0"
+  },
+  "box": {
+   "x": 20,
+   "y": 398,
+   "w": 272.7,
+   "h": 300
+  },
+  "pose": "idle"
+ },
+ {
+  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:22px;width:272.7px;height:300px\" data-pose=\"idle\"><i class=\"fs-host-art av-huda av-huda-idle-0\"></i></div>",
+  "room": {
+   "scale": 1,
+   "origin": "100% 0"
+  },
+  "box": {
+   "x": 20,
+   "y": 398,
+   "w": 272.7,
+   "h": 300
+  },
+  "pose": "idle"
+ },
+ {
+  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:22px;width:272.7px;height:300px\" data-pose=\"idle\"><i class=\"fs-host-art av-huda av-huda-idle-0\"></i></div>",
+  "room": {
+   "scale": 1,
+   "origin": "100% 0"
+  },
+  "box": {
+   "x": 20,
+   "y": 398,
+   "w": 272.7,
+   "h": 300
+  },
+  "pose": "idle"
+ }
+]

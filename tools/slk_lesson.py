@@ -75,7 +75,7 @@ IMPLICIT = {
     "type": {"type": "string", "minLength": 1},
     "media": {"type": "object", "required": ["image"],
               "properties": {"image": {"type": "string", "minLength": 1}, "alt": {"type": "string"}}},
-    # the item's illustrations in a film (contract section 8.22): [{"sprite": "<name>", …}] or names
+    # the item's illustrations in a film (contract section 8.23): [{"sprite": "<name>", …}] or names
     "art": {"type": "array", "maxItems": 3},
     "hint": {"type": "string"},
 }

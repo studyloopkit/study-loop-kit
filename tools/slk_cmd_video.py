@@ -56,10 +56,22 @@ def narration_lines(beats: List[Dict[str, Any]], lang: str) -> List[Dict[str, An
     return [{"id": b["id"], "text": b["text"], "spoken": V.spoken(b["text"], lang), "lang": lang} for b in beats]
 
 
+def voice_in_use(lines: List[Dict[str, Any]], adir: str) -> Optional[str]:
+    """The voice most of these lines' clips in adir were recorded with (None: no clip yet): a film half recorded in
+    one voice is finished in that voice, whatever its host's own (never two voices in one film)."""
+    count: Dict[str, int] = {}
+    for l in lines:
+        for v in V.voices():
+            if os.path.isfile(os.path.join(adir, V.clip_key(l["spoken"], v, l["lang"]) + ".wav")):
+                count[v] = count.get(v, 0) + 1
+                break
+    return max(count, key=lambda v: count[v]) if count else None
+
+
 def find_clips(lines: List[Dict[str, Any]], adir: str, out_dir: str) -> Dict[str, Any]:
     """{beat id: {src (relative to the page), dur, path}} for every narration line with a clip in adir (any voice)."""
     found: Dict[str, Any] = {}
-    voices = list(dict.fromkeys(V.VOICES + [V.DEFAULT_VOICE]))
+    voices = V.voices()
     for l in lines:
         for v in voices:
             p = os.path.join(adir, V.clip_key(l["spoken"], v, l["lang"]) + ".wav")
@@ -188,7 +200,7 @@ def make_voice(args: argparse.Namespace, lines: List[Dict[str, Any]], adir: str)
             used = key
             try:
                 res = V.make_clips(todo, args.voice, have, save, CV.poster(key, left), sleep, gap_ms=22000, batch=5,
-                                   max_requests=args.max_requests)
+                                   max_requests=args.max_requests, style=getattr(args, "style", None))
             except VC.OutOfTime:
                 late = True
                 break
@@ -207,7 +219,7 @@ def make_voice(args: argparse.Namespace, lines: List[Dict[str, Any]], adir: str)
     if stop not in ("key", "offline", "region"):
         try:
             chk = VC.check_lines(lines, adir, CV.poster(used, left), sleep, tts_post=CV.poster(used, left),
-                                 last_tts=last_tts)
+                                 last_tts=last_tts, style=getattr(args, "style", None))
             for ln in VC.report(chk):
                 print(ln)
         except Exception as exc:  # pragma: no cover - a check that breaks never costs the film its voice

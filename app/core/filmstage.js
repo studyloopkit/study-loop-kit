@@ -4,7 +4,7 @@
  *
  * A frame is drawn in layers (SLK.film.LAYERS, back to front), so the player only rewrites the layer that changed:
  *   bg     the look's background (style.css + its bg.js: a pure function of the film's time)
- *   frame  the framed board (.fs-panel: app/core/filmscene.js, contract §8.22; a look with its own board hides it)
+ *   frame  the framed board (.fs-panel: app/core/filmscene.js, contract §8.23; a look with its own board hides it)
  *   host   the film's host, on the back plane in front of the panel (opts.host; app/core/filmhost.js), or none
  *   board  the beat's frame inside the board's area (SLK.film.AREA; SLK.film.frame: the component slides, or the
  *          title card; a layout's scene) and the beat's illustrations beside it ("art": SLK.film.sceneActors)
@@ -337,7 +337,7 @@
       g: ctx.g === "f" || ctx.g === "m" ? ctx.g : null, secs: q.think, stars: Math.max(0, Math.floor(+opts.stars || 0)) });
     var html = "";
     if (at.stage === "think") {
-      var ring = fxRun("countdown_ring", at.p, { seconds: Math.round(q.think) }, c), turn = fxRun("your_turn", at.p, {}, c);
+      var ring = fxRun("countdown_ring", at.p, { seconds: Math.round(q.think) }, c), turn = fxRun("your_turn", at.p, { text: SLK.film.hostLine && isObj(opts.host) ? SLK.film.hostLine(opts.host.name, "turn", c) : "" }, c);
       html += (ring ? ring.html : "") + (turn ? turn.html : "");
     }
 
@@ -395,7 +395,7 @@
     }
     return withHost(withScene(withHud(composeBeat(beat, lesson, ctx, t, opts), beat, ctx, opts), beat, lesson, ctx, t, opts), beat, lesson, ctx, t, opts);
   }
-  // the scene around the board (app/core/filmscene.js, contract §8.22): the framed panel, the top row, the caption
+  // the scene around the board (app/core/filmscene.js, contract §8.23): the framed panel, the top row, the caption
   // pill (u: 0..1 of the narration; under 0: none, the child's thinking time and the answer)
   function withScene(out, beat, lesson, ctx, u, opts) {
     var F = SLK.film;
@@ -467,7 +467,7 @@
     });
     var sk = skillOf(beat, lesson);
     var base = { light: light, seed: seed, t: t, parts: partsOf(beat, lesson).map(function (x) { return K.digits(x, ctx); }),
-      // the scene (contract §8.22): the content's area, the effect's own room (effect.json "room"; the area without
+      // the scene (contract §8.23): the content's area, the effect's own room (effect.json "room"; the area without
       // one), the illustrations on the board (their boxes and glow points), when the voice says a word
       area: plan ? plan.area : { x: 0, y: 0, w: 1280, h: 720 }, room: plan ? plan.room || plan.full : { x: 0, y: 0, w: 1280, h: 720 },
       actors: plan ? plan.actors.map(function (a) { return { name: a.name, x: a.x, y: a.y, w: a.w, h: a.h, gx: a.gx, gy: a.gy }; }) : [],
@@ -767,7 +767,7 @@
   ].join("\n") + "\n" + (SLK.film.kwCss || "");
   SLK.film.LAYERS = ["bg", "frame", "host", "board", "band", "over", "quiz", "top", "cap", "mark"];
 
-  // the scene for an effect (contract §8.22): its own room (effect.json "room": the part of the board's area it was
+  // the scene for an effect (contract §8.23): its own room (effect.json "room": the part of the board's area it was
   // given), the content's area, and when the voice says a word (0..1 of the narration; null when it never does)
   var AREA0 = { x: 56, y: 78, w: 1168, h: 496 };
   function roomOf(ctx) { return ctx && isObj(ctx.room) ? ctx.room : ctx && isObj(ctx.area) ? ctx.area : (SLK.film.AREA || AREA0); }

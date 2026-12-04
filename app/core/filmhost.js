@@ -20,7 +20,12 @@
  *        st = {role, s (seconds into the beat), dur, first, last, talk: [a, b] | null (seconds the voice speaks),
  *        env ("0123…": the mouth levels of the recorded clip, 12.5 a second from talk[0]), text (the narration, for
  *        the mouth when no clip), point: [[a, b]] (seconds pointing at a picture), quiz: [base, think, reveal] | null,
- *        light, seed}
+ *        say (a word of the host's praise, shown in a small bubble while it cheers on a star), light, seed}
+ * SLK.film.hostPersona(name) -> the avatar's character (avatar.json "persona", contract §8.22) | null
+ * SLK.film.hostLine(name, kind, ctx, seed) -> one of its lines in the child's form (ctx.lang, ctx.g): greeting,
+ *        signoff, turn, catchphrase; praise and retry hold several, the seed (a whole number) picks one; "" when
+ *        the host has no such line in that language. Twin: tools/slk_avatars.py line
+ *        (tests/fixtures/avatars/persona.json)
  * SLK.film.hostApply(out, beat, lesson, ctx, t, opts) -> out   (compose's last step: opts.host = {name, first, last,
  *        talk, env, text}; adds out.host and wraps the board in the room it makes)
  */
@@ -30,9 +35,9 @@
   SLK.film = SLK.film || {};
 
   var DEFAULT = "finch";
-  // the host's height on the 1280 × 720 stage: about 30 % of the frame on the title, the recap, "your turn" and a
-  // cheer; modest while the board explains (it stands in the caption's row, beside the pill: contract §8.22)
-  var SIZE = { title: 216, recap: 216, beat: 118, turn: 204, explain: 124 };
+  // the host's height on the 1280 × 720 stage: about 40 % of the frame on the title, 37 % on the recap, 28 % at "your turn" and a
+  // cheer; modest while the board explains (it stands in the caption's row, beside the pill: contract §8.23)
+  var SIZE = { title: 300, recap: 264, beat: 118, turn: 204, explain: 124 };
   var BIG = 150;                                                 // from this height on, the board's area leaves it a column
   var TEACH = { callout: 1, fact: 1, diagram: 1, quran: 1 };
   var EDGE = 20, FOOT = 22, GAP = 26, LIFT = 160;               // margins; LIFT: above the countdown ring
@@ -59,6 +64,25 @@
 
   function avatars() { var k = SLK.filmkit; return isObj(k) && isObj(k.avatars) ? k.avatars : {}; }
   function word(v) { return typeof v === "string" ? v.trim().toLowerCase() : ""; }
+
+  // the host is a character (avatar.json "persona"): its own lines, in the child's form
+  function hostPersona(name) {
+    var sp = typeof name === "string" ? avatars()[name] : null;
+    return sp && isObj(sp.persona) && isObj(sp.persona.lines) ? sp.persona : null;
+  }
+  function hostLine(name, kind, ctx, seed) {
+    var p = hostPersona(name), l = String((ctx && ctx.lang) || "").slice(0, 2).toLowerCase();
+    if (l !== "ar" && l !== "fr" && l !== "en") l = "en";
+    var ls = p && isObj(p.lines[l]) ? p.lines[l] : null, v = ls && has(ls, kind) ? ls[kind] : null;
+    if (Array.isArray(v)) {
+      v = v.filter(function (x) { return typeof x === "string" && x.trim(); });
+      var k = Math.floor(+seed || 0);
+      v = v.length ? v[((k % v.length) + v.length) % v.length] : "";
+    }
+    if (typeof v !== "string" || !v.trim()) return "";
+    var g = ctx && (ctx.g === "f" || ctx.g === "m") ? ctx.g : null;
+    return String(SLK.film.gendered ? SLK.film.gendered(v, g) : v).replace(/\s+/g, " ").trim();
+  }
 
   function hostPick(o) {
     o = isObj(o) ? o : {};
@@ -96,7 +120,7 @@
       if (w >= DENSE_WORDS) return { on: false, role: "beat", why: "dense" };
     }
     var media = SLK.film.mediaList ? SLK.film.mediaList(beat.media).length : 0;
-    // a scene (no part, but illustrations or a moment in its own room: contract §8.22) is the board's, not the host's
+    // a scene (no part, but illustrations or a moment in its own room: contract §8.23) is the board's, not the host's
     // (the film's first beat keeps its title card, and the host its big moment, whatever stands beside the title)
     var scene = index !== 0 && !shown && !media && !beat.recap && ((Array.isArray(beat.art) && beat.art.length > 0) || (spec && isObj(spec.room)));
     if (scene) return { on: true, role: "beat", why: "" };
@@ -182,7 +206,8 @@
     if (!light) {
       if (bye) { pose = frames(spec, "wave") ? "wave" : "cheer"; k = Math.floor((s - (D - 2.0)) * 4); }
       else if (cheer) { pose = "cheer"; k = Math.floor(s * 6); }
-      else if (stage === "think" || pointing) { pose = "point"; k = m > 0 ? 1 : 0; }
+      else if (stage === "think" && frames(spec, "think")) { pose = "think"; k = Math.floor(s * 0.8); }
+      else if ((stage === "think" || pointing) && frames(spec, "point")) { pose = "point"; k = m > 0 ? 1 : 0; }
       else if (m > 0) { pose = "talk"; k = m - 1; }
       else if (frames(spec, "blink") && blinking(st, s)) pose = "blink";
       var nf = frames(spec, pose);
@@ -203,7 +228,9 @@
         var c0 = stage === "reveal" ? 0.3 : 0.25 / D, c1 = stage === "reveal" ? 0.95 : 1.75 / D, cu = stage === "reveal" ? qp : s / D;
         var bump = F.smooth(clamp((cu - c0) / ((c1 - c0) * 0.2))) * (1 - F.smooth(clamp((cu - c1) / ((c1 - c0) * 0.2) + 1)));
         y -= Math.abs(Math.sin(Math.PI * s * 2.2)) * 12;
-        sc = 1 + 0.14 * bump;
+        // (on a star it grows only as far as the question's column lets a wide character: never onto the board)
+        var grow = stage === "reveal" ? Math.min(0.14, Math.max(0, 2 * (((SLK.film.QUIZ_COL || 216) - EDGE - 2) / W - 1))) : 0.14;
+        sc = 1 + grow * bump;
       }
       if (pointing || stage === "think") dx = 6;
       if (st.last && s >= D - 0.5) {
@@ -229,8 +256,14 @@
     var shadow = light ? "" : "<i class=\"fs-host-sh\" style=\"left:" + n(+anc[0] * 100, 1) + "%;bottom:" + n((1 - (+anc[1])) * H - 7, 1) + "px" +
       (y < 0 ? ";transform:translateY(" + n(-y / sc, 1) + "px) scale(" + n(1 - Math.min(0.4, -y / 60), 3) + ")" : "") + "\"></i>";
     var art = "<i class=\"fs-host-art av-" + name + " av-" + name + "-" + pose + "-" + k + "\"" + (flip ? " style=\"transform:scaleX(-1)\"" : "") + "></i>";
-    var html = "<div class=\"" + cls + "\" style=\"" + style + "\" data-pose=\"" + pose + "\">" + shadow + art + "</div>";
-    // no room is taken by scaling the board any more (contract §8.22): a modest host stands in the caption's row, a
+    // a word of the host's own praise while it cheers on a star (never in light mode: one still pose)
+    var say = "";
+    if (!light && cheer && stage === "reveal" && typeof st.say === "string" && st.say) {
+      var ks = F.ease(clamp((qp - 0.3) / 0.1)) * (1 - F.easeIn(clamp((qp - 0.86) / 0.09)));
+      say = "<b class=\"fs-host-say\" dir=\"" + (rtl ? "rtl" : "ltr") + "\" style=\"opacity:" + n(ks, 3) + ";transform:scale(" + n(0.6 + 0.4 * ks, 3) + ")\">" + SLK.kit.esc(st.say) + "</b>";
+    }
+    var html = "<div class=\"" + cls + "\" style=\"" + style + "\" data-pose=\"" + pose + "\">" + shadow + art + say + "</div>";
+    // no room is taken by scaling the board any more (contract §8.23): a modest host stands in the caption's row, a
     // big one in the column the board's area leaves it (hostRoom), the question's host in the question's room
     var scale = 1;
     var bx = rtl ? x0 : 1280 - x0 - W;
@@ -256,7 +289,8 @@
     } catch (e) { point = []; }
     var r = hostFrame(h.name, { role: hb.role, s: s, dur: D, first: !!h.first, last: !!h.last, talk: Array.isArray(h.talk) ? h.talk : null,
       env: typeof h.env === "string" ? h.env : "", text: typeof h.text === "string" ? h.text : (beat && beat.text) || "", point: point,
-      quiz: q ? [base, +q.think || 0, +q.reveal || 0] : null, light: !!opts.light, seed: String((beat && beat.id) || "") + ":" + (opts.index || 0) }, ctx);
+      quiz: q ? [base, +q.think || 0, +q.reveal || 0] : null, light: !!opts.light, seed: String((beat && beat.id) || "") + ":" + (opts.index || 0),
+      say: q && q.mode !== "ask" ? hostLine(h.name, "praise", ctx, Math.max(0, Math.floor(+opts.stars || 0))) : "" }, ctx);
     if (!r) return out;
     // the back plane: when the camera pushes in (push_in), the host softens with the background
     var bs = out.bg && typeof out.bg.style === "string" ? /filter:[^;]*/.exec(out.bg.style) : null;
@@ -283,6 +317,8 @@
   SLK.film.hostBeat = hostBeat;
   SLK.film.hostFrame = hostFrame;
   SLK.film.hostApply = hostApply;
+  SLK.film.hostPersona = hostPersona;
+  SLK.film.hostLine = hostLine;
   SLK.film.HOST = { DEFAULT: DEFAULT, SIZE: SIZE, KEEP_FX: KEEP_FX, DENSE_TYPES: DENSE_TYPES, DENSE_WORDS: DENSE_WORDS };
   SLK.film.hostCss = [
     ".fs-host{pointer-events:none}",
@@ -290,6 +326,9 @@
     ".fs-host-in{position:absolute;transform-origin:50% 100%}",
     ".fs-host-art{position:absolute;inset:0;background-repeat:no-repeat;background-position:50% 100%;background-size:contain;image-rendering:auto}",
     ".fs-host-sh{position:absolute;width:62%;height:16px;margin-left:-31%;border-radius:50%;background:radial-gradient(closest-side,rgba(24,32,40,.26),rgba(24,32,40,0))}",
-    ".fs-light .fs-host-sh{display:none}"
+    ".fs-light .fs-host-sh{display:none}",
+    ".fs-host-say{position:absolute;bottom:100%;margin-bottom:8px;width:max-content;max-width:150px;padding:5px 10px;border-radius:14px;background:#fff;color:#1d2a33;border:2px solid #1d2a33;font-weight:700;font-size:18px;line-height:1.3;text-align:center;box-shadow:0 3px 0 rgba(24,32,40,.16)}",
+    ".fs-host-l .fs-host-say{left:0;transform-origin:0 100%}",
+    ".fs-host-r .fs-host-say{right:0;transform-origin:100% 100%}"
   ].join("\n");
 })(typeof globalThis !== "undefined" ? globalThis : this);

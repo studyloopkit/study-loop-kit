@@ -10,6 +10,11 @@ DIR: the script's folder). A script named focus-script.json (a film made for the
 focus.json + focus.html instead. Book pictures (a beat's or an item's "media") get their size in px written into the script
 and the lesson (slk_media.fill_sizes) and are shown from the page by relative address: keep the folder together.
 
+The host is a character (contract section 8.22): who hosts is decided here as the page does (the script's "host", the
+kit's, auto; none in maths), and its persona (film/avatars/<name>/avatar.json) gives the fixed moments the script left
+out: its greeting before the title beat's words, its sign-off after the last beat's, its praise on the recap's stamp,
+its own voice and voice direction for the recording. film.json then names the host that speaks.
+
 Voice, never asked: a Gemini key in KIT/.env (not the shell's environment) -> the narration is recorded (assets/audio/ beside the
 lesson, the clips the app's read-aloud voice uses too); no key, --no-voice, or a failed request -> the device's voice
 reads it, else the captions show. Recording stops after about 60 s (the rest: the device voice; the next run goes on
@@ -182,11 +187,12 @@ def has_key(env: Optional[str] = None) -> bool:
 
 
 def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional[str] = None, voice: bool = True,
-          voice_name: str = V.DEFAULT_VOICE, env: Optional[str] = None, say=print,
+          voice_name: Optional[str] = None, env: Optional[str] = None, say=print,
           voice_budget: Optional[float] = VOICE_BUDGET, page_extra=None) -> Dict[str, Any]:
     """The film from a script. -> {"ok", "code", "film_json", "film_html", "voice": "recorded"|"device", "beats",
-    "pictures", "seconds", "lines"}. page_extra(beats, clips, outline, lesson) -> {key: value} adds keys to the page's
-    data and to film.json (a review film's chapters: tools/slk_review.py)."""
+    "pictures", "seconds", "lines", "host"}. page_extra(beats, clips, outline, lesson) -> {key: value} adds keys to
+    the page's data and to film.json (a review film's chapters: tools/slk_review.py). voice_name: None = the host's
+    own voice (its persona), else the kit's default; a film already partly recorded keeps the voice it has."""
     import slk_cmd_video as VID
     from slk_cmd_storyboard import creative_part, lesson_of
     out: Dict[str, Any] = {"ok": False, "code": 2, "film_json": None, "film_html": None, "voice": "device",
@@ -235,6 +241,10 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     value, gaps = resolve_gender(value, gender)
     parts = split_script(value)
     lines: List[str] = list(parts["problems"])
+    # the host is a character: its greeting and sign-off where the script has none (never written into the script)
+    host = AV.pick(script=value.get("host"), kit=AV.kit_default(), lesson=lesson)
+    hspec = AV.registry().get(host) if host else None
+    filled = AV.fills(parts["outline"]["beats"], parts["narration"]["beats"], hspec, V.lesson_lang(lesson), gender) if hspec else []
     ro = F.outline(json.dumps(parts["outline"], ensure_ascii=False), lesson=lesson, registry=F.registry())
     lines += F.report(ro, "script")
     if gaps:
@@ -250,12 +260,15 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     # auto-pick): nothing for a model to write
     if not o.get("style"):
         o["style"] = A.look_for(lesson)
-    picked = A.auto_pick(o, lesson, gender, {b["id"]: b["text"] for b in parts["narration"]["beats"]})
-    # the beats' illustrations (contract section 8.22): the unit's art/ folder and the kit's packs, picked by a tag
+    picked = A.auto_pick(o, lesson, gender, {b["id"]: b["text"] for b in parts["narration"]["beats"]},
+                         praise=AV.stamp_text(hspec, V.lesson_lang(lesson), gender) if hspec else "")
+    if hspec and AV.persona(hspec):
+        o["host"] = host  # the film says this character's words: it names it
+    # the beats' illustrations (contract section 8.23): the unit's art/ folder and the kit's packs, picked by a tag
     # match on the narration's words when the script names none; a layout per beat comes after (it sees them)
     import slk_art as ART
     drawn = ART.auto_art(o, lesson, {b["id"]: b["text"] for b in parts["narration"]["beats"]}, base, gender)
-    # the moments (contract section 8.22): sound words, a count and its sum, a key word, a path between two drawings
+    # the moments (contract section 8.23): sound words, a count and its sum, a key word, a path between two drawings
     staged = A.auto_moments(o, lesson, {b["id"]: b["text"] for b in parts["narration"]["beats"]}) if hasattr(A, "auto_moments") else []
     # a layout per beat (contract section 8.21): the rule table, so no two beats in a row look the same
     laid = A.auto_layout(o, lesson)
@@ -281,11 +294,15 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     adir = os.path.join(base, "assets", "audio")
     nlines = VID.narration_lines(beats, lang)
     voice_note = ""
+    # the host's own voice and voice direction; a film already partly recorded is finished in the voice it has
+    pvoice, pstyle = AV.voice_of(hspec) if hspec else (None, "")
+    if not voice_name:
+        voice_name = VID.voice_in_use(nlines, adir) or pvoice or V.DEFAULT_VOICE
     if voice and has_key(env):
         # the key in KIT/.env only (never one exported for another project); a time budget so `make` never waits on
         # the voice for minutes: what is not recorded in time is read by the device voice, and the next make goes on
         args = argparse.Namespace(dry_run=False, env=env or env_file(), voice=voice_name, max_requests=None,
-                                  file_only=True, budget_s=voice_budget)
+                                  file_only=True, budget_s=voice_budget, style=pstyle)
         buf = io.StringIO()
         try:
             with contextlib.redirect_stdout(buf):  # make --json prints one JSON object: the voice's lines go to say
@@ -336,6 +353,9 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     say("Wrote %s and %s." % (_show(page_path), _show(fj)))
     if picked:
         say("Look %s; effects picked by the rule table: %s." % (o.get("style"), ", ".join("%s %s" % x for x in picked)))
+    if hspec and AV.persona(hspec):
+        say("Host %s (%s)%s." % (host, (AV.persona(hspec).get("name") or {}).get("en", host),
+                                 ": its %s added" % " and ".join("%s (%s)" % (w, b) for b, w in filled) if filled else ""))
     if drawn:
         say("Illustrations picked by their tags: %s." % ", ".join("%s %s" % (bid, "+".join(names)) for bid, names in drawn))
     if staged:
@@ -350,7 +370,7 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
         say("NOT OK: the film plays the ready beats; fix the lines above.")
     out.update({"ok": not problems, "code": 1 if problems else 0, "film_json": fj, "film_html": page_path,
                 "voice": "recorded" if clips else "device", "beats": len(beats), "pictures": len(pics),
-                "seconds": round(total, 1), "lines": lines})
+                "seconds": round(total, 1), "lines": lines, "host": host})
     return out
 
 
@@ -359,7 +379,7 @@ def _add_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--lesson", default=None, help="the lesson file (default: lesson.json next to the script)")
     p.add_argument("-o", "--out", default=None, help="the folder for film.json and film.html (default: the script's)")
     p.add_argument("--no-voice", action="store_true", help="do not record the narration even when a key exists")
-    p.add_argument("--voice", default=V.DEFAULT_VOICE, help="the recorded voice (default %s)" % V.DEFAULT_VOICE)
+    p.add_argument("--voice", default=None, help="the recorded voice (default: the host's own, else %s)" % V.DEFAULT_VOICE)
     p.add_argument("--env", metavar="FILE", default=None, help="a .env file with GEMINI_API_KEY (default: KIT/.env)")
 
 

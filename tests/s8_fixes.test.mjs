@@ -145,7 +145,7 @@ test("film: the outline warns when more than half the beats (rounded up) have an
 
 test("film player: the caption is a pill in its own band of the stage, never over the board's area; the page fits 100vh", () => {
   const css = read("app/ui/film.js"), scene = read("app/core/filmscene.js");
-  // the board's area ends above the caption pill (contract §8.22): bottom 30 px, at most two lines of 26 px
+  // the board's area ends above the caption pill (contract §8.23): bottom 30 px, at most two lines of 26 px
   const area = /area: \{ x: (\d+), y: (\d+), w: (\d+), h: (\d+) \}/.exec(scene), pill = /\.fs-cap-in\{[^}]*bottom:(\d+)px/.exec(scene), max = /\.fs-cap-tx\{[^}]*max-height:(\d+)px/.exec(scene);
   assert.ok(area && pill && max);
   assert.ok(+area[2] + +area[4] <= 720 - +pill[1] - +max[1] - 22, "the area's foot is above the tallest pill");

@@ -46,7 +46,7 @@ MIN_BODY = 4         # no picture and fewer letters than this outside a heading:
 MIN_TEXT_PX = 24     # app/ui/film.js QA_MIN: the smallest words on the 1080p frame
 MIN_CAPTION_PX = 30
 MIN_CONTRAST = 7.0
-# the type scale tied to the stage (contract section 8.22), px on the 1080p frame
+# the type scale tied to the stage (contract section 8.23), px on the 1080p frame
 MIN_RULE_PX = 56     # the body of a rule or fact card that is the beat's subject (one card, up to RULE_LETTERS letters)
 MIN_RULE_DENSE = 44  # a longer rule, or two cards and more
 RULE_LETTERS = 130
@@ -95,7 +95,7 @@ def findings(report: Dict[str, Any]) -> List[Dict[str, Any]]:
         if leaks:
             add(bid, "answer_leak", "an answer shows before its moment (part %s, at %s of the beat)" % (
                 int(leaks[0][1]) + 1 if leaks[0][1].isdigit() else "?", ", ".join("%.2f" % u for u, _ in leaks[:5])))
-        # the type scale and the fill (contract section 8.22), where the narration ends: the last moments it plays
+        # the type scale and the fill (contract section 8.23), where the narration ends: the last moments it plays
         tail = said[-max(1, len(said) // 4):]
 
         def low(role: str) -> Optional[float]:

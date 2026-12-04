@@ -1,4 +1,4 @@
-// Study Loop Kit — the film's scene (app/core/filmscene.js, contract §8.22): the framed board and its area, the top
+// Study Loop Kit — the film's scene (app/core/filmscene.js, contract §8.23): the framed board and its area, the top
 // row, the caption pill with the word being said, the illustrations as actors (film/art/<pack>/, a unit's art/), the
 // moments' rooms, book pictures at their honest size. Imported by tests/run.mjs.
 import { test } from "node:test";

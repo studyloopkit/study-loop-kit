@@ -1,4 +1,4 @@
-"""The films' illustrations and moments, Python side (contract section 8.22): the art packs' checks and bundle
+"""The films' illustrations and moments, Python side (contract section 8.23): the art packs' checks and bundle
 (tools/slk_art.py), a unit's own art/ folder with its art.json, make's own choice by a tag match, the page's data,
 the outline's "art" key (twin of app/core/film.js), the narration-driven moments of the rule table
 (tools/slk_filmauto.py: sound_word, counted, key_words, auto_moments) and film-qa's raised standards."""

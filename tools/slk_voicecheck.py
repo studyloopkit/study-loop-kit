@@ -12,6 +12,9 @@ clip is transcribed with the same key (one generateContent request of a text mod
               a little spelling noise (similarity >= SIMILAR) or that is glued to its neighbour still counts as heard.
               A failing line: a content word (>= 4 letters, not a small function word) dropped, more than one short
               word dropped, or ADDED_MAX+ words the script does not have (the voice read its notes aloud)
+    notes     NOTES_MAX+ words of the request's own notes (the director's notes: the kit's style line, a host's voice
+              direction) heard and not in the script, or that many Latin words in an Arabic line: "read its notes
+              aloud: warm lively teacher" (gemini-3.8 once did; the direction is never part of the text to say)
 
 A failing line is recorded again ONCE (the same request path as the recording), checked again, and kept either way:
 the film never waits on it. What still differs is reported, one line per beat: `voice check b3: said 15 for 50;
@@ -51,6 +54,7 @@ GAP_S = 6.0               # seconds between two transcription requests (a text m
 TTS_GAP_S = 22.0          # seconds between two speech requests (free tier: 3 a minute), before a line is recorded again
 SIMILAR = 0.75            # a word heard with this much of its letters in place counts as said
 ADDED_MAX = 3             # this many unknown words heard is a line read wrongly (e.g. its director's notes)
+NOTES_MAX = 2             # this many words of the request's notes heard (and not in the script): the notes were read aloud
 FILE = "checks.json"
 VERSION = 1
 
@@ -172,12 +176,33 @@ def _all_in(words: List[str], pool: List[str]) -> bool:
     return bool(words) and all(any(_similar(w, p) for p in pool) for w in words)
 
 
-def compare(text: str, heard: str, lang: str) -> Dict[str, Any]:
-    """{"ok", "numbers": ["said 15 for 50", …], "names": [w], "dropped": [w], "added": [w], "note"}: the line as
-    written (`text`, digits allowed) against what the clip says (`heard`)."""
+_LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z'-]{2,}")
+
+
+def notes_heard(text: str, heard: str, lang: str, notes: str = "") -> List[str]:
+    """The words of the request's notes that the clip says although the script does not: every word of 4 letters or
+    more of `notes` (the director's notes sent with the line: V.notes(lang, style)) and of the request's headings;
+    in an Arabic line, any Latin word of 3 letters or more. [] when fewer than NOTES_MAX are heard."""
+    L = _lang2(lang) or "ar"
+    low = lambda t: [w.lower() for w in _LATIN_WORD.findall(str(t or ""))]  # noqa: E731
+    script = set(low(text))
+    vocab = set(w for w in low(notes + " Director's notes Transcript Style Character") if len(w) >= 4)
+    out: List[str] = []
+    for w in low(heard):
+        if w in script or w in out:
+            continue
+        if w in vocab or L == "ar":
+            out.append(w)
+    return out if len(out) >= NOTES_MAX else []
+
+
+def compare(text: str, heard: str, lang: str, notes: str = "") -> Dict[str, Any]:
+    """{"ok", "numbers": ["said 15 for 50", …], "names": [w], "dropped": [w], "added": [w], "notes": [w], "note"}:
+    the line as written (`text`, digits allowed) against what the clip says (`heard`); notes: the director's notes
+    the line was recorded with (their words must not be heard)."""
     L = _lang2(lang) or "ar"
     want, got = tokens(text, L), tokens(heard, L)
-    res: Dict[str, Any] = {"ok": True, "numbers": [], "names": [], "dropped": [], "added": [], "note": ""}
+    res: Dict[str, Any] = {"ok": True, "numbers": [], "names": [], "dropped": [], "added": [], "notes": [], "note": ""}
     if not got:
         res.update(ok=False, note="heard nothing")
         return res
@@ -232,13 +257,16 @@ def compare(text: str, heard: str, lang: str) -> Dict[str, Any]:
     added = [raw for j, (sk, raw) in enumerate(b) if j not in used_b and sk not in fn and len(sk) >= 3
              and sk not in joined_a and not any(_similar(sk, x[0]) for x in a)]
     res["added"] = added if len(added) >= ADDED_MAX else []
-    res["ok"] = not (res["numbers"] or res["names"] or content or len(short) > 1 or res["added"])
+    res["notes"] = notes_heard(text, heard, L, notes)
+    res["ok"] = not (res["numbers"] or res["names"] or content or len(short) > 1 or res["added"] or res["notes"])
     bits = list(res["numbers"])
     if res["names"]:
         bits.append("name not heard: " + ", ".join(res["names"][:3]))
     if res["dropped"] and not res["ok"]:
         bits.append("dropped: " + " ".join(res["dropped"][:6]))
-    if res["added"]:
+    if res["notes"]:
+        bits.append("read its notes aloud: " + " ".join(res["notes"][:6]))
+    elif res["added"]:
         bits.append("added: " + " ".join(res["added"][:6]))
     res["note"] = "; ".join(bits)
     return res
@@ -273,7 +301,7 @@ def save(adir: str, data: Dict[str, Any]) -> None:
 
 def _clip(adir: str, line: Dict[str, Any]) -> Optional[Tuple[str, str]]:
     """(clip key, voice) of the line's clip in adir (any offered voice), else None."""
-    for v in list(dict.fromkeys(V.VOICES + [V.DEFAULT_VOICE])):
+    for v in V.voices():
         k = V.clip_key(line["spoken"], v, line["lang"])
         if os.path.isfile(os.path.join(adir, k + ".wav")):
             return k, v
@@ -283,9 +311,10 @@ def _clip(adir: str, line: Dict[str, Any]) -> Optional[Tuple[str, str]]:
 def check_lines(lines: List[Dict[str, Any]], adir: str, post: Callable[[str, Dict[str, Any]], Any],
                 sleep: Callable[[float], None], tts_post: Optional[Callable[[str, Dict[str, Any]], Any]] = None,
                 models: Optional[List[str]] = None, last_tts: Optional[float] = None,
-                clock: Callable[[], float] = time.monotonic) -> Dict[str, Any]:
+                clock: Callable[[], float] = time.monotonic, style: Any = None) -> Dict[str, Any]:
     """Transcribe every line's clip not checked yet, compare, record a failing line again once (tts_post), check it
-    again. lines: [{"id", "text", "spoken", "lang"}]. sleep may raise OutOfTime (the caller's budget).
+    again. lines: [{"id", "text", "spoken", "lang"}]. sleep may raise OutOfTime (the caller's budget). style: the
+    host's voice direction the lines were recorded with (its words must not be heard; a new recording carries it).
     -> {"checked", "ok", "failed": [{"id", "note", "again"}], "unchecked", "stop": None | "quota" | "time" | "key" |
         "offline" | "busy", "requests", "rerecorded"}"""
     chain = list(models or MODELS)
@@ -373,7 +402,7 @@ def check_lines(lines: List[Dict[str, Any]], adir: str, post: Callable[[str, Dic
                     fh.write(b)
                 return {"ok": True}
             r = V.make_clips([{"spoken": x["spoken"], "lang": x["lang"]}], x["voice"], have, keep, tts_post,
-                             lambda s: None, batch=1, max_requests=1)
+                             lambda s: None, batch=1, max_requests=1, style=style)
             state["last_tts"] = clock()
             res["requests"] += r.get("requests", 0)
             made = os.path.isfile(path)
@@ -417,7 +446,7 @@ def check_lines(lines: List[Dict[str, Any]], adir: str, post: Callable[[str, Dic
                 continue
             alone: List[Dict[str, Any]] = []
             for x, heard in zip(b, got):
-                c = compare(x["text"], heard, x["lang"])
+                c = compare(x["text"], heard, x["lang"], V.notes(x["lang"], style))
                 if not c["ok"] and len(b) > 1:
                     # several clips in one request: the model's list can come back shifted by a line, so a line
                     # that seems wrong is heard again on its own before it counts (a good clip is never recorded again)

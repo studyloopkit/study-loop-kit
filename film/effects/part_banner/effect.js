@@ -1,7 +1,7 @@
 /* part_banner — the part's ribbon with the book's page (film/README.md; the owner's banner(): nq.py, evalprep2.py).
  * A teal pill with the part's name and a golden chip «ص 12» (« p. 12 ») slide in from the reading-start edge with a
  * springy overshoot into the top row, in the place of the film's own ribbon (effect.json "top": the scene leaves
- * the row to it on this beat, contract §8.22). Name: params.text, else the skill of the beat's first item (ctx.label), else nothing
+ * the row to it on this beat, contract §8.23). Name: params.text, else the skill of the beat's first item (ctx.label), else nothing
  * but the page. Page: params.page, else the first pages of that skill (ctx.pages, "8-11, 16-18" -> 8-11); digits only
  * -> «ص 12», else written as given. At p = 1 the banner rests.
  */

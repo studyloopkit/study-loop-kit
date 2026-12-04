@@ -21,6 +21,14 @@ review film, else --lesson) with the film readers, then fails (exit 1, FAIL) on 
     quran_picture    a book picture of Qur'an verses; quran_typed: verses typed into the narration; sacred_picture: a
                      picture or icon of the Prophet, a prophet or an angel (tools/slk_filmauto.py)
     cut_text         (with a browser) a crop edge that surely cuts through lines of text (the page's edgeCut)
+    reads_cards      a beat's narration says its card word for word (85% of the card's words in order; a warning from
+                     70%): the card is short, the voice says it another way (contract section 8.22)
+    third_person     none of 3 or more explain beats speaks to the child (a warning when most do not): the host talks
+                     TO the child (a question, something to do, "you", "we")
+    long_line        a spoken line over 34 words or a beat over 24 s (a warning from 22 words or 14 s): one idea a beat
+    no_hook          the film's first words (8 or more) neither ask, invite, nor speak to the child (a warning when
+                     they speak to the child but ask and invite nothing)
+                     (a review film, put together from the lessons' cards by slk.py review, is not judged on these four)
 Warnings (never a FAIL): teach_parts (an explain beat without its book picture or trick), gender (a word said to a boy
 or a girl that is not this child's), marked_page (a crop that reaches a website's mark the plan records),
 cut_text_maybe, no_stills (the browser itself could not run: its exit code and last words are in the
@@ -73,7 +81,8 @@ LONG_REVIEW = 1200  # a review film (contract section 8.20): the owner's hand-ma
 BIG_CROP = 0.8
 FAILS = ("empty", "item_missing", "picture_missing", "picture_big", "rejected", "no_text", "caption_long",
          "no_picture", "no_crop", "broken_picture", "blank", "not_drawn", "unreadable", "no_lesson", "ask_first",
-         "instructions", "quran_picture", "quran_typed", "sacred_picture", "cut_text")
+         "instructions", "quran_picture", "quran_typed", "sacred_picture", "cut_text", "reads_cards", "third_person",
+         "long_line", "no_hook")
 
 
 def _f(beat: Any, rule: str, note: str, fix: str, level: str = "fail") -> Dict[str, Any]:
@@ -171,7 +180,7 @@ def check(film_path: str, lesson_path: Optional[str] = None, strict: bool = Fals
             first, last = i == 0, i == len(beats) - 1 and len(beats) > 1
             if not first and not (last and b.get("recap")):
                 fx_text = isinstance(b.get("params"), dict) and isinstance(b["params"].get("text"), str) and b["params"]["text"].strip()
-                # a scene (contract section 8.22): its illustrations, or a moment that draws in its own room (a
+                # a scene (contract section 8.23): its illustrations, or a moment that draws in its own room (a
                 # counter, sound pills), are what the beat shows
                 if not fx_text and not _scene(b):
                     finds.append(_f(b["id"], "empty", "the beat shows nothing but its caption (no item, no picture)",
@@ -224,7 +233,10 @@ def check(film_path: str, lesson_path: Optional[str] = None, strict: bool = Fals
     if review:
         part_ids = set(i for p in review.get("parts") or [] if isinstance(p, dict) for i in p.get("beats") or [])
         taught = [b for k, b in enumerate(beats) if k == 0 or b["id"] in part_ids or b.get("recap")]
-    for f in A.teach_findings(beats, lesson) + A.instruction_findings(taught, lesson):
+    # the host talks TO the child (section 8.22): the narration an assistant wrote; a review film's own narration is
+    # put together from the lessons' cards by slk.py review (it says them as they are), so it is not judged here
+    style = [] if review else A.style_findings(beats, lesson)
+    for f in A.teach_findings(beats, lesson) + A.instruction_findings(taught, lesson) + style:
         if focus and f["level"] == "fail":
             f["level"] = "warn"  # a film for the child after a test goes straight to the skills to fix
         finds.append(f)

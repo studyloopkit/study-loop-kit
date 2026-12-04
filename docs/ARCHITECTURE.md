@@ -77,7 +77,7 @@ components/<name>/
   golden/                   # example item + expected paper HTML snapshot / play behaviour notes
 film/styles/<name>/         # a film look: style.json, style.css, bg.js?, golden/ (§8.10, film/README.md)
 film/effects/<name>/        # a beat effect: effect.json, effect.js, effect.css?, golden/
-film/avatars/<name>/        # a film host: avatar.json, art/*.svg|png (one per pose frame), golden/ (§8.18)
+film/avatars/<name>/        # a film host: avatar.json (+ its persona), art/*.svg|png|webp (one per pose frame), golden/ (§8.18, §8.22)
 curricula/<profile>.json    # curriculum profiles (§9)
 conventions/<country>.json  # local conventions as data (time line direction, column sums…), default.json, the
                             # loader conventions.js (bundled) + tools/slk_conventions.py (§8.16, conventions/README.md)
@@ -1604,6 +1604,8 @@ parity on `tests/fixtures/avatars/pick.json`, the mouth levels, pages), outline 
   ken_burns and part_banner, or a dense board (compare, source_doc, passage, classify, match, times_table,
   column_arithmetic, or an item showing 45 words or more). Not an effect: never counted in the half-the-beats rule.
   Light mode: the idle pose, no motion. Stills (`film-check`'s sheet) show it at rest; MP4s draw it like the player.
+- **Since §8.22** an avatar is a character: `persona` in `avatar.json` (required), optional `point` / `think` /
+  `wave` poses, WebP pictures; at "your turn" the host thinks when it has the pose, and the badge says its words.
 
 ### 8.19 As built (Stage 11: teach, then ask — the film's teaching order, the child's gender, the rule table)
 
@@ -1833,7 +1835,92 @@ pauses), parity fixture `tests/fixtures/filmsay/estimate.json`, the layouts' gol
   pool sits clear under them. `film-qa`'s empty board: no picture, no card shown and fewer than 4 letters outside a
   heading (a statement, an option or a row is content however short; a heading alone is not).
 
-### 8.22 As built (Stage 11: the scene — a framed board, captions on the stage, illustrations as actors, moments)
+### 8.22 As built (Stage 12: the host is a character — personas, the narration's voice, the hoopoe)
+
+The owner's decision: "I might also include [the hoopoe] character. I want to make this as avatar, where people can
+also contribute to add other avatars with personalities." Until here an avatar was pictures (§8.18). Code:
+`tools/slk_avatars.py` (`PERSONA_SCHEMA`, `persona_problems`, `line`, `stamp_text`, `voice_of`, `persona_block`,
+`fills`, `has_greeting`, `has_signoff`, `webp_info`, `starter_persona`), `app/core/filmhost.js` (`hostPersona`,
+`hostLine`, the think pose, the praise bubble), one line of `filmstage.js` (the badge's words), `tools/slk_voice.py` +
+`app/core/voice.js` (`clean_style` / `cleanStyle`, `notes`, the `style` argument of `prompt`, `request`, `make_clips`,
+`voices`), `tools/slk_voicecheck.py` (`notes_heard`), `tools/slk_cmd_film.py` (the fills, the voice),
+`tools/slk_film.py` (`SCRIPT_CARD`, `script_card`), `tools/slk_filmauto.py` (`style_findings`, `addresses`, `hooks`;
+`teach_parts` over the station), `tools/slk_cmd_film_check.py`, `tools/slk_cmd_film_gallery.py` (each character's
+card), `film/avatars/finch` (v2) and `film/avatars/huda`. Tests: `tests/test_persona.py`, `tests/avatars.test.mjs`,
+twins on `tests/fixtures/avatars/persona.json` (the schema, 28 lines, 12 broken personas, 16 voice directions).
+
+- **The persona** (`avatar.json` `"persona"`, required; `PERSONA_SCHEMA`, read by both schema checkers): `name`
+  {ar, fr, en}; `gender` f | m (its own first-person words: a female host says «أَنا مُتَأَكِّدَةٌ»); `voice` {`name`: a
+  Gemini prebuilt voice, `style`}; `about` {en, ar?, fr?}: one paragraph for the script writer (tone, energy, humour,
+  favourite images); `calls` {lang: what it calls the child}; `lines` {lang: {`greeting`, `signoff`, `turn`,
+  `catchphrase`?, `praise` [2-6], `retry` [2-6]}} for each language it speaks (one at least: a film in another gets
+  the kit's plain words and no fill). A word said TO the child is written `{girl|boy|unknown}` (§8.19): a shared
+  film never guesses. `persona_problems` (`avatar check`) adds what a schema cannot say: three forms everywhere,
+  `calls` for every language of `lines`, `turn` ≤ 24 letters in every form (the badge), one praise ≤ 24 (the stamp),
+  Arabic lines in Arabic and vowelled (under 0.15 marks a letter is surely not), one line each.
+- **Lines** (`slk_avatars.line(spec, kind, lang, gender, seed)`, twin `SLK.film.hostLine(name, kind, ctx, seed)`):
+  the form of the child (`ctx.g`), `praise` / `retry` picked by `seed mod n` (the stars earned so far), "" when the
+  host has none in that language.
+- **Poses and pictures**: required `idle`, `talk`, `cheer`; optional `point`, `think` (1-2: the child's thinking
+  time), `blink`, `wave`. Fallbacks in `hostFrame`: think → point → idle (talk when the voice speaks), wave → cheer.
+  Pictures may be WebP (`webp_info`: VP8X, VP8L, VP8; alpha and the avatar's `size` required, as for PNG); the
+  limits stay 200 KB a picture, 600 KB in all.
+- **On the stage**: the your-turn badge says the host's `turn` (`quizLayer` passes `hostLine(opts.host.name, "turn")`
+  to `your_turn`; no host or no line: the effect's own words); when a star is earned the cheering host shows one
+  `praise` in a small bubble above it (`.fs-host-say`, in the host's own column, §8.23, the next praise
+  on the next star, escaped, never in light mode, never on a mock exam's question).
+- **What make fills** (`slk_cmd_film.build`): the host is picked as the page picks it without a device (the script's
+  `host`, the kit's, auto; none in maths). `fills` puts its `greeting` before the title beat's words (the first
+  beat, when it shows no item and no picture) and its `signoff` after the last beat's, unless the words already
+  greet (`GREET`, in the first 10 words) or take leave (`BYE`, in the last 12), or the text would pass 700 letters;
+  `auto_pick(…, praise=stamp_text)` prints its praise on the recap's stamp. Nothing is written back into the script.
+  `film.json`'s outline gets `"host": "<name>"`: the film says that character's words, so it names it (a later
+  change of the kit's default does not put another face on them). The page's own choice is unchanged (§8.18): a
+  parent's Settings choice still wins on that device, so a film voiced as one character can be shown with another's
+  picture; `none` still hides it. Open point for the owner: let a film that names its voice keep it.
+- **The voice**: `build` records with the host's `voice.name` and `voice.style` (`--voice` still decides; a film
+  already partly recorded is finished in the voice its clips have, `voice_in_use`: never two voices in one film).
+  The style is a director's note, never text to say: `notes(lang, style)` adds one line, `Character: <style>.`, to
+  the `## Director's notes` block, before `## Transcript:`; the transcript is the lines and nothing else, and the
+  clip key (language, voice, text) does not change. The speech models refuse `systemInstruction` and have no field
+  for one speaker's style, so the notes block is the place; `clean_style` therefore keeps a style only when it is
+  one line of 12-160 plain English letters, spaces, `, ; ' -` (no line break, heading, colon, quote, digit or other
+  script: nothing in it can pass for a transcript line) and drops anything else whole, at the request too.
+  gemini-3.8 once read its English notes aloud: `voicecheck.compare(text, heard, lang, notes)` fails a clip in which
+  2 or more words of the notes sent with it are heard and are not in the script (in an Arabic line: any 2 Latin
+  words), `read its notes aloud: …`, and the one new recording carries the same style.
+- **The narration's voice** (`card script`, rewritten): the host talks TO the child, 10-16 short beats, one idea
+  each: a hook (a question, or something to do now) → an example from the child's life (the book's picture) → the
+  rule in short spoken lines → a vivid image or a surprise → "let's count / try together" → the questions → praise
+  and the recap. Second person in three forms; cards are short and the voice never reads one word for word; a line
+  ≤ 22 words, a beat about 14 s; one fresh example line per language. `script_card(host, lang)` appends the host's
+  `persona_block` (who it is, the paragraph, per language what it calls the child, its catchphrase, two praises; what
+  make adds by itself) only for the chosen host: `card script` = the kit's host, `--host <name>` another, `--host
+  none` none, `--lang` one language. Sizes: the card 4.2 KB (was 2.9), 5.4 KB with a character; the router's line
+  changed in place (5,595 bytes).
+- **film-check** (`style_findings`; a focus film only warns; a review film, whose narration `slk.py review` puts
+  together from the cards, is not judged): `reads_cards` (a callout's or a fact's words, 5 or more: the longest run
+  the narration says in the card's order ≥ 85 % FAIL, ≥ 70 % warning; the same idea in other words and another
+  order passes); `third_person` (explain beats, 5 words or more, that never speak to the child: none of 3 or more
+  FAIL, most of 2 or more warning; `addresses` is lenient: a question, a call, an invitation, "you / your", a "we"
+  form); `long_line` (a line > 22 words or a beat > 14 s warning, > 34 words or > 24 s FAIL); `no_hook` (the title
+  beat and the first beat after it neither ask nor invite: warning, FAIL when their 8 words or more do not speak to
+  the child at all). `teach_parts` now reads the whole station (every beat of the skill and the picture-only beats
+  right before one), since a station may spread its picture, rule and trick over short beats.
+- **Two characters**: `finch` v2 = Zaza (she; a curious finch who learns with the child, «زِقْ زِقْ!», calls the child
+  her friend); `huda` = the owner's hoopoe teacher هُدى (Fusha, warm and lively, «يا بَطَلَة» / «يا بَطَل» / «يا أَبْطال»):
+  10 WebP frames 320 × 352 (165 KB) cut from his own 3D sheets (front view: idle, blink, three real mouth frames,
+  think, cheer) and one three-quarter pointing frame; no wave (she cheers). Both record with `Sulafat` (the kit's
+  tested voice; another voice for the default host would change every film's voice: the owner's call). `huda`'s
+  licence is "Study Loop use only (ask for other uses)": her author shares her for Study Loop films and lessons. The default host is
+  unchanged (finch / auto, none in maths).
+- **Contributing**: `avatar new` writes a starter persona (plain, kind, three languages, `about.en` a TODO) that
+  passes the checks; `card avatars` and `CONTRIBUTING.md` "A film host" hold the art rules, the character rules and
+  the review checklist; `site/film.html#hosts` shows each character's paragraph, voice and lines.
+- **Sizes**: a film page hosted by `huda` carries 165 KB of pictures (about 220 KB as `data:` URLs; `finch`: 45 KB);
+  `tests/test_film.py`'s page budget went from 900 to 940 KB (the storyboard page was already within a few KB of it).
+
+### 8.23 As built (Stage 13: the scene — a framed board, captions on the stage, illustrations as actors, moments)
 
 The owner's verdict on the kit's films: "I still see the quality of the video is low, not AAA quality", beside frames
 of his hand-made film of the same lesson (`arabic/lib/nq.py`, `sci1build.py`): there the content fills a framed board
@@ -1925,8 +2012,8 @@ updated `tests/avatars.test.mjs`, `filmqa.test.mjs`, `test_filmqa.py`, every lay
   (`counted`: digits or one-word numbers through `slk_voice.words`), `key_pill` for the 1-4 words after a rule's
   colon (`key_words`); `auto_moments` (after the illustrations): `dot_trail` on the first beat with a drawing whose
   narration says something goes from one to the other.
-- **The host** (`filmhost.js`): about 30 % of the frame on the title, the recap, "your turn" and the cheer (216 /
-  204 px), modest while the board explains (118 / 124 px: it stands in the caption's row, beside the pill, under the
+- **The host** (`filmhost.js`): about 40 % of the frame on the title (300 px: it greets), 37 % on the recap (264),
+  28 % at "your turn" and the cheer (204; a wide character's cheer grows only as far as `QUIZ_COL` lets it), modest while the board explains (118 / 124 px: it stands in the caption's row, beside the pill, under the
   area); a big host gets a column cut from the area (`hostRoom`), a question beat keeps `QUIZ_COL` (216 px) free for
   the whole beat (the ring at its foot, the host big above it, then cheering): the board is never scaled. The host
   stays with an effect that has its own room.
@@ -1963,8 +2050,8 @@ Every command runs from any folder (`python3 /full/path/StudyLoop/slk.py …`): 
 | `check <lesson>` | validate with the component schemas and declared checks, then the app's own item checks (each component's `sample()` problems, through Node: `tools/app_check.mjs`) and the `label_image` pictures next to the lesson file; model-friendly messages; exit 1 on errors or when any item is rejected; `--fix-request` prints the text for the assistant |
 | `card <component…>` | print model cards (≤ 15 lines each); `card --for <lesson>` prints the lesson's facts (id, skills, item ids in use), the lesson format and only the cards it needs; `card --index` one line per component; `card --lesson` the lesson format; `card --all` every card |
 | `bundle` | regenerate `app/components.js` and `app/filmkit.js` (§8.10); `--check` exits 1 when either is stale |
-| `film-gallery [--check] [-o F]` | `site/film.html`: every film look and effect playing on a sample beat, every host's poses, its name for the outline, how to add one (§8.10, §8.18); `card effects`, `card avatars` and `card art` (the illustrations' sprites, §8.22) list them for a model |
-| `avatar new <name> [--no-goldens]` · `avatar list` · `avatar check` | the films' hosts: a working starter folder in `film/avatars/<name>/` to replace with your drawings; the list; the folder contract (§8.18) |
+| `film-gallery [--check] [-o F]` | `site/film.html`: every film look and effect playing on a sample beat, every host's poses, its name for the outline, how to add one (§8.10, §8.18); `card effects`, `card avatars` and `card art` (the illustrations' sprites, §8.23) list them for a model |
+| `avatar new <name> [--no-goldens]` · `avatar list` · `avatar check` | (the hosts are characters: pictures and a `persona`, §8.22; `card script [--host NAME] [--lang L]` carries the host's character) the films' hosts: a working starter folder in `film/avatars/<name>/` to replace with your drawings; the list; the folder contract (§8.18) |
 | `pack <lesson> [-o FILE] [--with-audio]` · `pack <lesson> --link [--base URL]` · `pack check <lesson|file>` | make a `.slkpack`, a lesson link (`--base` or `$SLK_APP_URL`; else only the `#lesson=` part), or check a lesson before sharing |
 | `voice-key [--stdin] [--json]` | the films' key in `KIT/.env`: none yet → the note the assistant gives the parent once (ar/fr/en, also `card voice-key` and `setup`; told once: `subjects/.voice-key-told`); `--stdin` saves a key pasted in the chat (`tools/slk_voicekey.py`: that line only, mode 600, never printed); with a key, the units still made with the device voice (REMAKE; `make` prints the same line) |
 | `voice <lesson> [--dry-run] [--env FILE] [--model M] [--voice V] [--batch N] [--max-requests N]` | make the lesson's read-aloud clips into `<folder>/assets/audio/<key>.wav` with `$GEMINI_API_KEY` (or `GEMINI_API_KEY_1…`, or the `--env` file); `--dry-run` prints the cost; the key is never printed (`tools/slk_cmd_voice.py`) |

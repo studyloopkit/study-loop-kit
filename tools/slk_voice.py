@@ -8,7 +8,10 @@ at the top of that file; both run tests/fixtures/voice/*.json and tests/test_voi
     spoken(text, lang) -> text            lines(item_or_variant, all=False) -> [text]
     lesson_lines(lesson) -> [{"item", "text", "spoken", "lang"}]
     clip_key(spoken, voice, lang) -> "v" + 16 hex          hash16(bytes_or_text) -> 16 hex
-    prompt(texts, lang) · request(texts, voice, lang) · url(model)
+    prompt(texts, lang, style=None) · request(texts, voice, lang, style=None) · url(model)
+    clean_style(style) -> the direction of a host's recorded voice, "" when it is not one short plain line
+    notes(lang, style, several) -> the director's notes of a request (what the voice must never say aloud)
+    voices() -> the voices a clip may have been recorded with (VOICES + the hosts' own, film/avatars)
     audio_of(json) · to_wav(bytes, mime) · read_wav(bytes) · wav(samples, rate) · split(wav_bytes, n)
     batches(lines, batch=5, chars=500) · error_kind(status, text) · retry_delay(text)
     make_clips(lines, voice, key, have, save, post, sleep, ...) -> result      (the command line's queue)
@@ -822,19 +825,53 @@ STYLE = {
 }
 
 
-def prompt(texts: Any, lang: str) -> str:
+# A host's own voice direction (avatar.json persona.voice.style, tools/slk_avatars.py STYLE_RE): one short line of
+# plain English, letters, spaces, comma, semicolon, apostrophe and hyphen only. It goes in the request's notes (the
+# speech models refuse systemInstruction, and have no other field for a single speaker's style), never in the
+# transcript; anything else (a line break, a heading, a colon, digits, quotes, another script) is dropped whole, so
+# nothing a contributor writes there can pass for a line to say. The voice check knows the notes' words
+# (tools/slk_voicecheck.py notes_heard: gemini-3.8 once read its English notes aloud).
+_STYLE = re.compile("^[A-Za-z][A-Za-z ,;'-]{10,158}[a-z]$")
+
+
+def clean_style(style: Any) -> str:
+    return style if isinstance(style, str) and _STYLE.fullmatch(style) else ""
+
+
+def notes(lang: str, style: Any = None, several: bool = False) -> str:
     L = _lang2(lang)
+    out = "Style: " + STYLE.get(L, STYLE["en"]) + "."
+    own = clean_style(style)
+    if own:
+        out += "\nCharacter: " + own + "."
+    if several:
+        out += ("\nRead every line of the transcript once, in order, exactly as written. "
+                "After each line, stay silent for two full seconds before the next one.")
+    return out
+
+
+def prompt(texts: Any, lang: str, style: Any = None) -> str:
     lst = [x for x in (_str(t) for t in (texts if isinstance(texts, list) else [texts])) if x]
-    notes = "Style: " + STYLE.get(L, STYLE["en"]) + "."
-    if len(lst) > 1:
-        notes += ("\nRead every line of the transcript once, in order, exactly as written. "
-                  "After each line, stay silent for two full seconds before the next one.")
-    return "## Director's notes\n" + notes + "\n\n## Transcript:\n" + "\n\n".join(lst)
+    return "## Director's notes\n" + notes(lang, style, len(lst) > 1) + "\n\n## Transcript:\n" + "\n\n".join(lst)
 
 
-def request(texts: Any, voice: str, lang: str) -> Dict[str, Any]:
+def voices() -> List[str]:
+    """The voices a clip may have been recorded with: the app's (VOICES), the default, and every host's own."""
+    out = list(VOICES) + [DEFAULT_VOICE]
+    try:
+        import slk_avatars as AV
+        for spec in AV.registry().values():
+            v = AV.voice_of(spec)[0]
+            if v:
+                out.append(v)
+    except Exception:  # a broken avatar folder never hides the recorded clips
+        pass
+    return list(dict.fromkeys(out))
+
+
+def request(texts: Any, voice: str, lang: str, style: Any = None) -> Dict[str, Any]:
     return {
-        "contents": [{"parts": [{"text": prompt(texts, lang)}]}],
+        "contents": [{"parts": [{"text": prompt(texts, lang, style)}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice or DEFAULT_VOICE}}},
@@ -1064,8 +1101,9 @@ def make_clips(lines_in: List[Dict[str, Any]], voice: str, have: Callable[[str],
                models: Optional[List[str]] = None, exhausted: Optional[List[str]] = None, gap_ms: int = 21000,
                batch: int = 5, chars: int = 500, max_requests: Optional[int] = None,
                busy_waits: Optional[List[int]] = None, on_progress: Optional[Callable[[Dict[str, Any]], None]] = None,
-               on_request: Optional[Callable[[Dict[str, Any]], None]] = None) -> Dict[str, Any]:
-    """post(url, body) -> (status, text): the caller adds the key header. Same rules as SLK.voice.makeClips."""
+               on_request: Optional[Callable[[Dict[str, Any]], None]] = None, style: Any = None) -> Dict[str, Any]:
+    """post(url, body) -> (status, text): the caller adds the key header. Same rules as SLK.voice.makeClips.
+    style: a host's voice direction (clean_style), in every request's notes; the clip keys do not change with it."""
     voice = voice or DEFAULT_VOICE
     chain = list(models) if models else list(MODELS)
     waits = list(busy_waits) if busy_waits is not None else [30000, 90000]
@@ -1107,7 +1145,7 @@ def make_clips(lines_in: List[Dict[str, Any]], voice: str, have: Callable[[str],
             res["requests"] += 1
             if on_request:
                 on_request({"model": m, "lines": len(b), "n": res["requests"]})
-            status, text = post(url(m), request([x["spoken"] for x in b], voice, b[0]["lang"]))
+            status, text = post(url(m), request([x["spoken"] for x in b], voice, b[0]["lang"], style))
             text = text or ""
             if status == 200:
                 try:

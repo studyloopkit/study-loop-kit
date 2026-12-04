@@ -1,5 +1,5 @@
 /* Study Loop Kit — the film's scene: the framed board, the top row, the caption pill and the illustrations that stand
- * on the board as actors (contract §8.22, film/README.md "The scene"). Pure: no DOM, no clock, no storage. Needs
+ * on the board as actors (contract §8.23, film/README.md "The scene"). Pure: no DOM, no clock, no storage. Needs
  * app/core/film.js, filmsay.js and filmstage.js (loaded after them); the art packs come from app/filmkit.js
  * (SLK.filmkit.art, SLK.filmArt: GENERATED from film/art/<pack>/). Without this file a film still plays (no frame, no
  * top row, no caption layer, no actors).
@@ -330,7 +330,8 @@
     var fx = X(), n = fx.n, rtl = ctx.dir === "rtl", host = !!c.host;
     var pos = "fs-cap-in fs-cap-" + (rtl ? "r" : "l") + (host ? " fs-cap-host" : "") + (c.host === "big" ? " fs-cap-big" : "");
     var who = typeof c.who === "string" && c.who ? "<b class=\"fs-cap-who\">" + K.show(c.who, ctx) + "</b>" : "";
-    var open = function (st) { return "<div class=\"" + pos + "\" dir=\"" + esc(ctx.dir) + "\" lang=\"" + esc(ctx.lang) + "\"><div class=\"fs-cap-pill\"" + (st ? " style=\"" + st + "\"" : "") + ">" + who + "<span class=\"fs-cap-tx\">"; };
+    var room = c.host === "big" && opts && +opts.hostRoom > 226 ? " style=\"" + (rtl ? "left:" : "right:") + n(+opts.hostRoom, 0) + "px\"" : "";
+    var open = function (st) { return "<div class=\"" + pos + "\"" + room + " dir=\"" + esc(ctx.dir) + "\" lang=\"" + esc(ctx.lang) + "\"><div class=\"fs-cap-pill\"" + (st ? " style=\"" + st + "\"" : "") + ">" + who + "<span class=\"fs-cap-tx\">"; };
     if (typeof c.credit === "string" && c.credit) return { html: open("") + "🎧 " + esc(c.credit) + "</span></div></div>", style: "", cls: "" };
     var map = beat && isObj(beat.say) && Array.isArray(beat.say.w) ? beat.say : null, base = map && +map.base > 0 ? +map.base : 8;
     u = fx.clamp(+u || 0);

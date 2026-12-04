@@ -95,7 +95,7 @@
     skill: { type: "string", minLength: 1 },
     type: { type: "string", minLength: 1 },
     media: { type: "object", required: ["image"], properties: { image: { type: "string", minLength: 1 }, alt: { type: "string" } } },
-    // the item's illustrations in a film (contract §8.22): [{"sprite": "<name>", …}] or names, read by the film's scene
+    // the item's illustrations in a film (contract §8.23): [{"sprite": "<name>", …}] or names, read by the film's scene
     art: { type: "array", maxItems: 3 },
     hint: { type: "string" }
   };

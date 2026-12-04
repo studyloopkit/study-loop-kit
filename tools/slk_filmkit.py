@@ -89,7 +89,7 @@ EFFECT_SCHEMA: Dict[str, Any] = {
         # beats (app/core/filmstage.js quiz layer), so it never counts toward the "half the beats" rule
         "when": {"type": "string", "minLength": 10, "maxLength": 220},
         "auto": {"type": "string", "enum": ["question"]},
-        # the part of the board's area the effect draws in (contract section 8.22): the content and the illustrations
+        # the part of the board's area the effect draws in (contract section 8.23): the content and the illustrations
         # share the rest; "all": the effect is the board's subject (beside the content, the larger part)
         # it draws the top row itself (the part's ribbon): the scene leaves the row to it on its beat
         "top": {"type": "boolean"},
@@ -495,7 +495,7 @@ def bundle_text(fdir: str = FILM_DIR, only_styles: Optional[List[str]] = None,
     probs.extend(AV.problems(adir))
     av_parts, av_names = AV.bundle_parts(adir, only_avatars)
     parts.extend(av_parts)
-    # the art packs (film/art/<pack>/, contract section 8.22): their sprites as data: URLs
+    # the art packs (film/art/<pack>/, contract section 8.23): their sprites as data: URLs
     import slk_art as ART
     art_dir = os.path.join(fdir, "art")
     probs.extend(ART.problems(art_dir))

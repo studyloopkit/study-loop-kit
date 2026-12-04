@@ -50,8 +50,9 @@ ASK_FIRST = [{"id": "b1", "items": [], "text": "اَلْيَوْمَ نَتَع�
 
 TAUGHT = [{"id": "b1", "items": [], "text": "اَلْيَوْمَ نَتَعَلَّمُ النَّبْضَ."},
           {"id": "b2", "items": ["k1", "k2"], "media": {"image": "sources/p19.png", "crop": [10, 10, 60, 40], "alt": "جَسُّ النَّبْضِ"},
-           "text": "هذا طِفْلٌ يَجُسُّ نَبْضَهُ عِنْدَ المِعْصَمِ. النَّبْضُ هُوَ عَدَدُ دَقّاتِ القَلْبِ في الدَّقيقَةِ، مِثْلًا 80 دَقَّةً. "
-                   "حيلَةٌ سَهْلَةٌ: إِصْبَعانِ عَلى المِعْصَمِ، أَعُدُّ وَلا أَضْغَطُ."},
+           # the host talks to the child and never reads the cards word for word (contract section 8.22)
+           "text": "{اُنْظُري|اُنْظُرْ|لِنَنْظُرْ} إِلى هذا الطِّفْلِ: يَضَعُ إِصْبَعَيْهِ عَلى مِعْصَمِهِ. قَلْبُهُ يَدُقُّ، وَلِعَدَدِ دَقّاتِهِ في دَقيقَةٍ "
+                   "اسْمٌ جَميل: النَّبْض، مِثْلًا 80 دَقَّةً. وَالحيلَة؟ إِصْبَعانِ فَقَط، وَبِلُطْف: نَعُدُّ وَلا نَضْغَط."},
           {"id": "b3", "items": ["t1"], "text": "النَّبْضُ يُجَسُّ عِنْدَ المِعْصَمِ أَوِ العُنُقِ، لا عِنْدَ الأُذُنِ."},
           {"id": "b4", "items": ["k3", "c1"], "text": "نَعُدُّ في 30 ثانِيَةً ثُمَّ نَضْرِبُ في 2. فَـ 30 دَقَّةً تَصيرُ 60 في الدَّقيقَةِ."},
           {"id": "b5", "items": [], "text": "{أَحْسَنْتِ|أَحْسَنْتَ|مُمْتاز}! النَّبْضُ عَدَدُ الدَّقّاتِ."}]
@@ -176,7 +177,9 @@ class Gender(Kit):
         unit = self.unit(beats, lesson=lesson, gender="f")
         self.build(unit)
         f = self.film(unit)
-        self.assertEqual(f["narration"]["beats"][0]["text"], "Tu es prête ?")
+        # the host's own greeting comes first (the script had none), in the child's form too
+        self.assertEqual(f["narration"]["beats"][0]["text"], "Cui-cui ! Bonjour mon amie ! C’est Zaza. Tu es prête ?")
+        self.assertEqual(f["outline"]["host"], "finch", "the film names the character that speaks")
         self.assertEqual(f["outline"]["beats"][1]["params"]["text"], "Bravo, championne")
 
 
@@ -200,7 +203,7 @@ class RuleTable(Kit):
         self.assertLessEqual(sum(1 for v in fx.values() if v), len(fx) // 2)
         self.assertIn("effects picked by the rule table", out)
         stamp = next(b for b in o["beats"] if b["id"] == "b5")
-        self.assertEqual(stamp["params"]["text"], "مُمْتاز!", "a child the kit does not know")
+        self.assertEqual(stamp["params"]["text"], "صَحيح!", "the host's own praise, for a child the kit does not know")
 
     def test_a_script_that_names_an_effect_keeps_its_choice(self):
         beats = [dict(b) for b in TAUGHT]

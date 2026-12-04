@@ -25,7 +25,7 @@
  *   autoplay?}) -> {play, pause, seek(seconds), next, prev, state()}
  *   beats = SLK.film.film(outline, narration). Each beat lasts as long as its narration clip (clips[id] = {src, dur},
  *   or opts.clip), else the device voice reads it (the beat waits for the voice to finish), else its caption shows
- *   for its reading time. Captions always on: a pill on the stage with the word being said lit (contract §8.22;
+ *   for its reading time. Captions always on: a pill on the stage with the word being said lit (contract §8.23;
  *   under the stage on a frame too small to read it). Play / pause, previous / next beat. Light mode when frames are slow
  *   (median frame over 42 ms, or prefers-reduced-motion, or ?light=1): no shadows or gradients, fewer redraws.
  *   For an MP4 export (optional, tools/render_stream.mjs): window.__ready, __duration, __cues, __size, __seek(t), __sfx.
@@ -287,7 +287,7 @@
     var fit = function () {
       var w = box.clientWidth || 320;
       stage.style.transform = "scale(" + (w / 1280) + ")";
-      // the caption pill lives on the stage (contract §8.22); on a frame too small to read it there (under 640 px
+      // the caption pill lives on the stage (contract §8.23); on a frame too small to read it there (under 640 px
       // wide: 13 px letters), the pill under the stage shows the words instead
       if (box.parentNode && box.parentNode.classList) box.parentNode.classList.toggle("fu-capin", w >= 640);
     };
@@ -629,7 +629,7 @@
       : typeof opts.assetUrl === "function" ? opts.assetUrl : null;
     var lang = lang2(opts.lang || lesson.lang), ctx = F.ctx(lesson, null, assetUrl), title = data.title || lesson.title || "";
     ctx.g = opts.gender === "f" || opts.gender === "m" ? opts.gender : null;
-    // the film's own illustrations (contract §8.22): data.art {name: {src, size, anchor?, glow?, beat?, faces?}} (the
+    // the film's own illustrations (contract §8.23): data.art {name: {src, size, anchor?, glow?, beat?, faces?}} (the
     // unit's art/ folder, written by make), else opts.art(name); a pack's sprites come from app/filmkit.js
     var arts = isObj(data.art) ? data.art : null;
     ctx.art = function (nm) { return arts && Object.prototype.hasOwnProperty.call(arts, nm) ? arts[nm] : typeof opts.art === "function" ? opts.art(nm) : null; };
@@ -1158,7 +1158,7 @@
   // What is seen: an element and its ancestors' opacity multiplied (≥ 0.5 for words, ≥ 0.2 for a frame), not hidden,
   // inside the stage. The stage is drawn as the MP4 export draws it (1728 px wide in a 1920 × 1080 frame).
   var QA_MIN = 24;
-  // what a film's quality pass sizes by its role (contract §8.22): the body of a rule or fact card, a question, its
+  // what a film's quality pass sizes by its role (contract §8.23): the body of a rule or fact card, a question, its
   // options (a statement to judge is one), a key number or key word; a component may mark its own (data-qa="<role>")
   var QA_ROLES = {
     rule: ".sl-callout .co-text, .sl-callout .co-list li, .sl-callout li, [data-qa=\"rule\"]",
@@ -1287,7 +1287,7 @@
   }
   // the caption band: its size on the 1080p frame and its contrast (WCAG ratio of its words on its background)
   function qaCaption(cap, stage) {
-    // the caption is the pill on the stage (contract §8.22): its words' size on the 1080p frame, their contrast on the pill
+    // the caption is the pill on the stage (contract §8.23): its words' size on the 1080p frame, their contrast on the pill
     var pill = stage ? stage.querySelector(".fs-cap .fs-cap-tx") : null, k = 1;
     if (pill) { cap = pill; k = pill.offsetWidth > 0 ? pill.getBoundingClientRect().width / pill.offsetWidth : 1; }
     var cs = root.getComputedStyle(cap), rgb = function (v) { var m = /rgba?\(([^)]+)\)/.exec(v || ""); return m ? m[1].split(",").map(function (x) { return parseFloat(x); }) : null; };

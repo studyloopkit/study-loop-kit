@@ -266,7 +266,7 @@
     return out;
   }
 
-  // a beat's illustrations (contract §8.22): "art": [{"sprite": "<name>", "side"?: start | end, "size"?: 0.15-1, "at"?:
+  // a beat's illustrations (contract §8.23): "art": [{"sprite": "<name>", "side"?: start | end, "size"?: 0.15-1, "at"?:
   // [x, y], "when"?: a word of the narration, "glow"?: true | [x, y], "beat"?, "flip"?}] (a name alone is fine), at
   // most 3; a bad one is dropped with a warning. Twin of beat_art in tools/slk_film.py.
   var ART_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,40}(\/[A-Za-z0-9][A-Za-z0-9_-]{0,40})?$/;
