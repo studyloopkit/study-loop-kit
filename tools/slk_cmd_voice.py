@@ -102,7 +102,7 @@ def registry(path: Optional[str]) -> Dict[str, Any]:
 
 
 def present(adir: str, line: Dict[str, Any]) -> Optional[str]:
-    for v in list(dict.fromkeys(V.VOICES + [V.DEFAULT_VOICE])):
+    for v in V.voices():
         k = V.clip_key(line["spoken"], v, line["lang"])
         if os.path.isfile(os.path.join(adir, k + ".wav")):
             return k

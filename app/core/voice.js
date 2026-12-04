@@ -25,7 +25,10 @@
  *   SLK.voice.hash16(bytesOrText) -> 16 hex                   two FNV-1a 32 over the UTF-8 bytes
  *   SLK.voice.prompt(texts, lang) -> "## Director's notes …\n\n## Transcript:\n…"   (systemInstruction is not
  *        supported by the speech models, and a plain "Read this as…" prompt once had the notes read aloud)
- *   SLK.voice.request(texts, voice, lang) -> the generateContent body; SLK.voice.url(model)
+ *   SLK.voice.request(texts, voice, lang, style?) -> the generateContent body; SLK.voice.url(model)
+ *        style: a film host's own voice direction (avatar.json persona.voice.style): one short line of plain
+ *        English, kept in the notes ("Character: …"), never in the transcript; SLK.voice.cleanStyle drops anything
+ *        that is not such a line (a line break, a heading, a colon, digits, quotes, another script)
  *   SLK.voice.audioOf(json) -> {ok, bytes (a WAV), mime} | {ok: false, code: "no_audio"}
  *   SLK.voice.toWav(bytes, mime) -> a WAV: gemini-3.8-flash-tts sends a finished WAV (RIFF), older models raw PCM
  *        (audio/L16;rate=24000) which gets a 44-byte header; never wrapped twice
@@ -642,17 +645,24 @@
     en: "a calm, warm and clear female teacher reading to a 9-year-old child, in clear standard English, at a slow, even pace"
   };
 
-  function prompt(texts, lang) {
-    var L = lang2(lang), list = (Array.isArray(texts) ? texts : [texts]).map(str).filter(Boolean);
-    var notes = "Style: " + (STYLE[L] || STYLE.en) + ".";
-    if (list.length > 1) notes += "\nRead every line of the transcript once, in order, exactly as written. " +
+  var STYLE_RE = /^[A-Za-z][A-Za-z ,;'-]{10,158}[a-z]$/;
+  function cleanStyle(style) { return typeof style === "string" && STYLE_RE.test(style) ? style : ""; }
+  function notes(lang, style, several) {
+    var L = lang2(lang), out = "Style: " + (STYLE[L] || STYLE.en) + ".", own = cleanStyle(style);
+    if (own) out += "\nCharacter: " + own + ".";
+    if (several) out += "\nRead every line of the transcript once, in order, exactly as written. " +
       "After each line, stay silent for two full seconds before the next one.";
-    return "## Director's notes\n" + notes + "\n\n## Transcript:\n" + list.join("\n\n");
+    return out;
   }
 
-  function request(texts, voice, lang) {
+  function prompt(texts, lang, style) {
+    var list = (Array.isArray(texts) ? texts : [texts]).map(str).filter(Boolean);
+    return "## Director's notes\n" + notes(lang, style, list.length > 1) + "\n\n## Transcript:\n" + list.join("\n\n");
+  }
+
+  function request(texts, voice, lang, style) {
     return {
-      contents: [{ parts: [{ text: prompt(texts, lang) }] }],
+      contents: [{ parts: [{ text: prompt(texts, lang, style) }] }],
       generationConfig: {
         responseModalities: ["AUDIO"],
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice || DEFAULT_VOICE } } }
@@ -909,7 +919,7 @@
         return o.fetch(url(m), {
           method: "POST",
           headers: { "x-goog-api-key": o.key, "content-type": "application/json" },
-          body: JSON.stringify(request(batch.map(function (l) { return l.spoken; }), voice, batch[0].lang))
+          body: JSON.stringify(request(batch.map(function (l) { return l.spoken; }), voice, batch[0].lang, o.style))
         });
       }).then(function (r) {
         status = r.status;
@@ -1059,7 +1069,7 @@
   SLK.voice = {
     MODELS: MODELS, VOICES: VOICES, DEFAULT_VOICE: DEFAULT_VOICE, BASE: BASE, GAP: GAP, SPLIT: SPLIT,
     words: words, spoken: spoken, lines: lines, speechText: speechText, lessonLines: lessonLines,
-    hash16: hash16, clipKey: clipKey, prompt: prompt, request: request, url: url,
+    hash16: hash16, clipKey: clipKey, prompt: prompt, request: request, url: url, cleanStyle: cleanStyle, notes: notes,
     fromB64: fromB64, toB64: toB64, isWav: isWav, toWav: toWav, readWav: readWav, wav: wav, audioOf: audioOf,
     split: split, batches: batches, errorKind: errorKind, retryDelay: retryDelay, makeClips: makeClips, tooLong: tooLong,
     withClips: withClips, withoutAudio: withoutAudio, clipsOf: clipsOf, pacificDay: pacificDay, playable: playable

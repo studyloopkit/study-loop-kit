@@ -205,7 +205,7 @@ class TestStoryboardCommand(unittest.TestCase):
             self.assertNotIn("/* components/money/", page)
             body = page.split("<body", 1)[1]
             self.assertEqual(body.lower().count("<script"), body.lower().count("</script>"))
-            self.assertLess(len(page.encode("utf-8")), 900 * 1024)
+            self.assertLess(len(page.encode("utf-8")), 940 * 1024)  # 900 before the host's lines (section 8.22)
 
     def test_check_and_problems(self):
         with tempfile.TemporaryDirectory() as tmp:

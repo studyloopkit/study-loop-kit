@@ -1,10 +1,11 @@
 # Contributing
 
-Thank you for helping families. Three kinds of help, from the smallest:
+Thank you for helping families. Four kinds of help, from the smallest:
 
 1. **A lesson** for one unit of a school book (no code).
 2. **A translation** of the words on screen.
-3. **A component**: a new kind of question (one folder of JavaScript and JSON).
+3. **A film host**: a character with its drawings and its personality (one folder, no code).
+4. **A component**: a new kind of question (one folder of JavaScript and JSON).
 
 The binding contract is [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). When this page and the contract disagree,
 the contract wins.
@@ -131,6 +132,71 @@ python3 slk.py film-gallery                   # site/film.html: see it move next
 
 A scene from a creative film that proved itself is the best start for a new effect (`film/README.md`).
 
+## A film host (an avatar with a personality)
+
+The films have a **host**: a small character beside the board who talks to the child. A host is **one folder**,
+`film/avatars/<name>/`, and it is a character, not only pictures: its drawings (`art/`), and in `avatar.json` its
+`persona` (its name, how it talks, its own lines, its voice). The kit has two: `finch` (Zaza, a curious finch who
+learns with the child) and `huda` (a hoopoe teacher). Yours is welcome; `site/film.html#hosts` shows them all.
+
+```bash
+python3 slk.py avatar new owl_pen            # a working starter: plain pictures, a plain persona, its goldens
+# 1. replace art/* with your drawings   2. rewrite avatar.json: label, about, licence, and the whole "persona"
+python3 slk.py avatar check                  # the contract, picture by picture and line by line: fix until AVATARS OK
+python3 slk.py bundle                        # app/filmkit.js
+SLK_UPDATE_GOLDEN=owl_pen node tests/run.mjs # its golden outputs: read them
+python3 slk.py film-gallery                  # site/film.html: its poses, its moments, its lines
+python3 slk.py card script --host owl_pen    # what an assistant will read before it writes in your character's voice
+```
+
+**The pictures** (`python3 slk.py card avatars` has the full rules):
+
+- a **drawing** of an invented character (an animal, a robot, a creature, a person drawn by hand or modelled in 3D),
+  **never a photo** of a real person and never a child of your family, drawn or not; `"drawing": true` is your promise;
+- a **transparent** background, the character only, no text, clean edges (no fringe of the colour it was cut from);
+- **every frame the same size** (`size`, 64-1024 px), the feet at `anchor`, looking the way `faces` says;
+- SVG, PNG or WebP, at most 200 KB a picture and 600 KB in all (every film page carries its host's pictures);
+- poses: `idle`, `talk` (2-4 mouth openings), `cheer`; if you can: `point`, `think`, `blink`, `wave` (the film falls
+  back: think → point → idle, wave → cheer);
+- a **licence and a credit**: your own work (`"own"`), CC0, or CC BY with the author's credit and `url`. Art whose
+  licence you do not know does not go in.
+
+**The character** (`persona`):
+
+- `name` {ar, fr, en} and `gender` (`"f"` | `"m"`: its own first-person words, «أَنا مُتَأَكِّدَةٌ» / «أَنا مُتَأَكِّدٌ»);
+- `about.en`: one paragraph for whoever writes the narration: its tone, its energy, its humour, the images it likes,
+  what it never does (`about.ar`, `about.fr`: what parents read in the gallery);
+- `calls` and `lines` for each language it speaks (ar, fr, en; one is enough): `greeting`, `signoff`, `turn` (the
+  your-turn badge, 24 letters at most), `catchphrase`, `praise` (2-6; one of 24 letters at most for the recap's
+  stamp), `retry` (2-6, after a mistake: kind, never blame);
+- a word said **to the child** in three forms, `{girl|boy|unknown}`: `{أَحْسَنْتِ|أَحْسَنْتَ|مُمْتاز}`. A shared film does
+  not know the child; the third form is a "we" or a neutral word. Arabic fully vowelled (the voice reads the marks);
+- `voice`: `name` (a Gemini prebuilt voice: Sulafat, Kore, Leda, Puck…) and `style`, one short line of plain English
+  (letters and commas) that directs the recording. It is never spoken: it travels in the request's notes, and the
+  voice check listens for it.
+
+What the film does with it: `card script` gives the assistant the character, so the narration is written in its
+voice; `make` adds its greeting to the title beat and its sign-off to the last one when the script has none, prints
+its praise on the recap's stamp, and records with its voice; the page writes its words on the your-turn badge and
+shows a word of its praise when a star is earned.
+
+**Review checklist** (for the author, then for whoever reviews the pull request):
+
+- [ ] `python3 slk.py avatar check` says `AVATARS OK`, and the test commands below pass.
+- [ ] The art is the contributor's own or carries a licence that allows sharing, with its credit (and `url` for
+      CC BY). It copies no known character, brand or mascot.
+- [ ] A drawing, not a photo; no real person, no child of anyone's family; no child's name anywhere in the folder.
+- [ ] In the gallery (`site/film.html#hosts`, light and dark): no fringe around the cut-out, the feet on the floor in
+      every pose, the mouth moves between the `talk` frames and nothing else jumps, it faces the board in an Arabic
+      film (host on the left) and in a French one (host on the right).
+- [ ] The lines read aloud well: short, warm, said to a child of 6 to 12; praise for the effort and the answer, a
+      mistake is one more try; nothing that mocks, frightens, sells or preaches; no religion, politics or brand.
+- [ ] Every word to the child has its three forms; the Arabic is vowelled and was read by an Arabic speaker (the
+      French by a French speaker).
+- [ ] `voice.style` is a direction for a voice (warm, bright, unhurried…), not a sentence to say and not an order
+      to the model.
+- [ ] The two characters next to it in the gallery do not sound the same: it brings a personality of its own.
+
 ## Tests to run before a pull request
 
 ```bash
@@ -139,7 +205,8 @@ python3 -m unittest discover tests
 python3 slk.py bundle --check
 ```
 
-`python3 slk.py test` runs the first two. `python3 slk.py ci` runs everything the pull-request check runs (also
+(A film host: also `python3 slk.py avatar check`.) `python3 slk.py test` runs the first two. `python3 slk.py ci` runs
+everything the pull-request check runs (also
 `registry check` and a check of every shared lesson). Browser checks run headless only, never in a visible window. Name a
 test after the story it proves (the ids in `feedback/master-feedback.md` §15.1: A1, B2, …).
 

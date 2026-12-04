@@ -1,0 +1,21 @@
+{
+  "about": "the title beat in Arabic: the entrance, then the host talks (mouth from a voice clip)",
+  "lang": "ar",
+  "role": "title",
+  "first": true,
+  "dur": 6,
+  "talk": [
+    0.3,
+    5.4
+  ],
+  "env": "0123321012332100123",
+  "times": [
+    0,
+    0.3,
+    0.6,
+    1.0,
+    1.6,
+    3.0,
+    5.8
+  ]
+}

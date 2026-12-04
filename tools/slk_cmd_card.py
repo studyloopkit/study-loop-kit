@@ -6,6 +6,9 @@
     python3 slk.py card --index               one line per component (name: purpose), for choosing
     python3 slk.py card --lesson              the lesson format (the short form of contract section 3)
     python3 slk.py card outline | narration | effects | layouts   the film's cards (tools/slk_film.py)
+    python3 slk.py card script [--host NAME] [--lang ar|fr|en]    the film script's card, with the character of the
+                                              film's host (its persona: how it talks, its own lines); --host: another
+                                              avatar (or none), --lang: only that language's lines
     python3 slk.py card avatars                         the films' hosts and how to add one (tools/slk_avatars.py)
     python3 slk.py card film_reply            films inside a reply to the app (the same text the paste text carries
                                               for a film / focus_film request: tools/slk_exchange.py FILM_REPLY)
@@ -236,6 +239,8 @@ def _add_args(p: argparse.ArgumentParser) -> None:
     g.add_argument("--index", action="store_true", help="one line per component: name: purpose")
     g.add_argument("--lesson", action="store_true", help="the lesson format a model needs to write a lesson file")
     p.add_argument("--components", metavar="DIR", default=None, help="component folders (default: components/)")
+    p.add_argument("--host", default=None, help="card script: the film's host whose character the card carries (an avatar, or none)")
+    p.add_argument("--lang", default=None, choices=["ar", "fr", "en"], help="card script: only this language's lines of the host")
 
 
 def lesson_path(arg: str) -> str:
@@ -342,7 +347,10 @@ def run(args: argparse.Namespace) -> int:
             elif r is None and n.strip().lower() in ("avatars", "avatar", "host"):  # the films' hosts (tools/slk_avatars.py)
                 import slk_avatars
                 extra.append(slk_avatars.card())
-            elif r is None and n.strip().lower() in ("outline", "narration", "effects", "script", "layouts"):
+            elif r is None and n.strip().lower() == "script":  # with the host's character (its persona)
+                import slk_film
+                extra.append(slk_film.script_card(getattr(args, "host", None), getattr(args, "lang", None)))
+            elif r is None and n.strip().lower() in ("outline", "narration", "effects", "layouts"):
                 import slk_film
                 extra.append(slk_film.CARDS[n.strip().lower()])
             elif r is None:

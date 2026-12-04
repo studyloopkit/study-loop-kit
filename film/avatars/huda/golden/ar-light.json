@@ -1,0 +1,18 @@
+{
+  "about": "light mode: one still pose whatever the time, no entrance",
+  "lang": "ar",
+  "role": "title",
+  "first": true,
+  "light": true,
+  "dur": 6,
+  "talk": [
+    0.3,
+    5.4
+  ],
+  "times": [
+    0,
+    0.5,
+    2,
+    5.9
+  ]
+}

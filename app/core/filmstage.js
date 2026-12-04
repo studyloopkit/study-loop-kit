@@ -322,7 +322,7 @@
       g: ctx.g === "f" || ctx.g === "m" ? ctx.g : null, secs: q.think, stars: Math.max(0, Math.floor(+opts.stars || 0)) });
     var html = "";
     if (at.stage === "think") {
-      var ring = fxRun("countdown_ring", at.p, { seconds: Math.round(q.think) }, c), turn = fxRun("your_turn", at.p, {}, c);
+      var ring = fxRun("countdown_ring", at.p, { seconds: Math.round(q.think) }, c), turn = fxRun("your_turn", at.p, { text: SLK.film.hostLine && isObj(opts.host) ? SLK.film.hostLine(opts.host.name, "turn", c) : "" }, c);
       if (ring && ring.style) out.board.html = "<div class=\"fs-qz-room\" style=\"" + ring.style + "\">" + out.board.html + "</div>";
       html += (ring ? ring.html : "") + (turn ? turn.html : "");
     }

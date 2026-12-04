@@ -12,6 +12,10 @@ Python 3.9 stdlib only; Python side only (the film page reads the result from fi
                                               (warning): a skill's explain beat without its book picture or trick
     instruction_findings(beats, lesson)       instructions (FAIL): narration that is mostly instructions to the child
     gender_findings(beats, gender)            gender (warning): a word said to the child as a boy or a girl only
+    style_findings(beats, lesson)             the host talks TO the child (contract section 8.22): reads_cards (the
+                                              voice reads a card word for word), third_person (explain beats that
+                                              never address the child), long_line (a line over 22 words, a beat over
+                                              14 s), no_hook (the film opens with no question and nothing to do)
     faith_findings(beats, lesson)             quran_picture, quran_typed, sacred_picture (FAIL), recitation (warning)
     hushed(beat, items)                       a beat no sound effect may play under (a recitation, the adhan)
 
@@ -174,15 +178,25 @@ def teach_findings(beats: List[Dict[str, Any]], lesson: Any) -> List[Dict[str, A
                               "skill's rule (a callout item, kind remember, the book's words) + one trick (callout "
                               "kind trick), one sentence each; add those callouts to lesson.json (new ids) if missing "
                               "(python3 slk.py card script)."))
+    order = [b for _, b in _content(beats)]
     for s, bid in taught.items():
-        b = next(x for x in beats if x["id"] == bid)
-        its = [items.get(i) for i in b.get("items") or []]
-        pic = bool(F.media_list(b.get("media"))) or any(isinstance(x, dict) and F.media_list(x.get("media")) for x in its)
+        # the station: every beat that shows the skill, and the picture-only beats right before one of them (a
+        # station may spread its picture, its rule and its trick over a few short beats: one idea per beat)
+        station = []
+        for k, b in enumerate(order):
+            if any(isinstance(items.get(i), dict) and items[i].get("skill") == s for i in b.get("items") or []):
+                j = k - 1
+                while j >= 0 and not order[j].get("items") and F.media_list(order[j].get("media")):
+                    station.append(order[j])
+                    j -= 1
+                station.append(b)
+        its = [items.get(i) for b in station for i in b.get("items") or []]
+        pic = any(F.media_list(b.get("media")) for b in station) or any(isinstance(x, dict) and F.media_list(x.get("media")) for x in its)
         trick = any(isinstance(x, dict) and x.get("type") == "callout" and x.get("kind") == "trick" for x in its)
         miss = [w for w, ok in (("book picture", pic), ("trick card (callout kind trick)", trick)) if not ok]
         if miss:
-            out.append(_f(bid, "teach_parts", "the explain beat of «%s» has no %s" % (_skill_name(lesson, s), " and no ".join(miss)),
-                          "An explain beat shows the book's picture, the rule, one example and one easy trick.", "warn"))
+            out.append(_f(bid, "teach_parts", "the explain beats of «%s» have no %s" % (_skill_name(lesson, s), " and no ".join(miss)),
+                          "A station shows the book's picture, the rule, one example and one easy trick before it asks.", "warn"))
     return out
 
 
@@ -288,6 +302,165 @@ def gender_findings(beats: List[Dict[str, Any]], gender: Optional[str]) -> List[
     return out
 
 
+# ------------------------------------------------------------------ the host talks TO the child (section 8.22)
+# The narration the owner approved (his hand-made films, the pulse prototype): the host speaks to the child in the
+# second person, opens with a question or something to do, gives an example from the child's life, says the rule
+# naturally in short spoken lines (one idea per beat), a vivid image or a surprise, "let's count together", then the
+# questions, then praise. The cards on screen are short and the voice never reads one word for word.
+
+LINE_WORDS = 22       # a spoken line (one sentence) over this many words is hard to follow by ear
+LINE_WORDS_FAIL = 34
+BEAT_SECONDS = 14.0   # a beat over this many seconds of narration holds more than one idea
+BEAT_SECONDS_FAIL = 24.0
+CARD_MIN = 5          # a card of fewer words may be said as it is (a title, a pair of words)
+READS_WARN, READS_FAIL = 0.7, 0.85
+TALK_WORDS = 5        # a beat of fewer words is a label, not a line that could speak to the child
+COLD_BEATS = 3        # this many explain beats, none speaking to the child: the film reads a text (FAIL)
+HOOK_WORDS = 8        # an opening of fewer words is too short to judge (a warning at most)
+# how a line speaks to the child, per language (normalised words: norm). Arabic: a call, an invitation, "you", a
+# verb said to the child, a "we" form (لِنَنْظُرْ, نَعُدُّ مَعًا: the third form of {girl|boy|unknown})
+_YOU = {
+    "ar": re.compile(r"(^| )(يا|هيا|تعال|تعالي|انت|انتم|انتما|معا|هل|لن[اأيتنم]\w+|دورك|دوركم|احسنت|احسنتم|"
+                     r"انظر|انظري|لاحظ|لاحظي|تخيل|تخيلي|ضع|ضعي|جرب|جربي|اسمع|اسمعي|فكر|فكري|تذكر|تذكري|انتبه|انتبهي|"
+                     r"قل|قولي|عد|عدي|اقرا|اقرئي|اكمل|اكملي|اختر|اختاري|رتب|رتبي|هات|هاتي|خذ|خذي|امسك|امسكي)( |$)"),
+    "fr": re.compile(r"(^| )(tu|te|toi|ton|ta|tes|t|vous|votre|vos|nous|notre|on|ensemble|regarde|imagine|ecoute|"
+                     r"pose|mets|essaie|compte|observe|viens|allons|allez|souviens|rappelle|dis|montre|touche|prends|"
+                     r"cherche|trouve|devine|pense|lis|bravo)( |$)"),
+    "en": re.compile(r"(^| )(you|your|yours|we|our|us|let's|lets|together|look|imagine|listen|put|try|count|"
+                     r"watch|come|remember|say|show|touch|take|find|guess|think|read|notice|well done)( |$)"),
+}
+# a word that ends with the child's «كَ / كِ / كُمْ» (قَلْبُكِ, يَدَكَ): read on the vowelled text; ذلِكَ and its kin are not
+_AR_YOUR = re.compile(r"[\u0621-\u064a][\u064e\u064f\u0650]\u0643(?:[\u064e\u0650]|\u064f\u0645\u0652?)(?=$|[\s\u060c.!\u061f:\u061b\u00bb\u2026])")
+_AR_NOT_YOUR = re.compile(r"(\u0630[\u064e\u0670]?\u0644\u0650\u0643|\u062a\u0650\u0644\u0652\u0643|\u0647\u064f\u0646\u0627(?:\u0644\u0650)?\u0643|\u0623\u064f\u0648\u0644\u0626\u0650\u0643)[\u064e\u0650]?$")  # ذلك تلك هناك هنالك أولئك
+# an Arabic verb in a "we" form at the start of a word: نَعُدُّ, نُضاعِفُ, نَكْتَشِفُ
+_AR_WE = re.compile(r"(^|[\s«:،.!؟])[وف]?[\u064e]?ن[\u064e\u064f][\u0621-\u064a][\u064e-\u0652]?[\u0621-\u064a]")
+# an invitation to do something now, or a question: the hook of a film's first words
+_DO = {
+    "ar": re.compile(r"(^| )(هيا|تعال|تعالي|انظر|انظري|لاحظ|لاحظي|تخيل|تخيلي|ضع|ضعي|جرب|جربي|اسمع|اسمعي|فكر|فكري|"
+                     r"قل|قولي|عد|عدي|امسك|امسكي|هات|هاتي|خذ|خذي|لن[اأيتنم]\w+|هل)( |$)"),
+    "fr": re.compile(r"(^| )(regarde|imagine|ecoute|pose|mets|essaie|compte|observe|viens|allons|allez|dis|montre|"
+                     r"touche|prends|cherche|devine|pense|sais-tu|et si|on va)( |$)"),
+    "en": re.compile(r"(^| )(look|imagine|listen|put|try|count|watch|come|say|show|touch|take|guess|think|let's|"
+                     r"lets|do you|did you|have you|can you|what if)( |$)"),
+}
+_QUESTION = re.compile("[?؟]")
+
+
+def _lang_of(lesson: Any) -> str:
+    l = str((lesson or {}).get("lang") or "ar")[:2] if isinstance(lesson, dict) else "ar"
+    return l if l in _YOU else "en"
+
+
+def addresses(text: Any, lang: str) -> bool:
+    """The line speaks to the child: a question, a call or an invitation, "you / your", a "we" that takes the child
+    along. Lenient on purpose (a doubt counts as speaking to the child): only a plain third-person line is False."""
+    t = text if isinstance(text, str) else ""
+    if _QUESTION.search(t) or _YOU[lang if lang in _YOU else "en"].search(norm(t)):
+        return True
+    if lang == "ar":
+        if any(not _AR_NOT_YOUR.search(m.group(0)) and not _AR_NOT_YOUR.search(w)
+               for w in t.split() for m in [_AR_YOUR.search(w)] if m):
+            return True
+        return bool(_AR_WE.search(t))
+    return False
+
+
+def hooks(text: Any, lang: str) -> bool:
+    """The words ask something or invite the child to do something now."""
+    t = text if isinstance(text, str) else ""
+    return bool(_QUESTION.search(t) or _DO[lang if lang in _DO else "en"].search(norm(t)))
+
+
+def _card_words(item: Any) -> List[str]:
+    """The words a card shows (a callout's title and text, a fact's two sides), normalised."""
+    if not isinstance(item, dict):
+        return []
+    if item.get("type") == "callout":
+        parts = [item.get("title"), item.get("text")]
+    elif item.get("type") == "fact":
+        parts = [item.get("back")]
+    else:
+        return []
+    return [w for w in norm(" ".join(x for x in parts if isinstance(x, str))).replace("=", " ").split() if w]
+
+
+def _lcs(a: List[str], b: List[str]) -> int:
+    """The longest run of a's words that b says in the same order (not necessarily side by side)."""
+    prev = [0] * (len(b) + 1)
+    for x in a:
+        cur = [0]
+        for j, y in enumerate(b):
+            cur.append(prev[j] + 1 if x == y else max(prev[j + 1], cur[j]))
+        prev = cur
+    return prev[-1]
+
+
+def style_findings(beats: List[Dict[str, Any]], lesson: Any) -> List[Dict[str, Any]]:
+    """reads_cards: a beat's narration says most of its card's words in the card's order (FAIL from 85%, a warning
+    from 70%; cards of 5 words or more). third_person: the explain beats (they teach: a rule, a fact, a picture; no
+    question; 5 words or more) never speak to the child (FAIL when none of 3 or more does, a warning when most do
+    not). long_line: a spoken line over 22 words or a beat over about 14 s (warnings; FAIL over 34 words or 24 s).
+    no_hook: neither the title beat nor the first beat after it asks a question or invites the child to do something
+    (a warning; FAIL when their 8 words or more do not speak to the child at all)."""
+    out: List[Dict[str, Any]] = []
+    lang = _lang_of(lesson)
+    items = F.lesson_items(lesson)
+    reg = _reg()
+    content = _content(beats)
+    explain: List[Tuple[Dict[str, Any], bool]] = []
+    for _, b in content:
+        text = b.get("text") if isinstance(b.get("text"), str) else ""
+        its = [items[i] for i in b.get("items") or [] if isinstance(items.get(i), dict)]
+        said = norm(text).split()
+        # ---- the voice reads the card
+        worst: Optional[Tuple[float, str]] = None
+        for it in its:
+            card = _card_words(it)
+            if len(card) < CARD_MIN or not said:
+                continue
+            r = _lcs(card, said) / float(len(card))
+            if r >= READS_WARN and (worst is None or r > worst[0]):
+                worst = (r, it.get("id"))
+        if worst:
+            out.append(_f(b["id"], "reads_cards", "the voice says %d%% of card %s word for word: the child reads it "
+                          "and hears it twice" % (round(worst[0] * 100), worst[1]),
+                          "Keep the card short and SAY IT ANOTHER WAY: start from what the child sees or does, then "
+                          "the rule in your own spoken words, the why, an example (python3 slk.py card script).",
+                          "fail" if worst[0] >= READS_FAIL else "warn"))
+        # ---- long lines, long beats
+        longest = max([F.words(x) for x in F.sentences(text)] or [0])
+        secs = F.words(text) / 2.2 + 1.5
+        quran = any(it.get("type") == "quran" for it in its)
+        if not quran and (longest > LINE_WORDS or secs > BEAT_SECONDS):
+            what = ("a spoken line of %d words" % longest) if longest > LINE_WORDS else ("about %d s of narration" % secs)
+            out.append(_f(b["id"], "long_line", "%s in one beat: too much to follow by ear" % what,
+                          "One idea per beat, in short spoken lines (a line of 22 words at most, a beat of about 14 "
+                          "s): cut the line in two, or split the beat (10-16 short beats for a lesson).",
+                          "fail" if longest > LINE_WORDS_FAIL or secs > BEAT_SECONDS_FAIL else "warn"))
+        # ---- an explain beat: it teaches and asks nothing
+        teaches = bool(F.media_list(b.get("media"))) or any(is_teach(it, reg) for it in its)
+        asks = b.get("quiz") == "ask" or any(not is_teach(it, reg) for it in its)
+        if teaches and not asks and not quran and F.words(text) >= TALK_WORDS:
+            explain.append((b, addresses(text, lang)))
+    cold = [b["id"] for b, ok in explain if not ok]
+    if len(explain) >= 2 and len(cold) * 2 > len(explain):
+        every = len(cold) == len(explain) and len(cold) >= COLD_BEATS
+        out.append(_f(cold[0], "third_person", "%d of the %d explain beats never speak to the child (%s): the film "
+                      "reads a text instead of talking" % (len(cold), len(explain), ", ".join(cold[:6])),
+                      "The host talks TO the child: a question, something to do now (look, put your hand, count "
+                      "with me), \"you\" and \"we\"; a word said to the child in both forms {girl|boy|unknown} "
+                      "(python3 slk.py card script).", "fail" if every else "warn"))
+    # ---- the hook: the title beat's words or the first beat after it
+    first = [b for i, b in enumerate(beats) if i == 0 and (not content or content[0][0] != 0)] + [b for _, b in content[:1]]
+    opening = " ".join(b.get("text") for b in first if isinstance(b.get("text"), str))
+    if content and opening.strip() and not hooks(opening, lang):
+        out.append(_f(first[-1]["id"], "no_hook", "the film opens with no question and nothing for the child to do",
+                      "Open with a hook: a question the child wants answered, or something to do right now (put "
+                      "your hand on…, look at…, guess…), then the picture and the rule.",
+                      "warn" if addresses(opening, lang) or F.words(opening) < HOOK_WORDS else "fail"))
+    return out
+
+
 # ------------------------------------------------------------------ the rule table (decision auto-pick)
 
 PULSE = re.compile(r"(نبض|دقات القلب|دقه|القلب|pouls|coeur|battement|heart|pulse|heartbeat)")
@@ -305,7 +478,7 @@ def _lang(lesson: Any) -> str:
 
 
 def auto_pick(outline: Dict[str, Any], lesson: Any, gender: Optional[str] = None,
-              texts: Optional[Dict[str, str]] = None) -> List[Tuple[str, str]]:
+              texts: Optional[Dict[str, str]] = None, praise: str = "") -> List[Tuple[str, str]]:
     """When the script names no effect, give the film the rule table's effects, one per beat, on at most half the
     beats (the question beats' own effects are not counted, as in the outline's rule), in this order of value:
     parts_map on the title of a long film (3+ parts, 8+ beats); part_banner (the part's name, the book's page) on the
@@ -314,6 +487,7 @@ def auto_pick(outline: Dict[str, Any], lesson: Any, gender: Optional[str] = None
     match or an order is a question too); stamp on the recap; ken_burns on a
     beat that shows only a book picture; highlight on the rule's key word (a remember callout with a title). Never on
     a question beat, a custom beat or a pause card. texts: {beat id: narration} (else the beat's text or intent).
+    praise: the host's own word for the recap's stamp (its persona, tools/slk_avatars.py stamp_text; else the kit's).
     -> [(beat id, effect)]"""
     beats = outline.get("beats") if isinstance(outline.get("beats"), list) else []
     if not beats or any(isinstance(b, dict) and b.get("effect") for b in beats):
@@ -355,7 +529,7 @@ def auto_pick(outline: Dict[str, Any], lesson: Any, gender: Optional[str] = None
             continue
         if i == last and i > 0 and not its and not F.media_list(b.get("media")) and not b.get("component"):
             st = STAMP[lang]
-            want.append((4, i, "stamp", {"text": st[gender] if isinstance(st, dict) else st, "color": "green"}))
+            want.append((4, i, "stamp", {"text": praise or (st[gender] if isinstance(st, dict) else st), "color": "green"}))
             continue
         if first:
             if len(parts) >= 2:

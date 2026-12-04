@@ -1,0 +1,19 @@
+{
+  "about": "a star: the host cheers with a word of its own praise in a small bubble, then rests",
+  "lang": "ar",
+  "role": "beat",
+  "dur": 15.4,
+  "quiz": [
+    8,
+    5,
+    2.4
+  ],
+  "say": "أَحْسَنْتِ!",
+  "times": [
+    13.6,
+    13.9,
+    14.6,
+    15.2,
+    15.4
+  ]
+}
