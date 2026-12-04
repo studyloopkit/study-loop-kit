@@ -24924,7 +24924,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
 /* film/layouts/bleed/layout.js */
 /* bleed — the book page fills the screen around its picture, then the focus pulls to the picture: the page around it
- * blurs and dims (its text and marks become a soft backdrop), the picture stays sharp and lifts a little, a
+ * blurs, greys and dims (its text and a site's mark become a soft backdrop, never readable), the picture stays sharp and lifts a little, a
  * hand-drawn ring draws itself around it, the camera pushes slowly toward it, and the rule comes as a caption band
  * at the foot when the voice says it (its key words lit as they are said). Only the page's inner part is shown (its
  * margins hold page numbers and a site's mark). Light mode: no blur, the page dimmed, the ring drawn. Pure of lc.t.
@@ -24962,8 +24962,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     tx = Math.min(0, Math.max(W - sc * W, tx)); ty = Math.min(0, Math.max(H - sc * H, ty));
     var show = lc.light ? 1 : X.clamp(p.on * 1.6);
     html += "<div class=\"fl-bleed-cam\" style=\"transform:translate(" + n(tx, 1) + "px," + n(ty, 1) + "px) scale(" + n(sc, 4) + ")" + (show < 1 ? ";opacity:" + n(show, 3) : "") + "\">";
-    html += "<div class=\"fl-bleed-ctx\"" + (lc.light ? "" : " style=\"filter:blur(" + n(7 * f, 2) + "px) saturate(" + n(1 - 0.35 * f, 3) + ")\"") + ">" + r.html + "</div>";
-    html += "<div class=\"fl-bleed-shade\" style=\"opacity:" + n(0.5 * f, 3) + "\"></div>";
+    html += "<div class=\"fl-bleed-ctx\"" + (lc.light ? " style=\"opacity:0.18\"" : " style=\"filter:blur(" + n(14 * f, 2) + "px) saturate(" + n(1 - 0.75 * f, 3) + ")\"") + ">" + r.html + "</div>";
+    html += "<div class=\"fl-bleed-shade\" style=\"opacity:" + n(0.6 * f, 3) + "\"></div>";
     var lift = lc.light ? 0 : f;
     html += "<div class=\"fl-bleed-sharp\" style=\"left:" + n(ring.x, 1) + "px;top:" + n(ring.y, 1) + "px;width:" + n(ring.w, 1) + "px;height:" + n(ring.h, 1) + "px" +
       (lift ? ";box-shadow:0 " + n(16 * lift, 1) + "px " + n(40 * lift, 1) + "px rgba(0,0,0," + n(0.45 * lift, 3) + ")" : "") + "\">" + lc.pic(p.media, [ring.w, ring.h], "fl-bleed-pic") + "</div>";
