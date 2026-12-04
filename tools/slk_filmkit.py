@@ -110,8 +110,8 @@ LAYOUT_SCHEMA: Dict[str, Any] = {
         "about_ar": {"type": "string", "minLength": 10, "maxLength": 220},
         "about_fr": {"type": "string", "minLength": 10, "maxLength": 220},
         "when": {"type": "string", "minLength": 10, "maxLength": 220},
-        "fits": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"type": "string", "enum": [
-            "title", "recap", "question", "busy", "picture", "picture_rule", "picture_only", "two", "rule", "any"]}},
+        "fits": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"type": "string", "enum": [
+            "title", "recap", "question", "busy", "picture", "picture_rule", "picture_only", "two", "rule", "rules", "any"]}},
         "rank": {"type": "integer", "minimum": 1, "maximum": 9},
         "needs": {"type": "array", "maxItems": 3, "items": {"type": "string", "enum": ["crop"]}},
         "host": {"type": "string", "enum": ["off", "explain"]},
@@ -183,7 +183,7 @@ LAYOUT_TAIL = """(function (root) {
 # title, recap, question, busy (a stage effect owns the board), picture (book pictures with up to 3 light items),
 # picture_rule (a picture with 1-2 rule or fact cards), picture_only, two (two items of different kinds), rule (one
 # rule card alone), any (everything else)
-SHAPES = ["title", "recap", "question", "busy", "picture", "picture_rule", "picture_only", "two", "rule", "any"]
+SHAPES = ["title", "recap", "question", "busy", "picture", "picture_rule", "picture_only", "two", "rule", "rules", "any"]
 
 
 def _js(value: Any, indent: Any = None) -> str:

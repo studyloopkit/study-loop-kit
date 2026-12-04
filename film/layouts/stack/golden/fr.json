@@ -1,0 +1,13 @@
+{
+ "about": "the stack layout, fr",
+ "lesson": "film/gallery/sample-fr.lesson.json",
+ "beat": {
+  "id": "b",
+  "layout": "stack",
+  "items": ["k1", "f1"],
+  "text": "À retenir : une époque est une longue période. Une époque est une longue période du passé."
+ },
+ "base": 8,
+ "t": [0, 0.3, 1],
+ "light": false
+}

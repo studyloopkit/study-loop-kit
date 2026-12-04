@@ -6,7 +6,7 @@
   "about_ar": "يَنْزَلِقُ كُلُّ جُزْءٍ عَلى وَرَقَةٍ فَوْقَ المَكْتَب، مائِلَةً، ثُمَّ تَسْتَقِرُّ وَالصَّوْتُ يَقْرَؤُها؛ وَالكاميرا تَقْتَرِب.",
   "about_fr": "Chaque partie arrive sur une feuille posée sur le bureau, inclinée, qui se pose à plat pendant que la voix la lit.",
   "when": "A question, a single item or the recap between two card beats, so two such beats in a row never look the same.",
-  "fits": ["question", "rule", "two", "recap", "any"],
+  "fits": ["question", "rule", "rules", "two", "recap", "any"],
   "rank": 8,
   "host": "explain"
 }

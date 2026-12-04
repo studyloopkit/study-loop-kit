@@ -17,12 +17,14 @@
     if (!parts.length && !lc.recap) {
       var ws = X.words(lc.title).filter(function (w) { return !w.s; }), N = ws.length, all = 0;
       var size = N <= 2 ? 132 : N <= 4 ? 104 : N <= 7 ? 80 : 62;
+      // the title is there from the start: its words pop in one after the other within the first second; a word the
+      // voice says then gets its emphasis on top (a lift and a glow as it is said)
       var line = ws.map(function (w, i) {
-        var at = lc.said(w.w), e;
-        if (at === null || at < 0 && lc.t >= 0.5) at = lc.light ? 1 : X.clamp((lc.t - 0.02 - 0.06 * i) * lc.base / 0.5);
-        e = at < 0 ? 0 : lc.light ? 1 : X.settle(at, 0.45, 0.55, 0.6);
+        var pin = lc.light ? 1 : X.clamp((lc.t * lc.base - 0.05 - 0.12 * i) / 0.45), e = lc.light ? 1 : X.settle(pin, 0.45, 0.55, 0.6);
+        var at = lc.said(w.w), hi = at === null || at <= 0 || at >= 1 || lc.light ? 0 : Math.sin(Math.PI * at);
         all += e >= 1 ? 1 : 0;
-        return "<span class=\"fl-word-w\"" + pop(e, X, n) + ">" + lc.esc(w.w) + "</span>";
+        var st = e < 1 ? pop(e, X, n) : hi > 0.01 ? " style=\"transform:translateY(" + n(-8 * hi, 1) + "px) scale(" + n(1 + 0.08 * hi, 4) + ");text-shadow:0 0 " + n(24 * hi, 1) + "px var(--fs-glow,rgba(127,214,200,.9))\"" : "";
+        return "<span class=\"fl-word-w\"" + st + ">" + lc.esc(w.w) + "</span>";
       }).join(" ");
       var sweep = lc.light ? 1 : X.clamp(all / Math.max(1, N)) * X.clamp((lc.t - 0.05) * lc.base / 1.2);
       html += "<div class=\"fl-word-glow\"" + (v ? " style=\"transform:scale(" + n(1 + 0.12 * v, 4) + ")\"" : "") + "></div>";

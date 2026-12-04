@@ -14,7 +14,8 @@
 
   C.slide = {
     css: [
-      ".scl-cols{flex:1;min-height:0;display:grid;gap:22px}",
+      // the columns are as tall as their cards (never a tall empty frame; the waiting pool sits clear under them)
+      ".scl-cols{flex:1;min-height:0;display:grid;gap:22px;align-items:start}",
       ".scl-col{border:3px solid;border-radius:24px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px;min-height:0}",
       ".scl-name{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;font-size:34px;text-align:center;line-height:1.25;overflow-wrap:anywhere}",
       ".scl-list{display:flex;flex-direction:column;gap:10px;min-height:0}",
