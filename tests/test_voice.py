@@ -358,5 +358,53 @@ class Command(unittest.TestCase):
             self.assertNotIn("assets", json.loads(z.read("lesson.json")))
 
 
+class Network(unittest.TestCase):
+    """A dropped name lookup or connection is tried twice more before the line goes to the device voice."""
+
+    def calls(self, outcomes):
+        import urllib.error
+        seen = []
+
+        class Resp:
+            status = 200
+
+            def read(self):
+                return b'{"ok": 1}'
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def urlopen(req, timeout=None):
+            seen.append(timeout)
+            o = outcomes[len(seen) - 1]
+            if o == "drop":
+                raise urllib.error.URLError(OSError(8, "nodename nor servname provided"))
+            return Resp()
+        with mock.patch.object(CMD.urllib.request, "urlopen", urlopen), mock.patch.object(CMD.time, "sleep", lambda s: None):
+            got = CMD.poster(FAKE_KEY)("https://example.invalid/x", {})
+        return got, len(seen)
+
+    def test_a_dropped_lookup_is_tried_again(self):
+        self.assertEqual(self.calls(["drop", "ok"]), ((200, '{"ok": 1}'), 2))
+
+    def test_three_drops_mean_no_connection(self):
+        self.assertEqual(self.calls(["drop", "drop", "drop"]), ((0, ""), 3))
+
+    def test_no_time_left_means_no_retry(self):
+        import urllib.error
+        n = []
+
+        def urlopen(req, timeout=None):
+            n.append(1)
+            raise urllib.error.URLError("down")
+        left = iter([5, 0])
+        with mock.patch.object(CMD.urllib.request, "urlopen", urlopen), mock.patch.object(CMD.time, "sleep", lambda s: None):
+            self.assertEqual(CMD.poster(FAKE_KEY, lambda: next(left))("https://example.invalid/x", {}), (0, ""))
+        self.assertEqual(len(n), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

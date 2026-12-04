@@ -33,6 +33,7 @@ def _add_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--outro", default=None, help="the closing line (default: good luck in the exam)")
     p.add_argument("--no-voice", action="store_true", help="do not record new lines even when a key exists")
     p.add_argument("--no-frames", action="store_true", help="no stills (sheet.png), even with a browser")
+    p.add_argument("--env", metavar="FILE", default=None, help="a .env file with GEMINI_API_KEY (default: KIT/.env)")
     p.add_argument("--json", action="store_true", help="print one JSON object")
 
 
@@ -43,7 +44,7 @@ def run(args: argparse.Namespace) -> int:
         return 2
     lines = []
     say = (lambda s: lines.append(s)) if args.json else print
-    r = RV.build(sub, RV.ROOT, args.intro, args.outro, voice=not args.no_voice, frames=not args.no_frames, say=say)
+    r = RV.build(sub, RV.ROOT, args.intro, args.outro, voice=not args.no_voice, frames=not args.no_frames, env=args.env, say=say)
     if args.json:
         r = dict(r, lines=lines)
         print(json.dumps(r, ensure_ascii=False, indent=1, default=str))

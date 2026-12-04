@@ -61,25 +61,36 @@ def keys_from(env: Dict[str, str]) -> List[str]:
     return keys
 
 
+RETRY_WAIT = (3, 8)  # seconds before the 2nd and the 3rd try of a request the network dropped
+
+
 def poster(key: str, timeout: Any = 180):
     """timeout: seconds, or a function giving the seconds left for this request (a time budget: slk.py make)."""
     def post(url: str, body: Dict[str, Any]) -> Tuple[int, str]:
         req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST",
                                      headers={"x-goog-api-key": key, "content-type": "application/json"})
-        secs = timeout() if callable(timeout) else timeout
-        if secs is not None and secs <= 0:
-            return 0, ""  # no time left: the line is read by the device voice
-        try:
-            with urllib.request.urlopen(req, timeout=secs) as r:
-                return r.status, r.read().decode("utf-8", "replace")
-        except urllib.error.HTTPError as e:
+        # a home Wi-Fi drops a name lookup or a connection now and then: two more tries, a few seconds apart, before
+        # the line goes to the device voice (an answer from the service, even an error, is never asked again here)
+        for attempt in range(3):
+            secs = timeout() if callable(timeout) else timeout
+            if secs is not None and secs <= 0:
+                return 0, ""  # no time left: the line is read by the device voice
             try:
-                text = e.read().decode("utf-8", "replace")
-            except Exception:  # pragma: no cover
-                text = ""
-            return e.code, text.replace(key, "<key>")
-        except (urllib.error.URLError, OSError, ValueError):
-            return 0, ""
+                with urllib.request.urlopen(req, timeout=secs) as r:
+                    return r.status, r.read().decode("utf-8", "replace")
+            except urllib.error.HTTPError as e:
+                try:
+                    text = e.read().decode("utf-8", "replace")
+                except Exception:  # pragma: no cover
+                    text = ""
+                return e.code, text.replace(key, "<key>")
+            except ValueError:
+                return 0, ""
+            except (urllib.error.URLError, OSError):
+                if attempt == 2:
+                    return 0, ""
+                time.sleep(RETRY_WAIT[attempt])
+        return 0, ""  # pragma: no cover
     return post
 
 
