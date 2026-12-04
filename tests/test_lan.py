@@ -237,6 +237,18 @@ class _Base(unittest.TestCase):
 
 class Server(_Base):
 
+    def test_the_wifi_server_never_takes_the_voice_key(self):
+        # the phone side of `serve --lan` serves /lan/ only: the films' key is written by the 127.0.0.1 server alone
+        env = os.path.join(ROOT, ".env")
+        before = os.stat(env).st_mtime if os.path.exists(env) else None
+        body = json.dumps({"key": "AIzaSyTEST-not-a-real-key-0123456789abc"}).encode()
+        for path in ("/api/voice-key", "/lan/voice-key"):
+            st, _, data = self.req("POST", path, body, {"Content-Type": "application/json"})
+            self.assertNotEqual(st, 200, path)
+            self.assertNotIn(b"AIza", data)
+        self.assertEqual(os.stat(env).st_mtime if os.path.exists(env) else None, before)
+        self.assertFalse(os.path.exists(os.path.join(self.dir, ".env")))
+
     def test_hello_with_token_or_code(self):
         s, h, b = self.req("GET", "/lan/hello")
         self.assertEqual(s, 200)

@@ -217,3 +217,105 @@ test("docs/PARENTS.md names the Stage 5 buttons (shared lessons, report, offer, 
     assert.ok(doc.includes(S.voiceUi.t("tomorrow", { n: 12, m: 30 })), lang + " the daily limit line");
   }
 });
+
+// ------------------------------------------------------------------ one key for both: the films' KIT/.env
+
+// the page served by the kit on this computer: location http://127.0.0.1, SLK.app.state.api = "/api/"; the kit's
+// answers are mocked (api.json says film_key; POST voice-key answers {ok})
+function kitWorld(loc, filmKey) {
+  const w = world(LESSON);
+  w.sandbox.location = loc;
+  w.SLK.app.state = { api: "/api/" };
+  w.kit = { filmKey: !!filmKey, posts: [] };
+  const google = w.sandbox.fetch;
+  w.sandbox.fetch = (u, o) => {
+    if (String(u) === "/api/voice-key") {
+      w.kit.posts.push({ method: o && o.method, headers: o && o.headers, body: o && o.body });
+      w.kit.filmKey = true;
+      return Promise.resolve({ status: 200, text: () => Promise.resolve('{"ok": true}') });
+    }
+    if (String(u) === "api.json") {
+      return Promise.resolve({ status: 200, text: () => Promise.resolve(JSON.stringify({ ok: true, app: "slk", api: "/api/", film_key: w.kit.filmKey })) });
+    }
+    return google(u, o);
+  };
+  return w;
+}
+const LOCAL = { protocol: "http:", hostname: "127.0.0.1" };
+
+test("one key for both: a key that tests OK goes to the kit's own server (KIT/.env for the films)", async () => {
+  const w = kitWorld(LOCAL, false);
+  assert.equal(w.ui.kitApi(), "/api/");
+  const r = await w.ui.test(KEY_A);
+  assert.equal(r.ok, true);
+  assert.equal(r.films, true, "the page knows the films use it too");
+  assert.equal(w.kit.posts.length, 1);
+  const p = w.kit.posts[0];
+  assert.equal(p.method, "POST");
+  assert.equal(p.headers["Content-Type"], "application/json");
+  assert.deepEqual(JSON.parse(p.body), { key: KEY_A }, "only the key, nothing about the child");
+  assert.equal(w.ui._state.filmKey, true);
+  // localhost is the same computer
+  const w2 = kitWorld({ protocol: "http:", hostname: "localhost" }, false);
+  await w2.ui.test(KEY_B);
+  assert.equal(w2.kit.posts.length, 1);
+});
+
+test("one key for both: never sent from file://, the public site, another computer or without the kit", async () => {
+  for (const loc of [{ protocol: "https:", hostname: "owner.github.io" }, { protocol: "file:", hostname: "" },
+                     { protocol: "http:", hostname: "192.168.1.20" }, { protocol: "http:", hostname: "127.0.0.1.evil.example" }]) {
+    const w = kitWorld(loc, false);
+    assert.equal(w.ui.kitApi(), null, JSON.stringify(loc));
+    const r = await w.ui.test(KEY_A);
+    assert.equal(r.ok, true, "the key still works on this device");
+    assert.equal(w.kit.posts.length, 0, JSON.stringify(loc));
+    assert.ok(!w.calls.some((c) => /voice-key|api\.json/.test(c.u)), "nothing asked of a kit");
+  }
+  // served by plain static hosting: no API detected
+  const w = kitWorld(LOCAL, false);
+  w.SLK.app.state = { api: null };
+  await w.ui.test(KEY_A);
+  assert.equal(w.kit.posts.length, 0);
+});
+
+test("one key for both: only the strict key form goes to the kit (the twin of tools/slk_voicekey.py)", async () => {
+  const w = kitWorld(LOCAL, false);
+  assert.equal(w.ui.filmKeyOk(KEY_A), true);
+  for (const bad of ["", KEY_A.slice(0, -1), KEY_A + "x", "BIza" + KEY_A.slice(4), KEY_A + "\n", null, 42]) {
+    assert.equal(w.ui.filmKeyOk(bad), false, String(bad));
+  }
+  const other = "x".repeat(40); // looks like a key to the page (30-60 characters), but not a Google one
+  assert.equal(await w.ui.shareKey(other), false);
+  assert.equal(w.kit.posts.length, 0);
+});
+
+test("one key for both: a key kept from an earlier visit is sent once, only when the kit holds none", async () => {
+  const w = kitWorld(LOCAL, false);
+  w.ls.set("slk-voice-key", KEY_A);
+  assert.equal(await w.ui.syncFilms(), true);
+  assert.equal(w.kit.posts.length, 1);
+  const w2 = kitWorld(LOCAL, true);
+  w2.ls.set("slk-voice-key", KEY_A);
+  assert.equal(await w2.ui.syncFilms(), false);
+  assert.equal(w2.kit.posts.length, 0, "the kit already has one: nothing sent");
+  const w3 = kitWorld(LOCAL, false);
+  w3.ls.set("slk-voice-key", KEY_A);
+  w3.ls.set("slk-voice-check", "1"); // kept offline, not tested yet: never sent before it tests OK
+  assert.equal(await w3.ui.syncFilms(), false);
+  assert.equal(w3.kit.posts.length, 0);
+});
+
+test("one key for both: the films line in ar / fr / en, and the #voice link opens the Voice page", () => {
+  const w = world(LESSON);
+  for (const lang of ["ar", "fr", "en"]) {
+    w.SLK.app.lang = () => lang;
+    for (const k of ["films_on", "films_only"]) {
+      const s = w.ui.t(k);
+      assert.ok(s && s !== k && !/[٠-٩]/.test(s), lang + " " + k);
+    }
+  }
+  const screens = fs.readFileSync(path.join(ROOT, "app", "ui", "screens.js"), "utf8");
+  assert.match(screens, /hash === "#voice"[\s\S]{0,400}SLK\.voiceUi\.render\(vs,/, "the app opens the Voice page at #voice");
+  const py = fs.readFileSync(path.join(ROOT, "tools", "slk_voicekey.py"), "utf8");
+  assert.match(py, /\+ "\/#voice"/, "the link the assistant gives is that route");
+});

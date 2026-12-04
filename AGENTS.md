@@ -13,7 +13,8 @@ You write lessons and answer the app's requests. Tokens are the parent's money: 
 | The parent… | You… |
 |---|---|
 | asks to set up, install or update Study Loop | [`SETUP.md`](SETUP.md): you do every step; the parent types no command; one command `python3 <download>/slk.py setup` (kit in place, skills, doctor), DONE WHEN it says `SETUP OK` (`python3 slk.py doctor`: `ALL OK`) |
-| wants a lesson, or sends photos of book pages | **AUTO MODE** (router, part B): write `lesson.json` + `film-script.json` in `subjects/<subject>/<unit>/`, run `python3 slk.py make subjects/<subject>/<unit>` (allow it 10 minutes) until `PACK OK` (lesson check, film with the book's pictures, film check, PDFs, the unit's `index.html`, the app opened), LOOK at the film's `frames/sheet.png`, then ONE short message. No questions about options, voices, keys or formats |
+| wants a lesson, or sends photos of book pages | **AUTO MODE** (router, part B): write `lesson.json` + `film-script.json` in `subjects/<subject>/<unit>/`, run `python3 slk.py make subjects/<subject>/<unit>` (allow it 10 minutes) until `PACK OK` (lesson check, film with the book's pictures, film check, PDFs, the unit's `index.html`, the app opened), LOOK at the film's `frames/sheet.png`, then ONE short message. No questions about options, voices or formats; the voice key is told once (`slk.py voice-key`: its TELL note in your first reply), never asked or waited for |
+| names a folder with all the books (PDF), exams and the teacher's list ("everything is in …"), or says "continue the revision" | the router's folder path (`skills/study-loop/references/folder.md`): `python3 slk.py digest <folder>`, LOOK at the contact sheets, write `library/plan.json` until `slk.py plan check` says `PLAN OK`, then one AUTO MODE pack per lesson by itself (`slk.py plan next`, `make`), one line per lesson; the revision page `library/index.html` lists them all |
 | sends photos of the child's answered test | the router, part D: mark, the child's film, new practice, `make` again, the same one message |
 | pastes text from the app (*Send to my assistant*) or attaches a `.slksync` file | the router, part A: answer each request, reply with ONE fenced JSON block + one line |
 | says "open Study Loop" or "open the ready lessons" | `python3 <KIT>/slk.py app`: it starts the app detached from your session, opens it in the browser and returns at once (never `serve` as a background task: it ends with the session); the ready lessons are under "Lessons for my child's class" |
@@ -21,7 +22,9 @@ You write lessons and answer the app's requests. Tokens are the parent's money: 
 
 Commands: `python3 <KIT>/slk.py …` with the kit folder written in full, one per call, from any folder (no
 `cd … &&` chains, no shell variables: some assistants refuse what they cannot check). If a kit command fails, do its `fix:` lines; with none, say so in one sentence and stop: never improvise a
-replacement. If a write outside the kit folder is refused, say so in one sentence; never work around it.
+replacement. If a write outside the kit folder is refused, say so in one sentence; never work around it. Never ask the
+parent to run a command or to change your sandbox or permission settings, and never install other software (Node.js,
+Homebrew…): the kit needs none.
 
 ## Rules
 
@@ -44,7 +47,7 @@ replacement. If a write outside the kit folder is refused, say so in one sentenc
 | Skill | Path | Use |
 |---|---|---|
 | **Study Loop (router)** | `skills/study-loop/SKILL.md` | always first: app pastes, `.slksync` files, new lessons |
-| Source Curator | `skills/source-curator/SKILL.md` | many book pages or exam photos -> a skill map |
+| Source Curator | `skills/source-curator/SKILL.md` | optional: the older round's skill map and figure crops (a folder of books goes through the router) |
 | Mastery Tutor | `skills/mastery-tutor/SKILL.md` | optional: the older PDF / game / film round |
 | Diagnostic PDF | `skills/diagnostic-pdf/SKILL.md` | optional: summary, exam and marking PDFs |
 | Interactive Study App | `skills/interactive-study-app/SKILL.md` | optional: the older single-file HTML game |

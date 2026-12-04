@@ -14,7 +14,9 @@
  *            seed              any text; default the local date, so a session is stable for the day
  *            lesson            only this lesson id
  *            perSkill          most items of one skill in one session (default 3; a "check" sheet: 1 or 2)
- *            weights           {component: exam-format weight}, overrides the defaults below
+ *            weights           {component: exam-format weight}, overrides the defaults below; on a "check" sheet
+ *                              (the plan's exam_formats) the types come in proportion to their weights, others 0.5,
+ *                              weight 0 only when a skill has no other type
  *            components        list of component names the app can show; items of other types are never picked
  *                              (items of a display-only component, "answer": "none" in its spec, are never picked:
  *                              they are read, not answered; contract §4)
@@ -127,6 +129,10 @@
     var w = opts.weights;
     if (isObj(w) && typeof w[type] === "number" && isFinite(w[type])) return w[type];
     return Object.prototype.hasOwnProperty.call(WEIGHT, type) ? WEIGHT[type] : 1;
+  }
+
+  function examWeight(type, w) {
+    return typeof w[type] === "number" && isFinite(w[type]) && w[type] >= 0 ? w[type] : 0.5;
   }
 
   function easeOf(type) {
@@ -260,7 +266,13 @@
       } else if (mode === "reading") key = [isFact, it.type === "do_the_verb" ? 0 : 1, rot, w, lp, it.idx];
       else if (mode === "other") key = [isFact, it.type === rec.p.wrongComp ? 1 : 0, rot, easeOf(it.type), lp, it.idx];
       else if (mode === "easy") key = [isFact, easeOf(it.type), lp, it.idx];
-      else if (sheetTypes) key = [isFact, sheetTypes[it.type] || 0, rot, w, lp, it.idx];
+      else if (sheetTypes && isObj(opts.weights)) {
+        // the subject's exam formats (the plan's exam_formats): each type in proportion to its weight (a weight 3
+        // type comes 3 times for 1 of a weight 1 type); a type the exams do not use counts 0.5; weight 0 = only
+        // when the skill has no other type (every skill still gets its question)
+        var ew = examWeight(it.type, opts.weights);
+        key = [isFact, ew > 0 ? 0 : 1, ((sheetTypes[it.type] || 0) + 1) / Math.max(ew, 0.25), rot, -ew, lp, it.idx];
+      } else if (sheetTypes) key = [isFact, sheetTypes[it.type] || 0, rot, w, lp, it.idx];
       else key = [isFact, rot, w, lp, it.idx];
       if (!bestKey || cmp(key, bestKey) < 0) { best = it; bestKey = key; }
     });

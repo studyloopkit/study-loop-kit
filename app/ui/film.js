@@ -257,7 +257,7 @@
   }
   // one frame in layers (SLK.film.compose): only a layer whose html, style or class changed is rewritten, so the
   // look's background is not parsed again on every frame
-  var LAYERS = ["bg", "board", "band", "over"];
+  var LAYERS = ["bg", "board", "band", "over", "mark"];
   function paint(stage, c) {
     if (!SLK.film.compose) return;
     var L = stage._layers;
@@ -919,7 +919,10 @@
         var st = c.querySelector(".slk-stage"), imgs = st.querySelectorAll("img"), broken = 0;
         Array.prototype.forEach.call(imgs, function (im) { if (!im.complete || !im.naturalWidth) broken++; });
         rows.push({ beat: c.getAttribute("data-beat"), part: +c.getAttribute("data-part"), at: +c.getAttribute("data-at"), kind: c.getAttribute("data-kind"),
-          letters: String(st.textContent || "").replace(/\s+/g, "").length, pictures: imgs.length, broken: broken });
+          // the brand mark's letters (the .fs-mark layer, on every frame) never make a blank part look drawn
+          letters: Math.max(0, String(st.textContent || "").replace(/\s+/g, "").length -
+            Array.prototype.reduce.call(st.querySelectorAll(".fs-mark"), function (n, m) { return n + String(m.textContent || "").replace(/\s+/g, "").length; }, 0)),
+          pictures: imgs.length, broken: broken });
       });
       report.textContent = JSON.stringify(rows);
       root.__sheetReady = true;

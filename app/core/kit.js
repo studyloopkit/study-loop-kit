@@ -40,6 +40,13 @@
  * SLK.kit.display(type)          true for a display-only component ("answer": "none", contract §4): its items are
  *                                read (the app's card, the film's slide, the summary's box), never answered, scored,
  *                                scheduled or printed on a sheet
+ * SLK.kit.brand(pages?)          the kit's brand mark: the host of the published site, "studyloopkit.org" for
+ *                                SLK.config.pages "https://studyloopkit.org/" (app/config.js, read when called, so
+ *                                config.js may load after this file). "" when pages is "" or not an https address: then
+ *                                nothing is marked anywhere (a fork without a site); a fork with its own site shows its own
+ *                                host. The ONE place for the mark on paper (SLK.paper), films (SLK.film.compose) and the
+ *                                summary screen; twin: slk_registry.brand (the unit's index.html), tests/fixtures/brand/
+ * SLK.kit.brandUrl(pages?)       the site's address for a link beside the mark ("" with no mark)
  * SLK.kit.lessonKey(lesson)      the lesson id for answer records; a lesson without a usable id gets a stable
  *                                stand-in "local/untitled/<hash of the title>", so answers are still saved
  *                                (an id that breaks the id pattern is kept as written; the loader lists it)
@@ -124,6 +131,26 @@
     return "local/untitled/" + h.toString(36);
   }
 
+
+  // ---------------------------------------------------------------- the brand mark (twin: slk_registry.brand)
+  // the same address rule as slk_registry.read_config: "https://" and no space, quote or angle bracket; then the host
+  // without user, port, a final dot or "www.", lower case, plain letters, digits, dots and hyphens only
+  var HOST_RE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/;
+  function sitePages(pages) {
+    if (pages === undefined) pages = SLK.config && SLK.config.pages;
+    if (typeof pages !== "string") return "";
+    var p = pages.trim();
+    return /^https:\/\/[^\s"'<>]+$/.test(p) ? p : "";
+  }
+  function brand(pages) {
+    var p = sitePages(pages);
+    if (!p) return "";
+    var host = p.slice(8).split(/[\/?#]/)[0];
+    host = host.slice(host.lastIndexOf("@") + 1).replace(/:\d*$/, "").toLowerCase().replace(/\.$/, "");
+    if (host.indexOf("www.") === 0) host = host.slice(4);
+    return host.length <= 253 && HOST_RE.test(host) ? host : "";
+  }
+  function brandUrl(pages) { return brand(pages) ? sitePages(pages) : ""; }
 
   // ---------------------------------------------------------------- a book picture with its crop box (§8.13)
   function num(x) { var v = Math.round(x * 1000) / 1000; return String(v === 0 ? 0 : v); }
@@ -239,5 +266,5 @@
 
   SLK.kit = { esc: esc, digits: digits, show: function (s, c) { return esc(digits(s, c)); },
     seed: seed, variant: variant, ctx: ctx, spec: spec, check: check, lessonKey: lessonKey, picture: picture, callouts: callouts, display: display,
-    ownMedia: ownMedia, samePicture: samePicture };
+    ownMedia: ownMedia, samePicture: samePicture, brand: brand, brandUrl: brandUrl };
 })(typeof globalThis !== "undefined" ? globalThis : this);

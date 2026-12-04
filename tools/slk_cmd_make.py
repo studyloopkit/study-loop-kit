@@ -1,8 +1,13 @@
 """slk.py make - the whole pack of one unit, after the assistant wrote the lesson and the film script (contract
 section 8.13). Python 3.9 stdlib only. The assistant writes the content; this command does the mechanical rest.
 
-    python3 slk.py make <subjects/<subject>/<unit>> [--photos FILE|DIR ...] [--no-voice] [--no-pdf] [--no-frames]
-                        [--no-serve] [--no-open] [--port N] [--json]
+    python3 slk.py make <subjects/<subject>/<unit>> [--photos FILE|DIR ...] [--pages SOURCE:PAGES ...] [--no-voice]
+                        [--no-pdf] [--no-frames] [--no-serve] [--no-open] [--port N] [--json]
+
+--pages takes the book's pages from the library (`slk.py digest`, section 8.14): history-book:21-24 makes those pages'
+pictures in sources/ as history-book-p021.jpg … (a scanned page is its own JPEG; another page is drawn by PDFKit,
+PyMuPDF or pdftoppm). Without --pages or photos, a unit listed in library/plan.json gets the plan's pages. The
+diagnostic test (check.pdf) asks the subject's exam formats first (the plan's exam_formats).
 
 --photos copies the parent's book photos into <unit>/sources/ (jpg, png, webp, gif; .heic turned into .jpg with
 `sips` on macOS) and prints each one's name and size. Without lesson.json yet, that is all (stage "sources"): write
@@ -19,9 +24,11 @@ the last line names the film step to fix; a browser that cannot print gives the 
                   question per skill); without a Chromium browser the .html pages, which print from any browser
     6 index       index.html, "the kit of this lesson" (open the app, watch the film, print), and state.json
     7 serve       the app for subjects/<subject> (started in the background when nothing serves it yet)
-    8 open        index.html in the browser
+    8 open        index.html in the browser; for a unit of the revision plan, the revision page
+                  (library/index.html, refreshed after every lesson: section 8.15) with a PLAN n/m … NEXT line
 
-Last line: PACK OK <unit>/index.html, or PACK NOT OK: <step>. Exit 0 = the pack is complete, 1 = a step failed.
+With a recorded voice, a REMAKE line names the units still made with the device voice (state.json "voice": a key
+was added since): `make` each again. Last line: PACK OK <unit>/index.html, or PACK NOT OK: <step>. Exit 0 = the pack is complete, 1 = a step failed.
 """
 from __future__ import annotations
 
@@ -234,6 +241,11 @@ def index_html(lesson: Dict[str, Any], files: Dict[str, Optional[str]], app_url:
         row("🖨" if key != "check_key" else "🔑", label, sub, href, w["html"] if href and href.endswith(".html") else "")
     off = "" if app_url else '<p class="note">%s</p>' % H.escape(w["app_off"])
     title = lesson.get("title") or lesson.get("id") or ""
+    # the kit's site, small, at the foot (the host of app/config.js "pages"; nothing when it is "": twin of SLK.kit.brand)
+    import slk_registry as R
+    host = R.brand()
+    foot = ('<footer class="brand"><a href="%s" dir="ltr" target="_blank" rel="noopener">%s</a></footer>'
+            % (H.escape(R.brand_url()), H.escape(host))) if host else ""
     return """<!doctype html>
 <html lang="%s" dir="%s">
 <head>
@@ -255,6 +267,9 @@ border-radius:16px;color:inherit;text-decoration:none}
 .ic{font-size:28px;width:40px;text-align:center;flex:none}
 .tx{display:flex;flex-direction:column}.tx b{font-size:20px}.tx small{color:var(--muted);font-size:15px}
 .note{color:var(--muted);font-size:15px;margin:6px 4px}
+.brand{margin:28px 0 0;text-align:center;font-size:13px}
+.brand a{color:var(--muted);text-decoration:none;letter-spacing:.03em;display:inline-block;padding:12px 8px}
+.brand a:hover,.brand a:focus-visible{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -264,11 +279,12 @@ border-radius:16px;color:inherit;text-decoration:none}
 %s
 %s
 <p class="note">%s</p>
+%s
 </main>
 </body>
 </html>
 """ % (lang, direction, H.escape(title), H.escape(w["kicker"]), H.escape(w["kicker"]), H.escape(title),
-       "\n".join(rows), off, H.escape(w["next"]))
+       "\n".join(rows), off, H.escape(w["next"]), foot)
 
 
 # ------------------------------------------------------------------ the app server
@@ -343,13 +359,34 @@ def _wait(log: str, lesson_rel: str, subject: str, folder: Optional[str] = None)
     return {"port": None, "busy": False}
 
 
+def sibling_ports(subject_dir: str) -> List[int]:
+    """The app ports earlier makes of this subject's units recorded (state.json "app_port"), newest first: the app
+    serves the whole subject folder, so a new unit reuses its server instead of starting one more."""
+    found: List[Any] = []
+    try:
+        names = os.listdir(subject_dir)
+    except OSError:
+        return []
+    for n in names:
+        f = os.path.join(subject_dir, n, "state.json")
+        if os.path.isfile(f):
+            p = read_state(os.path.join(subject_dir, n)).get("app_port")
+            if isinstance(p, int) and p > 0:
+                found.append((os.path.getmtime(f), p))
+    out: List[int] = []
+    for _, p in sorted(found, reverse=True):
+        if p not in out:
+            out.append(p)
+    return out[:4]
+
+
 def ensure_server(subject_dir: str, lesson_rel: str, port: int, last_port: Any = None) -> Dict[str, Any]:
     """The app served for subject_dir: reuse one that already lists the lesson (the port an earlier make started
-    first, then the default), else start one in the background (a port another program holds: any free port).
-    -> {"ok", "url", "note", "started", "port"}"""
+    first, then the ports of the subject's other units, then the default), else start one in the background (a port
+    another program holds: any free port). -> {"ok", "url", "note", "started", "port"}"""
     subject = os.path.basename(os.path.normpath(subject_dir))
     tried = []
-    for p in ([last_port] if isinstance(last_port, int) and last_port > 0 else []) + [port]:
+    for p in ([last_port] if isinstance(last_port, int) and last_port > 0 else []) + sibling_ports(subject_dir) + [port]:
         if p in tried:
             continue
         tried.append(p)
@@ -388,6 +425,26 @@ def open_in_browser(path_or_url: str) -> bool:
 
 
 # ------------------------------------------------------------------ make
+
+def revision_page(unit: str) -> Optional[Dict[str, Any]]:
+    """The revision page (library/index.html, section 8.15) of the unit's kit (<kit>/subjects/<subject>/<unit>)
+    refreshed when that kit's plan lists this unit, else None."""
+    import slk_library as LB
+    import slk_revision as RV
+    unit = os.path.abspath(unit)
+    subject_dir = os.path.dirname(unit)
+    subject, unit_name = os.path.basename(subject_dir), os.path.basename(unit)
+    kit = os.path.dirname(os.path.dirname(subject_dir))
+    try:
+        plan = LB.read_plan(kit)
+        if not isinstance(plan, dict) or not any(l["subject"] == subject and l["unit"] == unit_name
+                                                 for l in LB.lessons_in_order(plan)):
+            return None
+        r = RV.build(kit, just=(subject, unit_name))
+    except Exception:  # a plan the assistant is still writing never stops a pack (plan check names its problems)
+        return None
+    return r if r.get("ok") else None
+
 
 def show(path: Optional[str]) -> str:
     if not path:
@@ -431,6 +488,25 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
             say("\n".join(cp["problems"]))
             photo_fix = "copy the photos named above again (full path), or go on without them: python3 slk.py make %s" % show(unit)
         step("photos", not cp["problems"], "%d copied, %d already there" % (len(cp["copied"]), len(cp["skipped"])), photo_fix)
+    # --pages: the book's pages from the library (slk.py digest), no photos needed; without --pages and without any
+    # picture in sources/ yet, the unit's pages in the revision plan (library/plan.json) when it lists this unit
+    pages = list(getattr(args, "pages", None) or [])
+    if not pages and not args.photos and not photo_lines(unit):
+        import slk_library as LB
+        mine = [l for l in LB.lessons_in_order(LB.read_plan(ROOT)) if l["subject"] == subject and l["unit"] == unit_name]
+        if mine and mine[0]["pages"]:
+            pages = mine[0]["pages"]
+            say("note: the pages of the plan for this unit: %s" % " ".join(pages))
+    if pages and not photo_fix:
+        import slk_library as LB
+        cp = LB.copy_pages(pages, unit, ROOT)
+        if cp["problems"]:
+            say("\n".join(cp["problems"]))
+            photo_fix = "correct --pages (the numbers on the contact sheets), or give photos: python3 slk.py make %s " \
+                        "--pages <source>:<pages>" % show(unit)
+        step("pages", not cp["problems"], "%d page picture(s) made, %d already there" % (len(cp["copied"]), len(cp["skipped"])),
+             photo_fix)
+        st["pages"] = sorted(set(st.get("pages") or []) | set(pages))
     pl = photo_lines(unit)
     lesson_path = os.path.join(unit, "lesson.json")
     if photo_fix:
@@ -441,7 +517,7 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
         st.update({"stage": "incomplete" if os.path.isfile(lesson_path) else "sources", "lesson": "lesson.json"})
         write_state(unit, st)
         res["stage"] = st["stage"]
-        say("PACK NOT OK: photos (fix: %s)" % photo_fix)
+        say("PACK NOT OK: %s (fix: %s)" % ("pages" if any(x["step"] == "pages" and not x["ok"] for x in steps) else "photos", photo_fix))
         return res
     if not os.path.isfile(lesson_path):
         if pl:
@@ -449,8 +525,12 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
             say("\n".join(pl))
         st.update({"stage": "sources", "lesson": "lesson.json"})
         write_state(unit, st)
-        say("NEXT: write lesson.json and film-script.json in %s (pictures: \"media\": {\"image\": \"sources/<name>\", "
-            "\"crop\": [x, y, w, h]} in percent), then run: python3 slk.py make %s" % (show(unit), show(unit)))
+        revision_page(unit)
+        slk = os.path.join(ROOT, "slk.py")
+        say("NEXT: write lesson.json and film-script.json in %s (cards first: python3 %s card --lesson, then python3 %s "
+            "card script; skill \"pages\" = the numbers printed on the book's pages; pictures: \"media\": {\"image\": "
+            "\"sources/<name>\", \"crop\": [x, y, w, h]} in percent), then run: python3 %s make %s" % (
+                unit, slk, slk, slk, unit))
         res["ok"] = True
         return res
     res["stage"] = "incomplete"
@@ -612,7 +692,9 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
             step("printables", True, "the .html pages that print (the browser could not print: %s)" % pdf_note)
         else:
             parts["pdf"] = "ok"
-            step("printables", True, "summary.pdf, check.pdf, check-key.pdf")
+            step("printables", True, "summary.pdf, check.pdf, check-key.pdf%s" % (
+                (" (the test asks the exam's formats first: %s)" % ", ".join(
+                    k for k, _ in sorted(sh["weights"].items(), key=lambda kv: -kv[1]))) if sh.get("weights") else ""))
     else:
         parts["pdf"] = "html-only"
         why = "--no-pdf" if args.no_pdf else "no Chromium browser (Chrome, Edge, Chromium, Brave) on this computer"
@@ -661,11 +743,18 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
     st.update({"stage": "pack", "files": new_files, "parts": parts})
     res["stage"] = "pack"
 
+    # the revision page of the plan (library/index.html) when the plan lists this unit: it is what opens (read from
+    # the units' state.json: this one's "pack" is written first)
+    write_state(unit, st)
+    rv = revision_page(unit)
+    res["revision"] = rv["path"] if rv else None
+    target = rv["path"] if rv else idx
+
     # 8 open: once per pack (a run again after a fix does not open a new tab each time); --open opens it again
     again = before.get("stage") == "pack" and before.get("opened") and before.get("files") == new_files
     if not args.no_open and (getattr(args, "open", False) or not again):
-        ok_open = open_in_browser(idx)
-        step("open", ok_open, show(idx))
+        ok_open = open_in_browser(target)
+        step("open", ok_open, show(target))
         st["opened"] = bool(ok_open) or bool(before.get("opened"))
     elif not args.no_open:
         say("The kit page is already open from an earlier run (python3 slk.py make %s --open opens it again)." % show(unit))
@@ -680,8 +769,23 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
         say("READY printables (pages that print): %s, %s" % (show(ws["html"]), show(sh["html"])))
     if app_url:
         say("READY app: %s" % app_url)
+    if rv:
+        say("READY revision page: %s (every lesson of the plan, this one marked new)" % show(rv["path"]))
     if st.get("opened") and not args.no_open:
-        say("READY opened in the browser: %s (the parent sees it now)" % show(idx))
+        say("READY opened in the browser: %s (the parent sees it now)" % show(target))
+    if rv:
+        import slk_revision as RV
+        say(RV.progress_line(rv))
+    if res["voice"] == "recorded":
+        # a key is here now (pasted on the app's Voice page, or saved by `slk.py voice-key`): the lessons made before
+        # it keep the device voice until they are made again
+        import slk_voicekey as VK
+        here = os.path.realpath(unit)
+        older = [u for u in VK.device_units(ROOT) if os.path.realpath(os.path.join(ROOT, u)) != here]
+        if older:
+            say("REMAKE (the voice key works now; these lessons were made with the device voice): %s. Run make for "
+                "each, one by one, and tell the parent in one line that their films get the recorded voice."
+                % ", ".join(older))
     say("PACK OK %s" % show(idx))
     return res
 
@@ -689,6 +793,8 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
 def _add_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("unit", help="the unit's folder: subjects/<subject>/<unit> (created when missing)")
     p.add_argument("--photos", nargs="+", metavar="FILE|DIR", default=None, help="the parent's book photos to copy into sources/")
+    p.add_argument("--pages", nargs="+", metavar="SOURCE:PAGES", default=None,
+                   help="book pages from the library (slk.py digest), e.g. history-book:21-24: their pictures into sources/")
     p.add_argument("--no-voice", action="store_true", help="never record the narration (the device voice reads it)")
     p.add_argument("--no-pdf", action="store_true", help="the .html pages only, no PDF files")
     p.add_argument("--no-frames", action="store_true", help="no film stills")

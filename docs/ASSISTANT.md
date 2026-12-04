@@ -37,6 +37,10 @@ open no folder and answer no question about options. The steps it follows are in
 اسحبوا صور صفحات الكتاب إلى المحادثة (وصورة قائمة المعلّم إن وُجدت، مع ملاحظاته بخطّ اليد)، أو قولوا له أين هي،
 مثلًا: *الصور في التنزيلات*. لا ترتّبوا شيئًا.
 
+**مراجعة كاملة؟** ضعوا كلّ الكتب (PDF) والاختبارات وقائمة المعلّم في مجلّد واحد، وقولوا لمساعدكم أين هو،
+مثلًا: *كلّ شيء في مجلّد مراجعة في التنزيلات*. يرتّب المساعد كلّ شيء ويضع خطّة المراجعة، ثمّ يصنع الدروس واحدًا
+بعد الآخر، وتجدونها كلّها في صفحة واحدة للمراجعة يفتحها لكم.
+
 ## ما يفعله المساعد
 
 1. ينزّل حلقة المراجعة في مجلّد على حاسوبكم اسمه `StudyLoop`، ويجعل مهاراتها متاحة لمساعدكم في كلّ مرّة.
@@ -47,6 +51,11 @@ open no folder and answer no question about options. The steps it follows are in
    متصفّحكم؛ وتجدون الدرس أيضًا في التطبيق في «دُروسٌ في هذا المُجَلَّد»، ثمّ «لِنَبْدَأ».
 4. يقول لكم في رسالة قصيرة ما صار جاهزًا وما تفعلونه بعد ذلك: اطبعوا الاختبار، يجيب عنه طفلكم وحده، ثمّ أرسلوا
    صوره. لوحة الفيلم أوّلًا، أو مظهر آخر، أو صوت آخر: اطلبوها فقط إن أردتم.
+5. في أوّل رسالة يقول لكم مرّةً واحدة كيف تحصلون على صوت طبيعيّ مسجَّل: مفتاح مجّانيّ من Google AI Studio
+   (https://aistudio.google.com/apikey، ثمّ «Create API key»، ثمّ انسخوه)، تلصقونه في صفحة الصوت في التطبيق
+   (يعطيكم رابطها)، لا في المحادثة. المفتاح الواحد يكفي للأفلام وللأسئلة المقروءة. لا ينتظره
+   ولا يسألكم عنه مرّة أخرى؛ ودونه يعمل كلّ شيء بصوت الجهاز. حين يصير المفتاح موجودًا يعيد صنع أفلام الدروس الجاهزة
+   بالصوت المسجَّل.
 
 ## درس جاهز من المعرض
 
@@ -73,6 +82,7 @@ open no folder and answer no question about options. The steps it follows are in
 
 - افتح حلقة المراجعة
 - اصنع درسًا لطفلي من هذه الصور
+- كلّ الكتب والاختبارات في هذا المجلّد، ثمّ: تابع المراجعة
 - صحّح هذه الورقة
 - اصنع فيلم الدرس
 - أضف أسئلة على الجزء الذي يخطئ فيه
@@ -144,6 +154,11 @@ Oui (Yes ou Allow). Il explique chaque étape d’abord.
 Glissez les photos des pages du livre dans la conversation (et la liste de la maîtresse s’il y en a une, avec ses
 notes à la main), ou dites-lui où elles sont, par exemple *les photos sont dans Téléchargements*. Ne triez rien.
 
+**Toute une révision ?** Mettez tous les livres (PDF), les examens et la liste de la maîtresse dans un seul
+dossier, et dites à votre assistant où il est, par exemple *tout est dans le dossier Révision des Téléchargements*.
+Il trie tout, fait le plan de la révision, puis les leçons une à une, toutes sur une seule page de la révision
+qu’il vous ouvre.
+
 ## Ce que fait l’assistant
 
 1. Il télécharge Study Loop dans un dossier `StudyLoop` de votre ordinateur, et rend ses compétences disponibles
@@ -157,6 +172,11 @@ notes à la main), ou dites-lui où elles sont, par exemple *les photos sont dan
 4. Il vous dit en un court message ce qui est prêt et quoi faire ensuite : imprimez le test, votre enfant y répond
    seul, puis envoyez-en les photos. Le storyboard d’abord, une autre allure, une autre voix : seulement si vous le
    demandez.
+5. Dans son premier message, il vous dit une seule fois comment avoir une voix naturelle enregistrée : une clé
+   gratuite de Google AI Studio (https://aistudio.google.com/apikey, « Create API key », copiez-la), collée sur la
+   page Voix de l’application (il vous en donne le lien), pas dans la conversation. Une seule clé sert aux
+   films et aux questions lues. Il ne l’attend pas et ne la redemande pas ; sans elle, tout marche avec la voix de
+   l’appareil. Une fois la clé là, il refait les films des leçons déjà prêtes avec la voix enregistrée.
 
 ## Une leçon prête de la galerie
 
@@ -186,6 +206,7 @@ conversation.
 
 - Ouvre Study Loop
 - Fais une leçon pour mon enfant à partir de ces photos
+- Tous les livres et examens sont dans ce dossier, puis : continue la révision
 - Corrige cette fiche
 - Fais le film de la leçon
 - Ajoute des questions sur la partie où il se trompe
@@ -258,6 +279,10 @@ explains each step first.
 Drag the photos of the book pages into the conversation (and the teacher's list if there is one, with the handwritten
 notes), or tell it where they are, for example *the photos are in Downloads*. Sort nothing.
 
+**A whole revision?** Put all the books (PDF), the exams and the teacher's list in one folder, and tell your
+assistant where it is, for example *everything is in the Revision folder in Downloads*. It sorts everything, plans
+the revision, then makes the lessons one after another, all on one revision page it opens for you.
+
 ## What the assistant does
 
 1. It downloads Study Loop into a `StudyLoop` folder on your computer and makes its skills available to your
@@ -270,6 +295,11 @@ notes), or tell it where they are, for example *the photos are in Downloads*. So
    the lesson is also in the app, under «Lessons in this folder», then «Start».
 4. It tells you in one short message what is ready and what to do next: print the test, your child answers it
    alone, then send its photos. The storyboard first, another look, another voice: only if you ask.
+5. In its first message it tells you once how to get a natural recorded voice: a free key from Google AI Studio
+   (https://aistudio.google.com/apikey, "Create API key", copy it), pasted on the app's Voice page
+   (it gives you its link), not in the chat. One key serves the films and the questions read aloud. It
+   never waits for it or asks again; without it everything works with the device's voice. Once the key is there, it
+   makes the films of the lessons already ready again with the recorded voice.
 
 ## A ready lesson from the gallery
 
@@ -298,6 +328,7 @@ conversation.
 
 - Open Study Loop
 - Make a lesson for my child from these photos
+- All the books and exams are in this folder, then: continue the revision
 - Mark this sheet
 - Make the lesson film
 - Add questions on the part my child gets wrong

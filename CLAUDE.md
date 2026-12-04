@@ -8,7 +8,7 @@ app's requests. Same instructions as [`AGENTS.md`](AGENTS.md).
 
 ## Primary entry point
 Read [`skills/study-loop/SKILL.md`](skills/study-loop/SKILL.md) first whenever the parent wants a lesson, sends book
-photos or photos of an answered test, pastes text from the app, attaches a `.slksync` file or drops files in `inbox/`.
+photos, a folder of books and exams or photos of an answered test, pastes text from the app, attaches a `.slksync` file or drops files in `inbox/`.
 Its FIRST MATCH table routes; the default is **AUTO MODE**: from the book photos, the complete pack (lesson, film
 with the book's pictures, PDFs, the unit's page, the app) by `python3 slk.py make`, then one short message, with no
 questions about options. Storyboard, looks, MP4 and the older PDF / HTML game round
@@ -22,8 +22,14 @@ folder: no `cd … &&` chains, no shell variables (they may be refused). A `subj
 - `python3 slk.py app [subjects/<subject>]`: "open Study Loop": the app started detached and opened; returns at once
 - `python3 slk.py make subjects/<subject>/<unit> [--photos …]`: the whole pack after you wrote `lesson.json` + `film-script.json`
   (the full unit path; allow it 10 minutes)
+- `python3 slk.py digest <folder>` · `plan check` · `plan next` · `plan page`: a folder of all the books and exams →
+  `library/` (contact sheets to LOOK at) → `library/plan.json` you write (`card plan`) → the packs lesson by lesson;
+  the revision page `library/index.html` (router: `skills/study-loop/references/folder.md`)
 - `python3 slk.py card --index` · `card --for <lesson.json>` · `card --lesson` · `card <names>`: what to read before writing items
 - `python3 slk.py check <lesson.json>`: run after writing a lesson; fix every line until `OK`
+- `python3 slk.py voice-key [--stdin]`: the films' voice key: none yet → its TELL note, given to the parent once
+  (a free Google AI Studio key pasted on the app's Voice page, `/app/#voice`), never asked or waited for; `--stdin`
+  saves a key the parent pasted in the chat into `KIT/.env` (never repeat it); `make`'s REMAKE line: make those again
 - `python3 slk.py serve [dir]`: the app on 127.0.0.1 in a terminal (runs until stopped; for the parent use `app`,
   which never dies with your session)
 - `python3 slk.py summary <lesson.json>`: the summary + a practice sheet + its key, one page that prints to PDF

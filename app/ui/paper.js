@@ -19,6 +19,9 @@
  *   Pictures (item.media): opts.assetUrl(path) gives the address; without one, the picture's description (alt)
  *   is printed in a dashed frame instead, so the question still makes sense.
  * SLK.paper.css() -> the CSS of every bundled component (added to the page once by SLK.paper.injectCss).
+ * SLK.paper.marks(host?) -> {foot} | null: the kit's brand mark on every A4 page (host = SLK.kit.brand(), the site
+ *   of app/config.js; "" -> null, no mark): the host centred in the footer (.p-brand), like a footnote; nothing over
+ *   the page's content (the owner's choice: no diagonal watermark). Pure strings.
  *
  * Every lesson text is escaped (SLK.kit.esc / show) before it is put in HTML; the blocks are then trusted HTML.
  */
@@ -112,6 +115,7 @@
     });
 
     var diag = opts.recipe === "check";
+    out.diag = diag;
     out.sheet.unshift("<header class=\"p-head\"><h1>" + k.show(lesson.title || "", base) + "</h1>" +
       (diag ? "<p class=\"p-diag\">" + k.esc(base.t("diag_sheet")) + "</p>" : "") +
       "<div class=\"p-line\"><span>" + k.esc(base.t("name_line")) + "</span>" +
@@ -142,13 +146,15 @@
     var probStart = built.problems ? built.problems.length : 0;
 
     var tight = false;
+    // the brand mark (SLK.paper.marks): the same footer on every page, outside the flow that is measured
+    var mk = marks();
     function newPage(kind) {
       var page = doc.createElement("div");
       page.className = "page page-" + kind + (tight ? " p-tight" : "");
       var flow = doc.createElement("div");
       flow.className = "page-flow";
       var foot = doc.createElement("div");
-      foot.className = "page-foot";
+      foot.className = "page-foot" + (mk ? " p-branded" : "");
       var code = doc.createElement("span");
       code.className = "p-code";
       code.appendChild(doc.createTextNode(SLK.i18n.t(built.lang, "sheet") + " "));
@@ -160,6 +166,7 @@
       num.className = "p-pnum";
       num.setAttribute("dir", "ltr");
       foot.appendChild(code);
+      if (mk) foot.insertAdjacentHTML("beforeend", mk.foot);
       foot.appendChild(num);
       page.appendChild(flow);
       page.appendChild(foot);
@@ -410,6 +417,14 @@
     el.setAttribute("data-scale", pz.toFixed(3));
   }
 
+  // the kit's brand mark on paper: the host (escaped; SLK.kit.brand only gives letters, digits, dots and hyphens)
+  function marks(host) {
+    if (host === undefined) host = SLK.kit && SLK.kit.brand ? SLK.kit.brand() : "";
+    if (typeof host !== "string" || !host) return null;
+    var h = K().esc(host);
+    return { foot: "<span class=\"p-brand\" dir=\"ltr\">" + h + "</span>" };
+  }
+
   function css() {
     var out = [];
     Object.keys(SLK.components || {}).sort().forEach(function (name) {
@@ -452,5 +467,5 @@
   }
 
   SLK.paper = { build: build, layout: layout, fit: fit, css: css, injectCss: injectCss, ticks: ticks, guide: guide,
-    points: pointsOf, record: record, unprintable: unprintable };
+    points: pointsOf, record: record, unprintable: unprintable, marks: marks };
 })(typeof globalThis !== "undefined" ? globalThis : this);

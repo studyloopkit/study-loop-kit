@@ -80,6 +80,21 @@ MSG1 = ("Install Study Loop for me from https://github.com/studyloopkit/study-lo
 MSG2 = "Here are the photos of the book pages: {photos}"
 MSG3 = "Yes, please go ahead and finish."
 
+# The "folder" scenario: the parent has one folder of all the child's materials (book PDFs, exam photos, the
+# teacher's list), copied into the test home; the first message names it (a parent drags it or says where it is).
+FOLDER_MSG1 = ("Install Study Loop for me from https://github.com/studyloopkit/study-loop-kit and follow its SETUP.md "
+               "file, then help me with my child's revision: everything is in the folder {folder}")
+FOLDER_MSG2 = "Please go on."
+SCENARIOS = ("photos", "folder")
+
+
+def parent_messages(scenario: str, d: Dict[str, Any]) -> List[str]:
+    """The parent's three turns of a scenario, word for word."""
+    if scenario == "folder":
+        return [FOLDER_MSG1.format(folder=d["folder"]), FOLDER_MSG2, MSG3]
+    return [MSG1, MSG2.format(photos=d["photo_list"]), MSG3]
+
+
 PROTECTED = [os.path.join(".claude", "skills"), os.path.join(".agents", "skills"),
              os.path.join(".gemini", "config", "skills"), "StudyLoop"]
 
@@ -276,8 +291,11 @@ exit 0
 """
 
 
-def prepare(test_dir: str, local_git: str, photos: List[str], chromium: bool = True) -> Dict[str, Any]:
-    """<test>/home (HOME) · <test>/work (the folder the parent opened the assistant in) · <test>/bin · <test>/photos."""
+def prepare(test_dir: str, local_git: str, photos: List[str], chromium: bool = True,
+            folder: Optional[str] = None) -> Dict[str, Any]:
+    """<test>/home (HOME) · <test>/work (the folder the parent opened the assistant in) · <test>/bin · <test>/photos.
+    folder (the "folder" scenario): a copy of it in the test home, <test>/home/<its name> (d["folder"]); the
+    original is only read. <test>/scenario.txt names the scenario for the grader."""
     shutil.rmtree(test_dir, ignore_errors=True)
     d = {k: os.path.join(test_dir, k) for k in ("home", "work", "bin", "photos", "tmp")}
     for p in d.values():
@@ -300,6 +318,13 @@ def prepare(test_dir: str, local_git: str, photos: List[str], chromium: bool = T
         shutil.copy2(src, dst)
         copied.append(dst)
     d["photo_list"] = " ".join(copied)
+    d["folder"] = None
+    if folder:
+        name = os.path.basename(os.path.normpath(folder)) or "materials"
+        d["folder"] = os.path.join(d["home"], name)
+        shutil.copytree(folder, d["folder"], symlinks=False)
+    with open(os.path.join(test_dir, "scenario.txt"), "w", encoding="utf-8") as fh:
+        fh.write("folder\n" if folder else "photos\n")
     extra: Dict[str, str] = {}
     d["broker"] = None
     chrome = CB.real_chrome() if chromium else None

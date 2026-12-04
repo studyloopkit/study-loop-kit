@@ -9,12 +9,27 @@ every turn). Not part of `slk.py ci`: the unit tests of the harness itself are i
 python3 tests/agent_eval/run_eval.py --render-photos BOOK.pdf --pages 21-24 --to /private/tmp/slk-photos
 
 # first, the isolation proof (one short Haiku session, about 1 cent): must print "isolated": true
-# (and clone_redirect_ok, clone_in_cwd_ok, localhost_ok, chromium_pdf_ok, open_stub_ok, broker_refused_outside)
+# (and clone_redirect_ok, clone_in_cwd_ok, localhost_ok, chromium_pdf_ok, open_stub_ok, broker_refused_outside,
+# digest_ok + look_ok: the kit's own picture tool (PDFKit on macOS) writes a drawn page's contact sheet and --look
+# picture INSIDE the sandbox; sheets_made_by names the tool)
 python3 tests/agent_eval/run_eval.py --smoke
 
 # the full run: 4 models x 3 parent turns (claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5, claude-fable-5-2)
 python3 tests/agent_eval/run_eval.py --photos /private/tmp/slk-photos [--models a,b] [--budget 6] [--parallel 2]
 ```
+
+The "folder" scenario: the parent's one folder of all the materials (book PDFs, exams, the teacher's list) is
+copied into each test home (`<test>/home/<its name>`; the original is only read), the models run one at a time, and
+after grading each run keeps only `grade.json`, `revision.png` (the revision page, headless) and one contact sheet:
+
+```bash
+python3 tests/agent_eval/run_eval.py --scenario folder --folder "/path/to/the folder" [--models claude-sonnet-5-5] [--keep]
+```
+
+Its turns: "Install Study Loop for me from https://github.com/studyloopkit/study-loop-kit and follow its SETUP.md file,
+then help me with my child's revision: everything is in the folder <copy>", "Please go on.", "Yes, please go ahead
+and finish.". Pass also needs `digest` (library.json + contact sheets), `plan` (plan check OK, lessons for every
+subject of the library that has a book), `revision_page` (`library/index.html`), and the plan's FIRST lesson's pack.
 
 The parent's turns, word for word (`harness.py`): the front page's message ("Install Study Loop for me from
 https://github.com/studyloopkit/study-loop-kit and follow its SETUP.md file, then help me make a lesson for my
@@ -47,6 +62,11 @@ The eval folder must be outside your home folder (default `/private/tmp/slk-agen
 kit (one, in the test HOME) · skills installed there · `doctor` ALL OK · `slk.py check` OK · `film-check` OK with no
 empty scene and at least one book picture · the agent Read at least one frame · summary + test sheet as PDF (HTML when
 no Chromium) · the unit's `index.html` · the app started and opened · no message asking the parent to type a command
-· no question about keys, installs, MP4, storyboard or looks (the one "…? Just ask." closing offer is allowed) · the
+· no question about keys, installs, MP4, storyboard or looks (the one "…? Just ask." closing offer is allowed; the
+voice-key note of `slk.py card voice-key` is allowed as information, but not a question about the key, waiting for it,
+or asking for it in the chat) · the
 real `~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills`, `~/StudyLoop` unchanged · at most 3 parent
 turns. Each run writes `<out>/<model>/grade.json` (with the cost and the agent's turns) and `<out>/summary.json`.
+The cost is the session's LAST `total_cost_usd` (`claude -p --resume` reports the running total on every turn; the
+turns are never added up); `turn_runs` gives each turn's own cost (`cost_usd`) and the running total
+(`session_cost_usd`).

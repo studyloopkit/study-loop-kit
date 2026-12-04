@@ -24,6 +24,12 @@
  * again until tomorrow), "slk-voice-check" ("1": a key pasted offline, tested when the connection is back),
  * "slk-voice-lock" (one tab makes clips). Redo makes a new take first; the old clip stays until it is replaced.
  * A lesson file's clip is kept only when it is a WAV with sound, for a line of that lesson (SLK.voice.clipsOf).
+ * One key for both: served by the kit's own server on this computer (http://127.0.0.1 or localhost, SLK.app.state.api),
+ * a key that tests OK is also POSTed to <api>voice-key, which writes it into KIT/.env for the films
+ * (tools/slk_cmd_serve.py); api.json says only whether the kit holds one ("film_key"), and the page then shows one
+ * line. From file://, the public site or another computer nothing is sent. Opened at #voice, the app shows this page.
+ *   filmKeyOk(k)   the strict key form (twin of tools/slk_voicekey.py)    kitApi() -> base | null
+ *   shareKey(k) -> Promise<bool>     syncFilms() -> Promise<bool> (a key kept earlier, sent once when the kit has none)
  */
 (function (root) {
   "use strict";
@@ -96,9 +102,12 @@
       remove_all: "حَذْفُ كُلِّ التَّسْجيلات",
       removed: "حُذِفَت التَّسْجيلات.",
       privacy: "يُرْسَلُ إِلى Google نَصُّ الأَسْئِلَةِ فَقَط، وَلا شَيْءَ عَنِ الطِّفْل. لا يَدْخُلُ المِفْتاحُ أَبَدًا في نُسْخَةٍ أَوْ مِلَفٍّ أَوْ رِسالَة.",
+      privacy_kit: "يُرْسَلُ إِلى Google نَصُّ الأَسْئِلَةِ فَقَط، وَلا شَيْءَ عَنِ الطِّفْل. يَبْقى المِفْتاحُ عَلى هذا الحاسوبِ (لِلْأَفْلامِ أَيْضًا)، وَلا يَدْخُلُ أَبَدًا في نُسْخَةٍ أَوْ رِسالَة.",
       back: "رُجوع",
       share_audio: "حِفْظُ مِلَفِّ الدَّرْسِ مَعَ الصَّوْت",
-      share_audio_line: "مِلَفٌّ أَكْبَر: تَسْمَعُ أَيُّ عائِلَةٍ هذِهِ التَّسْجيلاتِ بِلا مِفْتاح."
+      share_audio_line: "مِلَفٌّ أَكْبَر: تَسْمَعُ أَيُّ عائِلَةٍ هذِهِ التَّسْجيلاتِ بِلا مِفْتاح.",
+      films_on: "وَالأَفْلامُ الَّتي تُصْنَعُ عَلى هذا الحاسوبِ تَسْتَعْمِلُ هذا المِفْتاحَ أَيْضًا.",
+      films_only: "لِأَفْلامِ هذا الحاسوبِ مِفْتاحُ صَوْتٍ مِنْ قَبْل. أَلْصِقوهُ هُنا أَيْضًا لِتُقْرَأَ الأَسْئِلَة."
     },
     fr: {
       title: "Voix de lecture",
@@ -160,9 +169,12 @@
       remove_all: "Supprimer tous les enregistrements",
       removed: "Enregistrements supprimés.",
       privacy: "Seul le texte des questions est envoyé à Google, rien sur l’enfant. La clé n’entre jamais dans une copie, un fichier ou un message.",
+      privacy_kit: "Seul le texte des questions est envoyé à Google, rien sur l’enfant. La clé reste sur cet ordinateur (pour les films aussi), jamais dans une copie ou un message.",
       back: "Retour",
       share_audio: "Enregistrer le fichier de la leçon avec la voix",
-      share_audio_line: "Un fichier plus lourd : toute famille entend ces enregistrements sans clé."
+      share_audio_line: "Un fichier plus lourd : toute famille entend ces enregistrements sans clé.",
+      films_on: "Les films faits sur cet ordinateur utilisent aussi cette clé.",
+      films_only: "Les films de cet ordinateur ont déjà une clé de voix. Collez-la aussi ici pour les questions."
     },
     en: {
       title: "Read-aloud voice",
@@ -224,14 +236,18 @@
       remove_all: "Remove all recordings",
       removed: "Recordings removed.",
       privacy: "Only the text of the questions is sent to Google, nothing about the child. The key never goes into a backup, a file or a message.",
+      privacy_kit: "Only the text of the questions is sent to Google, nothing about the child. The key stays on this computer (for the films too), never in a backup or a message.",
       back: "Back",
       share_audio: "Save the lesson file with the voice",
-      share_audio_line: "A larger file: any family hears these recordings without a key."
+      share_audio_line: "A larger file: any family hears these recordings without a key.",
+      films_on: "The films made on this computer use this key too.",
+      films_only: "The films on this computer already have a voice key. Paste it here too for the questions."
     }
   };
 
   var S = { store: null, clips: Object.create(null), urls: Object.create(null), running: false, stopFlag: false,
-    last: null, msg: null, view: null, back: null, audio: null, token: 0, tab: Math.random().toString(36).slice(2) };
+    last: null, msg: null, view: null, back: null, audio: null, token: 0, tab: Math.random().toString(36).slice(2),
+    filmKey: null };
 
   // ------------------------------------------------------------------ small helpers
 
@@ -243,6 +259,52 @@
   function mask(k) { return "••••••••" + (k ? k.slice(-4) : ""); }
   function cleanKey(s) { return String(s || "").replace(/[\s"'`]/g, ""); }
   function looksLikeKey(s) { return /^[A-Za-z0-9_\-]{30,60}$/.test(s); }
+
+  // ------------------------------------------------------------------ one key for both: the films' KIT/.env
+
+  // the strict form of a Google API key, the twin of tools/slk_voicekey.py key_ok: only such a key goes to the kit
+  function filmKeyOk(k) { return typeof k === "string" && /^AIza[0-9A-Za-z_\-]{35}$/.test(k); }
+
+  // the kit's own server (`slk.py serve` / `app` on this computer): its API base, else null (file://, the public
+  // site, static hosting, the phone over Wi-Fi: the key then stays on this device only)
+  function kitApi() {
+    var loc = root.location, A = SLK.app && SLK.app.state;
+    if (!loc || loc.protocol !== "http:" || !/^(127\.0\.0\.1|localhost)$/.test(loc.hostname || "")) return null;
+    return A && typeof A.api === "string" && /^\/[a-z0-9\/_-]*\/$/.test(A.api) ? A.api : null;
+  }
+
+  function readJson(r) { return r && typeof r.text === "function" ? r.text().then(function (x) { try { return JSON.parse(x); } catch (e) { return null; } }) : Promise.resolve(null); }
+
+  // does the kit already hold a films' key? (api.json says only true / false)
+  function filmKeyState() {
+    if (!kitApi() || typeof root.fetch !== "function") return Promise.resolve(null);
+    return root.fetch("api.json", { headers: { "Accept": "application/json" }, cache: "no-store" }).then(readJson, function () { return null; })
+      .then(function (j) { if (j && j.app === "slk" && typeof j.film_key === "boolean") S.filmKey = j.film_key; return S.filmKey; });
+  }
+
+  // a key that tested OK also goes to the kit, which writes it into KIT/.env for the films (POST /api/voice-key);
+  // the answer is only {ok}. Never anywhere else.
+  function shareKey(key) {
+    var api = kitApi();
+    if (!api || !filmKeyOk(key) || typeof root.fetch !== "function") return Promise.resolve(false);
+    return root.fetch(api + "voice-key", {
+      method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
+      body: JSON.stringify({ key: key })
+    }).then(function (r) {
+      return readJson(r).then(function (j) { return r.status === 200 && !!(j && j.ok === true); });
+    }, function () { return false; }).then(function (ok) {
+      if (ok) { S.filmKey = true; paintFilms(); }
+      return ok;
+    });
+  }
+
+  function paintFilms() {
+    var p = S.view && S.view.querySelector ? S.view.querySelector("#voice-films") : null;
+    if (!p) return;
+    var txt = S.filmKey && kitApi() ? (getKey() ? t("films_on") : t("films_only")) : "";
+    p.textContent = txt;
+    p.hidden = !txt;
+  }
 
   function lang() { try { return SLK.app && SLK.app.lang ? SLK.app.lang() : "ar"; } catch (e) { return "ar"; } }
   function t(k, vars) {
@@ -573,6 +635,7 @@
       if (getKey() !== key) { lsSet(DAYK, null); lsSet(FAILK, null); } // a new key: nothing of the old one's day applies
       lsSet(KEY, key);
       lsSet(CHECK, null);
+      var shared = shareKey(key); // the films use it too (only when the kit's server serves this page)
       var L = lang(), sentence = SLK.voice.spoken(t("sentence"), L);
       var k = SLK.voice.clipKey(sentence, voiceName(), L);
       return store().ready.then(function () {
@@ -582,7 +645,7 @@
       }).then(function (res) {
         if (store().has("clip/" + k)) { playKeys([k]); setTimeout(function () { run(); }, 3000); return { ok: true, code: "ok" }; }
         return { ok: true, code: res.stop || "other", spoke: false };
-      });
+      }).then(function (out) { return shared.then(function (films) { out.films = films; return out; }); });
     });
   }
 
@@ -594,7 +657,7 @@
     return root.fetch(SLK.voice.BASE + "models?pageSize=1", { headers: { "x-goog-api-key": key } }).then(function (r) {
       return r.text().then(function (body) { return { status: r.status, body: body }; });
     }, function () { return { status: 0, body: "" }; }).then(function (r) {
-      if (r.status === 200) { lsSet(CHECK, null); S.msg = t("test_ok"); paint(); return run(); }
+      if (r.status === 200) { lsSet(CHECK, null); S.msg = t("test_ok"); paint(); shareKey(key); return run(); }
       var kind = SLK.voice.errorKind(r.status, r.body);
       if (kind === "key") { lsSet(KEY, null); lsSet(CHECK, null); S.msg = t("err_key_saved"); if (S.view) render(S.view, S.back); }
       return null;
@@ -840,7 +903,11 @@
       main.appendChild(vl);
       main.appendChild(sel);
     }
-    main.appendChild(el("p", "hint", t("privacy")));
+    var films = el("p", "hint", "");
+    films.id = "voice-films";
+    films.hidden = true;
+    main.appendChild(films);
+    main.appendChild(el("p", "hint", t(kitApi() ? "privacy_kit" : "privacy")));
     v.appendChild(main);
     if (key || S.store && S.store.list("clip/").length) v.appendChild(listenCard());
     var u = store().usage();
@@ -857,6 +924,13 @@
     }
     v.appendChild(space);
     paint();
+    paintFilms();
+    // opened at #voice the app may still be finding its server: asked once that is known
+    var ready = SLK.app && SLK.app.state && SLK.app.state.ready;
+    Promise.resolve(kitApi() ? null : ready).then(function () {
+      if (kitApi() && S.filmKey === null) return filmKeyState().then(paintFilms);
+      return null;
+    }, function () { return null; });
   }
 
   // Listen and redo: per lesson, "Listen to all" and each recorded line with play and redo; the lines still waiting
@@ -942,7 +1016,7 @@
     if (SLK.play && Array.isArray(SLK.play.voices) && SLK.play.voices.indexOf(provider) < 0) SLK.play.voices.unshift(provider);
     // the queue resumes at every opening, a little after the app is drawn (sessions never wait for it); a key kept
     // while offline is tested first, and again when the connection comes back
-    setTimeout(function () { if (!getKey()) return; if (lsGet(CHECK) === "1") checkSaved(); else run(); }, 4000);
+    setTimeout(function () { if (!getKey()) return; if (lsGet(CHECK) === "1") checkSaved(); else { syncFilms(); run(); } }, 4000);
     if (root.addEventListener) {
       root.addEventListener("online", function () {
         setTimeout(function () { if (!getKey()) return; if (lsGet(CHECK) === "1") checkSaved(); else run(); }, 1500);
@@ -950,9 +1024,18 @@
     }
   }
 
+  // a key tested before (an earlier visit, or before the kit could keep it): sent once when the kit holds none
+  function syncFilms() {
+    var key = getKey();
+    if (!key || lsGet(CHECK) === "1" || !kitApi()) return Promise.resolve(false);
+    return filmKeyState().then(function (has) { return has === false ? shareKey(key) : false; });
+  }
+
   SLK.voiceUi = {
     row: row, render: render, run: run, test: test, redo: redo, checkSaved: checkSaved, keepFiles: keepFiles, url: url, lessonFiles: lessonFiles,
     clipCount: clipCount, lessonAdded: lessonAdded, provider: provider, counts: counts, mask: mask, t: t,
+    filmKeyOk: filmKeyOk, kitApi: kitApi, shareKey: shareKey, syncFilms: syncFilms,
+    showing: function () { return !!(S.view && S.view.isConnected && S.view.querySelector && S.view.querySelector("#voice-card")); },
     stop: function () { S.stopFlag = true; stopAudio(); }, _state: S
   };
   if (root.document) start();

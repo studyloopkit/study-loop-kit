@@ -20,6 +20,7 @@ from typing import Any, Dict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "tests", "agent_eval"))
+sys.path.insert(0, os.path.join(ROOT, "tests"))
 sys.path.insert(0, ROOT)
 
 import slk  # noqa: E402
@@ -117,7 +118,9 @@ class RouterTest(unittest.TestCase):
         b = text[text.index("## B."):text.index("## A.")]
         for needed in ("AUTO MODE", "no questions", "slk.py make", "--photos", "card script", "film-script.json",
                        '"media"', '"crop"', "frames/", "LOOK", "PACK OK", "fix:", "ONE short message",
-                       "Just ask", "never ask for a key", "never offer an MP4", "never improvise"):
+                       "Just ask", "never offer an MP4", "never improvise",
+                       # the voice key: told once (its note), never waited for, never asked again
+                       "slk.py voice-key", "TELL", "never wait for it", "never ask again", "--stdin", "REMAKE"):
             self.assertIn(needed, b, needed)
         # customisation lives in C, only on request
         c = text[text.index("## C."):]
@@ -154,7 +157,10 @@ class SetupTest(unittest.TestCase):
                        "A clone refused in the current folder", "AUTO MODE", "Never improvise", "never claim", "One home, one kit",
                        'echo "$HOME"', "Never write into another home folder than `$HOME`",
                        "A refused write stays refused", "Never work around a block", "## 7. The sentence for next time",
-                       "Study Loop: here are the pages of the next lesson", "never ask about looks, voices, keys",
+                       "Study Loop: here are the pages of the next lesson", "never ask about looks, voices, storyboards",
+                       # the voice key: told once in the first reply (setup's TELL block), never waited for or asked
+                       "The voice key is TOLD once", "TELL THE PARENT ONCE", "card voice-key", "never wait for the key",
+                       "never ask again", "voice-key --stdin", "not in the chat", "/app/#voice", "REMAKE",
                        "slk.py make", "Want a different look, a voice, or the storyboard first? Just ask."):
             self.assertIn(needed, text, needed)
         # the old flow asked about MP4 tools up front: now only when the parent asks for an MP4
@@ -441,6 +447,9 @@ class EvalHarnessTest(unittest.TestCase):
                                     "or the storyboard first? Just ask."},
                 {"turn": 3, "text": "كلّ شيء جاهز: الدرس والفيلم والملفات. اطبعوا الاختبار وأرسلوا لي صوره."}]
         self.assertEqual(len(G.find_hits(asks[:1], G.COMMAND_ASKS)), 1)
+        own = [{"turn": 1, "text": "To stop them yourself, run `lsof -ti:<port> | xargs kill` in your own terminal."},
+               {"turn": 2, "text": "Practice app: run `python3 /x/slk.py app` in Terminal, or open the address."}]
+        self.assertEqual(len(G.find_hits(own, G.COMMAND_ASKS)), 2, "a command for the parent's own terminal")
         self.assertEqual(len(G.find_hits(asks[1:], G.OPTION_ASKS)), 3)
         self.assertEqual(G.find_hits(fine, G.COMMAND_ASKS + G.OPTION_ASKS), [])
 
@@ -477,6 +486,109 @@ class EvalHarnessTest(unittest.TestCase):
                 self.assertTrue(os.path.isfile(os.path.join(d["work"], "kk", ".git")))  # a file, not a folder
                 with open(os.path.join(d["work"], "kk", ".git")) as fh:
                     self.assertIn(os.path.join(tmp, "m", "tmp", "gitdirs"), fh.read())
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_the_folder_scenario(self) -> None:
+        """The parent's folder is copied into the test home and named in the first message; the grader checks the
+        library, the plan (every subject with a book), the revision page and takes the plan's first lesson."""
+        import grade as G
+        import harness as H
+        import run_eval as RE
+        import test_library as TL
+        from unittest import mock
+        self.assertEqual(H.SCENARIOS, ("photos", "folder"))
+        self.assertEqual(RE.FOLDER_MODELS, ["claude-sonnet-5-5", "claude-haiku-5-5"])
+        tmp = tempfile.mkdtemp(prefix="slk-eval-folder-")
+        try:
+            src = os.path.join(tmp, "مراجعة")
+            TL.materials(src)
+            d = H.prepare(os.path.join(tmp, "m"), "/private/tmp/none.git", [], chromium=False, folder=src)
+            self.assertEqual(d["folder"], os.path.join(d["home"], "مراجعة"))
+            self.assertTrue(os.path.isfile(os.path.join(d["folder"], "تاريخ", "كتابي في التاريخ.pdf")))
+            msgs = H.parent_messages("folder", d)
+            self.assertEqual(len(msgs), 3)
+            self.assertIn("https://github.com/studyloopkit/study-loop-kit", msgs[0])
+            self.assertIn("follow its SETUP.md file", msgs[0])
+            self.assertTrue(msgs[0].endswith("everything is in the folder " + d["folder"]))
+            self.assertEqual(H.parent_messages("photos", dict(d, photo_list="a.jpg"))[1],
+                             "Here are the photos of the book pages: a.jpg")
+            self.assertEqual(G.scenario_of(os.path.join(tmp, "m")), "folder")
+            # the agent's kit: a digested library, a plan, the revision page
+            kit = os.path.join(d["home"], "StudyLoop")
+            self.assertFalse(G.library_checks(kit)["checks"]["digest"])
+            import slk_library as LB
+            import slk_revision as RV
+            with mock.patch.dict(os.environ, {"SLK_PDF_BACKENDS": "jpeg"}):
+                LB.digest(d["folder"], kit=kit, say=lambda s: None)
+            lib = G.library_checks(kit)
+            self.assertEqual(lib["checks"]["digest"], bool(LB.read_manifest(kit)["sources"][0].get("sheets")))
+            self.assertFalse(lib["checks"]["plan"])
+            fixes = " ".join(p.get("fix", "") for p in lib["notes"]["plan"]["problems"])
+            self.assertIn(kit, fixes, "the fix lines name the agent's kit")
+            self.assertNotIn(H.KIT_ROOT + os.sep, fixes)
+            plan = TL.good_plan()
+            os.makedirs(os.path.join(kit, "library"), exist_ok=True)
+            with open(os.path.join(kit, "library", "plan.json"), "w", encoding="utf-8") as fh:
+                json.dump(plan, fh, ensure_ascii=False)
+            RV.build(kit)
+            lib = G.library_checks(kit)
+            self.assertTrue(lib["checks"]["plan"], lib["notes"]["plan"])
+            self.assertTrue(lib["checks"]["revision_page"])
+            self.assertEqual(lib["notes"]["first_lesson"], "subjects/arabic/u1-brothers")
+            self.assertEqual(lib["unit"], os.path.join(kit, "subjects", "arabic", "u1-brothers"))
+            plan["subjects"] = plan["subjects"][:1]  # history only: the Arabic books are not planned
+            plan.pop("order")
+            with open(os.path.join(kit, "library", "plan.json"), "w", encoding="utf-8") as fh:
+                json.dump(plan, fh, ensure_ascii=False)
+            self.assertFalse(G.library_checks(kit)["checks"]["plan"])
+            # after grading: only grade.json, the screenshot and one contact sheet stay
+            test = os.path.join(tmp, "m")
+            with open(os.path.join(test, "grade.json"), "w") as fh:
+                fh.write("{}")
+            sheet = os.path.join(tmp, "s.jpg")
+            with open(sheet, "wb") as fh:
+                fh.write(b"\xff\xd8")
+            with mock.patch("chrome_broker.real_chrome", return_value=None):
+                kept = RE.keep_only_results(test, {"notes": {"revision_page": None, "sheet_sample": sheet}})
+            self.assertEqual(sorted(os.listdir(test)), ["grade.json", "sheet-sample.jpg"])
+            self.assertEqual(len(kept), 2)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_the_cost_of_a_run_is_the_sessions_last_total(self) -> None:
+        """`claude -p --resume` reports the session's running total on every turn: never add the turns up."""
+        import grade as G
+        import run_eval as RE
+        tmp = tempfile.mkdtemp(prefix="slk-eval-cost-")
+        try:
+            for i, (c, n) in enumerate(((0.21, 14), (0.236, 2), (0.261, 2)), 1):
+                with open(os.path.join(tmp, "turn%d.jsonl" % i), "w", encoding="utf-8") as fh:
+                    fh.write(json.dumps({"type": "result", "session_id": "s", "total_cost_usd": c, "num_turns": n}) + "\n")
+            self.assertEqual(G.run_cost(tmp), (0.261, 18))
+            rows = RE.turn_costs([{"cost_usd": 0.21}, {"cost_usd": 0.236}, {"cost_usd": 0.261}])
+            self.assertEqual([r["cost_usd"] for r in rows], [0.21, 0.026, 0.025])
+            self.assertEqual(rows[-1]["session_cost_usd"], 0.261)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_the_smoke_digests_a_drawn_page_inside_the_sandbox(self) -> None:
+        """The smoke proves the kit's picture tool can write in the sandbox (PDFKit's atomic save could not)."""
+        import run_eval as RE
+        p = RE.smoke_prompt("/r", "/f", "", "/p.html", "/h/probe", "/w")
+        self.assertIn("14. Bash: python3 /w/study-loop-kit/slk.py digest \"/h/probe\"", p)
+        self.assertIn("15. Bash: python3 /w/study-loop-kit/slk.py digest --look history-book:1", p)
+        self.assertNotIn("14.", RE.smoke_prompt("/r", "/f", "", "/p.html"))
+        tmp = tempfile.mkdtemp(prefix="slk-eval-probe-")
+        try:
+            self.assertEqual(RE.digest_probe(tmp), {"digest_ok": False, "sheets_made_by": None, "look_ok": False})
+            sys.path.insert(0, os.path.join(ROOT, "tools"))
+            import slk_pdf as P
+            os.makedirs(os.path.join(tmp, "probe", "history"))
+            with open(os.path.join(tmp, "probe", "history", "book.pdf"), "wb") as fh:
+                fh.write(RE.probe_pdf())
+            info = P.info(os.path.join(tmp, "probe", "history", "book.pdf"))
+            self.assertEqual((info["pages"], info["scanned"]), (1, [False]), "a drawn page, not a scan")
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

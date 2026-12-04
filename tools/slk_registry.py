@@ -19,6 +19,9 @@ Pure part, mirrored by app/core/registry.js and tested on the same files (tests/
     select(index, opts) -> [entry]               the lessons of a curriculum / grade / subject, in book order
     find(index, id) -> entry | None
     normalize_repo(text) -> "owner/name" | ""    also from https://github.com/owner/name(.git)
+    brand(pages) -> "studyloopkit.org" | ""       the kit's brand mark, the host of the site address (twin of
+                                                 SLK.kit.brand, tests/fixtures/brand/cases.json); brand_url(pages)
+                                                 the address for its link; no pages = the one app/config.js names
     issue_url(repo, kind, facts) -> url | None   a pre-filled GitHub issue form: kind "offer" (offer-lesson.yml),
                                                  "report" (report-mistake.yml) or "new" (the offer form, empty);
                                                  under URL_MAX characters; never any child data (facts are lesson
@@ -334,6 +337,39 @@ def read_config(root: str = ROOT) -> Dict[str, str]:
     if out["pages"] and not out["pages"].endswith("/"):
         out["pages"] += "/"
     return out
+
+
+_FROM_CONFIG = object()  # brand() with no pages: the address app/config.js names (JS: SLK.kit.brand() reads SLK.config)
+_HOST_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\Z")
+
+
+def _site_pages(pages: Any, root: str = ROOT) -> str:
+    if pages is _FROM_CONFIG:
+        pages = read_config(root)["pages"]
+    if not isinstance(pages, str):
+        return ""
+    p = pages.strip()
+    return p if re.match(r"https://[^\s\"'<>]+\Z", p) else ""
+
+
+def brand(pages: Any = _FROM_CONFIG, root: str = ROOT) -> str:
+    """The kit's brand mark: the host of the published site ("https://studyloopkit.org/" -> "studyloopkit.org"),
+    "" when there is no https site (then nothing is marked). Twin of SLK.kit.brand (app/core/kit.js)."""
+    p = _site_pages(pages, root)
+    if not p:
+        return ""
+    host = re.split(r"[/?#]", p[8:])[0]
+    host = re.sub(r":\d*\Z", "", host[host.rfind("@") + 1:]).lower()
+    if host.endswith("."):
+        host = host[:-1]
+    if host.startswith("www."):
+        host = host[4:]
+    return host if len(host) <= 253 and _HOST_RE.match(host) else ""
+
+
+def brand_url(pages: Any = _FROM_CONFIG, root: str = ROOT) -> str:
+    """The site's address for a link beside the mark ("" with no mark). Twin of SLK.kit.brandUrl."""
+    return _site_pages(pages, root) if brand(pages, root) else ""
 
 
 def load_profiles(root: str = ROOT) -> Tuple[Dict[str, Any], List[Dict[str, str]]]:

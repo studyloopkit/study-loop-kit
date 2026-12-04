@@ -16,7 +16,7 @@ The app's own buttons are written «like this», or in **bold** in the English p
 
 **الحلقة: درسًا بعد درس**
 تمرّ الحلقة بهذه الخطوات، وتعرضها «الرَّئيسِيَّة» شريطًا صغيرًا للدرس الحاليّ: علامة ✓ لما انتهى، والخطوة الحاليّة بارزة.
-1. مصادر الدرس: صوّروا صفحات الكتاب وأرسلوها إلى مساعدكم فيكتب الدرس، أو افتحوا درسًا جاهزًا. ومساعدٌ على الحاسوب يصنع الحزمة كاملةً دفعةً واحدة دون أن يسألكم شيئًا: الدرس في التطبيق، وفيلم الدرس بصور الكتاب نفسها، والملخّص وورقة الاختبار مع تصحيحها جاهزةً للطباعة، وصفحةً واحدة للدرس تجمعها كلّها ويفتحها لكم.
+1. مصادر الدرس: صوّروا صفحات الكتاب وأرسلوها إلى مساعدكم فيكتب الدرس، أو افتحوا درسًا جاهزًا. ومساعدٌ على الحاسوب يصنع الحزمة كاملةً دفعةً واحدة دون أن يسألكم شيئًا: الدرس في التطبيق، وفيلم الدرس بصور الكتاب نفسها، والملخّص وورقة الاختبار مع تصحيحها جاهزةً للطباعة، وصفحةً واحدة للدرس تجمعها كلّها ويفتحها لكم. ولمراجعة كاملة: ضعوا كلّ الكتب والاختبارات في مجلّد واحد وقولوا لمساعدكم أين هو.
 2. فيلم الدرس: في درس جديد تقترح بطاقةٌ مشاهدةَ فيلم الدرس، أو طلبَه من مساعدكم إن لم يصل بعد (يذهب الطلب مع «أَرْسِلْ إِلى مُساعِدي»). في البطاقة نفسها: «قِراءَةُ المُلَخَّص»، و«طِباعَةُ وَرَقَةِ الاِخْتِبار»، أو «بِدونِ فيلْمٍ الآن». بعد مشاهدة الفيلم تصير البطاقة «الخُطْوَةُ التّالِيَة: الاِخْتِبارُ التَّشْخيصِيّ».
 3. الاختبار التشخيصيّ: أوّل جلسة تسأل سؤالًا واحدًا لكلّ جزء من الدرس، لنعرف ما يعرفه طفلكم من قبل، ولكلّ جزء نوعٌ مختلف من الأسئلة حين يسمح الدرس بذلك. لا علامة فيه. أو على الورقة المطبوعة.
 4. التصحيح: المسوا الأجوبة الخاطئة، أو صوّروا الورقة وأرسلوا الصور إلى مساعدكم، ثم «أَلْصِقِ الجَواب». ومع مساعدٍ على الحاسوب يكفي أن ترسلوا صور الورقة المحلولة في المحادثة: يصحّحها، ويصنع الفيلم الخاصّ والتمارين الجديدة (الخطوة 5)، ويجدّد صفحة الدرس.
@@ -67,6 +67,7 @@ The app's own buttons are written «like this», or in **bold** in the English p
 - تُسجَّل الأسئلة وحدها، قليلًا كلّ يوم بالمفتاح المجّانيّ: «12 مِنْ 30 جاهِزَة. يُكْمَلُ الباقي غَدًا.» الجلسات لا تنتظر التسجيل.
 - «اِسْتِماعٌ وَإِعادَة»: «▶ اِسْتِماعٌ إِلى الكُلّ» أو تسجيلًا تسجيلًا، و«إِعادَة» لتسجيلٍ فيه كلمة مقطوعة (يبقى القديم حتّى يجهز الجديد).
 - المفتاح يبقى على هذا الجهاز فقط، ولا يدخل أيّ نسخة أو ملفّ. «نِسْيانُ المِفْتاح» يحذفه. بلا مفتاح يقرأ صوت الجهاز، أو أحد الكبار.
+- على الحاسوب الذي يصنع فيه مساعدكم الدروس: يخبركم المساعد مرّةً واحدة بهذه الخطوات، ورابط صفحة الصوت `http://127.0.0.1:8765/app/#voice`. المفتاح الذي تلصقونه هناك يُحفَظ أيضًا لأفلام الدروس على هذا الحاسوب، فيكتب التطبيق «وَالأَفْلامُ الَّتي تُصْنَعُ عَلى هذا الحاسوبِ تَسْتَعْمِلُ هذا المِفْتاحَ أَيْضًا.» ثمّ يعيد المساعد صنع أفلام الدروس الجاهزة بالصوت المسجَّل. ألصقوا المفتاح في صفحة الصوت، لا في المحادثة.
 
 **هاتف جديد أو متصفّح مُسِح؟** افتحوا التطبيق، اضغطوا «لَدَيَّ نُسْخَةٌ مَحْفوظَة» واختاروا الملفّ، ثم «اِسْتِرْجاع».
 في هاتف فيه تقدّم من قبل: «الإِعْدادات» ثم «اِسْتِرْجاعٌ مِنْ مِلَفّ» ثم «إِضافَة». لا يُحذَف شيء ولا تتكرّر أيّ إجابة.
@@ -101,7 +102,8 @@ L’accueil montre la leçon en cours sur une petite bande : une coche pour chaq
 1. Les sources de la leçon : photographiez les pages du livre et envoyez-les à votre assistant, qui écrit la leçon ;
    ou ouvrez une leçon toute faite. Un assistant sur ordinateur fait tout le paquet d’un coup, sans rien vous
    demander : la leçon dans l’application, le film de la leçon avec les images du livre, le résumé et la fiche du test
-   avec son corrigé prêts à imprimer, et une seule page de la leçon qui les réunit, qu’il vous ouvre.
+   avec son corrigé prêts à imprimer, et une seule page de la leçon qui les réunit, qu’il vous ouvre. Pour toute une
+   révision : mettez tous les livres et les examens dans un seul dossier et dites à votre assistant où il est.
 2. Le film de la leçon : pour une nouvelle leçon, une carte propose de regarder son film, ou de le demander à votre
    assistant s’il n’existe pas encore (la demande part avec « Envoyer à mon assistant »). Sur la même carte : lire le
    résumé, « Imprimer la fiche du test », ou « Sans film pour l’instant ». Le film vu, la carte devient « Prochaine
@@ -185,6 +187,10 @@ copie, l’accueil le rappelle. Gardez le fichier en lieu sûr.
   (l’ancien reste jusqu’à ce que le nouveau soit prêt).
 - La clé reste sur cet appareil, jamais dans une copie ou un fichier. « Oublier la clé » l’efface. Sans clé, la voix
   de l’appareil lit, ou un adulte.
+- Sur l’ordinateur où votre assistant fait les leçons : il vous donne une seule fois ces étapes et le lien de la page
+  Voix, `http://127.0.0.1:8765/app/#voice`. La clé collée là sert aussi aux films des leçons de cet ordinateur ;
+  l’application écrit « Les films faits sur cet ordinateur utilisent aussi cette clé. » L’assistant refait alors les
+  films des leçons déjà prêtes avec la voix enregistrée. Collez la clé sur la page Voix, pas dans la conversation.
 
 **Nouveau téléphone, ou navigateur effacé ?** Ouvrez l’application, touchez « J’ai une copie enregistrée », choisissez
 le fichier, puis « Restaurer ». Sur un téléphone qui a déjà des réponses : « Réglages », « Restaurer depuis un
@@ -243,7 +249,8 @@ Home shows the current lesson on a small strip: a tick for each step done, the c
 1. The lesson's sources: take photos of the book pages and send them to your assistant, who writes the lesson; or
    open a ready-made lesson. An assistant on a computer makes the whole pack at once, with no questions: the lesson
    in the app, the lesson film with the book's own pictures, the summary and the test sheet with its key ready to
-   print, and one page for the lesson that brings them together, opened for you.
+   print, and one page for the lesson that brings them together, opened for you. For a whole revision: put all the
+   books and exams in one folder and tell your assistant where it is.
 2. The lesson film: for a new lesson a card offers **Watch the lesson film**, or **Ask your assistant for the lesson
    film** when there is none yet (the request goes with **Send to my assistant**). The same card has **Read the
    summary**, **Print the test sheet** and **No film for now**. Once the film is watched, the card becomes **Next:
@@ -321,6 +328,10 @@ somewhere safe.
   stays until the new one is ready).
 - The key stays on this device, never in a backup or a file. **Forget the key** removes it. Without a key the
   device's voice reads, or a grown-up does.
+- On the computer where your assistant makes the lessons: it gives you these steps once, with the Voice page's link,
+  `http://127.0.0.1:8765/app/#voice`. The key pasted there also serves the films made on that computer; the app says
+  *The films made on this computer use this key too.* The assistant then makes the films of the lessons already ready
+  again with the recorded voice. Paste the key on the Voice page, not in the chat.
 
 **New phone, or the browser was cleared?** Open the app, tap **I have a backup**, choose the file, then **Restore**.
 On a phone that already has answers: **Settings**, **Restore from a file**, then **Add**. Nothing is deleted and no

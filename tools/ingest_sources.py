@@ -7,7 +7,11 @@ Usage:
 
 Behavior:
   - Rasterizes PDFs in sources/book/ and sources/exams/ using the first available
-    backend: PyMuPDF (fitz) -> pdftoppm -> macOS Swift PDFKit -> sips (page 1).
+    backend: the kit's own PDF reader (tools/slk_pdf.py: scanned pages' own JPEGs, macOS PDFKit,
+    PyMuPDF, pdftoppm; nothing to install) -> PyMuPDF (fitz) -> pdftoppm -> macOS Swift PDFKit -> sips (page 1).
+
+The older round's tool (skills/source-curator). A folder of all the books and exams for the auto-mode packs goes
+through `python3 slk.py digest` (tools/slk_library.py, contract section 8.14) instead.
   - Crops requested regions (pixels or 0..1 normalized fractions) into sources/crops/.
   - Indexes all book pages, exam images, and crops into sources/manifest.json.
 """
@@ -55,6 +59,25 @@ def _get_image_size(img_path: Path) -> tuple[Optional[int], Optional[int]]:
         except Exception:
             pass
     return None, None
+
+
+def _rasterize_with_slk_pdf(pdf_path: Path, out_dir: Path, dpi: int) -> list[Path]:
+    """The kit's library reader (slk.py digest uses it): every page, or nothing when one page cannot be drawn here."""
+    tools = os.path.dirname(os.path.abspath(__file__))
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import slk_pdf  # noqa: E402
+
+    i = slk_pdf.info(str(pdf_path))
+    if not i.get("ok") or not i.get("pages"):
+        return []
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pages = list(range(1, int(i["pages"]) + 1))
+    outs = [str(out_dir / f"p{n:03d}.jpg") for n in pages]
+    r = slk_pdf.render(str(pdf_path), pages, outs, long_side=max(800, int(11.7 * dpi)))
+    if not r.get("ok"):
+        raise RuntimeError(r.get("note") or "some pages could not become pictures")
+    return [Path(f) for f in r["files"] if f]
 
 
 def _rasterize_with_fitz(pdf_path: Path, out_dir: Path, dpi: int) -> list[Path]:
@@ -187,6 +210,7 @@ def rasterize_pdf(
 
     errors: list[str] = []
     for name, fn in (
+        ("slk-pdf", lambda: _rasterize_with_slk_pdf(pdf_path, out_dir, dpi)),
         ("pymupdf", lambda: _rasterize_with_fitz(pdf_path, out_dir, dpi)),
         ("pdftoppm", lambda: _rasterize_with_pdftoppm(pdf_path, out_dir, dpi)),
         ("swift-pdfkit", lambda: _rasterize_with_swift_pdfkit(pdf_path, out_dir, dpi)),

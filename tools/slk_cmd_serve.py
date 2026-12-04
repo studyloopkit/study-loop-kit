@@ -22,6 +22,13 @@ of the kit and no hidden (.name) file, at http://127.0.0.1:N/app/ and answers:
                                    It is checked with tools/slk_evidence.py; valid ones are appended to
                                    dir/evidence.jsonl, skipping ids already there.
                                    Answer {received, written, duplicate, invalid: [...]}.
+    POST /api/voice-key            body {"key": "AIza…"} from the app's Voice page once the key tested OK: writes
+                                   GEMINI_API_KEY into KIT/.env (tools/slk_voicekey.py: that one line, mode 600,
+                                   atomic), so the films use the same key. Only from a loopback client, with the
+                                   Host, an Origin of this server (required here), application/json, a body of at
+                                   most MAX_KEY_BODY bytes and the strict key form; never logged, never echoed.
+                                   Answer {"ok": true} or {"ok": false, "error": code}. GET /app/api.json and
+                                   /api/ping say "film_key": true|false (only whether a key is there).
 
 With --lan, tools/slk_lan.py also listens on the laptop's private Wi-Fi address for the phone (token in a QR code,
 sync files into dir/inbox/, replies from dir/outbox/; nothing else of the kit) and this server shows the code large at
@@ -61,6 +68,7 @@ TIMEOUT = 15        # seconds a request may stay silent
 IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
                ".webp": "image/webp"}
 MAX_LESSONS = 500
+MAX_KEY_BODY = 512  # POST /api/voice-key: {"key": "<39 characters>"} and a little room
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "out", "photos", "inbox"}
 VERSION = "1"
 
@@ -277,7 +285,57 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def _hello(self) -> Dict[str, Any]:
-        return {"ok": True, "app": "slk", "api": "/api/", "version": VERSION}
+        import slk_voicekey as VK
+        return {"ok": True, "app": "slk", "api": "/api/", "version": VERSION, "film_key": VK.has_key(self._env_root())}
+
+    def _env_root(self) -> str:
+        return getattr(self.server, "env_root", None) or ROOT
+
+    def _loopback_client(self) -> bool:
+        import ipaddress
+        try:
+            ip = ipaddress.ip_address(str(self.client_address[0]).split("%", 1)[0])
+        except ValueError:
+            return False
+        mapped = getattr(ip, "ipv4_mapped", None)
+        return bool((mapped or ip).is_loopback)
+
+    def _voice_key(self) -> None:
+        """POST /api/voice-key: the Voice page's tested key into KIT/.env (the films' key). The body is never logged
+        or echoed; every refusal says only why."""
+        import slk_voicekey as VK
+        # the main server listens on 127.0.0.1 only; with --lan the Wi-Fi server (tools/slk_lan.py) never routes
+        # here, and a client that is not this computer is refused all the same
+        if not self._loopback_client():
+            return self._json(403, {"ok": False, "error": "only from this computer"})
+        origin = self.headers.get("Origin")
+        if origin is None or not self._origin_ok():
+            return self._json(403, {"ok": False, "error": "wrong origin"})
+        site = self.headers.get("Sec-Fetch-Site")
+        if site is not None and site.strip().lower() != "same-origin":
+            return self._json(403, {"ok": False, "error": "wrong origin"})
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        if ctype != "application/json":
+            return self._json(415, {"ok": False, "error": "send Content-Type: application/json"})
+        try:
+            n = int(self.headers.get("Content-Length") or "-1")
+        except ValueError:
+            n = -1
+        if n < 0 or n > MAX_KEY_BODY:
+            self.close_connection = True
+            return self._json(413, {"ok": False, "error": "body too large or no length"})
+        raw = self.rfile.read(n)
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            return self._json(400, {"ok": False, "error": "the body is not JSON"})
+        key = payload.get("key") if isinstance(payload, dict) else None
+        if not VK.key_ok(key):
+            return self._json(400, {"ok": False, "error": "not a key"})
+        r = VK.save_key(self._env_root(), key)
+        if not r["ok"]:
+            return self._json(500, {"ok": False, "error": "the key could not be saved"})
+        return self._json(200, {"ok": True})
 
     def do_HEAD(self) -> None:  # noqa: N802
         if not self._host_ok():
@@ -323,6 +381,8 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         if not self._host_ok():
             return self._json(403, {"error": "wrong host"})
+        if urlsplit(self.path).path == "/api/voice-key":
+            return self._voice_key()
         if urlsplit(self.path).path != "/api/events":
             return self._json(404, {"error": "unknown api path"})
         if not self._origin_ok():
@@ -353,12 +413,14 @@ def root_id(folder: str) -> str:
 
 
 def make_server(lesson_dir: str, port: int = 8765, verbose: bool = False,
-                timeout: float = TIMEOUT) -> ThreadingHTTPServer:
+                timeout: float = TIMEOUT, env_root: Optional[str] = None) -> ThreadingHTTPServer:
+    """env_root: the folder whose .env holds the films' key (default: this kit; tests give a temporary folder)."""
     handler = type("SlkHandler", (Handler,), {"lesson_dir": os.path.realpath(lesson_dir), "timeout": timeout})
     srv = ThreadingHTTPServer(("127.0.0.1", port), handler)
     srv.daemon_threads = True
     srv.verbose = verbose  # type: ignore[attr-defined]
     srv.lan = None  # type: ignore[attr-defined]  # the slk_lan.Session of `serve --lan`
+    srv.env_root = env_root or ROOT  # type: ignore[attr-defined]
     return srv
 
 

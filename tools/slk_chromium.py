@@ -1,10 +1,10 @@
 """A Chromium browser already on the computer (Chrome, Edge, Chromium, Brave), used headless for two things only:
-a page printed to PDF (`--print-to-pdf`) and a page photographed to PNG (`--screenshot`). Nothing is installed and
+a page printed to PDF (`--print-to-pdf`) and a page photographed to PNG or JPEG (`--screenshot`). Nothing is installed and
 nothing is downloaded; no browser -> callers fall back to the HTML page that prints. Python 3.9 stdlib only.
 
     find() -> path | None          $SLK_CHROME first, then the usual places on macOS, Windows and Linux, then PATH
     pdf(page, out) -> {"ok", "note"}          page: a local .html file; out: the .pdf to write (A4, as the page's CSS)
-    shot(page, out, w, h, query="") -> {"ok", "note"}   one PNG of the page at w x h CSS px
+    shot(page, out, w, h, query="") -> {"ok", "note"}   one PNG (a JPEG when out ends in .jpg) of the page at w x h CSS px
     dom(page, query="") -> {"ok", "note", "html", "failed"}   the page's DOM once its scripts ran (--dump-dom);
                                    failed: the browser itself did not run (exit code, time-out), not the page
 
@@ -137,7 +137,8 @@ def pdf(page: str, out: str, browser: Optional[str] = None, budget_ms: int = 150
 
 def shot(page: str, out: str, w: int, h: int, query: str = "", browser: Optional[str] = None,
          budget_ms: int = 8000) -> Dict[str, Any]:
-    """One PNG of a local page at w x h CSS pixels."""
+    """One PNG of a local page at w x h CSS pixels (a JPEG when out ends in .jpg / .jpeg: the browser picks the
+    format by the name)."""
     b = browser or find()
     if not b:
         return {"ok": False, "note": "no Chromium browser (Chrome, Edge, Chromium, Brave) on this computer"}

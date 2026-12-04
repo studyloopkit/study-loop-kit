@@ -1583,7 +1583,8 @@
       return sm.persist().then(function (g) { return g ? "yes" : "no"; });
     }).catch(function () { return "no"; }).then(function (s) {
       A.keep = s;
-      if (A.view === "settings") RENDER.settings($("view-settings"));
+      // the Voice page drawn in the settings view (#voice, or its row) stays: it is not the settings list
+      if (A.view === "settings" && !(SLK.voiceUi && SLK.voiceUi.showing && SLK.voiceUi.showing())) RENDER.settings($("view-settings"));
       return s;
     });
   }
@@ -2363,11 +2364,18 @@
       renderFilePage();
       return true;
     }
-    // #make (the coverage board's "make one with your assistant") and #settings (the voice page's "open the app
-    // online"): the screen opens with that panel
-    if (hash === "#make" || hash === "#settings") {
+    // #make (the coverage board's "make one with your assistant"), #settings (the voice page's "open the app
+    // online") and #voice (the Voice page itself: the link the assistant gives the parent for the voice key): the
+    // screen opens with that panel
+    if (hash === "#make" || hash === "#settings" || hash === "#voice") {
       clearHash();
       if (hash === "#settings") { go("settings"); return true; }
+      if (hash === "#voice") {
+        go("settings");
+        var vs = $("view-settings");
+        if (vs && SLK.voiceUi) SLK.voiceUi.render(vs, function () { RENDER.settings(vs); });
+        return true;
+      }
       A.openWay = "btn-make";
       go(A.st.lessons.list().length ? "lessons" : "first");
       var vw = $("view-" + A.view), mk = vw ? vw.querySelector("#btn-make") : null;

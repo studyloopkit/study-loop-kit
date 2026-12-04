@@ -146,7 +146,9 @@ def make_voice(args: argparse.Namespace, lines: List[Dict[str, Any]], adir: str)
     late = False
     for i, key in enumerate(keys):
         try:
-            res = V.make_clips(todo, args.voice, have, save, CV.poster(key), sleep, gap_ms=22000, batch=5,
+            # one request never outlives the budget either (a stalled connection would hold `make` for minutes)
+            left = (lambda: max(0.0, min(180.0, deadline - time.monotonic()))) if deadline is not None else 180
+            res = V.make_clips(todo, args.voice, have, save, CV.poster(key, left), sleep, gap_ms=22000, batch=5,
                                max_requests=args.max_requests)
         except _OutOfTime:
             late = True

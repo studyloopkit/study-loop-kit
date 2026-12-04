@@ -132,8 +132,9 @@ def _app_checks(text: str, result: Dict[str, Any], lesson_path: Any) -> None:
                     "fix": 'Put the picture at "%s" (relative to the lesson file), or correct the path.' % img}])
     node = os.environ.get("NODE") or shutil.which("node")
     if not node or not os.path.isfile(os.path.join(ROOT, "app", "components.js")):
-        result["warnings"].append({"path": "(app checks)", "note": "Node.js was not found, so the app's own item checks "
-                                   "did not run: the app may still refuse an item (install Node 18+ to check it here)"})
+        result["warnings"].append({"path": "(app checks)", "note": "Node.js is not on this computer, so the app's own item "
+                                   "checks were skipped here: nothing to do (the app checks each item when it opens "
+                                   "the lesson); never install anything for it and no need to tell the parent"})
         return
     try:
         res = subprocess.run([node, os.path.join(TOOLS, "app_check.mjs")], input=text, capture_output=True,

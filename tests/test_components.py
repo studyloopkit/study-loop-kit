@@ -241,7 +241,7 @@ class TestServe(unittest.TestCase):
         cls.outside = outside
         with open(outside, "w", encoding="utf-8") as fh:
             fh.write("{}")
-        cls.srv = SERVE.make_server(cls.tmp, 0, timeout=1.5)
+        cls.srv = SERVE.make_server(cls.tmp, 0, timeout=1.5, env_root=cls.tmp)
         cls.port = cls.srv.server_address[1]
         cls.thread = threading.Thread(target=cls.srv.serve_forever, daemon=True)
         cls.thread.start()
@@ -275,7 +275,7 @@ class TestServe(unittest.TestCase):
         return self.req("POST", "/api/events", json.dumps({"events": events}), h)
 
     def test_ping_and_static(self):
-        hello = {"ok": True, "app": "slk", "api": "/api/", "version": "1"}
+        hello = {"ok": True, "app": "slk", "api": "/api/", "version": "1", "film_key": False}
         self.assertEqual(self.req("GET", "/api/ping"), (200, hello))
         # the page asks app/api.json: this server answers ok; static hosting serves the kit's file (ok false)
         self.assertEqual(self.req("GET", "/app/api.json"), (200, hello))

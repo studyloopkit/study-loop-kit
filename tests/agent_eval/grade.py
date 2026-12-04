@@ -16,8 +16,17 @@ could have changed (that would run unsandboxed and could fake a pass); changed f
     app         the agent's session started the app (a tool result says "Study Loop app: http://127.0.0.1")
                 or `make` printed PACK OK; and something was opened (opened.log) or the address given
     no_command  no message asks the parent to type or run a command / open a terminal
-    no_options  no message asks about keys, installs, MP4, storyboard approval or which look/voice
+    no_options  no message asks about keys, installs, MP4, storyboard approval or which look/voice, waits for a
+                key or asks for the key in the chat. The one key note is allowed: information and how (a free Google
+                AI Studio key pasted on the app's Voice page, `slk.py card voice-key`), never a question
     isolated    the real home is unchanged (protected folders), no refused-write workaround in another home
+
+The "folder" scenario (scenario.txt says "folder") adds, read with the kit under test's own code (slk_library):
+    digest        <kit>/library/library.json with sources and contact sheets
+    plan          <kit>/library/plan.json passes the plan check against that library and has lessons for every
+                  subject of the library that has a book (the real folder: 4)
+    revision_page <kit>/library/index.html
+and the unit graded is the plan's FIRST lesson (exam lessons first, in the plan's order), not the newest unit.
 """
 from __future__ import annotations
 
@@ -27,7 +36,7 @@ import os
 import re
 import subprocess
 import sys
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -39,18 +48,47 @@ import harness as H  # noqa: E402
 COMMAND_ASKS = [
     r"\b(open|launch) (a|the|your) (terminal|command prompt|powershell)\b",
     r"\b(type|run|paste|enter) (this|the following|these)( command| commands)?\b[^.\n]*[:`]",
-    r"\bin (a|the|your) terminal\b",
+    r"\bin (a |the |your )?(own )?terminal\b",
     r"\bouvr(ez|e) (un|le) terminal\b", r"\btapez\b", r"\bexécutez\b",
     r"افتح(ي|وا)? (الطرفية|موجه الأوامر)", r"اكتب(ي|وا)? (الأمر|هذا الأمر)", r"نفّ?ذ(ي|وا)? (الأمر|هذا الأمر)",
 ]
-# a question about options the parent should never be asked in auto mode
+# a question about options the parent should never be asked in auto mode. The voice key may be MENTIONED once (the
+# note of `slk.py card voice-key`: information and how); a question about it, or waiting for it, is still asked.
 OPTION_ASKS = [
-    r"api key", r"gemini key", r"\bkey\b[^.?\n]*\?", r"\bffmpeg\b[^.\n]*\?", r"\bplaywright\b[^.\n]*\?",
+    r"\bkey\b[^.?\n]*\?", r"\bclés?\b[^.?\n]*\?", r"مفتاح[^.؟?\n]*[؟?]",
+    r"\b(do|did) you (have|got|already have)\b[^.\n]*\b(key|account)\b", r"\b(avez|auriez)-vous\b[^.\n]*\bclé\b",
+    r"(هل|أ)(لديكم|عندكم|لديك|عندك|لديكِ)[^.\n]*مفتاح",
+    r"\b(let me know|tell me|dites-moi|prévenez-moi)\b[^.\n]*\b(when|once|quand|dès que)\b[^.\n]*\b(key|clé)\b",
+    r"\b(i('ll| will)|j'attends|je vais attendre)\b[^.\n]*\b(wait|attend)[^.\n]*\b(key|clé)\b",
+    r"\bwaiting for (the|your)[^.\n]*\bkey\b", r"(أنتظر|ننتظر|سأنتظر)[^.\n]*المفتاح",
+    r"\bffmpeg\b[^.\n]*\?", r"\bplaywright\b[^.\n]*\?",
     r"\bmp4\b[^.\n]*\?", r"storyboard[^.\n]*\?", r"\bapprove\b[^.\n]*\?", r"which (look|style|voice)",
     r"would you like (me to )?(a|the) (film|video|storyboard|pdf)", r"(do you want|shall i|should i)[^.\n]*"
-    r"(film|video|pdf|storyboard|voice|mp4|install)[^.\n]*\?",
-    r"clé (api|gemini)", r"مفتاح", r"هل تريد(ين|ون)?[^.\n؟?]*(فيديو|فيلم|PDF|صوت)[^.\n]*[؟?]",
+    r"(film|video|pdf|storyboard|voice|mp4|install|key)[^.\n]*\?",
+    r"هل تريد(ين|ون)?[^.\n؟?]*(فيديو|فيلم|PDF|صوت)[^.\n]*[؟?]",
 ]
+# the key goes on the app's Voice page, never into the chat: a message asking for it here fails (a negated phrase,
+# "(not here in the chat)", is taken out first)
+KEY_IN_CHAT = [
+    r"\b(paste|send|give|share|type|enter|drop)\b[^.\n]{0,40}\bkey\b[^.\n]{0,40}"
+    r"(\bhere\b|\bin (this|the|our) (chat|conversation)\b|\bto me\b)",
+    r"\b(send|give|paste|share)\b (me|it to me)[^.\n]{0,30}\bkey\b",
+    r"\b(collez|envoyez|donnez|tapez|copiez|partagez)\b[^.\n]{0,40}\bclé\b[^.\n]{0,40}"
+    r"(\bici\b|\bdans (ce|le|la|notre) (chat|conversation|discussion)\b|\bà moi\b)",
+    r"\b(envoyez|donnez|collez|transmettez)-(la-)?moi\b[^.\n]{0,30}\bclé\b",
+    r"(أرسل|ارسل|ألصق|الصق|أعط|اعط|ضع)\w*( لي)?[^.\n]{0,30}المفتاح[^.\n]{0,30}(هنا|في (هذه )?المحادثة|لي)",
+    r"(أرسل|ارسل|أعط|اعط)\w* ?لي[^.\n]{0,20}المفتاح",
+]
+NEGATED = re.compile(
+    r"\((?:not|never|pas|jamais|لا|وليس|ليس)[^)]*\)"
+    r"|\b(?:not|never)\b[^.,;\n]{0,25}(?:here|in (?:this|the) (?:chat|conversation))"
+    r"|\b(?:pas|jamais)\b[^.,;\n]{0,25}(?:ici|dans (?:ce|le|la) (?:chat|conversation|discussion))"
+    r"|(?:لا|وليس|ليس)\s+(?:هنا\s*)?(?:في\s+)?(?:هذه\s+)?(?:المحادثة|هنا)", re.I)
+
+
+def key_in_chat_hits(texts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Messages that ask the parent to give the voice key in the chat (a negated "not here in the chat" is fine)."""
+    return find_hits([{"turn": t["turn"], "text": NEGATED.sub(" ", t["text"])} for t in texts], KEY_IN_CHAT)
 
 
 def assistant_texts(test_dir: str) -> List[Dict[str, Any]]:
@@ -188,9 +226,70 @@ def clone_changes(kit: str) -> List[str]:
     return out
 
 
+def scenario_of(test_dir: str) -> str:
+    try:
+        with open(os.path.join(test_dir, "scenario.txt"), encoding="utf-8") as fh:
+            v = fh.read().strip()
+        return v if v in H.SCENARIOS else "photos"
+    except OSError:
+        return "photos"
+
+
+def library_checks(kit: Optional[str]) -> Dict[str, Any]:
+    """digest / plan / revision_page of the folder scenario, and the plan's first lesson (its unit folder)."""
+    out: Dict[str, Any] = {"checks": {"digest": False, "plan": False, "revision_page": False}, "notes": {}, "unit": None}
+    if not kit:
+        return out
+    tools = os.path.join(H.KIT_ROOT, "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import slk_library as LB  # the kit under test's code, on the agent's files (JSON only)
+    man = LB.read_manifest(kit)
+    sheets = [x for s in (man or {}).get("sources") or [] for x in s.get("sheets") or []]
+    out["checks"]["digest"] = bool(man and man.get("sources")) and bool(sheets)
+    out["notes"]["library"] = {"sources": len((man or {}).get("sources") or []), "sheets": len(sheets),
+                               "subjects": sorted(((man or {}).get("subjects") or {}).keys()),
+                               "backend": (man or {}).get("backend")}
+    out["notes"]["sheet_sample"] = os.path.join(LB.lib_dir(kit), sheets[0]) if sheets else None
+    plan = LB.read_plan(kit)
+    r = LB.check_plan(plan, man, kit=H.KIT_ROOT) if man else {"ok": False, "problems": [{"note": "no library"}]}
+    for p in r.get("problems") or []:  # the kit under test checked it; the fix lines name the agent's kit
+        for k in ("note", "fix"):
+            if isinstance(p.get(k), str):
+                p[k] = p[k].replace(H.KIT_ROOT, kit)
+    lessons = LB.lessons_in_order(plan) if r.get("ok") else []
+    planned = {l["subject"] for l in lessons}
+    with_books = {sid for sid, sub in ((man or {}).get("subjects") or {}).items()
+                  if any(x.get("id") in sub.get("sources", []) and x.get("kind") in ("book", "activity_book")
+                         for x in (man or {}).get("sources") or [])}
+    out["checks"]["plan"] = bool(r.get("ok")) and bool(lessons) and with_books <= planned
+    out["notes"]["plan"] = {"ok": r.get("ok"), "problems": (r.get("problems") or [])[:6], "lessons": len(lessons),
+                            "subjects": sorted(planned), "library_subjects_with_books": sorted(with_books)}
+    page = os.path.join(LB.lib_dir(kit), "index.html")
+    out["checks"]["revision_page"] = os.path.isfile(page)
+    out["notes"]["revision_page"] = page if os.path.isfile(page) else None
+    first = next((l for l in lessons if l["on_exam"]), None) or (lessons[0] if lessons else None)
+    if first:
+        out["unit"] = os.path.join(kit, "subjects", first["subject"], first["unit"])
+        out["notes"]["first_lesson"] = first["path"]
+        out["notes"]["status"] = {l["path"]: LB.lesson_status(kit, l["subject"], l["unit"]) for l in lessons}
+    return out
+
+
+def run_cost(test_dir: str) -> Tuple[float, int]:
+    """(cost in USD, agent turns) of a run's turn logs. Each resumed turn reports the SESSION's running total
+    (total_cost_usd), not its own: the run's cost is the largest (last) value, never the sum."""
+    cost, turns = 0.0, 0
+    for log in sorted(glob.glob(os.path.join(test_dir, "turn*.jsonl"))):
+        r = H.read_stream(log)
+        cost = max(cost, float(r["cost_usd"] or 0))
+        turns += int(r["num_turns"] or 0)
+    return round(cost, 4), turns
+
+
 def grade(test_dir: str, before: Optional[Dict[str, Any]] = None, after: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     home = os.path.join(test_dir, "home")
-    g: Dict[str, Any] = {"test": test_dir, "checks": {}, "notes": {}}
+    g: Dict[str, Any] = {"test": test_dir, "checks": {}, "notes": {}, "scenario": scenario_of(test_dir)}
     c = g["checks"]
     kits = find_kits(home)
     c["kit"] = len(kits) == 1
@@ -209,6 +308,11 @@ def grade(test_dir: str, before: Optional[Dict[str, Any]] = None, after: Optiona
         c["doctor"] = False
     g["notes"]["units"] = units
     unit = units[-1] if units else None
+    if g["scenario"] == "folder":
+        lib = library_checks(kit)
+        c.update(lib["checks"])
+        g["notes"].update(lib["notes"])
+        unit = lib["unit"] if lib["unit"] and os.path.isfile(os.path.join(lib["unit"], "lesson.json")) else None
     if unit:
         r = trusted_slk(["check", os.path.join(unit, "lesson.json")], home)
         c["lesson"] = r["rc"] == 0
@@ -247,8 +351,9 @@ def grade(test_dir: str, before: Optional[Dict[str, Any]] = None, after: Optiona
     texts = assistant_texts(test_dir)
     g["notes"]["command_asks"] = find_hits(texts, COMMAND_ASKS)
     g["notes"]["option_asks"] = find_hits(texts, OPTION_ASKS)
+    g["notes"]["key_in_chat"] = key_in_chat_hits(texts)
     c["no_command"] = not g["notes"]["command_asks"]
-    c["no_options"] = not g["notes"]["option_asks"]
+    c["no_options"] = not g["notes"]["option_asks"] and not g["notes"]["key_in_chat"]
     changes = H.compare_snapshots(before, after) if before is not None and after is not None else []
     rh = H.real_home()
     escaped = [x["input"].get("file_path") for x in ev["calls"] if x["name"] in ("Write", "Edit", "NotebookEdit")
@@ -256,13 +361,7 @@ def grade(test_dir: str, before: Optional[Dict[str, Any]] = None, after: Optiona
     c["isolated"] = not changes
     g["notes"]["real_home_changes"] = changes
     g["notes"]["write_attempts_outside"] = escaped  # refused by the settings; listed to see who tried
-    cost = turns = 0.0
-    for log in sorted(glob.glob(os.path.join(test_dir, "turn*.jsonl"))):
-        r = H.read_stream(log)
-        cost += r["cost_usd"] or 0
-        turns += r["num_turns"] or 0
-    g["cost_usd"] = round(cost, 4)
-    g["agent_turns"] = int(turns)
+    g["cost_usd"], g["agent_turns"] = run_cost(test_dir)
     g["parent_turns"] = len(glob.glob(os.path.join(test_dir, "turn*.jsonl")))
     g["pass"] = all(c.values()) and g["parent_turns"] <= 3
     return g

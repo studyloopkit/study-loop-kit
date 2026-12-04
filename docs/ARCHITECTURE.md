@@ -890,6 +890,13 @@ static page's start) · `tools/slk_cmd_summary.py`; `SLK.native.print` (`app/ui/
   prints to PDF from any browser; no PDF library, no headless browser. Under 700 px wide (a file opened on a phone)
   the screen shows the summary reflowed like the app's overlay; Print still prints the A4 pages. Footers: the
   summary's name and title; the sheet's number «#<seed>». `slk.py pdf` is the same command.
+- **The brand mark** (every printed page): `SLK.kit.brand()` (twin `slk_registry.brand`, cases in
+  `tests/fixtures/brand/`) is the host of `app/config.js` `pages` (`studyloopkit.org`; `""` = no mark anywhere, a fork
+  with its own site shows its host). `SLK.paper.marks()` puts it, in every page `newPage` makes (sheets, keys, the
+  summary, the app's printed sheets), centred in the footer like a footnote (one line, the code cut with «…»; outside
+  `.page-flow`, so the pages and breaks are the ones measured without it: `tests/test_brand.py`). Nothing is drawn
+  over the content: no diagonal watermark (the owner's choice). The summary and film pages inline `app/config.js`; the summary's screen view and the unit's
+  `index.html` (`slk.py make`) end with a small link to the site.
 - **The sheet on paper** (Stage 8 review): a cloze written as a list of pairs (`a ← {b} · c ← {d} · …`) prints each
   pair on one line, the pair given filled in first as «مِثال:»; a cloze with `"bank": true` gets up to 2 answers of
   its printed blanks in the word box (alphabetical), so the last word is never free by elimination; Arabic points
@@ -933,7 +940,10 @@ text, light mode, Arabic joins), `tests/test_filmkit.py`.
   clock, chance, timers, the page and the network in any spelling (`Math["random"]`, `performance.now()`, a name
   built from strings in `[ ]`, `\u` escapes): effects run in the app's own page. Each module also carries
   `about_ar` and `about_fr`, which the gallery shows in its language (`about` stays the model's English line).
-- **Frames**: four layers (`.fs-bg`, `.fs-board`, `.fs-band`, `.fs-over`); the player rewrites only the layer whose
+- **Frames**: four layers (`.fs-bg`, `.fs-board`, `.fs-band`, `.fs-over`) and the brand mark on top (`.fs-mark`:
+  `SLK.kit.brand()`, small and muted at the bottom corner where the reading line ends, inside the slides' 44 px bottom
+  margin, on every frame of every look: the player, film pages, `film-check` stills and MP4s; none when `pages` is
+  `""`; the stills' report never counts its letters); the player rewrites only the layer whose
   HTML, style or class changed. Light mode (the same switch: median frame over 42 ms, `prefers-reduced-motion`,
   `?light=1`) turns a `heavy` effect into a fade of its rest (its start, for a transition) and stills the background.
   Measured in headless Chrome at 1280 × 720 on the example film: median frame 16.7 ms, about 1 ms of main-thread work
@@ -1244,7 +1254,8 @@ The parent sends photos and gets the complete pack with no questions about optio
   `check.html|pdf`, `check-key.pdf`, `index.html` («the kit of this lesson»: open the app, watch the film, print the
   summary, print the test, the key; no script, light and dark) and `state.json` `{slk, kind: "unit", subject, unit,
   lesson, lesson_id, stage: sources|incomplete|pack, parts: {lesson, film, pdf, index}, files, app, voice,
-  check_seed, app_port, opened, updated}` so a new session knows where the unit stands. Under the app's link the page
+  check_seed, app_port, opened, updated}` so a new session knows where the unit stands (`make` reuses the app
+  already serving the subject: this unit's `app_port`, then its sibling units', then 8765 — one server per subject). Under the app's link the page
   says, in the lesson's language, what to do if it does not open (the server stopped): tell the assistant "open
   Study Loop".
 - **`slk.py make <unit> [--photos FILE|DIR …] [--no-voice] [--no-pdf] [--no-frames] [--no-serve] [--no-open] [--open]
@@ -1269,6 +1280,148 @@ The parent sends photos and gets the complete pack with no questions about optio
   (`SLK.filmUi.keepFilms`, `for: "lesson"` / `"child"`), so the lesson's row gets its *Film* and *A film made for your
   child* buttons, and both players draw the book pictures through `/api/asset` (`SLK.app.assetUrlFor`).
 
+### 8.14 As built (Stage 11: the library — a folder of all the child's materials → a plan → the packs)
+
+The parent puts every book PDF, activity book, exam photo and the teacher's lesson list in one folder (any layout,
+folder names in ar/fr/en) and names it. The assistant digests it, LOOKS, writes the plan, then makes one auto-mode
+pack per lesson (8.13) fed from the library. Python 3.9 stdlib only; nothing is installed or downloaded.
+
+- **Files** (`KIT/library/`, git-ignored `/library/`, private: it names the parent's files and shows their pages):
+  `library.json` (written only by `digest`), `plan.json` (written by the assistant), `sheets/<source>-NN.jpg`
+  (contact sheets), `look/` (readable pages of the last `--look`, emptied each time). The parent's files are never
+  copied by digest; `library.json` holds the folder and each file's path inside it.
+- **`slk.py digest <folder> [--force] [--json]`** (`tools/slk_cmd_digest.py`, `tools/slk_library.py`): walks the folder
+  (hidden files, `__MACOSX`, `node_modules` and the kit itself left out — a folder holding the kit never digests its
+  own sheets; anything but PDF and photos listed as `skipped` with why; a disk, a home folder or its Downloads,
+  Desktop, Documents… are refused, and the walk stops at 2,000 files, 80 PDFs or 4 GB: `DIGEST NOT OK` with a `fix:`
+  "one folder with only the child's materials"), SHA-1 of every file
+  (identical files: the plainest name is kept, `x (1).jpg` is a duplicate), classification by names (the top-most
+  folder naming a subject wins, then the file name: `SUBJECT_WORDS`, Arabic normalised without vowel marks, alef and
+  ta marbuta forms; kind from the file name, then the nearest folder: activity book, teacher's list, exams, book; a
+  PDF is a book by default; a loose photo is `photos` with a hint "the teacher's list?"). Each PDF is a source; the
+  photos of one folder with one subject and kind are one source whose pages are the photos (1…n, natural name
+  order). Kind and subject words go through the same normalisation as the names (ئ → ي: «قائمة» is a teacher's
+  list), with French and English plurals (Évaluations, Contrôles, Compositions, Quizzes, Worksheets → exams). The
+  same photo sent again (a 16 x 16 difference hash of cell MEANS — PDFKit's smooth downscale, or the pixels averaged
+  with PyMuPDF — ≤ 16 of 256 bits apart, within one source) is a `near` duplicate; 17–28 bits are listed in `similar`
+  and kept (often the same exam another year; two exams that differ only in a header line can fall under 16: a known
+  limit of a 256-bit hash, both outcomes harmless). Source ids `<subject>-<book|activity|exams|list|photos>[-2]` are
+  STICKY: a source keeps the id of the previous `library.json` (a PDF by path, or by content when renamed or moved;
+  photos by folder, subject and kind) while it fits its subject and kind, so a book added later never takes an id
+  the plan uses. Contact sheets: at most 20 PDF pages (5 columns of 300 x 400 px cells) or 12 photos (4 columns of
+  375 x 500) per picture, the pages spread evenly over the sheets (81 pages: 5 sheets of 16–17), each cell with a
+  big white-on-black page number (the number to use in the plan) and the title `<source> · pages a-b of n`.
+  Incremental: a file whose size and mtime did not change is not hashed again; a source whose files and layout did
+  not change keeps its sheets; sheets of sources that are gone are removed. Another folder: the same books moved or
+  renamed keep the library and the plan (half of the old books' SHA-1s found); a different folder replaces the
+  library and sets the old plan aside as `library/plan.old.json` (a `note:` says so; the revision page is removed). The real 117 MB test folder (5 PDFs, 210 photos): 9.5 s, again 0.5 s.
+  Last line `DIGEST OK <n> sources, <s> subjects -> …library.json (<t>s)`, after one line per source and a `NEXT:`.
+  No picture tool at all: still `DIGEST OK`, with `fix:` lines (no sheets; pages that are not scans).
+- **`slk.py digest --look <source>:<pages>`** (at most 6): readable page pictures (1600 px) in `library/look/`, to read a
+  table of contents or a lesson's first page.
+- **PDF pages as pictures** (`tools/slk_pdf.py`): a small stdlib PDF reader (objects, object streams with PNG
+  predictors, xref streams by scanning, the page tree with inherited resources, content streams with `q/Q/cm`,
+  form drawings followed 3 levels, watermark artifacts `BDC /Artifact <</Subtype /Watermark>>` ignored). A page is
+  *scanned* when it draws ONE upright DCTDecode picture over ≥ 80 % of the page (pictures under 8 % — a logo — are
+  ignored) with no visible text and at most 4 painted paths: that JPEG is copied as it is. Renderers, first found:
+  `pdfkit` (macOS PDFKit through `osascript -l JavaScript tools/slk_pdfkit.js`, built in, offscreen: render, scale,
+  hash, contact sheet), `fitz` (PyMuPDF, when already installed), `pdftoppm` (when present), else `chromium` (a
+  Chrome/Edge already there puts together pages made ONLY of plain JPEG pictures — a scan, a scan cut in strips,
+  turned by its matrix or the page's /Rotate: `slk_pdf.layouts` gives each picture's matrix, `page_html` places
+  them as `<img>` with CSS `matrix()`, the browser photographs the page as JPEG), else `jpeg` (single-JPEG scans
+  only). The parsed PDF is kept between calls (two documents), so a book is read once per run. Contact sheets:
+  `pdfkit`, else `fitz`, else a Chromium (an HTML grid photographed as JPEG; PDF cells from those layouts, or
+  pdftoppm when present; a page drawn as text and shapes shows "?" and digest's `fix:` line counts them), else none.
+  A sheet one backend cannot make is tried with the next (`_compose_all`; `library.json` `backend.sheets_made_by`);
+  sheets still missing leave `DIGEST OK …; n contact sheet(s) missing` with a `fix:` that goes on with `--look`
+  (never "run it again" for a refused write), and the next digest makes only the missing sheets. Every picture the
+  macOS helper writes goes to `<name>.part` beside it, then a rename (NOT `writeToFile:atomically:YES`, whose
+  temporary file in a system folder an assistant's sandbox refuses; `tests/test_library.py` SandboxTest runs digest
+  and `--look` under `sandbox-exec` with writes allowed in one folder only). `SLK_PDF_BACKENDS=a,b` limits the backends (tests). `doctor` shows the
+  row `pdf` (`ok` with a renderer, a `note` with scans only; never a problem).
+- **`plan.json`** (`slk.py card plan`): `{slk, kind: "plan", lang (ar|fr|en), exam_date?, teacher?: {source:
+  "<photo source>:<n>" (the id digest printed, e.g. "photos:1"), notes (in lang)}, subjects: [{id, books, on_list?:
+  false, exam_formats: {component: 0–5}, lessons: [{unit, title, pages: ["<source>:<a-b>"…] or [], on_exam,
+  requirements: ["مكتوبة"…]}]}], order?: ["<subject>/<unit>"…]}`. Page numbers are the contact sheets' (the PDF's
+  pages, from 1), not the numbers printed in the book (a lesson's skill `pages` are the printed ones). `on_exam`:
+  true (default), false (known not examined) or null = not known — the default for a subject with `"on_list": false`
+  (the teacher's list does not name it): revised after the listed lessons, never labelled "not on the exam". A
+  listed lesson missing from these books (another edition) has `"pages": []` (a warning) or exam photos' pages.
+- **`slk.py plan check | next | status [--json]`** (`tools/slk_cmd_plan.py`): `check` validates against `library.json`
+  (subject ids known, ASCII units unique per subject, pages parse and exist, sources exist, exam formats are question
+  types of the kit with weights 0–5, `order` names lessons once, `exam_date` YYYY-MM-DD, `lang`, the teacher's
+  photo exists, no page 0, every library subject with a book has lessons — one the teacher's list leaves out gets
+  `"on_list": false`, never nothing), one `fix:` per problem — a malformed plan (a list where a text is due, a number for
+  `pages` or `lessons`) gives fix lines, never a traceback, and `lessons_in_order` skips what it cannot read, so
+  `make` never fails on a plan being written; warnings (no exam formats, a lesson over 12 pages or of 1 book page,
+  a lesson with no pages); last line `PLAN OK <s> subjects, <l>
+  lessons (<e> on the exam)` or `PLAN NOT OK: <n> problem(s)`. `next` names the next lesson (§8.15: one being made
+  first, then the exam's lessons in order, then the rest) with its `make … --pages` command, or `PLAN DONE`;
+  `status` lists `ready | making | to do` (`slk_library.lesson_status`).
+- **`slk.py make <unit> --pages <source>:<pages> …`**: the page pictures into `sources/` as `<source>-pNNN.jpg`
+  (photos keep their kind; a HEIC or a photo over 2400 px is scaled with PDFKit), then the pack as in 8.13;
+  `state.json` keeps `pages`. Without `--pages` and with no picture in `sources/`, a unit listed in the plan gets the
+  plan's pages (a `note:` line). A wrong source or page stops at once: `PACK NOT OK: pages` with `fix:` lines.
+- **Exam formats on the diagnostic test**: `slk_cmd_summary.exam_weights(lesson)` reads the plan's `exam_formats` for
+  a lesson in `KIT/subjects/<subject>/…`; the check page carries them (`SLK_SUMMARY_PAGE.weights`) and
+  `SLK.scheduler.sheet(…, {recipe: "check", weights})` takes each skill's question type by `(times on the sheet + 1)
+  / weight` (a type the exams do not use weighs 0.5; weight 0 only when a skill has no other type), so the exam's
+  formats come first and in proportion. The summary's
+  practice sheet and the app's sessions are unchanged. `make` names the formats in its printables line.
+
+
+### 8.15 As built (Stage 11: the flow — the router's folder path, lesson after lesson, the revision page)
+
+- **Router** (`skills/study-loop/SKILL.md`, still ≤ 5,600 bytes): one FIRST MATCH row, before the answered-test row
+  (a folder of exams is not the child's test) and the book-photos row: "a folder of books (PDF) and exams; "continue"
+  and `KIT/library/plan.json`" → `references/folder.md`. The description names "a folder of books and exams" and
+  "continue the revision". A few photos stay part B.
+- **`references/folder.md`** (the steps a cheap model follows): `digest` (timeout 600000) → `card plan`, LOOK at the
+  first contact sheet of each book, `digest --look` on its table of contents, the exams, the loose photos (the
+  teacher's list) → `plan.json` → `plan check` until `PLAN OK` → for each lesson `plan next` → `make subjects/<s>/<u>`
+  (the plan's pages into `sources/`) → part B from 2 (the subject's `exam_formats` first; a requirement «مكتوبة» = a
+  written answer: `copy_text` or `passage`) → `make` until `PACK OK`, LOOK at the frames → ONE progress line, then the
+  next lesson with no question; stop on the parent's word or `PLAN DONE`. A new conversation ("continue") starts at
+  `plan next`.
+- **Continuation state** is only the plan + each unit's `state.json` (`slk_library.lesson_status`): `plan next`
+  (`slk_revision.next_lesson`) takes a lesson being made first (a conversation that stopped half-way finishes it),
+  then the exam's lessons in order, then the rest (lessons whose `on_exam` is not known come there); it prints
+  `n/m ready`; a lesson with no pages gets no `--pages` and a line "write it from the teacher's list, the exams and
+  the curriculum". `make`'s `NEXT:` line names the cards (`card --lesson`, `card script`) and the full `slk.py` path.
+- **The revision page** `KIT/library/index.html` (`tools/slk_revision.py`): static (no script, opens from the file
+  system, every text escaped), in the plan's `lang` (ar RTL / fr / en): a kicker and title, `n of m lessons ready`
+  with a bar, the exam date (kept LTR inside Arabic: `<bdi>`) and how far it is (Arabic counts: غدًا، بعد يومين، 3-10
+  أيام، 11+ يومًا) or, unknown, one line saying the parent can tell the assistant the date, the next lesson and the
+  two after it in the work order (it goes from subject to subject while the page groups by subject), «open the
+  app» (the newest unit's app address in `state.json`), "what the teacher asked for" (`plan.teacher.notes`, each in
+  `<bdi>` so the bullet stays on the page's side), then each subject (plan order, `done/total`) with its lessons
+  (plan order; the lessons not started after the first one fold into a `<details>` "n more lessons to do"):
+  status (✓ ready, ◐ being made, ○ to do), the title, each requirement as a chip, "not on the exam" (only
+  `on_exam: false`), and for a ready
+  lesson the links of its `state.json` `files` (film, summary, test, answers) plus the unit's `index.html`, relative
+  (`../subjects/<s>/<u>/…`; a file name with `..` or `/` at the start is dropped). The lesson just made is marked
+  "new". The studyloopkit.org mark at the foot (`slk_registry.brand`). The parent's folder is never shown.
+- **Who writes it**: `plan check` when the plan is OK (a line before `PLAN OK`), `plan page [--no-open]` (writes and
+  opens), and `make` for a unit the plan lists (the unit's kit = the folder above `subjects/`): after copying the pages
+  (status "being made") and after `PACK OK`, when it opens the revision page in place of the unit's page (once per
+  pack, as before) and prints `READY revision page: …` and `PLAN n/m ready; NEXT subjects/<s>/<u> «title»` (or
+  `PLAN DONE n/m ready …`) before the last line `PACK OK`. `res["revision"]` holds its path.
+- **source-curator** is folded in: its description says it is used only when the router or the older mastery-tutor
+  round sends there and that a folder goes through `slk.py digest`; its body points to `references/folder.md`.
+  `tools/ingest_sources.py` (the older round's page pictures and figure crops) draws pages with the kit's reader
+  first (`slk_pdf.render`: scanned JPEGs, PDFKit, PyMuPDF, pdftoppm), then its older backends.
+- **Docs**: one line in each language in `docs/ASSISTANT.md` (step 3 and the useful sentences), `docs/PARENTS.md`
+  (the loop's step 1), README's quick start and SETUP.md step 4 ("put all the books and exams in one folder and tell
+  your assistant where it is"); `slk.py guides` regenerates the pages.
+- **Cold-agent eval**: `run_eval.py --scenario folder --folder DIR` copies the folder into the test home
+  (`<test>/home/<its name>`) and the parent's first message names it (`harness.FOLDER_MSG1`); `grade.py` adds
+  `digest`, `plan` (`plan check` OK, the 4 subjects), `revision_page` and takes the first plan lesson as the unit.
+  Models one at a time (sonnet, then haiku); after grading only `grade.json`,
+  `revision.png` and one contact sheet are kept. The `--smoke` run digests a one-page drawn PDF and `--look`s it
+  inside the sandbox (`digest_ok`, `look_ok`, `sheets_made_by`). The run's cost is the session's last
+  `total_cost_usd` (resumed turns report the running total). Tests: `tests/test_revision.py`, `tests/test_flow.py`
+  (harness, no assistant started).
+
 ## 9. Curriculum profiles
 
 `curricula/dz-primary.json`: `{ id, country, lang, digits, timeline_dir: "rtl", marking_scale: 20, instruction_verbs:
@@ -1290,23 +1443,26 @@ Every command runs from any folder (`python3 /full/path/StudyLoop/slk.py …`): 
 
 | Command | Does |
 |---|---|
-| `serve [dir]` | serves `app/`, `assets/`, `packs/` and `site/` on 127.0.0.1 with a tiny JSON API so the page can read lessons from `dir` and append events to `evidence.jsonl`. The page asks `app/api.json` (a static file saying `ok: false`, which `serve` answers with `ok: true` and the API address), so static hosting logs no error; without the API the page uses its own store. API: `GET /api/lessons` (with each `lesson.json`'s `film`), `GET /api/lesson?path=` (lesson files only), `GET /api/film?path=` (film files only, §8.13), `GET /api/asset?path=` (png/jpg/gif/webp inside `dir`), `POST /api/events` (keeps only the §5 fields plus `replaces` and `note`, texts capped, appended without duplicates; a silent request is dropped after 15 s). Host and Origin are checked. `--lan`: the phone on the same Wi-Fi (§8.4). |
+| `serve [dir]` | serves `app/`, `assets/`, `packs/` and `site/` on 127.0.0.1 with a tiny JSON API so the page can read lessons from `dir` and append events to `evidence.jsonl`. The page asks `app/api.json` (a static file saying `ok: false`, which `serve` answers with `ok: true` and the API address), so static hosting logs no error; without the API the page uses its own store. API: `GET /api/lessons` (with each `lesson.json`'s `film`), `GET /api/lesson?path=` (lesson files only), `GET /api/film?path=` (film files only, §8.13), `GET /api/asset?path=` (png/jpg/gif/webp inside `dir`), `POST /api/events` (keeps only the §5 fields plus `replaces` and `note`, texts capped, appended without duplicates; a silent request is dropped after 15 s), `POST /api/voice-key` (the Voice page's key once it tested OK, written as the one `GEMINI_API_KEY` line of `KIT/.env`, mode 600, atomic, so the films use the same key: loopback clients only, an Origin of this server required, `application/json`, ≤ 512 bytes, the strict `AIza` + 35 form; answers only `{ok}`, never logs or echoes it; `api.json` says only `film_key: true/false`). Host and Origin are checked. `--lan`: the phone on the same Wi-Fi (§8.4). |
 | `check <lesson>` | validate with the component schemas and declared checks, then the app's own item checks (each component's `sample()` problems, through Node: `tools/app_check.mjs`) and the `label_image` pictures next to the lesson file; model-friendly messages; exit 1 on errors or when any item is rejected; `--fix-request` prints the text for the assistant |
 | `card <component…>` | print model cards (≤ 15 lines each); `card --for <lesson>` prints the lesson's facts (id, skills, item ids in use), the lesson format and only the cards it needs; `card --index` one line per component; `card --lesson` the lesson format; `card --all` every card |
 | `bundle` | regenerate `app/components.js` and `app/filmkit.js` (§8.10); `--check` exits 1 when either is stale |
 | `film-gallery [--check] [-o F]` | `site/film.html`: every film look and effect playing on a sample beat, its name for the outline, how to add one (§8.10); `card effects` lists them for a model |
 | `pack <lesson> [-o FILE] [--with-audio]` · `pack <lesson> --link [--base URL]` · `pack check <lesson|file>` | make a `.slkpack`, a lesson link (`--base` or `$SLK_APP_URL`; else only the `#lesson=` part), or check a lesson before sharing |
+| `voice-key [--stdin] [--json]` | the films' key in `KIT/.env`: none yet → the note the assistant gives the parent once (ar/fr/en, also `card voice-key` and `setup`; told once: `subjects/.voice-key-told`); `--stdin` saves a key pasted in the chat (`tools/slk_voicekey.py`: that line only, mode 600, never printed); with a key, the units still made with the device voice (REMAKE; `make` prints the same line) |
 | `voice <lesson> [--dry-run] [--env FILE] [--model M] [--voice V] [--batch N] [--max-requests N]` | make the lesson's read-aloud clips into `<folder>/assets/audio/<key>.wav` with `$GEMINI_API_KEY` (or `GEMINI_API_KEY_1…`, or the `--env` file); `--dry-run` prints the cost; the key is never printed (`tools/slk_cmd_voice.py`) |
 | `unpack <file> [-o DIR] [--force]` | read a `.slkpack` into `DIR` (default `./<unit>` when the id's last part is a plain name, else `./lesson`); nothing outside `DIR`, nothing overwritten without `--force` (`tools/slk_cmd_unpack.py`) |
 | `sync digest <file|text|folder>` · `sync import [reply…]` · `sync check <reply.json> --app <file>` (what applying would do, films included; exit 1 on a refused part, §8.12) · `sync make [--reply-to ID --lesson F --answer r-…[:note] --mark ITEM=SCORE … --note …]` | the laptop side of the exchange on `--dir D`: the page for the assistant; apply replies, phone files and backups (default: every file in `D/inbox/`; a `.slksync`'s photos go to `D/inbox/photos/<date>/`); write `D/outbox/sync-<time>.json` + the paste text, or a reply file for the phone (marks for photos with `--mark`, §8.6) |
-| `make <subjects/<subject>/<unit>> [--photos …] [--no-voice] [--no-pdf] [--no-frames] [--no-serve] [--no-open] [--open] [--json]` | the whole pack of a unit after the assistant wrote `lesson.json` + `film-script.json`: photos, check, film, film-check + stills, PDFs, the app, `index.html`, `state.json` (§8.13) |
+| `make <subjects/<subject>/<unit>> [--photos …] [--pages <source>:<pages> …] [--no-voice] [--no-pdf] [--no-frames] [--no-serve] [--no-open] [--open] [--json]` | the whole pack of a unit after the assistant wrote `lesson.json` + `film-script.json`: photos or the library's pages (`--pages`, or the plan's pages), check, film, film-check + stills, PDFs (the test in the exam's formats), the app, `index.html`, `state.json` (§8.13, §8.14) |
+| `digest <folder> [--force] [--json]` · `digest --look <source>:<pages>` | a folder of books, exams and the teacher's list → `library/library.json` + numbered contact sheets (no install: scanned pages' own JPEGs, macOS PDFKit, PyMuPDF, pdftoppm); readable pages of a table of contents (§8.14) |
+| `plan check` · `plan next` · `plan status` · `plan page [--no-open]` | the revision plan `library/plan.json` (`card plan`): validated with `fix:` lines (and the revision page written when OK); the next lesson to make (one being made first); ready / making / to do; the revision page `library/index.html` written and opened (§8.14, §8.15) |
 | `film <film-script.json> [--lesson F] [-o DIR] [--no-voice]` · `film-check <film.json|folder> [--json] [--frames DIR] [--no-frames] [--auto]` | the default film from one script (no storyboard); is it ready (no empty beat, pictures there), stills to look at (§8.13); `card script` |
 | `pdf <lesson> [-o F] [--seed S] [--pdf]` · `sheet <lesson> [--recipe check|review] [--seed S] [-o F] [--pdf]` | `pdf` = `summary`; `--pdf` prints with a Chromium already on the computer (summary.pdf; check.pdf + check-key.pdf), else the page prints from any browser (§8.9, §8.13) |
 | `install [--dry-run] [--copy] [--project DIR] [--only claude,agents,antigravity,cursor] [--home DIR] [--uninstall]` · `install --check [--strict]` | link (or copy, with a marker file) `skills/` into `~/.claude/skills` (Claude Code), `~/.agents/skills` (Codex, Cursor) and `~/.gemini/config/skills` (Antigravity, always copied; `~/.cursor/skills` only with `--only cursor`), the folders each assistant's docs name; only what is ours is ever replaced or removed (a broken link counts as ours only when it pointed into a folder named like this kit); `--check` lists the optional tools |
 | `test` | run Node and Python tests |
 | `setup [--json] [--home DIR] [--here]` | the whole setup from the kit the assistant just downloaded, in one command with no shell variables or `cd` chains: the parent's own computer (a cloud or remote sandbox stops it), the kit put in `~/StudyLoop` (the download moved there, or copied; a kit already there is used as it is; a foreign `~/StudyLoop`: `~/StudyLoop-kit`), `install`, `doctor`; last line `SETUP OK KIT=<path>` or `SETUP NOT OK: <step>` with `fix:` lines (`tools/slk_cmd_setup.py`, `tests/test_setup.py`) |
 | `app [subjects/<subject>] [--port N] [--no-open]` | "open Study Loop": the app for that folder (default `subjects/`) started detached (the server of this folder reused when it answers), opened in the browser; returns at once, so the assistant never keeps a background task alive (`tools/slk_cmd_app.py`) |
-| `doctor [--json] [--home DIR]` | is Study Loop ready here: the parent's own computer (a note), Python 3.9+, the kit's files, `subjects/` writable, every skill installed where each assistant reads it and pointing to THIS kit (current copies, no Cursor duplicate, no second kit in `~/StudyLoop`), the app served for a moment on a free port; optional notes (never blocking): a Chromium for PDF files and frames (it must really print a tiny page), Node.js, a voice key (only whether it is set). Prints `ALL OK`, or each problem with one `fix:` line; exit 1 on a problem. SETUP.md is DONE WHEN it says ALL OK (`tools/slk_cmd_doctor.py`, `tests/test_flow.py`) |
+| `doctor [--json] [--home DIR]` | is Study Loop ready here: the parent's own computer (a note), Python 3.9+, the kit's files, `subjects/` writable, every skill installed where each assistant reads it and pointing to THIS kit (current copies, no Cursor duplicate, no second kit in `~/StudyLoop`), the app served for a moment on a free port; optional notes (never blocking): a Chromium for PDF files and frames (it must really print a tiny page), Node.js, how book PDFs become pictures (`pdf`, §8.14), a voice key (only whether it is set). Prints `ALL OK`, or each problem with one `fix:` line; exit 1 on a problem. SETUP.md is DONE WHEN it says ALL OK (`tools/slk_cmd_doctor.py`, `tests/test_flow.py`) |
 | `registry build` · `registry check` · `registry files` | the shared lessons: `packs/index.json`, `site/index.html`, `site/coverage.html`, `site/shared.js`; `files` lists what of `packs/` may be published (§8.2) |
 | `storyboard <outline> [--lesson F] [-o F] [--check]` · `video <outline> <narration> [--no-storyboard] [--mix F] [--make-voice [--dry-run]]` | the film's storyboard page; the film page and `film.json` (§8.7); `card outline` / `card narration` print their cards; `card film_reply` the reply's `films` (§8.12) |
 | `summary <lesson> [-o FILE] [--seed S] [--pdf]` | the lesson summary + a practice sheet + its key as one static page that prints to PDF from any browser (§8.9); `--pdf` also writes the PDF (§8.13) |

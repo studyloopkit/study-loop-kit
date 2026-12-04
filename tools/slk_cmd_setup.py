@@ -15,6 +15,9 @@ In order, stopping at the first step that fails (its `fix:` line says what to do
                 writes `mv` / `cd` lines with shell variables. ~/StudyLoop exists with other files: ~/StudyLoop-kit.
     3 install   `slk.py install` from KIT (skills for Claude Code, Codex/Cursor, Antigravity)
     4 doctor    `slk.py doctor` from KIT: ALL OK, or each problem with its `fix`
+    then        no voice key in KIT/.env yet: the note the assistant gives the parent once, in ar / fr / en
+                (TELL THE PARENT ONCE …: a free Google AI Studio key, pasted on the app's Voice page; never waited for).
+                Not printed once `slk.py voice-key` marked it as told (KIT/subjects/.voice-key-told)
 
 Last line: `SETUP OK KIT=<path>` (exit 0) or `SETUP NOT OK: <step>` (exit 1). Every later command is
 `python3 <KIT>/slk.py <command>`, from any folder.
@@ -31,6 +34,8 @@ from typing import Any, Callable, Dict, List, Optional
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 
 
 def remote_signs(environ: Optional[Dict[str, str]] = None, platform: Optional[str] = None,
@@ -175,6 +180,11 @@ def setup(home: str, here: bool = False, home_arg: Optional[str] = None,
     res["ok"] = True
     if pl["left"]:
         say("note: %s is not needed any more (you may delete it)." % pl["left"])
+    # the voice key: told once, at the start (the note in three languages; tools/slk_voicekey.py)
+    import slk_voicekey as VK
+    res["voice_key"] = VK.has_key(kit)
+    if not res["voice_key"] and not VK.told(kit):
+        say(VK.tell_block(root=kit))  # marked as told by `slk.py voice-key`, which the router runs next
     say("NEXT: every command is python3 %s <command>, from any folder. Read %s, then %s, and go on with the "
         "parent's request (AUTO MODE)." % (os.path.join(kit, "slk.py"), os.path.join(kit, "AGENTS.md"),
                                           os.path.join(kit, "skills", "study-loop", "SKILL.md")))

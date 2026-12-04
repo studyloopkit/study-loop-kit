@@ -20,7 +20,8 @@
  *   window.__slkSummary = {ready, pages, summaryPages, problems} once laid out (for checks).
  *
  * SLK.summaryUi = {open(lessonId), pdf(lessonId), prepend(el, lesson, built, opts) -> Promise<pages>, css,
- *   seen(), markSeen(id), homeCard(api), lessonButton(lesson), pdfButton(lesson), words}
+ *   seen(), markSeen(id), homeCard(api), lessonButton(lesson), pdfButton(lesson), words, brandFoot() -> the small
+ *   link to the kit's site under the screen view (SLK.kit.brand; null when app/config.js has no "pages")}
  * Every lesson text reaches the page through SLK.summary (escaped) or textContent.
  */
 (function (root) {
@@ -84,7 +85,11 @@
     ".smu-phone{display:none}",
     "@media screen and (max-width:700px){.smu-page .smu-phone{display:block;max-width:720px;margin:0 auto;padding:12px 16px 40px;background:var(--bg,#faf6ef)}" +
       ".smu-page #paper-pages{display:none}.smu-page{background:var(--bg,#faf6ef)}}",
-    "@media print{.smu-phone{display:none!important}}"
+    "@media print{.smu-phone{display:none!important}}",
+    /* the kit's site under the summary on screen (SLK.kit.brand: none when app/config.js has no "pages") */
+    ".sm-brand{margin:22px 0 0;text-align:center;font-family:var(--ui,system-ui,sans-serif);font-size:13px;line-height:1.4}",
+    ".sm-brand a{color:var(--muted,#6b6257);text-decoration:none;letter-spacing:.03em;padding:12px 8px;display:inline-block}",
+    ".sm-brand a:hover,.sm-brand a:focus-visible{text-decoration:underline}"
   ].join("\n");
 
   function injectCss(d) {
@@ -103,6 +108,19 @@
     if (text !== undefined && text !== null) n.textContent = text;
     if (tag === "button") n.type = "button";
     return n;
+  }
+
+  // a small link to the kit's site under the summary's screen view (SLK.kit.brand / brandUrl), or null with no site
+  function brandFoot() {
+    var host = SLK.kit && SLK.kit.brand ? SLK.kit.brand() : "";
+    if (!host) return null;
+    var p = el("p", "sm-brand"), a = el("a", null, host);
+    a.href = SLK.kit.brandUrl();
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.setAttribute("dir", "ltr");
+    p.appendChild(a);
+    return p;
   }
 
   // ------------------------------------------------------------------ the summary's A4 pages in front of a laid-out sheet
@@ -230,6 +248,8 @@
       var h2 = sec.querySelector(".sm-name");
       sec.insertBefore(listenButton(d, k, lang), h2 ? h2.nextSibling : sec.firstChild);
     });
+    var bf = brandFoot();
+    if (bf) docEl.appendChild(bf);
     over.appendChild(body);
     var c = { over: over, from: o.from || null,
       onKey: function (e) { if (e.key === "Escape") close(); },
@@ -308,7 +328,8 @@
     try { qs = String(root.location && root.location.search || ""); } catch (e) { qs = ""; }
     var pm = /[?&]part=(sheet|key)\b/.exec(qs), part = pm ? pm[1] : (P.part === "sheet" || P.part === "key" ? P.part : null);
     var state = { lessons: [L], events: [], profile: {}, pending: { requests: [] } };
-    var p = SLK.scheduler.sheet(state, P.now, { recipe: recipe, lesson: L.id, seed: P.seed, tzOffsetMinutes: 0, components: names });
+    var p = SLK.scheduler.sheet(state, P.now, { recipe: recipe, lesson: L.id, seed: P.seed, tzOffsetMinutes: 0, components: names,
+      weights: recipe === "check" && P.weights && typeof P.weights === "object" ? P.weights : undefined });
     var variants = [];
     p.items.forEach(function (row) {
       var it = (L.items || []).filter(function (x) { return x && x.id === row.item; })[0];
@@ -335,7 +356,11 @@
       var phone = doc.createElement("div");
       phone.className = "smu-phone";
       phone.innerHTML = SLK.summary.html(SLK.summary.data(L, { assetUrl: assetUrl }), { screen: true, assetUrl: assetUrl }); // escaped text only (SLK.summary)
-      if (phone.firstChild) phone.firstChild.classList.add("sm-screen");
+      if (phone.firstChild) {
+        phone.firstChild.classList.add("sm-screen");
+        var pf = brandFoot();
+        if (pf) phone.firstChild.appendChild(pf);
+      }
       target.parentNode.insertBefore(phone, target);
     }
     SLK.paper.layout(target, built).then(function () {
@@ -367,7 +392,8 @@
   }
 
   SLK.summaryUi = { open: open, pdf: pdf, prepend: prepend, close: close, seen: seen, markSeen: markSeen, homeCard: homeCard,
-    lessonButton: lessonButton, pdfButton: pdfButton, words: WORDS, css: UI_CSS, freshSeed: freshSeed, minutesText: minutesText };
+    lessonButton: lessonButton, pdfButton: pdfButton, words: WORDS, css: UI_CSS, freshSeed: freshSeed, minutesText: minutesText,
+    brandFoot: brandFoot };
 
   if (!doc) return;
   if (root.SLK_SUMMARY_PAGE) {

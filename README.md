@@ -17,11 +17,14 @@ Everything your child does stays on your device. Nothing to install.
 > 2. Paste this one message: *Install Study Loop for me from https://github.com/studyloopkit/study-loop-kit and
 >    follow its SETUP.md file, then help me make a lesson for my child.*
 > 3. Give it photos of the book pages when it asks (drag them into the chat, or say which folder they are in).
+>    A whole revision? Put all the books and exams in one folder and tell your assistant where it is.
 >
 > It then makes the **whole pack of the lesson**, with no questions: the lesson in the app, a short film that shows
 > the book's own pictures (captions; a recorded voice when a voice key is already there, else the device's voice),
 > the summary and the diagnostic test with its key, ready to print as PDF files, and one page for the lesson that
 > links them all, opened for you. A storyboard first, another look, a voice or an MP4: only if you ask.
+> For a natural voice, it tells you once (never asks): a free Google AI Studio key, pasted on the app's Voice page
+> (`http://127.0.0.1:8765/app/#voice`), not in the chat; the one key serves the films and the questions read aloud.
 >
 > Asked to set up or update Study Loop, an assistant follows [`SETUP.md`](SETUP.md): one command,
 > `python3 slk.py setup` (the kit in `~/StudyLoop`, the skills, then `doctor`), until it says `SETUP OK`; it asks
@@ -77,7 +80,9 @@ Home shows where the lesson is on a small strip; a film for your child can be tu
   background, a few each day on a free key: *12 of 30 ready. The rest continue tomorrow.* Pasted without a
   connection, the key is kept and tested when the connection is back. **Listen and redo** plays each recording
   (or **▶ Listen to all**); **Redo** makes a new take and keeps the old one until it works. The key stays on this
-  device. Without a key the device's voice reads, or a grown-up does.
+  device. Without a key the device's voice reads, or a grown-up does. Served by the kit on the computer
+  (`slk.py app`, `make`; `/app/#voice` opens this page), a key that tests OK is also written into `KIT/.env`
+  (`POST /api/voice-key`, from this computer only) so the films get the recorded voice too; the page says so.
 - A ready lesson for Algerian Year 3 history is in `packs/dz/3ap/history/t1-d1/lesson.json`, and one for Year 3
   maths made only of the app's own exercises (column sums, place value, number line, times tables, clocks, money,
   measures) in `packs/dz/3ap/mathematics/b2/lesson.json`.
@@ -194,6 +199,9 @@ python3 slk.py install --check
 | `python3 slk.py app [subjects/<subject>]` | "open Study Loop": the app started in the background (it outlives the assistant's session) and opened; returns at once |
 | `python3 slk.py film <film-script.json>` | the default film alone from one script (no storyboard): `film.json` + `film.html` |
 | `python3 slk.py film-check <film.json \| unit>` | is the film ready: empty beats, missing pictures, long captions; `frames/sheet.png` and stills to look at |
+| `python3 slk.py digest <folder>` | a folder of all the books (PDF), exams and the teacher's list → `library/` (private): `library.json`, numbered page sheets to look at, duplicates left out, nothing to install; `--look <book>:<pages>` for readable pages |
+| `python3 slk.py plan [check\|next\|status\|page]` | the revision plan `library/plan.json` (subjects → lessons → pages, the teacher's notes, the exams' question types): its checks, the next lesson, and the revision page `library/index.html` |
+| `python3 slk.py make <unit> --pages <book>:<range>` | the same pack, its pictures taken from the library's pages instead of photos |
 | `python3 slk.py sheet <lesson> [--pdf]` | a sheet alone with its key (default: the diagnostic test, one question per skill, mixed kinds): `check.html`, with `--pdf` `check.pdf` + `check-key.pdf` |
 | `python3 slk.py component new <name> [--display]` | a new kind of question (or, with `--display`, a box to read) that already passes the tests: [`components/README.md`](components/README.md) |
 | `python3 slk.py serve [dir]` | the app on `127.0.0.1`, reading lessons from `dir` and saving answers there |
@@ -206,6 +214,7 @@ python3 slk.py install --check
 | `python3 slk.py card …` | the short cards a model reads: `<names>`, `--for <lesson>`, `--items <lesson>`, `--index`, `--lesson`, `--all` |
 | `python3 slk.py pack` / `unpack` | make or read a `.slkpack` lesson file (with pictures) |
 | `python3 slk.py voice <lesson>` | the lesson's read-aloud clips with a Gemini key (`--dry-run`: what it costs); then `pack --with-audio` |
+| `python3 slk.py voice-key [--stdin]` | the films' key in `KIT/.env`: none yet → the note the assistant gives the parent once (ar/fr/en; also `card voice-key`); `--stdin` saves a key the parent pasted in the chat (mode 600, never printed); with a key, the lessons still made with the device voice (REMAKE) |
 | `python3 slk.py sync …` | the laptop side of *Send to my assistant*: `digest`, `import`, `make` |
 | `python3 slk.py install` | the skills for coding assistants; `--check` lists optional tools |
 | `python3 slk.py bundle` | rebuild `app/components.js` (builders) |

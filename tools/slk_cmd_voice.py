@@ -61,12 +61,16 @@ def keys_from(env: Dict[str, str]) -> List[str]:
     return keys
 
 
-def poster(key: str):
+def poster(key: str, timeout: Any = 180):
+    """timeout: seconds, or a function giving the seconds left for this request (a time budget: slk.py make)."""
     def post(url: str, body: Dict[str, Any]) -> Tuple[int, str]:
         req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST",
                                      headers={"x-goog-api-key": key, "content-type": "application/json"})
+        secs = timeout() if callable(timeout) else timeout
+        if secs is not None and secs <= 0:
+            return 0, ""  # no time left: the line is read by the device voice
         try:
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with urllib.request.urlopen(req, timeout=secs) as r:
                 return r.status, r.read().decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
             try:

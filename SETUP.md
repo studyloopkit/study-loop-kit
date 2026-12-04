@@ -16,7 +16,7 @@ the complete pack out, no questions about options.
 2. Never ask the parent to type a command, open a terminal or move files. You run the commands.
 3. Ask before you install any software or run anything that needs their password, in one plain sentence
    (what, why, how long). If they say no, use the fallback given in that step. Nothing else needs a question:
-   never ask about looks, voices, keys, storyboards or file formats.
+   never ask about looks, voices, storyboards or file formats. The voice key is TOLD once, never asked (step 3).
 4. **Plain commands.** One command per call, with full absolute paths written out: `python3 /Users/ana/StudyLoop/slk.py
    make subjects/history/t2-u1`. No `cd … &&` chains and no shell variables other than `$HOME` (`H=…; mv "$H/…"`):
    some assistants refuse what they cannot check before it runs. Every kit command works from any folder, and a
@@ -93,8 +93,19 @@ For example `python3 /Users/ana/work/study-loop-kit/slk.py setup` (the full path
 
 It ends with `SETUP OK KIT=<path>`, or `SETUP NOT OK: <step>` with one `fix:` line per problem: do each fix, then
 run `PY KIT/slk.py doctor` until `ALL OK` (DONE WHEN `python3 slk.py doctor` says `ALL OK`). Lines marked `note`
-(no Chromium for PDF files, no voice key) are fine: never install anything or ask for a key because of them. A fix
-that needs a write your tool refuses: rule 7. This session needs no restart: read the files directly (step 4).
+(no Chromium for PDF files, no voice key) are fine: never install anything because of them. A fix
+that needs a write your tool refuses: rule 7.
+
+**The voice key, told once.** With no key yet, setup prints a `TELL THE PARENT ONCE` block (the same text:
+`PY KIT/slk.py card voice-key`): give its note, in the parent's language, in your FIRST reply after the setup, as
+information, never as a question: a free key from Google AI Studio (https://aistudio.google.com/apikey, "Create API
+key", copy it), pasted on the app's Voice page (`http://127.0.0.1:8765/app/#voice`), not in the chat; without it
+everything works with the device's voice. Then go on at once: never wait for the key, never ask again (a later
+conversation: `PY KIT/slk.py voice-key` says whether the parent was already told). The Voice page, served by the kit,
+writes the key into `KIT/.env` for the films too. A key pasted in the chat anyway: `PY KIT/slk.py voice-key --stdin`
+with the key on stdin (`printf '%s' '<the key>' | PY KIT/slk.py voice-key --stdin`), never repeat it, say in one line
+that it is saved. Lessons made before the key keep the device voice: `make` prints a `REMAKE` line naming them; make
+each again and tell the parent in one line. This session needs no restart: read the files directly (step 4).
 
 The same by hand, when `setup` cannot run: move the download to `~/StudyLoop`, then `PY KIT/slk.py install`, then
 `PY KIT/slk.py doctor`.
@@ -102,13 +113,16 @@ The same by hand, when `setup` cannot run: move the download to `~/StudyLoop`, t
 MP4 films are only for a parent who asks for one: then `PY KIT/slk.py install --check` and mention only what is
 missing.
 
-Tell the parent in one sentence that Study Loop is ready, then go on with their request.
+Tell the parent in one sentence that Study Loop is ready (with the voice-key note above, once), then go on with
+their request.
 
 ## 4. The parent's goal: AUTO MODE (the default)
 
 1. Read `KIT/AGENTS.md`, then `KIT/skills/study-loop/SKILL.md`, and follow its FIRST MATCH table.
-2. No book photos yet: ask for them in ONE sentence, nothing else: "Please drag the photos of the book pages into
+2. No book photos yet: ask for them in ONE sentence, nothing else (besides the voice-key note, once): "Please drag the photos of the book pages into
    this chat (and the teacher's list if there is one), or tell me which folder they are in, for example Downloads."
+   A folder with ALL the books (PDF), exams and the teacher's list instead (the parent names it): the router's folder
+   path, `KIT/skills/study-loop/references/folder.md` (digest, the plan, then a pack per lesson by itself), no question.
 3. With the photos, do router part B in one go, without asking anything: the lesson, the film with the book's own
    pictures, the summary and the test sheet (PDF files when a Chromium browser exists), the unit's page, the app
    opened — all by `PY KIT/slk.py make subjects/<subject>/<unit>` (the full unit path, e.g. `subjects/history/t2-u1`;
@@ -138,14 +152,15 @@ Tell the parent in one sentence that Study Loop is ready, then go on with their 
 
 ## 6. "Update Study Loop"
 
-1. Never touch `KIT/subjects/`, `KIT/inbox/` or `KIT/.env`: they hold the family's lessons, photos and keys.
+1. Never touch `KIT/subjects/`, `KIT/inbox/`, `KIT/library/` or `KIT/.env`: they hold the family's lessons, photos,
+   revision plan and keys.
 2. `KIT/.git` exists: `git -C "$HOME/StudyLoop" pull --ff-only` (KIT written out). If git refuses because kit files
    were changed, show the parent nothing technical: say some kit files were changed and ask before you put them back
    (`git -C <KIT> stash` keeps them).
 3. No `.git`: download and unzip as in step 1 into a new folder `$HOME/slk-update` (do not move it), then copy it over
    `KIT`, keeping the family's folders: macOS / Linux
-   `rsync -a --exclude /subjects/ --exclude /inbox/ --exclude /.env "$HOME/slk-update/study-loop-kit-main/" "$HOME/StudyLoop/"`;
-   Windows `robocopy <T>\study-loop-kit-main <KIT> /E /XD <T>\study-loop-kit-main\subjects <T>\study-loop-kit-main\inbox /XF .env`
+   `rsync -a --exclude /subjects/ --exclude /inbox/ --exclude /library/ --exclude /.env "$HOME/slk-update/study-loop-kit-main/" "$HOME/StudyLoop/"`;
+   Windows `robocopy <T>\study-loop-kit-main <KIT> /E /XD <T>\study-loop-kit-main\subjects <T>\study-loop-kit-main\inbox <T>\study-loop-kit-main\library /XF .env`
    (exit codes below 8 are success). Then delete `$HOME/slk-update`.
 4. `PY KIT/slk.py install` again (it refreshes the copies). If it notes this kit's skills in `~/.cursor/skills` (an
    older install; Cursor would list each skill twice), also run `PY KIT/slk.py install --uninstall --only cursor`.

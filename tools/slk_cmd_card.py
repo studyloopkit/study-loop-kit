@@ -8,6 +8,8 @@
     python3 slk.py card outline | narration | effects   the film's cards (tools/slk_film.py)
     python3 slk.py card film_reply            films inside a reply to the app (the same text the paste text carries
                                               for a film / focus_film request: tools/slk_exchange.py FILM_REPLY)
+    python3 slk.py card voice-key             the note on the voice key the assistant gives the parent once (ar/fr/en,
+                                              tools/slk_voicekey.py; `slk.py voice-key` also says whether one is there)
 
 `--for` starts with the lesson's own facts (id, version, language, skill ids and names, item ids in use) and the
 lesson format, so a model given only that output can add items or write a sibling lesson. A model writing a new
@@ -320,6 +322,12 @@ def run(args: argparse.Namespace) -> int:
             if r is None and n.strip().lower() == "film_reply":  # Stage 9: films in a reply (tools/slk_exchange.py)
                 import slk_exchange
                 extra.append(slk_exchange.FILM_REPLY)
+            elif r is None and n.strip().lower() in ("voice-key", "voice_key", "voicekey"):  # the note on the key
+                import slk_voicekey
+                extra.append(slk_voicekey.tell_block())
+            elif r is None and n.strip().lower() in ("plan", "library"):  # the revision plan (tools/slk_library.py)
+                import slk_library
+                extra.append(slk_library.PLAN_CARD)
             elif r is None and n.strip().lower() in ("outline", "narration", "effects", "script"):
                 import slk_film
                 extra.append(slk_film.CARDS[n.strip().lower()])

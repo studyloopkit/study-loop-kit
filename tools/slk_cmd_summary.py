@@ -28,9 +28,10 @@ if HERE not in sys.path:
 
 import slk_film as F  # noqa: E402  (the film pages' inlining helpers: _read, components_js, script_json, load_lesson)
 
+# app/config.js: the site's address, for the brand mark on every page (SLK.kit.brand, SLK.paper.marks)
 PAGE_SCRIPTS = ["app/core/slk.js", "app/core/schema.js", "app/core/lesson.js", "app/core/evidence.js",
                 "app/core/compare.js", "app/core/kit.js", "app/core/scheduler.js", "app/core/summary.js",
-                "app/components.js", "app/ui/i18n.js", "app/ui/paper.js", "app/ui/summary.js"]
+                "app/config.js", "app/components.js", "app/ui/i18n.js", "app/ui/paper.js", "app/ui/summary.js"]
 FONTS = [("Readex", "300 700", "readex-arabic-400.woff2", "woff2", ""),
          ("Readex", "300 700", "readex-latin-400.woff2", "woff2",
           "U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+2000-206F, U+20AC, U+2122"),
@@ -95,7 +96,7 @@ def pictures(lesson: Dict[str, Any], folder: str) -> Dict[str, str]:
 
 
 def page(lesson: Dict[str, Any], seed: str, now: str, assets: Dict[str, str], mode: str = "summary",
-         recipe: str = "review") -> str:
+         recipe: str = "review", weights: Optional[Dict[str, float]] = None) -> str:
     lang = lesson.get("lang") if lesson.get("lang") in WORDS else "ar"
     direction = lesson.get("dir") if lesson.get("dir") in ("rtl", "ltr") else ("rtl" if lang == "ar" else "ltr")
     used = sorted(set(it.get("type") for it in (lesson.get("items") or [])
@@ -110,6 +111,8 @@ def page(lesson: Dict[str, Any], seed: str, now: str, assets: Dict[str, str], mo
         kicker = SHEET_WORDS["check" if recipe == "check" else "review"].get(lang, SHEET_WORDS["review"]["en"])
     title = "%s — %s" % (lesson.get("title") or lesson.get("id") or "", kicker)
     data = {"lesson": lesson, "seed": seed, "now": now, "assets": assets, "mode": mode, "recipe": recipe}
+    if weights:
+        data["weights"] = weights
     return """<!doctype html>
 <html lang="%s" dir="%s">
 <head>
@@ -164,10 +167,25 @@ def to_pdf(html_path: str, outs: List[Any]) -> Dict[str, Any]:
     return {"ok": len(files) == len(outs), "files": files, "note": "; ".join(notes)}
 
 
+def exam_weights(lesson_path: str) -> Optional[Dict[str, float]]:
+    """The subject's exam formats from the revision plan (KIT/library/plan.json, `slk.py plan`), for a lesson in
+    KIT/subjects/<subject>/<unit>/: the diagnostic test asks those formats first. None without a plan."""
+    unit = os.path.dirname(os.path.abspath(lesson_path))
+    subj = os.path.dirname(unit)
+    if os.path.basename(os.path.dirname(subj)) != "subjects":
+        return None
+    try:
+        import slk_library as LB
+        return LB.plan_weights(os.path.basename(subj), kit=os.path.dirname(os.path.dirname(subj)))
+    except Exception:  # the plan never stops a sheet
+        return None
+
+
 def write_page(lesson_path: str, out: Optional[str] = None, seed: Optional[str] = None, mode: str = "summary",
-               recipe: str = "review", say=print) -> Dict[str, Any]:
-    """The summary page (mode "summary") or a sheet alone (mode "sheet", recipe check | review).
-    -> {"ok", "html", "seed", "error"}"""
+               recipe: str = "review", say=print, weights: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+    """The summary page (mode "summary") or a sheet alone (mode "sheet", recipe check | review). A check sheet uses
+    the exam formats of the plan (exam_weights) unless weights are given.
+    -> {"ok", "html", "seed", "error", "weights"}"""
     got = F.load_lesson(lesson_path)
     lesson = got["lesson"]
     if not lesson:
@@ -182,13 +200,16 @@ def write_page(lesson_path: str, out: Optional[str] = None, seed: Optional[str] 
     folder = os.path.dirname(os.path.abspath(lesson_path))
     default = "summary.html" if mode == "summary" else ("check.html" if recipe == "check" else "sheet.html")
     out = out or os.path.join(folder, default)
-    html = page(lesson, seed, now, pictures(lesson, folder), mode, recipe)
+    if weights is None and mode == "sheet" and recipe == "check":
+        weights = exam_weights(lesson_path)
+    html = page(lesson, seed, now, pictures(lesson, folder), mode, recipe, weights)
     try:
         with open(out, "w", encoding="utf-8") as fh:
             fh.write(html)
     except OSError as exc:
         return {"ok": False, "html": None, "seed": seed, "error": "cannot write %s: %s" % (out, exc)}
-    return {"ok": True, "html": out, "seed": seed, "error": None, "kb": len(html.encode("utf-8")) // 1024}
+    return {"ok": True, "html": out, "seed": seed, "error": None, "kb": len(html.encode("utf-8")) // 1024,
+            "weights": weights or None}
 
 
 def run(args: argparse.Namespace) -> int:

@@ -18,8 +18,11 @@ SETUP.md ends with "DONE WHEN `python3 slk.py doctor` says ALL OK". Checks:
     chromium  a Chrome / Edge / Chromium / Brave for real PDF files and film frames, tried on a tiny page
               (optional: without it, or when it cannot print, the printables are pages that print)
     node      Node.js for the app's own item checks in `slk.py check` (optional)
+    pdf       how book PDFs become pictures for `slk.py digest` and `make --pages` (a note, never a problem):
+              macOS PDFKit (built in), PyMuPDF or pdftoppm when present, else scanned pages only (their own JPEG)
     voice     a Gemini key in KIT/.env (the shell's environment does not count): films get a recorded voice (optional: else the device
-              voice). Only whether it is set is said, never the key.
+              voice). Only whether it is set is said, never the key; without one, the note points at the app's Voice
+              page (the parent pastes the key there, the kit's server writes KIT/.env: tools/slk_voicekey.py).
 
 Status of a check: "ok", "problem" (blocks ALL OK; has a `fix`) or "note" (optional, never blocks). Exit 0 when
 there is no problem, 1 otherwise. Nothing is installed or changed (the writable check makes and removes one empty
@@ -275,13 +278,21 @@ def check_node() -> Dict[str, Any]:
 def check_voice(root: str = ROOT) -> Dict[str, Any]:
     # the same reader as the film (slk_cmd_film.has_key): any GEMINI_API_KEY / GEMINI_API_KEY_<n> line of KIT/.env,
     # `export KEY=…` too; the shell's environment does not count (a key set for another project is never spent)
-    import slk_cmd_voice as CV
-    env_path = os.path.join(root, ".env")
-    has = bool(CV.keys_from(CV.read_env(env_path if os.path.isfile(env_path) else None, environ=False)))
-    if has:
+    import slk_voicekey as VK
+    if VK.has_key(root):
         return _check("voice", "ok", "Voice", "a Gemini key is in KIT/.env: films get a recorded voice")
-    return _check("voice", "note", "Voice", "no Gemini key: films use the device's voice (never ask the parent for "
-                  "a key; they may add one later if they want a recorded voice)")
+    return _check("voice", "note", "Voice", "no voice key yet: films and questions use the device's voice. The parent "
+                  "adds a free Google AI Studio key on the app's Voice page (%s): tell them once how (`slk.py card "
+                  "voice-key`), never wait for it, never ask again" % VK.voice_url())
+
+
+def check_pdf() -> Dict[str, Any]:
+    try:
+        import slk_pdf
+        name, note = slk_pdf.pdf_backend()
+    except Exception as exc:  # the PDF reader never blocks the setup
+        name, note = "none", "the PDF reader could not load (%s)" % exc
+    return _check("pdf", "ok" if name in ("pdfkit", "fitz", "pdftoppm") else "note", "PDF books", note)
 
 
 def run_checks(home: str, root: str = ROOT, app: bool = True) -> Dict[str, Any]:
@@ -289,7 +300,7 @@ def run_checks(home: str, root: str = ROOT, app: bool = True) -> Dict[str, Any]:
     checks += check_skills(home, root)
     if app:
         checks.append(check_app(root))
-    checks += [check_chromium(probe=app, root=root), check_node(), check_voice(root)]
+    checks += [check_chromium(probe=app, root=root), check_node(), check_pdf(), check_voice(root)]
     problems = sum(1 for c in checks if c["status"] == "problem")
     return {"ok": problems == 0, "problems": problems, "kit": root, "home": home, "checks": checks}
 

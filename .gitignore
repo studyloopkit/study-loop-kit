@@ -41,6 +41,9 @@ subjects/*
 !subjects/_template/
 !subjects/_template/**
 !**/.gitkeep
+# The library of the child's materials (`slk.py digest`): manifest, contact sheets, page pictures, the plan, the
+# revision page. Private: it names the parent's files and shows their pages.
+/library/
 # `python3 slk.py serve` with no folder writes the answers at the kit's root
 /evidence.jsonl
 /child.json

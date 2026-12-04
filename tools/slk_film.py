@@ -85,8 +85,9 @@ Write film-script.json next to lesson.json; `python3 slk.py make <unit folder>` 
   (read the box off the photo; a whole page is unreadable on screen). Up to 3 per beat; pictures show first, then
   the items. Every beat must show something: items, a picture, or the title / recap.
 - text: 1-4 short sentences (<= 60 words), lesson language, Arabic fully vowelled. ONE SENTENCE PER PART, in order:
-  pictures first, then items (a beat with a picture and an item: 2 sentences, the first about the picture); the
-  screen changes part at each sentence. Digits are fine (the voice says them; film-check warns on one it cannot
+  each picture is a part and each item is a part, pictures first (1 picture + 1 item: 2 sentences; 2 pictures +
+  1 item: 3 sentences, the first two about the pictures); so 4 parts at most in a beat. The screen changes part at
+  each sentence. Digits are fine (the voice says them; film-check warns on one it cannot
   say: write that one in words). No child's name.
 - intent (optional, one line for the parent), style / effect + params (optional, card effects): leave them out by default."""
 
@@ -787,10 +788,11 @@ def minutes(sec: float) -> str:
 # ------------------------------------------------------------------ the pages
 
 # the app's own scripts, inlined in that order: the page needs the loader's parse, the kit, the read-aloud lines and
-# number words, every component (their slide.js, or their paper view as the fallback) and the film's DOM code
+# number words, every component (their slide.js, or their paper view as the fallback) and the film's DOM code;
+# app/config.js gives the site's address for the brand mark in the corner of every frame (SLK.kit.brand)
 PAGE_SCRIPTS = ["app/core/slk.js", "app/core/schema.js", "app/core/lesson.js", "app/core/compare.js", "app/core/kit.js",
-                "app/core/voice.js", "app/core/film.js", "app/core/filmstage.js", "app/components.js", "app/filmkit.js",
-                "app/ui/film.js"]
+                "app/core/voice.js", "app/core/film.js", "app/core/filmstage.js", "app/config.js", "app/components.js",
+                "app/filmkit.js", "app/ui/film.js"]
 # Readex is a variable font (one file covers 300-700); the titles' Baloo is left out to keep the page light
 FONTS = [("Readex", "300 700", "readex-arabic-400.woff2", ""),
          ("Readex", "300 700", "readex-latin-400.woff2", "U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+2000-206F, U+20AC, U+2122")]

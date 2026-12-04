@@ -97,6 +97,15 @@ class SetupEndToEndTest(unittest.TestCase):
             self.assertTrue(res["ok"])
             self.assertIn("SETUP OK KIT=%s" % os.path.join(home, "StudyLoop"), res["log"][-1])
             self.assertTrue(any(l.startswith("NEXT: every command is python3 ") for l in res["log"]))
+            # no voice key yet: the note for the parent, once, in three languages, before SETUP OK
+            import slk_voicekey as VK
+            kit = os.path.join(home, "StudyLoop")
+            if not VK.has_key(kit) and not VK.told(kit):
+                log = "\n".join(res["log"])
+                self.assertIn("TELL THE PARENT ONCE", log)
+                for lang in ("ar", "fr", "en"):
+                    self.assertIn(VK.tell_text(lang), log)
+                self.assertIs(res["voice_key"], False)
             self.assertTrue(os.path.islink(os.path.join(home, ".claude", "skills", "study-loop")))
         finally:
             shutil.rmtree(home, ignore_errors=True)

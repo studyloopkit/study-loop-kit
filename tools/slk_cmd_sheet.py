@@ -26,7 +26,8 @@ import slk_cmd_summary as SUM  # noqa: E402
 def make(lesson: str, recipe: str = "check", seed=None, out=None, pdf: bool = False, say=print) -> dict:
     """-> {"ok", "html", "pdf", "key_pdf", "seed", "note"}"""
     w = SUM.write_page(lesson, out, seed, mode="sheet", recipe=recipe)
-    res = {"ok": w["ok"], "html": w.get("html"), "pdf": None, "key_pdf": None, "seed": w.get("seed"), "note": w.get("error") or ""}
+    res = {"ok": w["ok"], "html": w.get("html"), "pdf": None, "key_pdf": None, "seed": w.get("seed"), "note": w.get("error") or "",
+           "weights": w.get("weights")}
     if not w["ok"]:
         return res
     if pdf:
