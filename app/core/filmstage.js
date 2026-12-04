@@ -4,6 +4,7 @@
  *
  * A frame is drawn in four layers and the brand mark, so the player only rewrites the layer that changed:
  *   bg     the look's background (style.css + its bg.js: a pure function of the film's time)
+ *   host   the film's host beside the board, on the back plane (opts.host; app/core/filmhost.js), or none
  *   board  the beat's frame (SLK.film.frame: the component slides, or the title card)
  *   band   a strip above the board for an effect's own text (params.text)
  *   over   an effect's overlay (a stamp, a spotlight, a page turning, a train of dates)
@@ -15,7 +16,7 @@
  * SLK.film.look(name) -> a style name that exists ("clean" otherwise)
  * SLK.film.compose(beat, lesson, ctx, t, opts) -> {cls, bg: {html, style}, board: {html, style, cls},
  *        band: {html, style, cls} | null, over: {html, style} | null, mark: {html, style, cls} | null, effect: name | null}
- *        opts: {title, style, light, time (the film's seconds, for the background), index}
+ *        opts: {title, style, light, time (the film's seconds, for the background), index, host?}
  *        beat.effect / beat.params name the effect; a text effect draws the title (title beat), else the slide's
  *        heading (its .sl-head), else params.text in the band. An unknown effect or one that throws draws nothing.
  *        A beat with "effect": "custom" (creative mode) is drawn by SLK.film.custom(beat, lesson, ctx, t, opts) ->
@@ -359,9 +360,15 @@
       Object.keys(opts).forEach(function (k) { if (k !== "quiz") inner[k] = opts[k]; });
       var at = quizAt(opts.quiz, beat, lesson, t, opts.base), o2 = withHud(composeBeat(beat, lesson, ctx, at.slide, inner), beat, ctx, inner);
       quizLayer(o2, beat, lesson, ctx, t, opts);
-      return o2;
+      return withHost(o2, beat, lesson, ctx, t, opts);
     }
-    return withHud(composeBeat(beat, lesson, ctx, t, opts), beat, ctx, opts);
+    return withHost(withHud(composeBeat(beat, lesson, ctx, t, opts), beat, ctx, opts), beat, lesson, ctx, t, opts);
+  }
+  // the film's host (opts.host: app/core/filmhost.js, contract §8.18): the .fs-host layer beside the board, which
+  // makes room for it; nothing when the film has none or the script is not loaded
+  function withHost(out, beat, lesson, ctx, t, opts) {
+    if (!opts || !opts.host || typeof SLK.film.hostApply !== "function") return out;
+    try { return SLK.film.hostApply(out, beat, lesson, ctx, t, opts); } catch (e) { return out; }
   }
 
   function composeBeat(beat, lesson, ctx, t, opts) {
@@ -490,12 +497,12 @@
     return "<div class=\"" + cls + (part.cls ? " " + part.cls : "") + "\"" + (part.style ? " style=\"" + part.style + "\"" : "") + ">" + part.html + "</div>";
   }
   function stageHtml(c) {
-    return "<div class=\"" + c.cls + "\">" + layer("fs-bg", c.bg) + layer("fs-board", c.board) + layer("fs-band", c.band) + layer("fs-over", c.over) + layer("fs-quiz", c.quiz) + layer("fs-mark", c.mark) + "</div>";
+    return "<div class=\"" + c.cls + "\">" + layer("fs-bg", c.bg) + layer("fs-host", c.host) + layer("fs-board", c.board) + layer("fs-band", c.band) + layer("fs-over", c.over) + layer("fs-quiz", c.quiz) + layer("fs-mark", c.mark) + "</div>";
   }
 
   var CSS = [
     ".fs-root{position:absolute;inset:0;overflow:hidden}",
-    ".fs-bg,.fs-board,.fs-band,.fs-over,.fs-quiz,.fs-mark{position:absolute;inset:0}",
+    ".fs-bg,.fs-host,.fs-board,.fs-band,.fs-over,.fs-quiz,.fs-mark{position:absolute;inset:0}",
     ".fs-quiz{pointer-events:none}.fs-qz-room{position:absolute;inset:0}",
     ".fs-bg{overflow:hidden;transform-origin:50% 50%}",
     ".fs-board{transform-origin:50% 50%}",

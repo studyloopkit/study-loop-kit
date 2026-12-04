@@ -1,0 +1,86 @@
+[
+ {
+  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:26px;width:103.3px;height:124px\" data-pose=\"idle\"><i class=\"fs-host-sh\" style=\"left:50%;bottom:-2px\"></i><i class=\"fs-host-art av-finch av-finch-idle-0\"></i></div>",
+  "room": {
+   "scale": 0.8833,
+   "origin": "100% 0"
+  },
+  "box": {
+   "x": 20,
+   "y": 570,
+   "w": 103.3,
+   "h": 124
+  },
+  "pose": "idle"
+ },
+ {
+  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:26px;bottom:148.3px;width:111.2px;height:133.4px\" data-pose=\"point\"><i class=\"fs-host-sh\" style=\"left:50%;bottom:-1.7px\"></i><i class=\"fs-host-art av-finch av-finch-point-0\"></i></div>",
+  "room": {
+   "scale": 0.9735,
+   "origin": "100% 0"
+  },
+  "box": {
+   "x": 26,
+   "y": 438.3,
+   "w": 111.2,
+   "h": 133.4
+  },
+  "pose": "point"
+ },
+ {
+  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:26px;bottom:182px;width:113.3px;height:136px\" data-pose=\"point\"><i class=\"fs-host-sh\" style=\"left:50%;bottom:-1.6px\"></i><i class=\"fs-host-art av-finch av-finch-point-0\"></i></div>",
+  "room": {
+   "scale": 1,
+   "origin": "100% 0"
+  },
+  "box": {
+   "x": 26,
+   "y": 402,
+   "w": 113.3,
+   "h": 136
+  },
+  "pose": "point"
+ },
+ {
+  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:26px;width:113.3px;height:136px\" data-pose=\"idle\"><i class=\"fs-host-sh\" style=\"left:50%;bottom:-1.6px\"></i><i class=\"fs-host-art av-finch av-finch-idle-0\"></i></div>",
+  "room": {
+   "scale": 0.8755,
+   "origin": "100% 0"
+  },
+  "box": {
+   "x": 20,
+   "y": 558,
+   "w": 113.3,
+   "h": 136
+  },
+  "pose": "idle"
+ },
+ {
+  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:26px;width:103.3px;height:124px;transform:translateY(-11.6px) scale(1.086)\" data-pose=\"cheer\"><i class=\"fs-host-sh\" style=\"left:50%;bottom:-2px;transform:translateY(10.7px) scale(0.806)\"></i><i class=\"fs-host-art av-finch av-finch-cheer-1\"></i></div>",
+  "room": {
+   "scale": 0.8833,
+   "origin": "100% 0"
+  },
+  "box": {
+   "x": 15.6,
+   "y": 559.3,
+   "w": 112.2,
+   "h": 134.7
+  },
+  "pose": "cheer"
+ },
+ {
+  "html": "<div class=\"fs-host-in fs-host-l\" style=\"left:20px;bottom:26px;width:103.3px;height:124px;transform:translateY(-7.1px) scale(1.136)\" data-pose=\"cheer\"><i class=\"fs-host-sh\" style=\"left:50%;bottom:-2px;transform:translateY(6.2px) scale(0.882)\"></i><i class=\"fs-host-art av-finch av-finch-cheer-0\"></i></div>",
+  "room": {
+   "scale": 0.8833,
+   "origin": "100% 0"
+  },
+  "box": {
+   "x": 13,
+   "y": 553.2,
+   "w": 117.4,
+   "h": 140.8
+  },
+  "pose": "cheer"
+ }
+]

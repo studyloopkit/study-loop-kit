@@ -31,12 +31,13 @@ ROOT = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+import slk_avatars as AV  # noqa: E402
 import slk_film as F  # noqa: E402
 import slk_lesson as L  # noqa: E402
 import slk_media as M  # noqa: E402
 import slk_voice as V  # noqa: E402
 
-SCRIPT_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "beats"]
+SCRIPT_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "host", "beats"]
 INTENT_WORDS = 14
 
 
@@ -53,7 +54,7 @@ def split_script(value: Dict[str, Any]) -> Dict[str, Any]:
     "narration" or "say"; an intent is made from the text when missing)."""
     probs: List[str] = []
     o: Dict[str, Any] = {"slk": 1, "kind": "outline"}
-    for k in ("lesson", "id", "title", "style", "mode", "quiz"):
+    for k in ("lesson", "id", "title", "style", "mode", "quiz", "host"):
         if k in value:
             o[k] = value[k]
     beats = value.get("beats") if isinstance(value.get("beats"), list) else []
@@ -220,7 +221,7 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     urls = M.page_urls(pics, base, odir)
     title = o.get("title") or lesson.get("title") or "Film"
     data = {"outline": o, "narration": n, "lesson": page_lesson, "title": title, "lang": lesson.get("lang") or "ar",
-            "clips": {k: {"src": v["src"], "dur": v["dur"]} for k, v in clips.items()}, "pictures": urls}
+            "clips": AV.page_clips(clips), "pictures": urls}
     html = F.page("video", data, title, lesson.get("lang") or "ar", lesson.get("dir") or "rtl")
     with open(page_path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(html)

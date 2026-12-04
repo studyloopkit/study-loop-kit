@@ -265,6 +265,8 @@ class TestVideoCommand(unittest.TestCase):
         self.assertIn("1 with a recorded voice", text)
         data = self.page_data(os.path.join(self.tmp, "film.html"))
         self.assertEqual(data["page"], "video")
+        # the host's mouth levels (tools/slk_avatars.py envelope) come with the clip: one digit per 80 ms
+        self.assertRegex(data["clips"]["b2"].pop("env", ""), r"^[0-3]{18,20}$")
         self.assertEqual(data["clips"], {"b2": {"src": "assets/audio/%s.wav" % key, "dur": 1.5}})
         self.assertEqual([b["id"] for b in data["narration"]["beats"]], ["b%d" % i for i in range(1, 10)])
         # the mix follows the page's timing: a clip beat lasts clip + 0.9 s, the others their reading time, and a

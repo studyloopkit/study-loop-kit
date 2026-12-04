@@ -94,3 +94,43 @@ springs that settle, presence (enter/exit windows), seeded noise, two-plane came
   faint dot pattern and a floor glow; colours by subject (history, science, math, arabic…), turned per part (the
   beat's skill); still in light mode.
 
+
+## A host (avatar): `film/avatars/<name>/`
+
+The film's **host** is a small character beside the board (the owner's films had one: a hoopoe who talks, cheers and
+says goodbye). One folder per avatar, like the looks and effects: anyone can add theirs. A film names it at film level,
+`"host": "<name>"` or `"host": "none"` in `film-script.json` or the outline; left out, the parent's choice in the app
+(Settings → the films' host, kept on the device) decides, then the kit's (`app/config.js` `filmHost`), then **auto**:
+the kit's own `finch`, and **no host in maths**. `python3 slk.py card avatars` lists them; `site/film.html` shows
+every pose. Contract: `docs/ARCHITECTURE.md` §8.18.
+
+What the host does (`app/core/filmhost.js`, the `.fs-host` layer): it stands at the end of the reading line (left in
+Arabic, right in French) on the back plane, under the board, which shrinks a little toward its reading-start corner
+to make room, so it never covers the board's content. Children looked at a talking character instead of the board,
+so it is small and still while the board explains (only its mouth moves, with the voice: a recorded clip's own levels,
+else the narration's sentences), bigger on the title, points at a book picture, steps up beside the countdown ring at
+"your turn", cheers on a star and the recap, waves goodbye at the end. It steps out of a beat with a dense board
+(a table, a text, many words) or a stage effect that owns the margin (spotlight, timeline_train, counter…; it stays
+with push_in, where it softens with the background, ken_burns and part_banner). It is never an effect: it does not
+count toward "effects on half the beats". Light mode: one still pose.
+
+| File | What it holds |
+|---|---|
+| `avatar.json` | `name` (= folder; not `none` or `auto`), `version`, `label` {ar, fr, en}, `about` (+ `about_ar`, `about_fr`), `licence` {name, credit, url?}, `drawing: true` (a drawn character, never a photo of a real person), `size` [w, h] (px, every frame), `anchor` [x, y] (the feet, 0..1 of the box), `faces` (left \| right: the way the drawing looks; the film mirrors it toward the board), `poses` {idle (1-2), talk (2-4: mouth a little, more, most open), cheer (1-4), point (1-3: 2nd frame with the mouth open), blink? (1), wave? (1-4)}: lists of files. Shape: `AVATAR_SCHEMA` in `tools/slk_avatars.py` |
+| `art/*.svg` or `art/*.png` | one picture per frame, a transparent background, the character only (no text); SVG without scripts, events or links to other files; PNG with alpha, exactly `size`; ≤ 200 KB each, ≤ 600 KB in all (every film page carries its host's pictures as `data:` URLs) |
+| `golden/<case>.json` | `{about, lang, role (title \| recap \| beat), dur, first?, last?, talk?, env?, text?, point?, quiz?, light?, times}`; the tests keep `<case>.out.json` (the host layer at each second) |
+
+Add yours:
+
+```bash
+python3 slk.py avatar new owl_pen           # film/avatars/owl_pen/: a working starter, bundled, its goldens written
+# replace art/*.svg (or use .png) with your drawings and the words of avatar.json (label, about, licence)
+python3 slk.py avatar check                 # the contract, picture by picture
+python3 slk.py bundle                       # app/filmkit.js
+SLK_UPDATE_GOLDEN=owl_pen node tests/run.mjs
+python3 slk.py film-gallery                 # site/film.html: its poses and its moments
+```
+
+Pictures: draw a character (an animal, a robot, a creature, a person drawn by hand), never a photo of your child or
+of anyone; no child's name in it. An avatar is shared with every film and every family, so it carries a licence that
+allows it: your own drawing (`"own"` and your credit), CC0, or CC BY with the author's credit and `url`.

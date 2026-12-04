@@ -304,7 +304,7 @@ function app(SLK, storage) {
 test("loop cards: the strip (RTL steps in order, now highlighted), the new-lesson card and its buttons (hooks)", () => {
   const { SLK, storage } = load({ dom: true });
   assert.equal(SLK.screens.cards.length, 3);
-  assert.equal(SLK.screens.settings.length, 1);
+  assert.equal(SLK.screens.settings.length, 2, "the films' host (film.js) and the child's films (loop.js)");
   assert.equal(SLK.screens.applied.length, 1);
   assert.equal(SLK.screens.lessonButtons.length, 2, "Film / Storyboard and the child's film");
   const { st, seen } = app(SLK, storage);
@@ -359,7 +359,7 @@ test("loop hooks: applied keeps the reply's films; the child-film card names the
   assert.match(lb.label, /^🎯 فيلْمٌ خاصٌّ بِطِفْلِكُم$/);
   // Settings: on by default, "off" kept on this device, focusOn() follows
   assert.equal(SLK.loop.focusOn(), true);
-  const row = SLK.screens.settings[0](SLK.app);
+  const row = SLK.screens.settings.map((fn) => fn(SLK.app)).find((r) => r && r.getAttribute && r.getAttribute("id") === "set-focus-films");
   assert.equal(row.getAttribute("id"), "set-focus-films");
   const off = find(row, (n) => n.getAttribute && n.getAttribute("data-value") === "off");
   off.on.click();

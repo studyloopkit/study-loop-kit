@@ -36,6 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+import slk_avatars as AV  # noqa: E402
 import slk_film as F  # noqa: E402
 import slk_voice as V  # noqa: E402
 from slk_cmd_storyboard import creative_part, lesson_of  # noqa: E402
@@ -265,7 +266,7 @@ def run(args: argparse.Namespace) -> int:
     title = o.get("title") or lesson.get("title") or "Film"
     data = {"outline": o, "narration": n, "lesson": F.lesson_for_page(lesson, ids), "title": title,
             "lang": lesson.get("lang") or "ar",
-            "clips": {k: {"src": v["src"], "dur": v["dur"]} for k, v in clips.items()}}
+            "clips": AV.page_clips(clips)}
     html = F.page("video", data, title, lesson.get("lang") or "ar", lesson.get("dir") or "rtl")
     os.makedirs(out_dir, exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
