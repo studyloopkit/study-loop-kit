@@ -82,7 +82,7 @@
     var fs = F.size(n, [[4, 38], [6, 34], [8, 30], [10, 26]], 24);
     return "<div class=\"sdv-steps\" style=\"font-size:" + fs + "px\">" + steps.map(function (s) {
       var p = ps[s.n - 1] === undefined ? 1 : ps[s.n - 1];
-      return "<div class=\"sdv-step\"><span class=\"sdv-box" + (p >= 1 ? " done" : "") + "\"><span" + F.enter(p, -12) + ">" +
+      return "<div class=\"sdv-step\"><span class=\"sdv-box" + (p >= 1 ? " done" : "") + "\"><span" + SLK.act.land(p, 24) + ">" +
         K.esc(K.digits(String(s.n), ctx)) + "</span></span><span class=\"sl-card\" dir=\"auto\">" + K.show(s.t, ctx) + "</span></div>";
     }).join("") + "</div>";
   }
@@ -120,7 +120,8 @@
       ".sdv-step .sl-card{flex:1;line-height:1.3}",
       ".sdv-box{flex:none;width:1.6em;height:1.6em;border:3px dashed rgba(128,118,100,.5);border-radius:.3em;display:flex;align-items:center;justify-content:center;",
       "font-weight:700;color:var(--fs-accent,#0b6e60)}",
-      ".sdv-box.done{border-style:solid;border-color:var(--fs-accent,#0b6e60)}"
+      ".sdv-box.done{border-style:solid;border-color:var(--fs-accent,#0b6e60)}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {

@@ -287,7 +287,12 @@ test("film slides: pure in t, dir/lang on the root, revealed in reading order, e
     assert.ok(/opacity/.test(at(0.15)) || item.kind === "picture", name + ": revealed step by step");
   }
   const pic = S.components.diagram.slide.render(S.film.variant(cases[3][1]), S.film.ctx({ lang: "en", dir: "ltr" }, "en", url), 0.3);
-  assert.ok(pic.includes(" "), "a picture's labels come one by one");
+  // the labels come one by one (SLK.act through SLK.kit.callouts p): at 0.3 the first is on its way, the second not
+  // there yet (its place kept), its leader line not drawn; at t = 1 both, as the summary draws them
+  assert.match(pic, /opacity:0;[^"]*">b<\/span>/, "a picture's labels come one by one");
+  assert.equal((pic.match(/<line /g) || []).length, 1, "the second leader line is not drawn yet");
+  const rest = S.components.diagram.slide.render(S.film.variant(cases[3][1]), S.film.ctx({ lang: "en", dir: "ltr" }, "en", url), 1);
+  assert.equal((rest.match(/<line /g) || []).length, 2);
   assert.ok(S.components.callout.slide.css.startsWith(S.components.callout.summaryCss), "the slide starts from the box's stylesheet");
   assert.ok(S.components.diagram.slide.css.startsWith(S.components.diagram.summaryCss));
 });

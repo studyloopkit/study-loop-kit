@@ -33,7 +33,7 @@
     var pr = F.ease(F.phase(P, 0.05, 0.35));
     var blanks = (q.ask || []).map(function (u, j) {
       var p = F.ease(F.phase(P, from + (1 - from) * j / k, from + (1 - from) * (j + 0.85) / k));
-      return "<span class=\"sms-gap" + (p >= 1 ? " done" : "") + "\"><span" + F.enter(p, -12) + ">" + K.show(String(q.answer[j]), ctx) + "</span></span> " +
+      return "<span class=\"sms-gap" + (p >= 1 ? " done" : "") + "\"><span" + SLK.act.land(p, 24) + ">" + K.show(String(q.answer[j]), ctx) + "</span></span> " +
         K.esc(C.unit(u, ctx));
     }).join(" ");
     var line = conv ? "<div class=\"sms-line\" dir=\"ltr\">" + K.show(C.given(q, ctx), ctx) + " = " + blanks + "</div>" :
@@ -56,7 +56,8 @@
       ".sms-gap{display:inline-block;min-width:1.6em;text-align:center;border-bottom:.08em dashed #cbbfa9;color:#0b6e60}",
       ".sms-gap.done{border-bottom-style:solid;border-bottom-color:#0b6e60}",
       ".sms-gap span{display:inline-block}",
-      ".sms-rule{font-size:.66em;font-weight:700;color:#b45309;border:2px solid currentColor;border-radius:999px;padding:0 .7em}"
+      ".sms-rule{font-size:.66em;font-weight:700;color:#b45309;border:2px solid currentColor;border-radius:999px;padding:0 .7em}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {

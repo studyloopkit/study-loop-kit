@@ -752,6 +752,22 @@ Code: `app/core/film.js` · `tools/slk_film.py` (the same checks and estimate: `
 `tests/test_film.py`), `components/<name>/slide.js` (every component; `tests/film_slides.test.mjs` checks each one's teaching order), `app/ui/film.js` (storyboard, player,
 the static pages' start, the app's hooks), `tools/slk_cmd_storyboard.py`, `tools/slk_cmd_video.py`. Plan §9, §7.3.
 
+- **Choreographies** (`app/core/filmact.js`, `SLK.act`, bundled into `app/components.js` after the conventions): a
+  slide's content ACTS instead of fading in, inside the same `slide.render(v, ctx, t)` (no new input; each part's
+  progress still comes from `t`, through `SLK.act.stagger`, the same slots as `SLK.film.steps`): classify's cards wait
+  in a pool at the foot of the board and fly one by one into their columns; match's columns come in, then each line
+  draws itself to its partner; a time line draws itself in the country's direction (`SLK.conventions.timelineDir`)
+  before its chips drop onto it; compare builds its first column, then its second; cloze's gaps glow, then each answer
+  slides into its gap (from 0.24, after the question flow's ask point); true / false verdicts and choice's tick are
+  stamped (answer_reveal hides that tick: no double motion); a callout unfolds, its key words marked as they come; a
+  diagram's lines draw before their boxes pop (picture labels through `SLK.kit.callouts` `p`); fact flips its card;
+  the maths slides' written answers land in their boxes, the clock's hands settle; Quran verses come one by one, their
+  text never split. Rules: a helper returns `""` at rest (t = 1 is byte for byte the slide as before:
+  `tests/fixtures/film_rest.json`, `SLK_UPDATE_GOLDEN=film_rest`), ` style="opacity:0"` before, and `--a:1` in a moving
+  part's style, which `SLK.act.css` (the end of each choreographed slide's css) stills in light mode
+  (`.slk-light`: no transform, no clip, lines whole: the end state or a simple fade). Tests: `tests/film_acts.test.mjs`;
+  every slide on `site/film.html` (`slk.py film-gallery`) with a slider through its progress.
+
 - **Outline** (`card outline`): `{slk, kind: "outline", lesson, title?, id?, beats: [{id, intent, items, component?}]}`,
   read with the lesson loader's forgiving parse; repairs (slk/kind added, auto ids, a number id, `"a1, c3"`, an intent
   on several lines, direction marks, Eastern digits in ids) and warnings (unknown fields, a component that does not

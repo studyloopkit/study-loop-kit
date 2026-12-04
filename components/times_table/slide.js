@@ -23,7 +23,8 @@
       ".stt-grid th,.stt-grid td{border:2px solid rgba(128,118,100,.5);padding:0 .3em;min-width:2.1em;height:1.3em;line-height:1.2}",
       ".stt-grid th{color:var(--fs-muted,#6b6257)}",
       ".stt-grid td.hole{color:var(--fs-accent,#0b6e60);border-style:dashed}",
-      ".stt-grid td.given{opacity:.8}"
+      ".stt-grid td.given{opacity:.8}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -45,7 +46,7 @@
           rows += "<tr><th class=\"" + (lit && lit.b === b ? "stt-lit" : "") + "\">" + K.show(String(b), ctx) + "</th>" + v.cols.map(function (a) {
             var hi = holes[a + "x" + b], on = lit && (lit.a === a || lit.b === b);
             if (hi === undefined) return "<td class=\"given" + (on ? " stt-lit" : "") + "\">" + K.show(String(a * b), ctx) + "</td>";
-            return "<td class=\"hole" + (hi === cur ? " stt-lit" : "") + "\"><span" + F.enter(ps[hi], -14) + ">" + K.show(String(a * b), ctx) + "</span></td>";
+            return "<td class=\"hole" + (hi === cur ? " stt-lit" : "") + "\"><span" + SLK.act.land(ps[hi], 28) + ">" + K.show(String(a * b), ctx) + "</span></td>";
           }).join("") + "</tr>";
         }
         var gfs = upto <= 5 ? 52 : upto <= 8 ? 44 : 35;
@@ -55,7 +56,7 @@
         var fs = n <= 4 ? 60 : n <= 8 ? 50 : n <= 15 ? 40 : 34;
         var facts = qs.map(function (q, i) {
           var ans = String(q.hide === "b" ? q.b : q.p);
-          var gap = "<span class=\"stt-gap" + (ps[i] >= 1 ? " done" : "") + "\"><span" + F.enter(ps[i], -14) + ">" + K.show(ans, ctx) + "</span></span>";
+          var gap = "<span class=\"stt-gap" + (ps[i] >= 1 ? " done" : "") + "\"><span" + SLK.act.land(ps[i], 28) + ">" + K.show(ans, ctx) + "</span></span>";
           var bb = q.hide === "b" ? gap : K.show(String(q.b), ctx), pp = q.hide === "b" ? K.show(String(q.p), ctx) : gap;
           return "<div class=\"sl-card stt-fact" + (i === cur ? " stt-lit" : "") + "\" dir=\"ltr\"" + F.enter(posed, 10) + ">" +
             K.show(String(q.a), ctx) + " <span>×</span> " + bb + " <span>=</span> " + pp + "</div>";

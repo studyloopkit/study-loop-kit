@@ -259,6 +259,9 @@ def bundle_text(cdir: str = COMPONENTS_DIR) -> Tuple[str, List[str]]:
     loader = os.path.join(ROOT, "conventions", "conventions.js")
     if os.path.isfile(loader):
         prelude += "\n/* conventions/conventions.js */\n" + _read(loader)
+    act = os.path.join(ROOT, "app", "core", "filmact.js")  # SLK.act: the motion the slides share (their choreographies)
+    if os.path.isfile(act):
+        prelude += "\n/* app/core/filmact.js */\n" + _read(act)
     if not problems:
         import slk_cmd_card as card  # here, not at the top: slk_cmd_card imports this module
         parts.append(CARDS_BLOCK % (_js(card.LESSON_FORMAT), _js(card.cards_text(specs))))

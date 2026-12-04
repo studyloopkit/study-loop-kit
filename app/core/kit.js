@@ -31,7 +31,9 @@
  *                                crop?, size?, alt?} (an item's media, or {image, alt} for a label_image picture);
  *                                spots = [{x, y, text}] in percent of the part shown (the crop); opts = {ctx (digits),
  *                                width: the picture's share of the line (default "52%"), maxH (default "70mm"),
- *                                color (default var(--c, #0b6e60)), cls}. Every text escaped; physical sides (a
+ *                                color (default var(--c, #0b6e60)), cls, p: optional [0..1 per spot]: the film's
+ *                                reveal, each dot shows, its leader line draws from the dot and its label pops at the
+ *                                line's end; absent or 1 = drawn whole, the same HTML}. Every text escaped; physical sides (a
  *                                picture has no reading direction), each label dir="auto". A crop with no size cannot
  *                                be placed exactly: the whole photo and a numbered list instead. "" without a url.
  * SLK.kit.ownMedia(item)         true when the item's component draws the item's own `media` itself (component.json
@@ -245,17 +247,29 @@
         "%;height:" + num(10000 / crop[3]) + "%;left:" + num(-crop[0] / crop[2] * 100) + "%;top:" + num(-crop[1] / crop[3] * 100) + "%\">"
       : "<img src=\"" + esc(url) + "\" alt=\"\" style=\"display:block;width:100%;height:" + (pw > 0 ? "100%" : "auto") + ";margin:0;object-fit:fill\">";
     var clip = crop && z ? "position:absolute;inset:0;overflow:hidden" : (pw > 0 ? "position:absolute;inset:0;overflow:hidden" : "position:relative;overflow:hidden");
-    var lines = list.map(function (s) {
-      var lx = s.x < 50 ? -3 : 103;
-      return "<line x1=\"" + num(s.x) + "\" y1=\"" + num(s.y) + "\" x2=\"" + lx + "\" y2=\"" + num(s.ly) + "\" vector-effect=\"non-scaling-stroke\"/>";
+    // the film's reveal of spot i: [dot, line, label] each 0..1 (1 = as drawn everywhere)
+    var rv = function (i) {
+      var q = Array.isArray(opts.p) && typeof opts.p[i] === "number" ? clamp(opts.p[i] * 100) / 100 : 1;
+      var w = function (a, b) { return q >= b ? 1 : q <= a ? 0 : (q - a) / (b - a); };
+      return [w(0, 0.25), w(0.1, 0.65), w(0.55, 1)];
+    };
+    var lines = list.map(function (s, i) {
+      var lx = s.x < 50 ? -3 : 103, d = rv(i)[1], e = 1 - Math.pow(1 - d, 3);
+      if (d <= 0) return "";
+      return "<line x1=\"" + num(s.x) + "\" y1=\"" + num(s.y) + "\" x2=\"" + (d < 1 ? num(s.x + (lx - s.x) * e) : lx) + "\" y2=\"" + num(d < 1 ? s.y + (s.ly - s.y) * e : s.ly) +
+        "\" vector-effect=\"non-scaling-stroke\"/>";
     }).join("");
-    var marks = list.map(function (s) {
+    var marks = list.map(function (s, i) {
+      var d = rv(i)[0];
       return "<span aria-hidden=\"true\" style=\"position:absolute;left:" + num(s.x) + "%;top:" + num(s.y) + "%;width:.6em;height:.6em;margin:-.3em 0 0 -.3em;border-radius:50%;background:" +
-        color + ";box-shadow:0 0 0 .12em #fff;-webkit-print-color-adjust:exact;print-color-adjust:exact\"></span>";
+        color + ";box-shadow:0 0 0 .12em #fff;-webkit-print-color-adjust:exact;print-color-adjust:exact" + (d < 1 ? ";opacity:" + num(d) + ";transform:scale(" + num(0.3 + 1.1 * d - 0.4 * d * d) + ")" : "") + "\"></span>";
     }).join("");
-    var labels = list.map(function (s) {
-      var side = s.x < 50 ? "right:104%;text-align:right" : "left:104%;text-align:left";
-      return "<span dir=\"auto\" style=\"position:absolute;top:" + num(s.ly) + "%;" + side + ";transform:translateY(-50%);width:max-content;max-width:88%;" +
+    var labels = list.map(function (s, i) {
+      var side = s.x < 50 ? "right:104%;text-align:right" : "left:104%;text-align:left", d = rv(i)[2];
+      // the label pops from the line's end: from its outer side, a little small, with an overshoot
+      var k = d >= 1 ? 1 : d <= 0 ? 0 : 1 + 2.6 * Math.pow(d - 1, 3) + 1.6 * Math.pow(d - 1, 2);
+      return "<span dir=\"auto\" style=\"position:absolute;top:" + num(s.ly) + "%;" + side + ";transform:translateY(-50%)" + (d < 1 ? " scale(" + num(0.5 + 0.5 * k) + ")" : "") +
+        ";width:max-content;max-width:88%;" + (d < 1 ? "opacity:" + num(Math.min(1, d * 3)) + ";transform-origin:" + (s.x < 50 ? "100%" : "0") + " 50%;" : "") +
         "font-size:.82em;line-height:1.2;font-weight:700;color:" + color + "\">" + show(s.text) + "</span>";
     }).join("");
     return "<figure class=\"" + cls + "\" role=\"img\" aria-label=\"" + alt + "\" style=\"margin:1mm 0;padding:0\">" +

@@ -55,7 +55,7 @@
   function cell(txt, p, cls, lit, ctx) {
     var F = SLK.film, K = SLK.kit;
     var c = "sca-c" + (cls ? " " + cls : "") + (lit ? " sca-lit" : "");
-    return "<td class=\"" + c + "\"><span" + (txt === "" ? "" : F.enter(p, -14)) + ">" + K.show(txt, ctx) + "</span></td>";
+    return "<td class=\"" + c + "\"><span" + (txt === "" ? "" : SLK.act.land(p, 28)) + ">" + K.show(txt, ctx) + "</span></td>";
   }
 
   // one sum as a table (dir ltr); P = its progress 0..1
@@ -72,7 +72,7 @@
       for (var j = w - 1; j >= 0; j--) qrow += cell(at(qs, j), pOf("q", j), "sca-box", false, ctx);
       var rem = q.withRem ?
         "<div class=\"sca-rem\"><span class=\"sca-remw\">" + K.esc(C.text(ctx).rem) + "</span> <span class=\"sca-c sca-box sca-one\"><span" +
-          F.enter(pOf("rem", 0), -14) + ">" + K.show(String(q.rem), ctx) + "</span></span></div>" : "";
+          SLK.act.land(pOf("rem", 0), 28) + ">" + K.show(String(q.rem), ctx) + "</span></span></div>" : "";
       return "<div class=\"sca-div\" dir=\"ltr\"><div class=\"sca-dd\">" + K.show(String(q.a), ctx) + "</div>" +
         "<div class=\"sca-dv\"><div class=\"sca-dvn\">" + K.show(String(q.b), ctx) + "</div>" +
         "<table class=\"sca-t\"><tr>" + qrow + "</tr></table></div></div>" + rem;
@@ -132,7 +132,8 @@
       ".sca-dv .sca-c{color:#0b6e60}",
       ".sca-rem{margin-top:.25em;font-size:.62em;display:flex;align-items:center;gap:.3em;justify-content:center;font-weight:700}",
       ".sca-remw{color:#6b6257}",
-      ".sca-rem .sca-c{display:inline-flex;align-items:center;justify-content:center;font-size:1.4em;color:#0b6e60;border:.05em dashed currentColor}"
+      ".sca-rem .sca-c{display:inline-flex;align-items:center;justify-content:center;font-size:1.4em;color:#0b6e60;border:.05em dashed currentColor}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
