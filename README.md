@@ -23,6 +23,14 @@ Everything your child does stays on your device. Nothing to install.
 > the book's own pictures (captions; a recorded voice when a voice key is already there, else the device's voice),
 > the summary and the diagnostic test with its key, ready to print as PDF files, and one page for the lesson that
 > links them all, opened for you. A storyboard first, another look, a voice or an MP4: only if you ask.
+> The film **teaches before it asks**: each part shows the book's picture, the rule, an easy trick and a "careful"
+> box; then each question waits with a countdown and a "your turn" badge, shows the right answer and adds a star.
+> It speaks to your child as a girl or a boy, picks its look and effects by itself from the subject, plays quiet
+> sound effects under the voice, and has a small host beside the board (your own drawings can be one:
+> `slk.py avatar new`; none in maths). Qur'an verses come only from a verified text, never from a photo.
+> **A whole revision from one folder:** the plan follows what the real exams ask, the teacher's list comes first
+> (then one question before the rest), and each subject gets a mock exam in the real format with its key, a
+> one-page subject summary and, when the teacher wrote «مكتوبة», a writing sheet to trace — all on one revision page.
 > For a natural voice, it tells you once (never asks): a free Google AI Studio key, pasted on the app's Voice page
 > (`http://127.0.0.1:8765/app/#voice`), not in the chat; the one key serves the films and the questions read aloud.
 >

@@ -38,8 +38,11 @@ open no folder and answer no question about options. The steps it follows are in
 مثلًا: *الصور في التنزيلات*. لا ترتّبوا شيئًا.
 
 **مراجعة كاملة؟** ضعوا كلّ الكتب (PDF) والاختبارات وقائمة المعلّم في مجلّد واحد، وقولوا لمساعدكم أين هو،
-مثلًا: *كلّ شيء في مجلّد مراجعة في التنزيلات*. يرتّب المساعد كلّ شيء ويضع خطّة المراجعة، ثمّ يصنع الدروس واحدًا
-بعد الآخر، وتجدونها كلّها في صفحة واحدة للمراجعة يفتحها لكم.
+مثلًا: *كلّ شيء في مجلّد مراجعة في التنزيلات*. يرتّب المساعد كلّ شيء ويضع خطّة المراجعة ممّا تطلبه الاختبارات
+(ومن الكتاب وحده إن لم تكن للمادّة اختبارات)، ولا يطلب صورًا لما في المجلّد. يصنع دروس قائمة المعلّم أوّلًا، ثمّ
+يسألكم مرّة واحدة هل يُكمل (قولوا «اصنع كلّ شيء» فلا يسأل). ولكلّ مادّة: اختبار تجريبي على شكل الاختبار الحقيقيّ
+مع حلّه، وملخّص المادّة في صفحة واحدة، وورقة كتابة حين كتب المعلّم «مكتوبة». تجدونها كلّها في صفحة واحدة للمراجعة
+يفتحها لكم.
 
 ## ما يفعله المساعد
 
@@ -83,6 +86,8 @@ open no folder and answer no question about options. The steps it follows are in
 - افتح حلقة المراجعة
 - اصنع درسًا لطفلي من هذه الصور
 - كلّ الكتب والاختبارات في هذا المجلّد، ثمّ: تابع المراجعة
+- اصنع كلّ شيء / اصنع التاريخ فقط
+- اصنع اختبارًا تجريبيًّا في التاريخ
 - صحّح هذه الورقة
 - اصنع فيلم الدرس
 - أضف أسئلة على الجزء الذي يخطئ فيه
@@ -156,8 +161,12 @@ notes à la main), ou dites-lui où elles sont, par exemple *les photos sont dan
 
 **Toute une révision ?** Mettez tous les livres (PDF), les examens et la liste de la maîtresse dans un seul
 dossier, et dites à votre assistant où il est, par exemple *tout est dans le dossier Révision des Téléchargements*.
-Il trie tout, fait le plan de la révision, puis les leçons une à une, toutes sur une seule page de la révision
-qu’il vous ouvre.
+Il trie tout et fait le plan de la révision à partir de ce que demandent les examens (à partir du livre seul si une
+matière n’a pas d’examens), sans demander de photos de ce qui est dans le dossier. Il fait d’abord les leçons de la
+liste de la maîtresse, puis vous demande une seule fois s’il continue (dites « fais tout » et il ne demande pas). Pour
+chaque matière : un examen blanc au format du vrai examen avec son corrigé, un résumé de la matière en une page, et une
+fiche d’écriture quand la maîtresse a écrit « écrit » (« مكتوبة »). Tout est sur une seule page de la révision qu’il
+vous ouvre.
 
 ## Ce que fait l’assistant
 
@@ -207,6 +216,8 @@ conversation.
 - Ouvre Study Loop
 - Fais une leçon pour mon enfant à partir de ces photos
 - Tous les livres et examens sont dans ce dossier, puis : continue la révision
+- Fais tout / Fais seulement l’histoire
+- Fais un examen blanc d’histoire
 - Corrige cette fiche
 - Fais le film de la leçon
 - Ajoute des questions sur la partie où il se trompe
@@ -280,8 +291,12 @@ Drag the photos of the book pages into the conversation (and the teacher's list 
 notes), or tell it where they are, for example *the photos are in Downloads*. Sort nothing.
 
 **A whole revision?** Put all the books (PDF), the exams and the teacher's list in one folder, and tell your
-assistant where it is, for example *everything is in the Revision folder in Downloads*. It sorts everything, plans
-the revision, then makes the lessons one after another, all on one revision page it opens for you.
+assistant where it is, for example *everything is in the Revision folder in Downloads*. It sorts everything and plans
+the revision from what the exams ask (from the books alone when a subject has no exams), without asking for photos of
+what the folder holds. It makes the lessons on the teacher's list first, then asks you once whether to go on (say
+*do everything* and it won't ask). For each subject: a mock exam in the real exam's format with its key, a one-page
+subject summary, and a writing sheet when the teacher wrote «مكتوبة» (written). All of it is on one revision page it
+opens for you.
 
 ## What the assistant does
 
@@ -329,6 +344,8 @@ conversation.
 - Open Study Loop
 - Make a lesson for my child from these photos
 - All the books and exams are in this folder, then: continue the revision
+- Do everything / Only history
+- Make a mock history exam
 - Mark this sheet
 - Make the lesson film
 - Add questions on the part my child gets wrong
