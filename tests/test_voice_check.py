@@ -165,9 +165,10 @@ class CheckLinesTest(unittest.TestCase):
         self.assertEqual((res2["ok"], calls2["stt"]), (2, 0), "checked clips are never sent again")
 
     def test_a_failing_line_is_recorded_again_once_then_reported(self):
-        res, calls, slept = self.run_check([["عددت 15 دقة في الدقيقة", "القلب ينبض باستمرار"], ["عددت 15 دقة في الدقيقة"]])
-        self.assertEqual(calls["tts"], 1, "one new recording")
-        self.assertEqual(calls["stt"], 2)
+        res, calls, slept = self.run_check([["عددت 15 دقة في الدقيقة", "القلب ينبض باستمرار"], ["عددت 15 دقة في الدقيقة"],
+                                            ["عددت 15 دقة في الدقيقة"]])
+        self.assertEqual(calls["tts"], 1, "one new recording, after the line was heard wrong on its own too")
+        self.assertEqual(calls["stt"], 3)
         self.assertEqual(res["rerecorded"], 1)
         self.assertEqual([f["id"] for f in res["failed"]], ["b1"])
         rep = VC.report(res)
@@ -180,8 +181,15 @@ class CheckLinesTest(unittest.TestCase):
         self.assertEqual([f["id"] for f in res2["failed"]], ["b1"])
 
     def test_a_new_recording_that_is_right_passes(self):
-        res, calls, _ = self.run_check([["عددت 15 دقة في الدقيقة", "القلب ينبض باستمرار"], ["عددت 50 دقة في الدقيقة"]])
+        res, calls, _ = self.run_check([["عددت 15 دقة في الدقيقة", "القلب ينبض باستمرار"], ["عددت 15 دقة في الدقيقة"],
+                                        ["عددت 50 دقة في الدقيقة"]])
         self.assertEqual((res["ok"], res["checked"], res["failed"], calls["tts"]), (2, 2, [], 1))
+
+    def test_a_shifted_list_never_records_a_good_clip_again(self):
+        # the model answered for two clips with the lines shifted: each clip, heard alone, is right
+        res, calls, _ = self.run_check([["القلب ينبض باستمرار", "عددت 50 دقة في الدقيقة"],
+                                        ["عددت 50 دقة في الدقيقة"], ["القلب ينبض باستمرار"]])
+        self.assertEqual((res["ok"], res["checked"], res["failed"], calls["tts"], calls["stt"]), (2, 2, [], 0, 3))
         self.assertFalse([n for n in os.listdir(self.d) if n.endswith(".prev.wav")])
 
     def test_quota_stops_the_checks_without_failing(self):

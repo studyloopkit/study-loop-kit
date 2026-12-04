@@ -415,8 +415,14 @@ def check_lines(lines: List[Dict[str, Any]], adir: str, post: Callable[[str, Dic
                 else:
                     res["unchecked"] += 1
                 continue
+            alone: List[Dict[str, Any]] = []
             for x, heard in zip(b, got):
                 c = compare(x["text"], heard, x["lang"])
+                if not c["ok"] and len(b) > 1:
+                    # several clips in one request: the model's list can come back shifted by a line, so a line
+                    # that seems wrong is heard again on its own before it counts (a good clip is never recorded again)
+                    alone.append(x)
+                    continue
                 res["checked"] += 1
                 if c["ok"]:
                     res["ok"] += 1
@@ -434,6 +440,7 @@ def check_lines(lines: List[Dict[str, Any]], adir: str, post: Callable[[str, Dic
                     store[x["key"]] = {"v": VERSION, "ok": False, "again": True, "note": c["note"][:300]}
                     res["checked"] -= 1
                     retry.append(dict(x, again=True))
+            queue = [[x] for x in alone] + queue
             save(adir, data)
             if retry and not queue:
                 queue, retry = batches(retry), []
