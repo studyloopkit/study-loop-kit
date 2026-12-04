@@ -531,6 +531,13 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
             "card script; skill \"pages\" = the numbers printed on the book's pages; pictures: \"media\": {\"image\": "
             "\"sources/<name>\", \"crop\": [x, y, w, h]} in percent), then run: python3 %s make %s" % (
                 unit, slk, slk, slk, unit))
+        if st.get("pages"):
+            import slk_library as LB
+            for line in LB.aims_lines(LB.lesson_aims(LB.read_plan(os.path.dirname(os.path.dirname(subject_dir))),
+                                                     subject, unit_name)):
+                say(line)
+            say("  the pages above are the book's own (from the library): write the lesson FROM them (each skill's "
+                "\"pages\" = their printed numbers; never general knowledge) and never ask the parent for photos of them")
         res["ok"] = True
         return res
     res["stage"] = "incomplete"
@@ -551,6 +558,19 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
         step("check", False, "the lesson has problems", "fix each line, python3 slk.py check %s" % show(lesson_path))
         parts["lesson"] = "fail"
         return stop("check")
+    # from-the-book: a lesson made from the library's book pages names them on every skill (auto mode: a stop)
+    try:
+        import slk_lesson as L0
+        import slk_library as LB
+        with open(lesson_path, encoding="utf-8") as fh:
+            refs = LB.page_refs(L0.parse(fh.read()).get("value"), unit, os.path.dirname(os.path.dirname(subject_dir)))
+    except (OSError, UnicodeDecodeError):
+        refs = []
+    if refs:
+        say("\n".join("  - %s: %s.\n    fix: %s" % (x["path"], x["note"], x["fix"]) for x in refs))
+        step("check", False, "skills without book pages", "write each skill's \"pages\" from the book")
+        parts["lesson"] = "fail"
+        return stop("book pages")
     parts["lesson"] = "ok"
     step("check", True, "lesson OK")
     try:

@@ -1,0 +1,21 @@
+{
+  "slk": 1,
+  "kind": "conventions",
+  "id": "fr",
+  "country": "fr",
+  "title": {
+    "ar": "فرنسا",
+    "fr": "France",
+    "en": "France"
+  },
+  "digits": "western",
+  "timeline_dir": "ltr",
+  "column_sums": {
+    "dir": "ltr",
+    "sign": "left",
+    "carries": "above"
+  },
+  "division": "bracket",
+  "decimal_mark": ",",
+  "lang": {}
+}

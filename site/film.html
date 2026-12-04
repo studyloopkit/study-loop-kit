@@ -1738,7 +1738,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
  *                                do_the_verb "from") and the device's answers (cloze fading: the word box shrinks with
  *                                the child's history). The shells pass the same env to play and paper, so the sheet
  *                                and the screen show the same stage; without env every component draws as before
- * SLK.kit.ctx(opts)              {lang, dir, digits, t, g, number, points, assetUrl} for render / mount
+ * SLK.kit.ctx(opts)              {lang, dir, digits, t, g, number, points, assetUrl, conventions} for render / mount
+ *                                 (opts.lesson or opts.country picks the country's conventions, SLK.conventions)
  *                                assetUrl(path) -> address of a lesson picture, or null (no picture can be shown)
  * SLK.kit.spec(name)             component.json of a component (from app/components.js)
  * SLK.kit.check(item, path, lesson?)  the loader's extra check (SLK.lesson.load opts.check): asks the component itself,
@@ -1830,8 +1831,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     var lang = opts.lang || "ar";
     var dir = opts.dir || (/^(ar|fa|ur|he)/.test(lang) ? "rtl" : "ltr");
     var g = opts.g || null;
+    // the country's conventions (conventions/<country>.json via SLK.conventions): from opts.conventions, opts.country
+    // or the lesson's curriculum / id (opts.lesson); none known -> the neutral default (the reading direction)
+    var CV = SLK.conventions, conv = opts.conventions || (CV && typeof CV.resolve === "function" ?
+      CV.resolve(opts.country || (opts.lesson ? CV.countryOf(opts.lesson) : null), lang) : null);
     return {
-      lang: lang, dir: dir, digits: opts.digits || "western", g: g,
+      lang: lang, dir: dir, digits: opts.digits || "western", g: g, conventions: conv,
       number: opts.number || null, points: opts.points || null,
       assetUrl: typeof opts.assetUrl === "function" ? opts.assetUrl : null,
       t: function (key, vars) {
@@ -3766,7 +3771,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   function filmCtx(lesson, lang, assetUrl) {
     var L = lang || (isObj(lesson) && lesson.lang) || "ar";
     var c = SLK.kit.ctx({ lang: L, dir: isObj(lesson) && lesson.dir ? lesson.dir : undefined,
-      digits: isObj(lesson) && lesson.digits === "eastern" ? "eastern" : "western", assetUrl: assetUrl });
+      digits: isObj(lesson) && lesson.digits === "eastern" ? "eastern" : "western", assetUrl: assetUrl,
+      lesson: isObj(lesson) ? lesson : null });
     c.film = true;
     return c;
   }
@@ -4408,6 +4414,72 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   SLK.specs = SLK.specs || {};
   SLK.componentSchema = {"type": "object", "required": ["name", "version", "answer", "marking", "verb", "schema", "card", "example"], "properties": {"name": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,31}$"}, "version": {"type": "integer", "minimum": 1}, "aliases": {"type": "array", "items": {"type": "string", "minLength": 1}}, "answer": {"type": "string", "enum": ["selected", "produced", "action", "none"]}, "marking": {"type": "string", "enum": ["auto", "boxes", "by_hand", "none"]}, "verb": {"type": "object", "required": ["ar", "fr", "en"], "properties": {"ar": {"type": "string", "minLength": 1}, "fr": {"type": "string", "minLength": 1}, "en": {"type": "string", "minLength": 1}}}, "schema": {"type": "object", "required": ["type", "properties"], "properties": {"type": {"type": "string", "enum": ["object"]}, "required": {"type": "array", "items": {"type": "string"}}, "properties": {"type": "object", "minProperties": 1}}}, "checks": {"type": "array", "items": {"type": "object", "required": ["rule", "field"], "properties": {"rule": {"type": "string", "enum": ["one_of", "has_blank", "item_ref"]}, "field": {"type": "string", "minLength": 1}, "in": {"type": "string", "minLength": 1}, "key": {"type": "string", "minLength": 1}, "types": {"type": "array", "items": {"type": "string", "minLength": 1}}, "fix": {"type": "string", "minLength": 1}}}}, "listen": {"type": "boolean"}, "summary_top": {"type": "boolean"}, "own_media": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}}, "card": {"type": "string", "minLength": 40, "maxLength": 1600}, "example": {"type": "object", "required": ["id", "skill", "type"]}}};
   SLK.currencies = {"DZD": {"code": "DZD", "name": {"ar": "الدّينارُ الجَزائِرِيّ", "fr": "dinar algérien", "en": "Algerian dinar"}, "symbol": {"ar": "دج", "fr": "DA", "en": "DA"}, "coins": [5, 10, 20, 50, 100, 200], "notes": [200, 500, 1000, 2000], "note": "The coins and notes in daily use (Bank of Algeria). Pictures of money are drawn as plain shapes with the value, never copies of real coins or notes."}};
+  SLK.conventions = SLK.conventions || {};
+  SLK.conventions.data = {"default": {"slk": 1, "kind": "conventions", "id": "default", "title": {"ar": "اصطلاحات عامّة", "fr": "Conventions neutres", "en": "Neutral conventions"}, "digits": "western", "timeline_dir": "reading", "column_sums": {"dir": "ltr", "sign": "left", "carries": "above"}, "division": "bracket", "grid": {"dir": "reading"}, "decimal_mark": ".", "lang": {}}, "countries": {"dz": {"slk": 1, "kind": "conventions", "id": "dz", "country": "dz", "title": {"ar": "الجزائر", "fr": "Algérie", "en": "Algeria"}, "digits": "western", "timeline_dir": "rtl", "column_sums": {"dir": "ltr", "sign": "left", "carries": "above"}, "division": "bracket", "grid": {"dir": "reading"}, "decimal_mark": ",", "lang": {"fr": {"timeline_dir": "ltr"}}}, "fr": {"slk": 1, "kind": "conventions", "id": "fr", "country": "fr", "title": {"ar": "فرنسا", "fr": "France", "en": "France"}, "digits": "western", "timeline_dir": "ltr", "column_sums": {"dir": "ltr", "sign": "left", "carries": "above"}, "division": "bracket", "decimal_mark": ",", "lang": {}}}, "curricula": {"dz-primary": "dz"}};
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* conventions/conventions.js */
+/* SLK.conventions — a country's local ways of drawing school things, as data (conventions/<country>.json), so no
+ * component hard-codes them. Twin: tools/slk_conventions.py (same merge, same choice of country).
+ *
+ * `python3 slk.py bundle` puts every conventions/*.json in app/components.js as SLK.conventions.data
+ * ({default, countries: {dz, fr…}, curricula: {"dz-primary": "dz"}}) followed by this file.
+ *
+ * SLK.conventions.resolve(country, lang)  the default, then the country's file, then its "lang"[lang] part (a
+ *                                          nested object merged key by key); unknown country -> the default
+ * SLK.conventions.countryOf(lesson)       the lesson's curriculum profile's country ("dz-primary" -> "dz"), else
+ *                                          "country", else the first part of its id when a file exists ("dz/3ap/…")
+ * SLK.conventions.forLesson(lesson, lang) resolve(countryOf(lesson), lang || lesson.lang)
+ * SLK.conventions.timelineDir(ctx)        "rtl" | "ltr": the ctx's conventions' timeline_dir, else ctx.dir (the
+ *                                          reading direction, the neutral default)
+ */
+(function (root) {
+  "use strict";
+  var SLK = root.SLK = root.SLK || {};
+  var C = SLK.conventions = SLK.conventions || {};
+  C.data = C.data || { "default": {}, countries: {}, curricula: {} };
+
+  function isObj(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
+
+  function merge(a, b) {
+    var out = {}, k;
+    for (k in a) if (Object.prototype.hasOwnProperty.call(a, k)) out[k] = a[k];
+    for (k in b) {
+      if (!Object.prototype.hasOwnProperty.call(b, k) || k === "lang") continue;
+      out[k] = isObj(out[k]) && isObj(b[k]) ? merge(out[k], b[k]) : b[k];
+    }
+    return out;
+  }
+
+  C.resolve = function (country, lang) {
+    var d = C.data, base = isObj(d["default"]) ? d["default"] : {};
+    var c = typeof country === "string" && isObj(d.countries) && isObj(d.countries[country]) ? d.countries[country] : null;
+    var out = merge(base, c || {});
+    var langs = c && isObj(c.lang) ? c.lang : (isObj(base.lang) ? base.lang : {});
+    if (typeof lang === "string" && isObj(langs[lang])) out = merge(out, langs[lang]);
+    out.country = c ? country : null;
+    delete out.lang;
+    return out;
+  };
+
+  C.countryOf = function (lesson) {
+    if (!isObj(lesson)) return null;
+    var d = C.data, cs = isObj(d.countries) ? d.countries : {};
+    var cur = typeof lesson.curriculum === "string" && isObj(d.curricula) ? d.curricula[lesson.curriculum] : null;
+    if (typeof cur === "string" && cur) return cur;
+    if (typeof lesson.country === "string" && cs[lesson.country]) return lesson.country;
+    var head = typeof lesson.id === "string" ? lesson.id.split("/")[0] : "";
+    return head && cs[head] ? head : null;
+  };
+
+  C.forLesson = function (lesson, lang) {
+    return C.resolve(C.countryOf(lesson), lang || (isObj(lesson) ? lesson.lang : null));
+  };
+
+  C.timelineDir = function (ctx) {
+    var c = ctx && isObj(ctx.conventions) ? ctx.conventions : null, t = c ? c.timeline_dir : null;
+    return t === "rtl" || t === "ltr" ? t : (ctx && ctx.dir === "rtl" ? "rtl" : "ltr");
+  };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* ================================================================ choice */
@@ -5383,11 +5455,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
           return "<li><b class=\"sq-let\">" + K.esc(C.letter(i, ctx)) + "</b><span>" + K.show(s, ctx) + "</span></li>";
         }).join("");
         var slots = cards.map(function () { return "<i class=\"sq-slot\"></i>"; }).join("");
-        var arrow = ctx.dir === "rtl" ? "◀" : "▶";
+        // the line runs the way the country draws it (SLK.conventions: dz oldest on the right), else the reading way
+        var tdir = SLK.conventions ? SLK.conventions.timelineDir(ctx) : ctx.dir;
+        var arrow = tdir === "rtl" ? "◀" : "▶";
         return "<div class=\"c-sequence sq-paper sq-tl\">" + head +
           "<p class=\"sq-how\">" + how(v, ctx, tx.howLine) + "</p>" +
           "<ol class=\"sq-letters\">" + list + "</ol>" +
-          "<div class=\"sq-line\"><span class=\"sq-end\">" + K.show(e.first, ctx) + "</span>" +
+          "<div class=\"sq-line\"" + (tdir !== ctx.dir ? " dir=\"" + K.esc(tdir) + "\"" : "") + "><span class=\"sq-end\">" + K.show(e.first, ctx) + "</span>" +
           "<span class=\"sq-track\">" + slots + "<b class=\"sq-arrow\" aria-hidden=\"true\">" + arrow + "</b></span>" +
           "<span class=\"sq-end\">" + K.show(e.last, ctx) + "</span></div>" +
           "</div>";
@@ -5469,6 +5543,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       });
 
       var list = node("ol", "sq-slots");
+      // a time line runs the way the country draws it (SLK.conventions: dz oldest on the right), else the reading way
+      var tdir = v.timeline && SLK.conventions ? SLK.conventions.timelineDir(ctx) : ctx.dir;
+      if (tdir && tdir !== (ctx.dir || "rtl")) list.setAttribute("dir", tdir);
       box.appendChild(list);
       var places = steps.map(function (_, k) {
         var li = node("li", "sq-place");
@@ -5592,9 +5669,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       var num = function (i) { return K.show(String(i + 1), ctx); };
       var body;
       if (v.timeline) {
-        var grow = F.ease(F.phase(t, 0.1, 0.92)), origin = ctx.dir === "rtl" ? "100% 50%" : "0 50%";
+        var tdir = SLK.conventions ? SLK.conventions.timelineDir(ctx) : ctx.dir; // the country's way (SLK.conventions)
+        var grow = F.ease(F.phase(t, 0.1, 0.92)), origin = tdir === "rtl" ? "100% 50%" : "0 50%";
         var fs = F.size(n, [[4, 30], [6, 26], [8, 22]], 19);
-        body = "<div class=\"ssq-tl\">" +
+        body = "<div class=\"ssq-tl\"" + (tdir !== ctx.dir ? " dir=\"" + K.esc(tdir) + "\"" : "") + ">" +
           (ends ? "<div class=\"ssq-ends\"" + F.enter(head, 8) + "><span>" + K.show(ends.first, ctx) + "</span><span>" + K.show(ends.last, ctx) + "</span></div>" : "") +
           "<div class=\"ssq-track\"><div class=\"ssq-bar\" style=\"transform:scaleX(" + F.n3(grow) + ");transform-origin:" + origin + "\"></div></div>" +
           "<div class=\"ssq-row\" style=\"grid-template-columns:repeat(" + Math.max(1, n) + ",minmax(0,1fr));font-size:" + fs + "px\">" +

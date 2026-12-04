@@ -1,0 +1,16 @@
+{
+  "slk": 1,
+  "kind": "conventions",
+  "id": "dz",
+  "country": "dz",
+  "title": { "ar": "الجزائر", "fr": "Algérie", "en": "Algeria" },
+  "digits": "western",
+  "timeline_dir": "rtl",
+  "column_sums": { "dir": "ltr", "sign": "left", "carries": "above" },
+  "division": "bracket",
+  "grid": { "dir": "reading" },
+  "decimal_mark": ",",
+  "lang": {
+    "fr": { "timeline_dir": "ltr" }
+  }
+}

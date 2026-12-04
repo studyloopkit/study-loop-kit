@@ -1,0 +1,13 @@
+{
+  "slk": 1,
+  "kind": "conventions",
+  "id": "default",
+  "title": { "ar": "اصطلاحات عامّة", "fr": "Conventions neutres", "en": "Neutral conventions" },
+  "digits": "western",
+  "timeline_dir": "reading",
+  "column_sums": { "dir": "ltr", "sign": "left", "carries": "above" },
+  "division": "bracket",
+  "grid": { "dir": "reading" },
+  "decimal_mark": ".",
+  "lang": {}
+}

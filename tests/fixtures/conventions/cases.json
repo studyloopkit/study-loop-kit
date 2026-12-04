@@ -1,0 +1,24 @@
+{
+  "note": "Twin cases of SLK.conventions (tests/conventions.test.mjs) and tools/slk_conventions.py (tests/test_conventions.py): the same inputs give the same outputs.",
+  "resolve": [
+    { "country": "dz", "lang": "ar", "want": { "country": "dz", "timeline_dir": "rtl", "digits": "western", "decimal_mark": ",", "column_sums": { "dir": "ltr", "sign": "left", "carries": "above" }, "grid": { "dir": "reading" } } },
+    { "country": "dz", "lang": "fr", "want": { "country": "dz", "timeline_dir": "ltr", "decimal_mark": "," } },
+    { "country": "fr", "lang": "fr", "want": { "country": "fr", "timeline_dir": "ltr", "decimal_mark": ",", "grid": { "dir": "reading" } } },
+    { "country": null, "lang": "ar", "want": { "country": null, "timeline_dir": "reading", "decimal_mark": "." } },
+    { "country": "zz", "lang": "en", "want": { "country": null, "timeline_dir": "reading" } }
+  ],
+  "country_of": [
+    { "lesson": { "id": "dz/3ap/history/t1-d1", "curriculum": "dz-primary" }, "want": "dz" },
+    { "lesson": { "id": "xx/3ap/history/t1", "curriculum": "dz-primary" }, "want": "dz" },
+    { "lesson": { "id": "fr/ce2/histoire/u1" }, "want": "fr" },
+    { "lesson": { "id": "local/untitled/abc", "country": "fr" }, "want": "fr" },
+    { "lesson": { "id": "zz/1/x/y" }, "want": null },
+    { "lesson": null, "want": null }
+  ],
+  "timeline_dir": [
+    { "conventions": { "timeline_dir": "rtl" }, "dir": "ltr", "want": "rtl" },
+    { "conventions": { "timeline_dir": "ltr" }, "dir": "rtl", "want": "ltr" },
+    { "conventions": { "timeline_dir": "reading" }, "dir": "rtl", "want": "rtl" },
+    { "conventions": null, "dir": "ltr", "want": "ltr" }
+  ]
+}

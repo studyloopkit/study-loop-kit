@@ -191,7 +191,7 @@ class PlanCommandTest(RevisionCase):
     def test_check_writes_the_page_and_page_opens_it(self):
         code, out, _ = self.plan_cmd("check")
         self.assertEqual(code, 0, out)
-        self.assertTrue(out.strip().endswith("PLAN OK 2 subjects, 3 lessons (3 on the exam)"), out)
+        self.assertTrue(out.strip().endswith("PLAN OK 2 subjects, 3 lessons (3 on the exam), every exam topic prepared (2)"), out)
         self.assertIn("the revision page", out)
         self.assertTrue(os.path.isfile(RV.page_path(self.kit)))
         code, out, opened = self.plan_cmd("page")

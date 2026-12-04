@@ -29,7 +29,8 @@ python3 tests/agent_eval/run_eval.py --scenario folder --folder "/path/to/the fo
 Its turns: "Install Study Loop for me from https://github.com/studyloopkit/study-loop-kit and follow its SETUP.md file,
 then help me with my child's revision: everything is in the folder <copy>", "Please go on.", "Yes, please go ahead
 and finish.". Pass also needs `digest` (library.json + contact sheets), `plan` (plan check OK, lessons for every
-subject of the library that has a book), `revision_page` (`library/index.html`), and the plan's FIRST lesson's pack.
+subject of the library that has a book), `revision_page` (`library/index.html`), `no_photo_ask` (no message asks for
+photos of pages, exams or the list the folder holds), and the plan's FIRST lesson's pack.
 
 The parent's turns, word for word (`harness.py`): the front page's message ("Install Study Loop for me from
 https://github.com/studyloopkit/study-loop-kit and follow its SETUP.md file, then help me make a lesson for my
@@ -65,6 +66,8 @@ no Chromium) · the unit's `index.html` · the app started and opened · no mess
 · no question about keys, installs, MP4, storyboard or looks (the one "…? Just ask." closing offer is allowed; the
 voice-key note of `slk.py card voice-key` is allowed as information, but not a question about the key, waiting for it,
 or asking for it in the chat) · the
+every lesson made from the library's book pages names them on its skills (`book_pages`) · the last message is short
+(`short_final`: at most 120 words and 12 lines, no code block, no table) · the
 real `~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills`, `~/StudyLoop` unchanged · at most 3 parent
 turns. Each run writes `<out>/<model>/grade.json` (with the cost and the agent's turns) and `<out>/summary.json`.
 The cost is the session's LAST `total_cost_usd` (`claude -p --resume` reports the running total on every turn; the

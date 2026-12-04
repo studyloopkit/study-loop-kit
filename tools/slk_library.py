@@ -1070,7 +1070,188 @@ def plan_weights(subject: str, kit: str = ROOT) -> Optional[Dict[str, float]]:
             w = {k: float(v) for k, v in s["exam_formats"].items()
                  if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 5 and (not known or k in known)}
             return w or None
+    return topic_weights(plan, subject, known)
+
+
+def exam_sources(man: Optional[Dict[str, Any]], subject: str) -> List[str]:
+    """The library's exam sources of a subject (photos of real exams, tests, worksheets)."""
+    return [x["id"] for x in (man or {}).get("sources") or [] if isinstance(x, dict) and x.get("kind") == "exams"
+            and x.get("subject") == subject and isinstance(x.get("id"), str)]
+
+
+TOPIC_EG = ('{"id": "plurals", "title": "<what the exams ask, in their words>", "skills": ["<an ability the questions '
+            'test, e.g. turn a singular into its plural>"], "formats": ["classify", "cloze"], "weight": 3, '
+            '"seen": ["<subject>-exams:3,8"]}')
+
+
+def check_exams(s: Dict[str, Any], at: str, exam_srcs: List[str], srcs: Dict[str, Any], comps: set,
+                bad: Callable[[str, str, str], None], warn: Callable[..., None]) -> Dict[str, int]:
+    """A subject's "exams": what its real exams assess (plan-from-exams). -> {topic id: 0} in the plan's order.
+    No exam in the library and no "exams": planned from the book's content only, which is normal (no problem)."""
+    ex = s.get("exams")
+    topics: Dict[str, int] = {}
+    if ex is None:
+        if exam_srcs:
+            bad(at + ".exams", "the library has this subject's exams (%s) but the plan does not say what they assess"
+                % ", ".join(exam_srcs),
+                "LOOK at each exam (its contact sheets, `digest --look %s:<n>`) and write \"exams\": {\"sources\": [%s], "
+                "\"topics\": [%s, …]}: every topic, skill and question format the exams test; the lessons then aim at "
+                "them (\"exam_topics\"). No real exam among those photos: \"exams\": {\"topics\": [], \"note\": \"<what "
+                "they are>\"}" % (exam_srcs[0], ", ".join('"%s"' % x for x in exam_srcs), TOPIC_EG))
+        return topics
+    if not isinstance(ex, dict):
+        bad(at + ".exams", "expected an object", '"exams": {"sources": [...], "topics": [%s]}' % TOPIC_EG)
+        return topics
+    for x in _list(ex.get("sources")) if ex.get("sources") is not None else []:
+        if not isinstance(x, str) or x not in srcs:
+            bad(at + ".exams.sources", "%r is not a source of the library" % (x,),
+                "one of: %s" % (", ".join(exam_srcs) or ", ".join(srcs)))
+    if ex.get("sources") is not None and not isinstance(ex.get("sources"), list):
+        bad(at + ".exams.sources", "expected a list of source ids", '"sources": ["%s"]' % (exam_srcs[0] if exam_srcs else "history-exams"))
+    tl = ex.get("topics")
+    if not isinstance(tl, list):
+        bad(at + ".exams.topics", "expected a list of what the exams assess", '"topics": [%s]' % TOPIC_EG)
+        return topics
+    if not tl and not (isinstance(ex.get("note"), str) and ex["note"].strip()):
+        bad(at + ".exams.topics", "no topic: what do the exams ask?",
+            "write each topic (%s), or, when none of the photos is a real exam, \"note\": \"<what they are>\"" % TOPIC_EG)
+    for k, t in enumerate(tl):
+        ta = "%s.exams.topics[%d]" % (at, k)
+        if not isinstance(t, dict):
+            bad(ta, "expected an object", TOPIC_EG)
+            continue
+        tid = t.get("id")
+        if not isinstance(tid, str) or not NAME_RE.match(tid):
+            bad(ta + ".id", "expected a short ASCII id (a-z, 0-9, -); got %r" % (tid,), 'e.g. "plurals", "t-spelling"')
+            continue
+        ta = "%s.exams.topics[%d] (%s)" % (at, k, tid)
+        if tid in topics:
+            bad(ta + ".id", "%s is there twice" % tid, "one entry per topic: merge their skills and formats")
+        topics[tid] = 0
+        if not isinstance(t.get("title"), str) or not t["title"].strip():
+            bad(ta + ".title", "expected what the exams ask, in their words", '"title": "<the topic as the exams name it>"')
+        sk = t.get("skills")
+        if not (isinstance(sk, list) and sk and all(isinstance(x, str) and x.strip() for x in sk)):
+            bad(ta + ".skills", "expected the abilities its questions test (a list of texts)",
+                '"skills": ["<e.g. explain why the t is written open or closed>"]')
+        fm = t.get("formats")
+        if not (isinstance(fm, list) and fm):
+            bad(ta + ".formats", "expected the question types the exams use for it", '"formats": ["classify", "cloze"]')
+        else:
+            for f in fm:
+                if not isinstance(f, str) or (comps and f not in comps):
+                    bad(ta + ".formats", "%r is not a question type of the kit" % (f,), "one of: %s" % ", ".join(sorted(comps)))
+        w = t.get("weight")
+        if w is not None and (isinstance(w, bool) or not isinstance(w, int) or not 1 <= w <= 3):
+            bad(ta + ".weight", "expected 1 (sometimes), 2 (often) or 3 (in most exams); got %r" % (w,), '"weight": 2')
+        seen = t.get("seen")
+        if seen is not None:
+            for p in [seen] if isinstance(seen, str) else _list(seen) if isinstance(seen, list) else [None]:
+                psid, nums, why = parse_pages(p)
+                if not psid:
+                    bad(ta + ".seen", "%r: expected %s" % (p, why), 'the exam photos that ask it: ["%s:3,8"]' % (
+                        exam_srcs[0] if exam_srcs else "history-exams"))
+                elif psid not in srcs or max(nums) > srcs[psid]["pages"]:
+                    bad(ta + ".seen", "%r: no such page in the library" % (p,), "one of: %s" % ", ".join(
+                        "%s (%d)" % (x, srcs[x]["pages"]) for x in exam_srcs or srcs))
+    return topics
+
+
+def lesson_aims(plan: Any, subject: str, unit: str) -> List[Dict[str, Any]]:
+    """The exam topics a lesson of the plan prepares (plan-from-exams), each {id, title, skills, formats}: what the
+    lesson's skills and question types aim at. [] when the subject has no exams (planned from the book's content)."""
+    for s in _list(plan.get("subjects") if isinstance(plan, dict) else None):
+        if not isinstance(s, dict) or s.get("id") != subject:
+            continue
+        ex = s.get("exams") if isinstance(s.get("exams"), dict) else {}
+        by = {t["id"]: t for t in _list(ex.get("topics")) if isinstance(t, dict) and isinstance(t.get("id"), str)}
+        for l in _list(s.get("lessons")):
+            if isinstance(l, dict) and l.get("unit") == unit:
+                out = []
+                for tid in _list(l.get("exam_topics")):
+                    t = by.get(tid) if isinstance(tid, str) else None
+                    if t:
+                        out.append({"id": tid, "title": str(t.get("title") or tid),
+                                    "skills": [x for x in _list(t.get("skills")) if isinstance(x, str)],
+                                    "formats": [x for x in _list(t.get("formats")) if isinstance(x, str)]})
+                return out
+    return []
+
+
+def aims_lines(aims: List[Dict[str, Any]]) -> List[str]:
+    """`plan next` / `make`: what the lesson aims at, one line per exam topic."""
+    if not aims:
+        return []
+    out = ["  the exams assess (aim the lesson's skills and question types at it):"]
+    for a in aims:
+        out.append("    - %s%s%s" % (a["title"], (": " + "; ".join(a["skills"])) if a["skills"] else "",
+                                     (" [%s]" % ", ".join(a["formats"])) if a["formats"] else ""))
+    return out
+
+
+def topic_weights(plan: Any, subject: str, known: Optional[set] = None) -> Optional[Dict[str, float]]:
+    """Question-type weights from the exam topics when the plan has no "exam_formats": each topic's formats count its
+    weight (1 when not given), scaled so the most used type weighs 3."""
+    for s in _list(plan.get("subjects") if isinstance(plan, dict) else None):
+        if not isinstance(s, dict) or s.get("id") != subject or not isinstance(s.get("exams"), dict):
+            continue
+        n: Dict[str, float] = {}
+        for t in _list(s["exams"].get("topics")):
+            if not isinstance(t, dict):
+                continue
+            w = t.get("weight") if isinstance(t.get("weight"), int) and not isinstance(t.get("weight"), bool) else 1
+            for f in _list(t.get("formats")):
+                if isinstance(f, str) and (not known or f in known):
+                    n[f] = n.get(f, 0.0) + max(1, min(3, w))
+        if n:
+            top = max(n.values())
+            return {k: round(max(1.0, 3.0 * v / top), 1) for k, v in n.items()}
     return None
+
+
+# ------------------------------------------------------------------ book page references (from-the-book)
+
+def library_pages(unit: str, kit: str = ROOT) -> List[str]:
+    """The BOOK pages (book or activity book of the library) a unit was made from: state.json "pages" written by
+    `make --pages` or the plan's pages. Exam photos alone do not count (a lesson written from the exams)."""
+    st = _json(os.path.join(unit, "state.json"))
+    pages = [p for p in _list(st.get("pages") if isinstance(st, dict) else None) if isinstance(p, str)]
+    if not pages:
+        return []
+    man = read_manifest(kit) or {}
+    srcs = {x.get("id"): x for x in man.get("sources") or [] if isinstance(x, dict)}
+    out = []
+    for p in pages:
+        sid = parse_pages(p)[0]
+        kind = (srcs.get(sid) or {}).get("kind")
+        if sid and (kind in ("book", "activity_book") or (kind is None and not sid.endswith(("-exams", "-list")))):
+            out.append(p)
+    return out
+
+
+def page_refs(lesson: Any, unit: str, kit: str = ROOT) -> List[Dict[str, str]]:
+    """A lesson made from the library's book pages: every skill its items use names the book's printed "pages" (the
+    lesson was written from the book, never from general knowledge). -> [{path, note, fix}] ([] = fine, or not a
+    library lesson). `slk.py check` lists them as warnings; `make` (auto mode) stops on them."""
+    pages = library_pages(unit, kit)
+    if not pages or not isinstance(lesson, dict):
+        return []
+    used = {it.get("skill") for it in _list(lesson.get("items")) if isinstance(it, dict)}
+    out = []
+    for i, s in enumerate(_list(lesson.get("skills"))):
+        if not isinstance(s, dict) or (used and s.get("id") not in used):
+            continue
+        p = s.get("pages")
+        if isinstance(p, bool) or not (isinstance(p, int) or (isinstance(p, str) and re.search(r"\d", p))):
+            out.append({"path": "skills[%d] (%s)" % (i, s.get("id")),
+                        "note": "no book page reference: this lesson is made from %s, so each skill says where the "
+                                "book teaches it" % ", ".join(pages),
+                        "fix": "write the numbers printed on the book's pages you read in sources/ (e.g. \"pages\": "
+                               "\"30-31\"), and take its wording, examples and questions from those pages, not from "
+                               "general knowledge"})
+    if not used and not out and not _list(lesson.get("skills")):
+        out.append({"path": "skills", "note": "no skills", "fix": "add the skills, each with its book \"pages\""})
+    return out
 
 
 def check_plan(plan: Any, man: Optional[Dict[str, Any]], kit: str = ROOT) -> Dict[str, Any]:
@@ -1083,7 +1264,8 @@ def check_plan(plan: Any, man: Optional[Dict[str, Any]], kit: str = ROOT) -> Dic
     def warn(path: str, note: str, fix: str = "") -> None:
         warns.append({"path": path, "note": note, "fix": fix})
 
-    out = {"ok": False, "problems": probs, "warnings": warns, "subjects": 0, "lessons": 0, "on_exam": 0}
+    out = {"ok": False, "problems": probs, "warnings": warns, "subjects": 0, "lessons": 0, "on_exam": 0,
+           "exam_topics": 0}
     slk = os.path.join(kit, "slk.py")
     if man is None:
         bad("library.json", "there is no library yet", "python3 %s digest <the folder with the books and exams>" % slk)
@@ -1126,6 +1308,11 @@ def check_plan(plan: Any, man: Optional[Dict[str, Any]], kit: str = ROOT) -> Dic
                         "use the photo's number on the contact sheet of %s" % sid)
             if te.get("notes") is not None and not (isinstance(te["notes"], list) and all(isinstance(x, str) for x in te["notes"])):
                 bad("teacher.notes", "expected a list of texts", '"notes": ["«مكتوبة»: a writing task"]')
+    sc = plan.get("scope")
+    if sc is not None and sc not in ("all", "list") and not (isinstance(sc, list) and sc and all(isinstance(x, str) for x in sc)):
+        bad("scope", "expected \"all\", \"list\" or a list of subjects / \"<subject>/<unit>\"; got %r" % (sc,),
+            "leave it out (the teacher's list first, then ONE question to the parent), or write the parent's own word: "
+            "\"all\" (everything), \"list\" (the teacher's list only), [\"history\"] (only those)")
     subs = plan.get("subjects")
     if not isinstance(subs, list) or not subs:
         bad("subjects", "expected a list of subjects", '"subjects": [{"id": "history", "books": [...], "lessons": [...]}]')
@@ -1161,9 +1348,12 @@ def check_plan(plan: Any, man: Optional[Dict[str, Any]], kit: str = ROOT) -> Dic
                     if not isinstance(b, str) or b not in srcs:
                         bad(at + ".books", "%r is not a source of the library" % (b,), "one of: %s" % _source_list(man))
         ef = s.get("exam_formats")
+        exam_srcs = exam_sources(man, sid)
+        topics = check_exams(s, at, exam_srcs, srcs, comps, bad, warn)
         if ef is None:
-            warn(at + ".exam_formats", "no exam formats: the test sheet mixes question types without the exam's weights",
-                 "LOOK at the subject's exams and write e.g. \"exam_formats\": {\"match\": 3, \"truefalse\": 2}")
+            if exam_srcs and not topics:  # no exams at all: planned from the book's content, which is normal
+                warn(at + ".exam_formats", "no exam formats: the test sheet mixes question types without the exam's "
+                     "weights", "LOOK at the subject's exams and write e.g. \"exam_formats\": {\"match\": 3, \"truefalse\": 2}")
         elif not isinstance(ef, dict) or not ef:
             bad(at + ".exam_formats", "expected {component: weight}", '"exam_formats": {"match": 3, "truefalse": 2, "cloze": 2}')
         else:
@@ -1235,8 +1425,29 @@ def check_plan(plan: Any, man: Optional[Dict[str, Any]], kit: str = ROOT) -> Dic
             rq = l.get("requirements")
             if rq is not None and not (isinstance(rq, list) and all(isinstance(x, str) for x in rq)):
                 bad(la + ".requirements", "expected a list of texts", '"requirements": ["مكتوبة"]')
+            et = l.get("exam_topics")
+            if et is not None and not (isinstance(et, list) and all(isinstance(x, str) for x in et)):
+                bad(la + ".exam_topics", "expected a list of the subject's exam topic ids", '"exam_topics": ["%s"]' % (
+                    next(iter(topics), "plurals")))
+            elif et:
+                for x in et:
+                    if x not in topics:
+                        bad(la + ".exam_topics", "%r is not a topic of %s.exams.topics" % (x, sid),
+                            "one of: %s" % (", ".join(topics) or "(none yet: LOOK at the exams and write exams.topics)"))
+                    else:
+                        topics[x] += 1
+            elif topics:
+                warn(la + ".exam_topics", "this lesson aims at none of the exams' topics",
+                     "name the topics it prepares (\"exam_topics\": [\"%s\"]), or keep it only if the teacher's list "
+                     "names it" % next(iter(topics)))
             out["lessons"] += 1
             out["on_exam"] += 1 if on_exam(l, s) is True else 0
+        for tid, n in topics.items():
+            if not n:
+                bad(at + ".exams.topics (%s)" % tid, "the exams assess %s but no lesson prepares it" % tid,
+                    "add \"%s\" to the exam_topics of the lesson that teaches it, or add a lesson for it with the book's "
+                    "pages where it is taught (several places allowed: \"%s-book:30,45-46\")" % (tid, sid))
+        out["exam_topics"] = out.get("exam_topics", 0) + len(topics)
         out["subjects"] += 1
     order = plan.get("order")
     if order is not None:
@@ -1255,6 +1466,11 @@ def check_plan(plan: Any, man: Optional[Dict[str, Any]], kit: str = ROOT) -> Dic
             missing = ["%s/%s" % u for u in units_all if "%s/%s" % u not in seen_o]
             if missing:
                 warn("order", "%d lesson(s) not in the order (they come last): %s" % (len(missing), ", ".join(missing[:4])))
+    if isinstance(sc, list):
+        for k, x in enumerate(sc):
+            if isinstance(x, str) and x not in seen_sub and tuple(x.split("/", 1)) not in units_all:
+                bad("scope[%d]" % k, "%r is not a subject or lesson of the plan" % x,
+                    "a subject id (%s) or \"<subject>/<unit>\"" % ", ".join(seen_sub))
     for sub in sorted(lib_subjects):
         has_book = any(srcs[x]["kind"] in ("book", "activity_book") for x in man["subjects"][sub]["sources"])
         if has_book and sub not in seen_sub:
@@ -1273,43 +1489,48 @@ def check_lines(r: Dict[str, Any]) -> List[str]:
     for w in r["warnings"]:
         lines.append("  warning %s: %s%s" % (w["path"], w["note"], (".\n    fix: " + w["fix"]) if w["fix"] else ""))
     if r["ok"]:
-        lines.append("PLAN OK %d subjects, %d lessons (%d on the exam)" % (r["subjects"], r["lessons"], r["on_exam"]))
+        lines.append("PLAN OK %d subjects, %d lessons (%d on the exam)%s" % (
+            r["subjects"], r["lessons"], r["on_exam"],
+            ", every exam topic prepared (%d)" % r["exam_topics"] if r.get("exam_topics") else ""))
     else:
         lines.append("PLAN NOT OK: %d problem(s)" % len(r["problems"]))
     return lines
 
 
 PLAN_CARD = """PLAN (KIT/library/plan.json): the map of the child's revision, written by you after `slk.py digest`.
-LOOK first: each source's contact sheets (the BIG number on a page = its page number here; the number printed on
-the book's page is often different: use the big one), its table of contents (`slk.py digest --look <id>:<pages>`),
-the exams of each subject, and the teacher's list: the loose photo digest flags ("the teacher's lesson list?"), read
-it with `slk.py digest --look <its id>:1` (a contact sheet cell is too small). Its handwritten notes = requirements.
-One JSON object:
+Everything is in the folder: never ask the parent for photos of its pages; ask only for what is truly missing.
+LOOK first: the EXAMS of each subject (they show what is assessed), then each book's contact sheets (the BIG number on
+a page = its page number here, not the number printed on it), its table of contents (`slk.py digest --look
+<id>:<pages>`), and the teacher's list (the loose photo digest flags; `digest --look <its id>:1`). Its handwritten
+notes = requirements. One JSON object:
 {"slk": 1, "kind": "plan", "lang": "ar", "exam_date": "2026-12-14",
  "teacher": {"source": "photos:1", "notes": ["«مكتوبة»: الدرس سؤال كتابي في الاختبار"]},
  "subjects": [
-  {"id": "history", "books": ["history-book"],
-   "exam_formats": {"match": 3, "truefalse": 2, "cloze": 2, "choice": 1},
+  {"id": "arabic", "books": ["arabic-book", "arabic-activity"],
+   "exams": {"sources": ["arabic-exams"], "topics": [
+     {"id": "plurals", "title": "الجمع بأنواعه", "skills": ["أحوّل المفرد إلى الجمع", "أصنّف الجموع"],
+      "formats": ["classify", "cloze"], "weight": 3, "seen": ["arabic-exams:3,8"]}]},
+   "exam_formats": {"cloze": 3, "classify": 2, "passage": 2},
    "lessons": [
-    {"unit": "t1-time", "title": "<the title in the book>", "pages": ["history-book:9-14"], "on_exam": true,
-     "requirements": ["مكتوبة"]}]}],
- "order": ["history/t1-time", "science/t1-food"]}
-- lang: the parent's language (ar, fr or en): the revision page and the notes are in it. Write the teacher's notes
-  in that language too (a requirement word stays as the teacher wrote it). exam_date: only when known.
-- teacher.source: the id digest printed for the list photo + its number (e.g. "photos:1"; never a made-up id).
-- subjects: one per subject of the library (ids as digest printed: history, science, arabic, islamic, math…).
-  A subject the teacher's list does not name: add "on_list": false (its lessons are revised after the listed ones,
-  without "not on the exam"); "on_exam": false only when you KNOW a lesson is not examined.
-- lessons: the exam's lessons first (teacher's list), each 2-8 book pages; "unit" = a-z 0-9 - (its folder:
-  subjects/<id>/<unit>); "pages": "<source>:<from>-<to>", several allowed (book + activity book pages).
-  A listed lesson that is NOT in these books (another edition): keep it, with "pages": [] or the exam photos that
-  ask about it ("<id>-exams:3"); never invent book pages.
-- requirements: the teacher's handwritten notes for that lesson, as written (e.g. «مكتوبة» = a writing task).
-- exam_formats: count the question kinds in the subject's real exams (an exams folder may also hold other photos,
-  e.g. a handwritten lesson summary: leave those out); weight 0-5 per kit question type:
-  صل/اربط -> match · صح أم خطأ -> truefalse · أكمل/املأ الفراغ -> cloze · اختر/ضع علامة -> choice · رتب -> sequence ·
-  صنف -> classify · أجب/اشرح -> passage · سمّ البيانات على الصورة -> label_image · اكتب/انقل/احفظ -> copy_text ·
-  أحط/سطر/لوّن -> do_the_verb. Most frequent = 3, often = 2, sometimes = 1. The test sheets ask those first.
-- order: the order you will make the packs (default: subjects, then lessons, as written). Exam lessons first,
-  alternate subjects when the exam is near.
+    {"unit": "plurals", "title": "<the title in the book>", "pages": ["arabic-book:30,45-46", "arabic-activity:12"],
+     "exam_topics": ["plurals"], "on_exam": true, "requirements": ["مكتوبة"]}]}],
+ "order": ["arabic/plurals", "history/t1-time"]}
+- exams (plan from the exams): every topic the subject's real exams test, with the skills/abilities its questions
+  check and their question types; weight 3 = in most exams, 2 often, 1 sometimes. Then the lessons: each names the
+  "exam_topics" it prepares; together they cover every topic (a grammar point is a lesson even when the book spreads
+  it over several places: list them all). No exams for a subject: leave "exams" out and plan from the book's
+  contents (normal). Photos that are not real exams (lesson summaries): "exams": {"topics": [], "note": "…"}.
+- lang: the parent's language (ar, fr or en): the revision page and the notes. exam_date: only when known.
+- teacher.source: the id digest printed for the list photo + its number ("photos:1"; never a made-up id).
+- subjects: one per subject of the library. Not named by the teacher's list: "on_list": false (revised after the
+  listed ones); "on_exam": false only when you KNOW a lesson is not examined.
+- lessons: the teacher's list first, 2-8 book pages each; "unit" = a-z 0-9 - (subjects/<id>/<unit>); "pages":
+  "<source>:<a>-<b>" or "<source>:30,45-46", several sources allowed. Listed but NOT in these books: "pages": []
+  or the exam photos that ask it; never invent pages.
+- exam_formats: the question kinds of the real exams, 0-5 per kit type: صل/اربط -> match · صح أم خطأ -> truefalse ·
+  أكمل -> cloze · اختر -> choice · رتب -> sequence · صنف -> classify · أجب/اشرح -> passage · سمّ على الصورة ->
+  label_image · اكتب/انقل -> copy_text · أحط/سطر/لوّن -> do_the_verb. The test sheets ask those first.
+- scope: the parent's own word, when given ("do everything" -> "all"; "only history" -> ["history"]; "only the
+  teacher's list" -> "list"). Left out: the teacher's list first, then `plan next` says ASK: ONE short question.
+- order: the order you make the packs (exam lessons first; alternate subjects when the exam is near).
 Then: `python3 slk.py plan check` until PLAN OK; `python3 slk.py plan next` names the next pack to make."""

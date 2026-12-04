@@ -103,7 +103,7 @@
     var lessonOf = typeof opts.lessonOf === "function" ? opts.lessonOf : function () { return opts.lesson; };
     var first = opts.lesson || lessonOf(0) || {};
     var assetUrl = typeof opts.assetUrl === "function" ? opts.assetUrl : null;
-    var base = K.ctx({ lang: first.lang, dir: first.dir, digits: first.digits, g: opts.g, assetUrl: assetUrl });
+    var base = K.ctx({ lang: first.lang, dir: first.dir, digits: first.digits, g: opts.g, assetUrl: assetUrl, lesson: first });
     var t = base.t;
     var done = variants.map(function (v, k) { return !!(opts.done && opts.done[k]); });
     var results = { records: [], problems: [], right: 0, alone: 0, help: 0,
@@ -194,7 +194,7 @@
       var L = lessonOf(i) || first;
       var lessonId = K.lessonKey(L);
       var itemAsset = typeof opts.assetUrlFor === "function" ? opts.assetUrlFor(L) : assetUrl;
-      var ctx = K.ctx({ lang: L.lang || base.lang, dir: L.dir, digits: L.digits, g: opts.g, number: i + 1, assetUrl: itemAsset });
+      var ctx = K.ctx({ lang: L.lang || base.lang, dir: L.dir, digits: L.digits, g: opts.g, number: i + 1, assetUrl: itemAsset, lesson: L });
       var tt = ctx.t;
       wrap.setAttribute("dir", ctx.dir);
       wrap.setAttribute("lang", ctx.lang);

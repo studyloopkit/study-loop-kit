@@ -26,11 +26,13 @@
           return "<li><b class=\"sq-let\">" + K.esc(C.letter(i, ctx)) + "</b><span>" + K.show(s, ctx) + "</span></li>";
         }).join("");
         var slots = cards.map(function () { return "<i class=\"sq-slot\"></i>"; }).join("");
-        var arrow = ctx.dir === "rtl" ? "◀" : "▶";
+        // the line runs the way the country draws it (SLK.conventions: dz oldest on the right), else the reading way
+        var tdir = SLK.conventions ? SLK.conventions.timelineDir(ctx) : ctx.dir;
+        var arrow = tdir === "rtl" ? "◀" : "▶";
         return "<div class=\"c-sequence sq-paper sq-tl\">" + head +
           "<p class=\"sq-how\">" + how(v, ctx, tx.howLine) + "</p>" +
           "<ol class=\"sq-letters\">" + list + "</ol>" +
-          "<div class=\"sq-line\"><span class=\"sq-end\">" + K.show(e.first, ctx) + "</span>" +
+          "<div class=\"sq-line\"" + (tdir !== ctx.dir ? " dir=\"" + K.esc(tdir) + "\"" : "") + "><span class=\"sq-end\">" + K.show(e.first, ctx) + "</span>" +
           "<span class=\"sq-track\">" + slots + "<b class=\"sq-arrow\" aria-hidden=\"true\">" + arrow + "</b></span>" +
           "<span class=\"sq-end\">" + K.show(e.last, ctx) + "</span></div>" +
           "</div>";

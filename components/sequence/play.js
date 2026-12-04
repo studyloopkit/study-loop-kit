@@ -45,6 +45,9 @@
       });
 
       var list = node("ol", "sq-slots");
+      // a time line runs the way the country draws it (SLK.conventions: dz oldest on the right), else the reading way
+      var tdir = v.timeline && SLK.conventions ? SLK.conventions.timelineDir(ctx) : ctx.dir;
+      if (tdir && tdir !== (ctx.dir || "rtl")) list.setAttribute("dir", tdir);
       box.appendChild(list);
       var places = steps.map(function (_, k) {
         var li = node("li", "sq-place");

@@ -54,10 +54,10 @@ LESSON_FORMAT = """LESSON FILE: one JSON object, nothing else.
  "license":"CC-BY-SA-4.0","authors":["…"],"reviewed_by_teacher":false,
  "skills":[{"id":"S1","name":"…","pages":"8-9","teacher_wording":"…","traps":["…"]}],"items":[…]}
 - id: country/grade/subject/unit, [a-z0-9-]; one subject per lesson. version: semver from 1.0.0.
-- One skill per thing the teacher tests (name, pages, teacher's words, traps as "X, not Y",
-  optional "summary": 1-3 sentences); 2+ item types each.
+- One skill per thing exams test (name, book pages, teacher's words, traps "X, not Y",
+  optional "summary": 1-3 sentences); 2+ item types each. No general knowledge.
 - Item ids unique. Western digits unless "digits":"eastern". No real names, styling or "needs".
-- Then: python3 slk.py check lesson.json; fix every line it lists."""
+- Then: python3 slk.py check lesson.json; fix each line."""
 
 
 def registry(cdir: str = COMPONENTS_DIR) -> Dict[str, Any]:
@@ -194,6 +194,13 @@ def lesson_facts(lesson: Dict[str, Any]) -> str:
     ids = [it.get("id") for it in (lesson.get("items") or []) if isinstance(it, dict) and isinstance(it.get("id"), str)]
     more = ", …" if len(ids) > MAX_IDS else ""
     lines.append("item ids in use (a new item needs a new id): " + (_id_runs(ids[:MAX_IDS]) + more if ids else "none"))
+    try:  # the country's local conventions (conventions/<country>.json) that differ from the usual ones, if any
+        import slk_conventions as CV
+        diff = CV.lines(CV.for_lesson(lesson), "rtl" if lesson.get("dir") == "rtl" or lesson.get("lang") == "ar" else "ltr")
+        if diff:
+            lines.append(diff)
+    except Exception:
+        pass
     return "\n".join(lines)
 
 

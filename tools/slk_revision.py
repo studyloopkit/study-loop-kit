@@ -39,6 +39,8 @@ WORDS: Dict[str, Dict[str, str]] = {
            "app": "افتح التطبيق", "app_sub": "كلّ الدروس الجاهزة للتدرّب",
            "app_dead": "إن لم ينفتح: قولوا لمساعدكم «افتح حلقة المراجعة».", "html": "(صفحة تُطبع)",
            "requirement": "مطلوب", "status": "الحالة", "then": "ثمّ: %s", "more": "دروس أخرى لم تبدأ بعد: %d",
+           "ask": "دروس قائمة المعلّم جاهزة. سيسألكم مساعدكم هل يُكمل الدروس الأخرى (%d).",
+           "done_list": "كلّ دروس قائمة المعلّم جاهزة.",
            "no_date": "تاريخ الاختبار غير معروف: أخبروا مساعدكم به (مثلًا «الاختبار يوم 14 ديسمبر») ليظهر هنا."},
     "fr": {"kicker": "La révision de votre enfant", "title": "La révision", "ready": "prête", "making": "en cours",
            "todo": "à faire", "new": "nouveau", "film": "Film", "summary": "Résumé", "check": "Test",
@@ -53,6 +55,8 @@ WORDS: Dict[str, Dict[str, str]] = {
            "app_dead": "Si elle ne s'ouvre pas : dites à votre assistant « ouvre Study Loop ».",
            "html": "(page à imprimer)", "requirement": "demandé", "status": "état", "then": "Ensuite : %s",
            "more": "%d autres leçons à faire",
+           "ask": "Les leçons de la liste de l'enseignant sont prêtes. Votre assistant vous demande s'il continue avec les %d autres.",
+           "done_list": "Toutes les leçons de la liste de l'enseignant sont prêtes.",
            "no_date": "Date de l'examen inconnue : dites-la à votre assistant (« l'examen est le 14 décembre »)."},
     "en": {"kicker": "Your child's revision", "title": "The revision", "ready": "ready", "making": "being made",
            "todo": "to do", "new": "new", "film": "Film", "summary": "Summary", "check": "Test", "key": "Answers",
@@ -65,6 +69,8 @@ WORDS: Dict[str, Dict[str, str]] = {
            "app": "Open the app", "app_sub": "every ready lesson, to practise",
            "app_dead": "If it does not open, tell your assistant: \"open Study Loop\".", "html": "(page to print)",
            "requirement": "asked", "status": "status", "then": "Then: %s", "more": "%d more lessons to do",
+           "ask": "The lessons on the teacher's list are ready. Your assistant asks you whether to go on with the other %d.",
+           "done_list": "Every lesson on the teacher's list is ready.",
            "no_date": "Exam date not known: tell your assistant (\"the exam is on 14 December\") and it shows here."},
 }
 
@@ -107,15 +113,47 @@ def lesson_rows(plan: Any, kit: str = ROOT) -> List[Dict[str, Any]]:
     return rows
 
 
-def next_lesson(rows: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+def next_lesson(rows: List[Dict[str, Any]], plan: Any = None) -> Optional[Dict[str, Any]]:
     """The lesson to make next: one already being made first (a new conversation finishes it), then the exam's
-    lessons in order, then the rest."""
+    lessons in order, then the rest. With the plan: its "scope" (plan_step); None while the parent is to be asked."""
+    if plan is not None:
+        return plan_step(rows, plan)["next"]
     for test in (lambda x: x["status"] == "making", lambda x: x["status"] == "todo" and x["on_exam"] is True,
                  lambda x: x["status"] != "ready"):
         for x in rows:
             if test(x):
                 return x
     return None
+
+
+def plan_step(rows: List[Dict[str, Any]], plan: Any) -> Dict[str, Any]:
+    """list-first: the lessons of the teacher's list (on_exam true) first; after that batch, ONE question to the parent
+    before the rest, unless the plan's "scope" holds the parent's own word:
+      (none)  the list, then ask        "all"   everything, no question
+      "list"  the teacher's list only    ["history", "arabic/plurals"]  only those subjects or lessons, no question
+    No lesson on the list (no teacher's list): everything, no question.
+    -> {"next": row or None, "ask": bool, "rest": [rows left after the list], "done": bool}"""
+    scope = plan.get("scope") if isinstance(plan, dict) else None
+    if isinstance(scope, list):
+        want = {x for x in scope if isinstance(x, str)}
+        mine = [x for x in rows if x["subject"] in want or "%s/%s" % (x["subject"], x["unit"]) in want]
+    else:
+        mine = list(rows)
+    out: Dict[str, Any] = {"next": None, "ask": False, "rest": [], "done": False}
+    making = [x for x in rows if x["status"] == "making"]  # a lesson begun is finished, whatever the scope
+    listed = [x for x in mine if x["status"] == "todo" and x["on_exam"] is True]
+    if making or listed:
+        out["next"] = (making or listed)[0]
+        return out
+    rest = [x for x in mine if x["status"] != "ready"]
+    out["rest"] = rest
+    if not rest or scope == "list":
+        out["done"] = True
+    elif scope is None and any(x["on_exam"] is True for x in rows):
+        out["ask"] = True
+    else:
+        out["next"] = rest[0]
+    return out
 
 
 def text_dir(text: str) -> str:
@@ -188,9 +226,14 @@ def page_html(plan: Dict[str, Any], rows: List[Dict[str, Any]], man: Optional[Di
                '<i style="width:%d%%"></i></div>' % (total, ready, pct))
     if not exam and total and ready < total:
         out.append('<p class="note">%s</p>' % e(w["no_date"]))
-    nxt = next_lesson(rows)
+    step = plan_step(rows, plan)
+    nxt = step["next"]
     q = (lambda t: "«%s»" % t) if lang != "en" else (lambda t: "“%s”" % t)
-    if nxt:
+    if step["ask"]:
+        out.append('<p class="next">%s</p>' % e(w["ask"] % len(step["rest"])))
+    elif step["done"] and step["rest"]:
+        out.append('<p class="next">%s</p>' % e(w["done_list"]))
+    elif nxt:
         out.append('<p class="next">%s</p>' % e(w["next"] % q(nxt["title"])))
         # the work order goes from subject to subject: the two lessons after the next one, as the assistant will make them
         later = [r for r in rows if r["status"] != "ready" and r is not nxt][:2]
@@ -254,7 +297,7 @@ def page_html(plan: Dict[str, Any], rows: List[Dict[str, Any]], man: Optional[Di
         out.append('<section class="subject"><h2><span dir="auto">%s</span> <small><bdi dir="ltr">%d/%d</bdi></small></h2><ol>%s</ol>%s</section>' % (
             e(_subject_name(sid, lang, man)), done, len(mine), "".join(items), more))
     out.append('<p class="note">%s</p>' % e(w["how"]))
-    if nxt:
+    if nxt or step["ask"]:
         out.append('<p class="note">%s</p>' % e(w["continue"]))
     import slk_registry as R
     host = R.brand()
@@ -330,9 +373,11 @@ def build(kit: str = ROOT, just: Optional[Tuple[str, str]] = None, today: Option
     with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(page_html(plan, rows, LB.read_manifest(kit), just, today))
     os.replace(tmp, path)
-    nxt = next_lesson(rows)
+    step = plan_step(rows, plan)
+    nxt = step["next"]
     out.update({"ok": True, "path": path, "ready": sum(1 for r in rows if r["status"] == "ready"), "total": len(rows),
-                "next": {k: nxt[k] for k in ("path", "title", "pages", "status", "requirements")} if nxt else None})
+                "next": {k: nxt[k] for k in ("path", "title", "pages", "status", "requirements")} if nxt else None,
+                "ask": len(step["rest"]) if step["ask"] else 0})
     return out
 
 
@@ -343,4 +388,7 @@ def progress_line(r: Dict[str, Any]) -> str:
     if r["next"]:
         return "PLAN %d/%d ready; NEXT %s «%s» (go on by yourself: make it the same way)" % (
             r["ready"], r["total"], r["next"]["path"], r["next"]["title"])
+    if r.get("ask"):
+        return ("PLAN %d/%d ready: the teacher's list is done; ASK the parent ONE short question before the other %d "
+                "lesson(s) (python3 %s plan next says how)" % (r["ready"], r["total"], r["ask"], os.path.join(ROOT, "slk.py")))
     return "PLAN DONE %d/%d ready: every lesson of the plan has its pack" % (r["ready"], r["total"])
