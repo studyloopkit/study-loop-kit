@@ -196,6 +196,12 @@ class ListFirstTest(Case):
             code, out = self.plan_cmd("next")
             self.assertIn(want, out, scope)
             self.assertNotIn("ASK", out, scope)
+            if want.startswith("PLAN DONE"):
+                # the last message, ready to give as it is: short, in the plan's language
+                self.assertIn("TELL THE PARENT", out)
+                msg = out.split("TELL THE PARENT", 1)[1].splitlines()[1].strip()
+                self.assertLessEqual(len(msg.split()), 60)
+                self.assertNotIn("slk.py", msg)
         # only history: the Arabic lesson never comes, the history lessons first
         p = self.listed(["history"])
         shutil.rmtree(os.path.join(self.kit, "subjects"))

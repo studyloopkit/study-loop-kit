@@ -213,9 +213,19 @@ def check(film_path: str, lesson_path: Optional[str] = None, strict: bool = Fals
     out["seconds"] = round(total, 1)
     photos = photos_in(base)
     if photos and not used:
+        # pages of text only (grammar, a surah: never a picture of verses) give no picture to show: the film still
+        # passes when it teaches every skill it asks with the lesson's own cards (rule, trick, a verified quran item)
+        taught = any(A.is_teach(it) for b in beats for it in (F.lesson_items(lesson).get(i) for i in b.get("items") or []))
+        text_only = taught and not any(f["rule"] == "ask_first" for f in finds)
         finds.append(_f(None, "no_picture", "the book's photos are in sources/ (%d) but the film shows none" % len(photos),
-                        "Show the book's own pictures where the book shows something: add \"media\": {\"image\": "
-                        "\"sources/%s\", \"crop\": [x, y, w, h]} (percent of the photo) to those beats." % photos[0]))
+                        ("Pages of text only are fine: the rule and trick cards teach. If a page does show a picture "
+                         "(a drawing, a photo, a scheme, never verses or a block of text), add \"media\": {\"image\": "
+                         "\"sources/%s\", \"crop\": [x, y, w, h]} to that beat. Never ask the parent for other "
+                         "photos." if text_only else
+                         "Show the book's own pictures where the book shows something: add \"media\": {\"image\": "
+                         "\"sources/%s\", \"crop\": [x, y, w, h]} (percent of the photo) to those beats; pages of text "
+                         "only: teach each skill with its rule card (callout) before asking.") % photos[0],
+                        "warn" if text_only else "fail"))
     if total > LONG_FILM:
         finds.append(_f(None, "long_film", "the film lasts about %s" % F.minutes(total),
                         "Keep it under 4 minutes: fewer or shorter beats.", "warn"))

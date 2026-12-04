@@ -242,6 +242,21 @@ class TestFilmCheck(unittest.TestCase):
         self.assertEqual(rules, ["empty", "no_picture"])
         self.assertTrue(all(f["fix"] for f in r["findings"]))
 
+    def test_text_only_pages_that_teach_pass_with_a_warning(self):
+        # a grammar page or a surah has no picture to show: teaching with the lesson's cards is enough
+        r = self.check([{"id": "b1", "items": [], "text": "عُنْوان"}, {"id": "b2", "items": ["a7"], "text": "القاعِدَة."},
+                        {"id": "b3", "items": ["a1"], "text": "نُصَنِّفُ الأَحْداث."}])
+        np = [f for f in r["findings"] if f["rule"] == "no_picture"]
+        self.assertEqual([f["level"] for f in np], ["warn"])
+        self.assertIn("Never ask the parent", np[0]["fix"])
+        self.assertNotIn("no_picture", [f["rule"] for f in r["findings"] if f["level"] == "fail"])
+
+    def test_no_picture_and_no_teaching_still_fails(self):
+        r = self.check([{"id": "b1", "items": [], "text": "عُنْوان"}, {"id": "b2", "items": ["a1"], "text": "نُصَنِّف."}])
+        np = [f for f in r["findings"] if f["rule"] == "no_picture"]
+        self.assertEqual([f["level"] for f in np], ["fail"])
+        self.assertFalse(r["ok"])
+
     def test_item_picture_counts_and_missing_picture_fails(self):
         def edit(lesson):
             for it in lesson["items"]:

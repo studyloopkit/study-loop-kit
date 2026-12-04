@@ -222,6 +222,17 @@ class RuleTable(Kit):
         self.assertEqual(fx[1], ("heartbeat", {"bpm": 90}))
         self.assertEqual(fx[2], ("walk_trail", {"mode": "hop", "icon": "🐇"}))
 
+    def test_the_dated_train_only_on_a_timeline_with_dates(self):
+        def pick(steps):
+            lesson = dict(PULSE, skills=PULSE["skills"][:1],
+                          items=[dict(PULSE["items"][0]), {"id": "q9", "skill": "S1", "type": "sequence", "steps": steps}])
+            o = {"beats": [{"id": "b1", "items": []}, {"id": "b2", "items": ["k1"], "text": "القاعِدَة."},
+                           {"id": "b3", "items": ["q9"], "text": "نُرَتِّب."}, {"id": "b4", "items": []}]}
+            A.auto_pick(o, lesson)
+            return o["beats"][2].get("effect")
+        self.assertEqual(pick(["الاِسْتِقْلال 1962", "مَوْلِدي 2017"]), "timeline_train")
+        self.assertIsNone(pick(["الاِنْشِغالُ بِالأَمْوال", "المَوْت", "الحِساب"]), "a plain order has no dated cars")
+
 
 class Religious(Kit):
     LESSON = os.path.join(ROOT, "tests", "fixtures", "teach", "islamic.lesson.json")

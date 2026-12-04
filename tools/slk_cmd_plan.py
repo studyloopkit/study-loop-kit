@@ -28,6 +28,23 @@ import slk_revision as RV  # noqa: E402
 WORD = {"ready": "ready ", "making": "making", "todo": "to do "}
 
 
+# the last message of a whole revision, ready to give as it is (cheap models report too much otherwise)
+DONE = {
+    "ar": "المراجعة جاهزة: %d درسًا في %d موادّ، كلّها في صفحة المراجعة المفتوحة الآن: لكلّ درس فيلمه وملخّصه "
+          "واختباره مع الحلّ، ولكلّ مادّة اختبار تجريبي وملخّص. اطبعوا اختبارًا، يجيب طفلكم وحده، ثمّ أرسلوا لي صور الورقة.",
+    "fr": "La révision est prête : %d leçons dans %d matières, toutes sur la page de la révision ouverte maintenant : "
+          "pour chaque leçon son film, son résumé et son test avec le corrigé, et pour chaque matière un examen blanc et "
+          "un résumé. Imprimez un test, votre enfant répond seul, puis envoyez-moi les photos de la feuille.",
+    "en": "The revision is ready: %d lessons in %d subjects, all on the revision page now open: for each lesson its "
+          "film, summary and test with the answers, and for each subject a mock exam and a summary. Print a test, your "
+          "child answers alone, then send me photos of the sheet.",
+}
+
+
+def done_message(lang, lessons: int, subjects: int) -> str:
+    return DONE.get(lang if lang in DONE else "en") % (lessons, subjects)
+
+
 def _add_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("action", nargs="?", choices=["check", "next", "status", "page"], default="check",
                    help="check (default), next, status or page")
@@ -106,6 +123,10 @@ def run(args: argparse.Namespace) -> int:
         print("PLAN DONE: every lesson %s has its pack (%d/%d)%s" % (
             "of the plan" if not left else "the parent asked for", ready, len(rows),
             "; %d other lesson(s) left out by the parent's word (\"scope\")" % left if left else ""))
+        subjects = len(set(x["subject"] for x in rows if x["status"] == "ready"))
+        print("TELL THE PARENT (this message as it is, in your last reply; at most ONE more line, only for something "
+              "they must do; no list of checks, no file names, no commands):")
+        print("  " + done_message(plan.get("lang"), ready, subjects))
         return 0
     print("NEXT %s%s  «%s»%s" % (nxt["path"], (" --pages " + " ".join(nxt["pages"])) if nxt["pages"] else "", nxt["title"],
                                 ("  requirements: " + "; ".join(nxt["requirements"])) if nxt["requirements"] else ""))

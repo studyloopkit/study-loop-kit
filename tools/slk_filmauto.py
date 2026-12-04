@@ -179,7 +179,7 @@ def teach_findings(beats: List[Dict[str, Any]], lesson: Any) -> List[Dict[str, A
         its = [items.get(i) for i in b.get("items") or []]
         pic = bool(F.media_list(b.get("media"))) or any(isinstance(x, dict) and F.media_list(x.get("media")) for x in its)
         trick = any(isinstance(x, dict) and x.get("type") == "callout" and x.get("kind") == "trick" for x in its)
-        miss = [w for w, ok in (("the book's picture", pic), ("a trick (callout kind trick)", trick)) if not ok]
+        miss = [w for w, ok in (("book picture", pic), ("trick card (callout kind trick)", trick)) if not ok]
         if miss:
             out.append(_f(bid, "teach_parts", "the explain beat of «%s» has no %s" % (_skill_name(lesson, s), " and no ".join(miss)),
                           "An explain beat shows the book's picture, the rule, one example and one easy trick.", "warn"))
@@ -363,7 +363,10 @@ def auto_pick(outline: Dict[str, Any], lesson: Any, gender: Optional[str] = None
                 else:
                     want.append((1, i, "wipe" if len(seen) % 2 else "page_turn", {}))
                 continue
-        if any(x.get("type") == "sequence" for x in its) and not F.media_list(b.get("media")):  # the train hides a picture
+        # a timeline: a sequence with years or dates (the train's cars are dated); never a plain order (a surah's
+        # meanings, the steps of a recipe); the train hides a picture
+        if any(x.get("type") == "sequence" and re.search(r"[0-9\u0660-\u0669]", json.dumps(x.get("steps") or x.get("items")
+               or x.get("events") or "", ensure_ascii=False)) for x in its) and not F.media_list(b.get("media")):
             want.append((2, i, "timeline_train", {}))
             continue
         raw = (texts or {}).get(b.get("id")) or b.get("text") or b.get("intent") or ""
