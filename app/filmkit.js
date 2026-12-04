@@ -1443,6 +1443,14 @@
             "maxLength": 40
           },
           "default": []
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 40,
+          "default": "",
+          "examples": [
+            "خَريطَةُ المُراجَعَة"
+          ]
         }
       }
     }
@@ -1451,7 +1459,7 @@
 
 /* film/effects/parts_map/effect.js */
 /* parts_map — the lesson's map, then "part n / N" (film/README.md; the owner's ch_map station pills and intro card:
- * evalprep2.py, hist1build.py). Labels: params.labels, else the lesson's skills (ctx.skills), else 1, 2, 3.
+ * evalprep2.py, hist1build.py). Labels: params.labels, else the lesson's skills (ctx.skills), else 1, 2, 3. Heading: params.title (a review film: «خَريطَةُ المُراجَعَة»), else «the lesson's map».
  *   part 0  a cream panel covers the board; a heading chip, then one pill per part pops in (scale 0.6, from 80 px on
  *           the reading-end side, a springy settle), 0.08 apart, in reading order (in Arabic the first pill is on the
  *           right): a coloured number disc and the part's name. At p = 1 the map rests.
@@ -1480,7 +1488,7 @@
       var y0 = 190 + Math.max(0, (4 - rows)) * 30, step = Math.min(0.08, 0.5 / N), panel = X.ease(X.clamp(p / 0.2));
       var html = "<div class=\"fx-parts_map-panel\"" + (panel < 1 ? " style=\"opacity:" + n(panel) + "\"" : "") + "></div>";
       var hs = X.settle(X.clamp(p / 0.3), 0.45, 0.5, 0.5);
-      html += "<div class=\"fx-parts_map-head\" dir=\"" + X.esc(ctx.dir) + "\"" + (hs >= 1 ? "" : " style=\"transform:translate(-50%,0) scale(" + n(0.5 + 0.5 * hs, 3) + ")" + (hs < 0.5 ? ";opacity:" + n(hs * 2) : "") + "\"") + ">" + X.esc(X.pick(ctx, HEAD)) + "</div>";
+      html += "<div class=\"fx-parts_map-head\" dir=\"" + X.esc(ctx.dir) + "\"" + (hs >= 1 ? "" : " style=\"transform:translate(-50%,0) scale(" + n(0.5 + 0.5 * hs, 3) + ")" + (hs < 0.5 ? ";opacity:" + n(hs * 2) : "") + "\"") + ">" + X.esc(String(P.title || "").replace(/\s+/g, " ").trim() || X.pick(ctx, HEAD)) + "</div>";
       for (var i = 0; i < N; i++) {
         var c = Math.floor(i / rows), r = i % rows;
         var total = cols * pw + (cols - 1) * 40, x0 = (1280 - total) / 2;

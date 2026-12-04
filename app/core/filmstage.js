@@ -287,8 +287,11 @@
   function quizPlan(beats, lesson, opts) {
     var on = !(isObj(opts) && opts.on === false), map = lessonItems(lesson);
     return (Array.isArray(beats) ? beats : []).map(function (b) {
-      if (!on || !isObj(b) || b.effect === "custom" || b.effect === "pause_card") return null;
+      if (!on || !isObj(b) || b.effect === "custom" || b.effect === "pause_card" || b.quiz === false) return null;
       var ps = SLK.film.parts(b, lesson), last = ps[ps.length - 1];
+      // a mock exam's question (beat.quiz "ask", a review film): any item kind, drawn as on paper; the thinking time
+      // only, no answer and no star (the key comes later in the film)
+      if (b.quiz === "ask") return last && last.kind === "item" && map[last.id] ? { k: ps.length - 1, n: ps.length, item: last.id, type: map[last.id].type, think: THINK, reveal: 0, ask: 1, mode: "ask" } : null;
       if (!last || last.kind !== "item" || !map[last.id] || !QUIZ[map[last.id].type]) return null;
       var it = map[last.id];
       return { k: ps.length - 1, n: ps.length, item: it.id, type: it.type, think: THINK, reveal: QUIZ[it.type], ask: askPoint(it.type, it, lesson) };
@@ -304,7 +307,7 @@
       var tb = s / B;
       return { stage: "ask", p: tb, slide: tb < ck ? tb : ck + ask * (tb - ck) };
     }
-    if (s < B + q.think) return { stage: "think", p: (s - B) / q.think, slide: ck + ask * (1 - ck) };
+    if (s < B + q.think || !(+q.reveal > 0)) return { stage: "think", p: clamp((s - B) / q.think), slide: ck + ask * (1 - ck) };
     var u = clamp((s - B - q.think) / q.reveal), lu = clamp(u / 0.6);
     return { stage: "reveal", p: u, slide: t >= 1 ? 1 : ck + (ask + (1 - ask) * lu) * (1 - ck) };
   }
@@ -325,7 +328,7 @@
         if (ar.style) out.board.style = (out.board.style ? out.board.style + ";" : "") + ar.style;
       }
     }
-    var star = fxRun("star_reward", at.stage === "reveal" ? clamp((at.p - 0.3) / 0.6) : 0, { star: true }, c);
+    var star = q.mode === "ask" ? null : fxRun("star_reward", at.stage === "reveal" ? clamp((at.p - 0.3) / 0.6) : 0, { star: true }, c);
     if (star) html += star.html;
     out.quiz = { html: html, style: "", cls: "" };
     return at;
@@ -355,7 +358,7 @@
     opts = opts || {};
     t = clamp(+t || 0);
     // a question beat (opts.quiz: one plan of quizPlan): the frame at the slide's own time, then the quiz layer
-    if (isObj(opts.quiz) && QUIZ[opts.quiz.type] && SLK.film.split) {
+    if (isObj(opts.quiz) && (QUIZ[opts.quiz.type] || opts.quiz.mode === "ask") && SLK.film.split) {
       var inner = {};
       Object.keys(opts).forEach(function (k) { if (k !== "quiz") inner[k] = opts[k]; });
       var at = quizAt(opts.quiz, beat, lesson, t, opts.base), o2 = withHud(composeBeat(beat, lesson, ctx, at.slide, inner), beat, ctx, inner);

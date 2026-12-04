@@ -183,9 +183,10 @@ def has_key(env: Optional[str] = None) -> bool:
 
 def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional[str] = None, voice: bool = True,
           voice_name: str = V.DEFAULT_VOICE, env: Optional[str] = None, say=print,
-          voice_budget: Optional[float] = VOICE_BUDGET) -> Dict[str, Any]:
+          voice_budget: Optional[float] = VOICE_BUDGET, page_extra=None) -> Dict[str, Any]:
     """The film from a script. -> {"ok", "code", "film_json", "film_html", "voice": "recorded"|"device", "beats",
-    "pictures", "seconds", "lines"}"""
+    "pictures", "seconds", "lines"}. page_extra(beats, clips, outline, lesson) -> {key: value} adds keys to the page's
+    data and to film.json (a review film's chapters: tools/slk_review.py)."""
     import slk_cmd_video as VID
     from slk_cmd_storyboard import creative_part, lesson_of
     out: Dict[str, Any] = {"ok": False, "code": 2, "film_json": None, "film_html": None, "voice": "device",
@@ -305,12 +306,14 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     title = o.get("title") or lesson.get("title") or "Film"
     data = {"outline": o, "narration": n, "lesson": page_lesson, "title": title, "lang": lesson.get("lang") or "ar",
             "clips": AV.page_clips(clips), "pictures": urls, "gender": gender}
+    extra = page_extra(beats, clips, o, lesson) if page_extra else {}
+    data.update(extra or {})
     html = F.page("video", data, title, lesson.get("lang") or "ar", lesson.get("dir") or "rtl")
     with open(page_path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(html)
     fj = os.path.join(odir, stem + ".json")
     with open(fj, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump({"slk": 1, "kind": "film", "outline": o, "narration": n}, fh, ensure_ascii=False, indent=1)
+        json.dump(dict({"slk": 1, "kind": "film", "outline": o, "narration": n}, **(extra or {})), fh, ensure_ascii=False, indent=1)
         fh.write("\n")
     voice_kind = "recorded" if clips and len(clips) == len(beats) else ("partly recorded" if clips else "device")
     say("Film: %d beats, %s, %d book picture(s); voice: %s%s." % (

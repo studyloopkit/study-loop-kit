@@ -814,6 +814,11 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
         say("READY opened in the browser: %s (the parent sees it now)" % show(target))
     if rv:
         import slk_revision as RV
+        # the end of a subject (every planned lesson of it ready): its mock exam, its one-page summary and its review
+        # film, made now in this order with no question (contract section 8.20), then the next lesson
+        import slk_review as RVW
+        for line in RVW.due_lines(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(unit))))):
+            say(line)
         say(RV.progress_line(rv))
     if res["voice"] == "recorded":
         # a key is here now (pasted on the app's Voice page, or saved by `slk.py voice-key`): the lessons made before

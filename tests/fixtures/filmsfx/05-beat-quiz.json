@@ -1,0 +1,44 @@
+{
+ "about": "a review film's beats (contract 8.20): \"quiz\": false has no question flow; \"quiz\": \"ask\" (any kind: a choice, a classify) has the thinking time only (reveal 0, no chime, the clicks kept)",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "beats": [
+  {
+   "id": "t",
+   "items": []
+  },
+  {
+   "id": "x1",
+   "items": [
+    "a3"
+   ],
+   "quiz": "ask"
+  },
+  {
+   "id": "x2",
+   "items": [
+    "a1"
+   ],
+   "quiz": "ask"
+  },
+  {
+   "id": "k1",
+   "items": [
+    "a3"
+   ],
+   "quiz": false
+  },
+  {
+   "id": "q",
+   "items": [
+    "c2"
+   ]
+  }
+ ],
+ "base": [
+  4.0,
+  3.0,
+  3.0,
+  6.0,
+  6.0
+ ]
+}

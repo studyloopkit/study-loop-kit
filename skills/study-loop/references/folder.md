@@ -40,10 +40,15 @@ The parent's own instructions win ("do everything", "only history", "Arabic firs
    whether to go on, except once: when the teacher's list is done, `plan next` says `ASK`: ONE short question
    (go on with the other lessons?), then write the answer as `scope` and go on. No `ASK` when the parent already
    said (`scope`). Stop on the parent's word, or at `PLAN DONE`.
+   **The end of a subject** (its planned lessons all ready): `make` and `plan next` print `END OF SUBJECT <s>`
+   lines; run them in their order, one per call, with no question: `exam <s> --pdf` (the mock exam + key),
+   `summary --subject <s> --pdf` (one page), `review <s>` (the review film: the lessons' films shortened, the mock
+   exam with a pause card, the key «go back to part N», the recap; allow it 10 minutes; `REVIEW OK`, LOOK at
+   `subjects/<s>/review/frames/sheet.png`; `youtube-chapters.txt` beside it). One line to the parent, then the next lesson.
 5. **The end** (or when stopping): `plan next` prints `TELL THE PARENT`: give that message as it is (at most one more
    line, only for something they must do). Stopping earlier: ONE short message, at most 120 words, no table, no code: everything is on the
    revision page now open (each lesson: film, summary, test, answers); print a test, the child answers alone, send
-   its photos (router part D). Nothing else is left for the parent: never offer to install software (Node.js,
+   its photos (router part D); each finished subject has its review film, mock exam and summary there. Nothing else is left for the parent: never offer to install software (Node.js,
    Homebrew…); the kit needs none. The app later: the page's «open the app» button, or they tell you «open Study
    Loop» (you run `slk.py app`); never give the parent a command, a Terminal step or a port.
 

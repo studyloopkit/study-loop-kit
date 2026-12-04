@@ -2,8 +2,8 @@
 
     python3 slk.py film-check <film.json | unit folder> [--lesson FILE] [--json] [--frames DIR] [--no-frames] [--auto]
 
-Reads film.json ({"kind":"film", outline, narration}) and its lesson (lesson.json beside it, else --lesson) with the
-film readers, then fails (exit 1, FAIL) on what a parent would see as a broken film, each finding with a `fix`:
+Reads film.json ({"kind":"film", outline, narration}) and its lesson (lesson.json beside it, review-lesson.json for a
+review film, else --lesson) with the film readers, then fails (exit 1, FAIL) on what a parent would see as a broken film, each finding with a `fix`:
 
     empty            a beat that shows nothing: no item, no picture, and not the opening title or the closing recap
     item_missing     a beat names an item the lesson does not have (or the lesson refuses it)
@@ -57,6 +57,7 @@ MAX_BYTES = 8 * 1024 * 1024
 MAX_SIDE = 6000
 MAX_BEAT_SECONDS = 40
 LONG_FILM = 240
+LONG_REVIEW = 1200  # a review film (contract section 8.20): the owner's hand-made ones ran 10-18 minutes
 BIG_CROP = 0.8
 FAILS = ("empty", "item_missing", "picture_missing", "picture_big", "rejected", "no_text", "caption_long",
          "no_picture", "no_crop", "broken_picture", "blank", "not_drawn", "unreadable", "no_lesson", "ask_first",
@@ -89,9 +90,13 @@ def check(film_path: str, lesson_path: Optional[str] = None, strict: bool = Fals
     folder = os.path.dirname(os.path.abspath(film_path))
     page = os.path.join(folder, os.path.splitext(os.path.basename(film_path))[0] + ".html")
     out["page"] = page if os.path.isfile(page) else None
+    # a review film (slk.py review) carries its parts; its lesson is review-lesson.json beside it
+    review = v.get("review") if isinstance(v.get("review"), dict) else None
     if not lesson_path:
         cand = os.path.join(folder, "lesson.json")
-        lesson_path = cand if os.path.isfile(cand) else F.find_lesson(v["outline"].get("lesson"), film_path)
+        rcand = os.path.join(folder, "review-lesson.json")
+        lesson_path = cand if os.path.isfile(cand) else rcand if os.path.isfile(rcand) else \
+            F.find_lesson(v["outline"].get("lesson"), film_path)
     if not lesson_path or not os.path.isfile(lesson_path):
         finds.append(_f(None, "no_lesson", "the film's lesson file was not found next to it",
                         "Keep film.json in the lesson's folder, or pass --lesson <lesson.json>."))
@@ -200,7 +205,12 @@ def check(film_path: str, lesson_path: Optional[str] = None, strict: bool = Fals
     # teach, then ask; the narration teaches; the child as a girl or a boy; the religious rules (slk_filmauto)
     import slk_filmauto as A
     focus = os.path.basename(film_path).lower().startswith("focus")
-    for f in A.teach_findings(beats, lesson) + A.instruction_findings(beats, lesson):
+    # a review film's mock exam and key say the tasks by design: the narration teaches in its lesson parts only
+    taught = beats
+    if review:
+        part_ids = set(i for p in review.get("parts") or [] if isinstance(p, dict) for i in p.get("beats") or [])
+        taught = [b for k, b in enumerate(beats) if k == 0 or b["id"] in part_ids or b.get("recap")]
+    for f in A.teach_findings(beats, lesson) + A.instruction_findings(taught, lesson):
         if focus and f["level"] == "fail":
             f["level"] = "warn"  # a film for the child after a test goes straight to the skills to fix
         finds.append(f)
@@ -226,8 +236,9 @@ def check(film_path: str, lesson_path: Optional[str] = None, strict: bool = Fals
                          "\"sources/%s\", \"crop\": [x, y, w, h]} (percent of the photo) to those beats; pages of text "
                          "only: teach each skill with its rule card (callout) before asking.") % photos[0],
                         "warn" if text_only else "fail"))
-    if total > LONG_FILM:
+    if total > (LONG_REVIEW if review else LONG_FILM):
         finds.append(_f(None, "long_film", "the film lasts about %s" % F.minutes(total),
+                        "Keep it under 20 minutes: fewer lessons or exercises." if review else
                         "Keep it under 4 minutes: fewer or shorter beats.", "warn"))
     out["film_beats"] = beats
     return out

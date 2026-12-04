@@ -1668,6 +1668,67 @@ Code: `tools/slk_filmauto.py` (Python only: make decides, film-check checks; the
   make goes on. Tests: `tests/test_voice_check.py` (network mocked).
 - **Small fix**: the mock exam's footer names the subject in the sheet's language (`LB.SUBJECTS`), never its id.
 
+### 8.20 As built (Stage 11: the review film — one per subject, from its lesson films; the end of a subject)
+
+The owner's decision `review-film`, modelled on his hand-made review films (`arabic/rev-history-1`, builder
+`arabic/lib/hist1build.py` `chapters()`: open, map, per station + quiz, exam, pause, key, recap, outro; 10-18 min),
+and the lead's addition (the end of a subject). Code: `tools/slk_review.py`, `tools/slk_cmd_review.py`; engine:
+the beat key `quiz` (`app/core/film.js`, `app/core/filmstage.js`, twin `tools/slk_film.py`), `slk_cmd_film.build`'s
+`page_extra`, chapter marks (`app/ui/film.js`), `parts_map`'s `title` param. Tests: `tests/test_review.py`,
+`tests/review.test.mjs`, parity fixtures `tests/fixtures/filmkit/10-beat-quiz.json` and `tests/fixtures/filmsfx/05-beat-quiz.json`.
+
+- **`slk.py review <subject> [--intro TEXT] [--outro TEXT] [--no-voice] [--no-frames] [--json]`**: no writing by a
+  model. The subject's READY lessons with a `film.json` (`state.json` stage pack; `slk_papers.subject_lessons`: the
+  plan's order, `on_exam: false` left out, the lessons on the exam first) become the parts, in this order:
+  `open` (the title; `parts_map` part 0 with the lessons' titles and the heading «خَريطَةُ المُراجَعَة»; the intro
+  line names the parts) → per lesson k its film's beats without the title and the recap: every explain beat (a
+  rule, trick, fact, diagram or Qur'an item, or a book picture alone) and at most 2 practice beats (on skills its
+  kept beats taught before; one per skill first, the question-flow kinds first), at most 6 beats a part (fewer when
+  60 beats would be passed), the first with `part_banner` «k · title» and its pages; the lesson film's own
+  `parts_map`, `part_banner`, `wipe`, `page_turn`, `stamp` dropped, its other effects kept while the film stays
+  within "effects on half the beats" (lesser ones dropped first); its narration word for word → the mock exam: the
+  exercises of `subjects/<s>/exam.html` (`slk.py exam` makes it when missing, so paper and film agree; the exam
+  file's own items stay on paper), one beat each, `"quiz": "ask"`, the first with `part_banner` «اِخْتِبارٌ
+  تَجْريبِيّ» → `pause` (`pause_card`, «… on the mock exam sheet»; the player stops) → the key: each exercise
+  again, `"quiz": false` (its slide plays to the answer), `part_banner` «أَخْطَأْتُ؟ أَعودُ إِلى الجُزْءِ k» with
+  that part's pages → `recap` (one line per part: its name and its rule, the first remember/definition callout its
+  film shows, else the lesson's first skill summary or teacher's wording; the narration says the rules within 70
+  words; `stamp`). A lesson whose film teaches nothing before it asks is left out with a note. Fixed sentences per
+  language (`WORDS`: ar first person, fr, en); Arabic exercise numbers as ordinals.
+- **Files** (`subjects/<s>/review/`): `review-lesson.json` (kind lesson; one skill `P<k>` per part, named by the
+  lesson's title with its pages and rule as summary; the items as `p<k>-<id>` with their pictures and `from`
+  renamed; not `lesson.json` nor `*.lesson.json`, so neither the app, `exam` nor the plan count it as a lesson),
+  `review-script.json`, `film.json` (+ `chapters`, `review: {subject, parts: [{n, unit, title, lesson, beats,
+  explain, practice, pages}]}`), `film.html` (+ `chapters`), `sources/<unit>-<photo>` and `assets/audio/` (hard
+  links, a copy where links fail: no space; the pictures of an earlier run that are no longer shown removed),
+  `frames/` and `youtube-chapters.txt` (`m:ss title`, `h:mm:ss` past an hour).
+- **The same text, the same clip**: before recording, every clip a lesson film already has for a line the review
+  says again (`slk_voice.clip_key` of the spoken text, any voice) is linked into `review/assets/audio/`; the voice
+  then records only the new lines (intro, exam, pause, key, recap), within `make`'s budget, with the key in `KIT/.env`.
+- **Chapters**: open, each part (`k. title`), its practice (`k. تَدَرُّب: title`), the mock exam, the pause, the key,
+  the recap, timed as the page plays them (`slk_cmd_video.beat_seconds` with the clips and the question flow); a
+  chapter under 10 s (YouTube's minimum) is merged: a minor one (practice, pause) into the one before it, a major one
+  takes the minor one after it, else joins the one before (a short opening: the next chapter starts at 0:00). The
+  page draws a mark on the progress bar where each starts (its title on hover).
+- **The beat key `quiz`** (both readers; any other value dropped with a warning): `false` = no question flow on this
+  beat; `"ask"` = a mock exam's question: the item drawn as its paper view without the key (`paperSlide(…, noKey)`,
+  bigger for a short item: `.sl-paper-ask`, `-l`, `-xl`), then the thinking time (countdown, your-turn badge) and no
+  answer, no star, no chime (`quizPlan` `{reveal: 0, mode: "ask"}`, any item kind; twins `quiz_plan`,
+  `filmsfx.cues` / `slk_sfx`). The film page now carries every component's paper CSS (the paper view is a slide).
+  `MAX_BEATS` 40 → 60 (both twins). The recap slide shows up to 8 skills (compact past 5).
+- **film-check on a review film** (`film.json` has `review`): its lesson is `review-lesson.json` beside it; the
+  `instructions` rule reads only the parts' beats (the exam and the key say the tasks by design); `long_film` warns
+  past 20 minutes. Everything else as a lesson film; `review` runs it with stills and the strict crop rule. Last line
+  `REVIEW OK <film.html>` or `REVIEW NOT OK: …`; it refreshes the revision page.
+- **The end of a subject** (`slk_review.due` / `due_lines`): a planned subject whose lessons on the teacher's list
+  (else all not known to be off the exam) are all ready gets, each when missing or older than its newest lesson's
+  `state.json`: `exam <s> --pdf`, `summary --subject <s> --pdf`, `review <s>` (also after a new exam: the film asks
+  the paper's exercises). `make` (a plan's unit) and `plan next` print them as `END OF SUBJECT <s> (<step>): python3
+  <KIT>/slk.py …` before the next lesson; `plan next --json` has `end_of_subject`; `references/folder.md` step 4
+  runs them with no question; the grader's `end_of_subject` (folder scenario) checks `due` is empty.
+- **The revision page** links the review film first under the subject's name (🎬, `slk_papers.subject_files`
+  `review`).
+
 ## 9. Curriculum profiles
 
 `curricula/dz-primary.json`: `{ id, country, lang, digits, timeline_dir: "rtl", marking_scale: 20, instruction_verbs:
@@ -1714,6 +1775,7 @@ Every command runs from any folder (`python3 /full/path/StudyLoop/slk.py …`): 
 | `storyboard <outline> [--lesson F] [-o F] [--check]` · `video <outline> <narration> [--no-storyboard] [--mix F] [--make-voice [--dry-run]]` | the film's storyboard page; the film page and `film.json` (§8.7); `card outline` / `card narration` print their cards; `card film_reply` the reply's `films` (§8.12) |
 | `summary <lesson> [-o FILE] [--seed S] [--pdf]` | the lesson summary + a practice sheet + its key as one static page that prints to PDF from any browser (§8.9); `--pdf` also writes the PDF (§8.13) |
 | `summary --subject <subject> [--pdf]` · `exam <subject> [--seed S] [--pdf]` · `writing <lesson> [--pdf]` | the subject's one-page summary; a mock exam in the real exam's format with its key; the tracing and writing sheet of a lesson the teacher wants written (§8.17) |
+| `review <subject> [--intro T] [--outro T] [--no-voice] [--no-frames] [--json]` | the subject's review film from its ready lesson films: the parts, the mock exam with a pause card, the key «go back to part N», the recap; `subjects/<s>/review/film.html` + `youtube-chapters.txt`, film-checked (§8.20) |
 | `component new <name> [--display] [--no-goldens]` | start a component (§4 "Starting one"): a working folder that passes the tests at once, bundled, its golden outputs written |
 | `ci [--list]` | everything CI runs (§8.2) |
 | `apk [--release] [--hosted] [--check] [--prepare] [--capacitor DIR] [--online] [--clean]` | maintainers: build the Android app into `dist/study-loop-<version>[-debug].apk`, or check that its web copy equals the sources (§8.5, `docs/ANDROID.md`) |

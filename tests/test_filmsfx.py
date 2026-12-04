@@ -39,7 +39,7 @@ for (const f of fs.readdirSync(FIX).filter((x) => x.endsWith(".json")).sort()) {
   const lesson = Object.assign({}, r.lesson, { items: r.lesson.items.filter((it) => r.accepted.includes(it.id)) });
   const plans = S.film.quizPlan(c.beats, lesson, { on: c.quiz !== false });
   const durs = c.base.map((d, i) => d + S.film.quizSeconds(plans[i]));
-  out.cases[f] = { plans: plans.map((p) => p && { k: p.k, n: p.n, item: p.item, type: p.type, think: p.think, reveal: p.reveal }),
+  out.cases[f] = { plans: plans.map((p) => p && Object.assign({ k: p.k, n: p.n, item: p.item, type: p.type, think: p.think, reveal: p.reveal }, p.mode ? { mode: p.mode } : {})),
     durations: durs, cues: S.filmSfx.cues(c.beats, lesson, durs, { plans }) };
 }
 for (const n of S.filmSfx.SOUNDS) { const x = S.filmSfx.synth(n); out.synth[n] = { n: x.length, s: x.filter((v, i) => i % 97 === 0).map((v) => Math.round(v * 1e6)) }; }

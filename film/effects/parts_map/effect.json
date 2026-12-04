@@ -15,7 +15,8 @@
     "type": "object",
     "properties": {
       "part": { "type": "integer", "minimum": 0, "maximum": 8, "default": 0 },
-      "labels": { "type": "array", "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "default": [] }
+      "labels": { "type": "array", "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "default": [] },
+      "title": { "type": "string", "maxLength": 40, "default": "", "examples": ["خَريطَةُ المُراجَعَة"] }
     }
   }
 }

@@ -1,0 +1,61 @@
+{
+ "about": "a beat's own \"quiz\" (a review film, contract 8.20): false and \"ask\" are kept; anything else is dropped with a warning (never a rejection)",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": {
+  "slk": 1,
+  "kind": "outline",
+  "lesson": "dz/3ap/history/t1-d1",
+  "title": "t",
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "title",
+    "items": []
+   },
+   {
+    "id": "x1",
+    "intent": "an exam question",
+    "items": [
+     "a3"
+    ],
+    "quiz": "ask"
+   },
+   {
+    "id": "k1",
+    "intent": "its key",
+    "items": [
+     "a3"
+    ],
+    "quiz": false
+   },
+   {
+    "id": "b4",
+    "intent": "a bad value",
+    "items": [
+     "a5"
+    ],
+    "quiz": "maybe"
+   },
+   {
+    "id": "b5",
+    "intent": "null is nothing",
+    "items": [
+     "a7"
+    ],
+    "quiz": null
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1",
+   "x1",
+   "k1",
+   "b4",
+   "b5"
+  ],
+  "warnings": 1
+ }
+}

@@ -511,7 +511,8 @@ def subject_files(subject_id: str, kit: str = ROOT) -> Dict[str, str]:
     """The subject's papers that exist, as paths from KIT/library/ (the revision page links them)."""
     base = os.path.join(kit, "subjects", subject_id)
     out = {}
-    for key, names in (("exam", ("exam.pdf", "exam.html")), ("exam_key", ("exam-key.pdf", "exam.html?part=key")),
+    for key, names in (("review", ("review/film.html",)), ("exam", ("exam.pdf", "exam.html")),
+                       ("exam_key", ("exam-key.pdf", "exam.html?part=key")),
                        ("subject_summary", ("subject-summary.pdf", "subject-summary.html"))):
         for n in names:
             if os.path.isfile(os.path.join(base, n.split("?")[0])):

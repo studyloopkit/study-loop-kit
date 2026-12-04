@@ -33,7 +33,9 @@
  *   data.quiz === false (the outline's "quiz": false) or ?quiz=0. The badge and the pause card speak to the child as a
  *   girl or a boy when opts.gender ("f" | "m"; ?g= on a film page) says so. Quiet sound effects (SLK.filmSfx: WebAudio,
  *   after the first Play) with a mute button (kept in localStorage "slk-film-sfx"); none in light mode. A beat with the
- *   pause_card effect stops the film at its end.
+ *   pause_card effect stops the film at its end. A beat's own "quiz": false has no question flow; "quiz": "ask" (a review
+ *   film's mock exam) shows the item as on paper with the thinking time and no answer. data.chapters [{beat, title}]
+ *   (a review film) puts a mark on the progress bar where each chapter starts.
  */
 (function (root) {
   "use strict";
@@ -192,7 +194,8 @@
     /* the title, the caption, the track, the bar and the voice line fit under 100vh with the stage (1280 × 800: no scroll) */
     ".fu-player .fu-frame{width:min(100%,calc((100vh - 268px) * 16 / 9));min-width:min(100%,320px);margin:0 auto}",
     ".fu-pos{font-weight:600;color:var(--fu-muted);min-width:4em;text-align:center}",
-    ".fu-track{height:8px;border-radius:4px;background:var(--fu-line);overflow:hidden}",
+    ".fu-track{position:relative;height:8px;border-radius:4px;background:var(--fu-line);overflow:hidden}",
+    ".fu-track .fu-chap{position:absolute;top:0;bottom:0;width:3px;margin-inline-start:-1px;background:var(--fu-bg,#faf6ef);opacity:.9}",
     ".fu-track i{display:block;height:100%;background:var(--fu-accent);width:0}",
     ".fu-voice{color:var(--fu-muted);font-size:14px;text-align:center;margin:0}",
     ".fu-turn{color:var(--fu-muted);font-size:14px;text-align:center;margin:0}",
@@ -253,7 +256,8 @@
       var c = comps[n];
       if (!c) return;
       if (c.slide && typeof c.slide.css === "string") parts.push(c.slide.css);
-      else if (typeof c.css === "string" && c.css) parts.push(c.css); // its paper view is the fallback slide
+      // its paper view: the fallback slide, and a review film's mock exam (beat "quiz": "ask")
+      if (typeof c.css === "string" && c.css) parts.push(c.css);
     });
     return parts.join("\n");
   }
@@ -714,7 +718,8 @@
       S.base = beats.map(function (b, i) { return durOf(i, S.modes[i]); });
       S.durs = S.base.map(function (d, i) { return d + (F.quizSeconds ? F.quizSeconds(S.plans[i]) : 0); });
       var n = 0;
-      S.stars = S.plans.map(function (p) { var before = n; if (p) n++; return before; });
+      // a mock exam's question (mode ask) earns no star: its answer comes in the key
+      S.stars = S.plans.map(function (p) { var before = n; if (p && +p.reveal > 0) n++; return before; });
       S.hud = n > 0;
       S.tl = F.timeline(S.durs);
       S.cues = SLK.filmSfx ? SLK.filmSfx.cues(beats, lesson, S.tl.durations, { plans: S.plans }) : [];
@@ -724,6 +729,21 @@
           clip: S.modes[i] === "clip" ? clips[b.id].src : null };
       });
       root.__sfx = S.cues;
+      chapterMarks();
+    }
+    // a review film's chapters (data.chapters: [{beat, title}], contract §8.20): a mark on the progress bar where each
+    // one starts, its title on hover
+    function chapterMarks() {
+      Array.prototype.slice.call(track.querySelectorAll(".fu-chap")).forEach(function (x) { track.removeChild(x); });
+      (Array.isArray(data.chapters) ? data.chapters : []).forEach(function (c) {
+        var k = -1;
+        beats.forEach(function (b, j) { if (isObj(c) && b.id === c.beat) k = j; });
+        if (k <= 0 || !S.tl.total) return;
+        var m = el("b", "fu-chap");
+        m.style.insetInlineStart = ((S.tl.starts[k] / S.tl.total) * 100).toFixed(2) + "%";
+        m.title = num(String(c.title || ""));
+        track.appendChild(m);
+      });
     }
     // ------------------------------------------------ the sound effects (WebAudio, made on the first Play)
     var AC = null, bufs = {};
@@ -1146,7 +1166,8 @@
       if (/[?&]sheet=1\b/.test(q)) { SLK.filmUi.sheet = contactSheet(mount, beats, Object.assign({}, P, { hostQuery: hm ? hm[1] : null })); return; }
       var gm = /[?&]g=(f|m)\b/.exec(q) || (P.gender === "f" || P.gender === "m" ? [0, P.gender] : null);
       SLK.filmUi.film = player(mount, { beats: beats, lesson: P.lesson, title: P.title, clips: P.clips || {}, style: P.outline && P.outline.style,
-        mode: P.outline && P.outline.mode, pictures: P.pictures || null, quiz: !(P.outline && P.outline.quiz === false), host: P.outline && P.outline.host },
+        mode: P.outline && P.outline.mode, pictures: P.pictures || null, quiz: !(P.outline && P.outline.quiz === false), host: P.outline && P.outline.host,
+        chapters: Array.isArray(P.chapters) ? P.chapters : null },
         { lang: lang, autoplay: /[?&]play=1\b/.test(q), gender: gm ? gm[1] : null, host: hm ? hm[1] : null });
     }
   }
