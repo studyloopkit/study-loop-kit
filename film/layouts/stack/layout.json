@@ -1,0 +1,13 @@
+{
+  "name": "stack",
+  "version": 1,
+  "label": { "ar": "بِطاقَتانِ بَعْضُهُما تَحْتَ بَعْض", "fr": "Les fiches l’une sous l’autre", "en": "Cards one under another" },
+  "about": "A rule and its trick (or a few cards) one under another, each sliding in when the voice names it; the card being said is lit.",
+  "about_ar": "القاعِدَةُ وَحيلَتُها (أَوْ بِطاقاتٌ قَليلَة) بَعْضُها تَحْتَ بَعْض، تَنْزَلِقُ كُلُّ واحِدَةٍ حينَ يَذْكُرُها الصَّوْت، وَالبِطاقَةُ المَقْروءَةُ مُضاءَة.",
+  "about_fr": "Une règle et son truc (ou quelques fiches) l’une sous l’autre, chacune glisse quand la voix la nomme ; la fiche lue est éclairée.",
+  "when": "A beat with two or three rule, trick or fact cards and no picture that do not contrast two notions (a rule and its trick).",
+  "fits": ["rules"],
+  "together": true,
+  "rank": 1,
+  "host": "explain"
+}

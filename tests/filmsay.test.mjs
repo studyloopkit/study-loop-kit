@@ -195,7 +195,7 @@ test("layouts: every folder of film/layouts is in app/filmkit.js, with its metad
     assert.ok(sp.when && sp.about_ar && sp.about_fr, n + " when, about_ar, about_fr");
   }
   // every beat shape has a layout, and the card draws them all (the fallback)
-  for (const shape of ["title", "recap", "question", "busy", "picture", "picture_rule", "picture_only", "two", "rule", "any"]) {
+  for (const shape of ["title", "recap", "question", "busy", "picture", "picture_rule", "picture_only", "two", "rule", "rules", "any"]) {
     assert.ok(LAYOUTS.some((n) => S.filmkit.layouts[n].fits.includes(shape)), shape);
   }
   assert.ok(["question", "busy", "recap", "any"].every((s) => S.filmkit.layouts.card.fits.includes(s)));

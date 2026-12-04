@@ -1131,7 +1131,7 @@
     return out;
   }
   // ------------------------------------------------------------------ the quality pass (?qa=1, slk.py film-qa)
-  // qaMeasure(stage) -> {content (the letters on the board), ink (% of the stage its words cover: a heading alone
+  // qaMeasure(stage) -> {content (the letters on the board), body (those outside a heading), cards (cards shown), ink (% of the stage its words cover: a heading alone
   //   about 1-2, a title or a card 5+), pics (pictures shown), minpx,
   //   small: [{px, text}]
   //   (text drawn smaller than QA_MIN px at 1080p), dashed: [{w, h}] (an empty dashed frame), stage: its scale}
@@ -1149,7 +1149,7 @@
     return o;
   }
   function qaMeasure(stage) {
-    var sr = stage.getBoundingClientRect(), k = sr.width / 1280 || 1, out = { content: 0, ink: 0, pics: 0, small: [], dashed: [], ans: {}, scale: Math.round(k * 1000) / 1000 };
+    var sr = stage.getBoundingClientRect(), k = sr.width / 1280 || 1, out = { content: 0, body: 0, cards: 0, ink: 0, pics: 0, small: [], dashed: [], ans: {}, scale: Math.round(k * 1000) / 1000 };
     var inside = function (r) { return r.width > 1 && r.height > 1 && r.right > sr.left + 2 && r.left < sr.right - 2 && r.bottom > sr.top + 2 && r.top < sr.bottom - 2; };
     var board = stage.querySelectorAll(".fs-board, .fs-band");
     var walker, node, seenSmall = {};
@@ -1167,7 +1167,11 @@
       var inBoard = false;
       for (var bi = 0; bi < board.length; bi++) if (board[bi].contains(pe)) inBoard = true;
       if (inBoard) {
-        out.content += txt.replace(/[^\p{L}\p{N}]/gu, "").length;
+        var letters = txt.replace(/[^\p{L}\p{N}]/gu, "").length;
+        out.content += letters;
+        // what the board shows besides a heading: a statement, an option, a card, a row, a title (a heading alone is
+        // an empty board)
+        if (!pe.closest(".sl-head, .sl-dots")) out.body += letters;
         // the room its words take on the stage (a big title fills a board, a heading alone does not)
         Array.prototype.forEach.call(rg.getClientRects(), function (q) { out.ink += q.width * q.height / (k * k); });
       }
@@ -1180,6 +1184,10 @@
         out.small.push({ px: Math.round(px * 10) / 10, text: txt.slice(0, 24) });
       }
     }
+    // the cards shown (an option, a statement, a row: content however short its words)
+    Array.prototype.forEach.call(stage.querySelectorAll(".fs-board .sl-card"), function (e) {
+      if (String(e.textContent || "").replace(/\s+/g, "") && inside(e.getBoundingClientRect()) && qaSeen(e, stage) >= 0.5) out.cards++;
+    });
     // the pictures and the dashed frames
     Array.prototype.forEach.call(stage.querySelectorAll(".fs-board img, .fs-band img, .fs-board svg image"), function (im) {
       var r = im.getBoundingClientRect();

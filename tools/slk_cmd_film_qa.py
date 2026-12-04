@@ -6,7 +6,7 @@ With a Chromium browser (nothing installed), the film page is opened with ?qa=1:
 (default 12) as the MP4 export draws it (1920 x 1080) and measured in the page (app/ui/film.js qaMeasure, qaCaption).
 It fails (exit 1) on what a child would see as a broken or unreadable film:
 
-    empty_board   a beat whose board shows nothing (no picture, words on less than 3 % of it: a heading alone) for more than a quarter of the
+    empty_board   a beat whose board shows nothing (no picture, no words but a heading) for more than a quarter of the
                   time its narration plays (a recap on an empty card, a column waiting for its card)
     dashed        an empty dashed frame on the stage (a placeholder for a part not there yet)
     small_text    words drawn smaller than 18 px on the 1080p frame (the brand mark left out)
@@ -33,7 +33,8 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 EMPTY_SHARE = 0.25   # the board may be empty at most a quarter of the narration (its first moment: the beat's cut)
-MIN_INK = 3.0        # words covering less than 3 % of the stage and no picture: an empty board (a heading alone)
+MIN_BODY = 4         # no picture and fewer letters than this outside a heading: an empty board (a heading alone, or
+                     # nothing); a statement, an option, a card, a row or a title is content however short
 MIN_TEXT_PX = 18     # app/ui/film.js QA_MIN: the smallest words on the 1080p frame
 MIN_CAPTION_PX = 30
 MIN_CONTRAST = 7.0
@@ -60,7 +61,7 @@ def findings(report: Dict[str, Any]) -> List[Dict[str, Any]]:
         bid = str(row.get("beat"))
         samples = [s for s in row.get("samples") or [] if isinstance(s, dict)]
         said = [s for s in samples if s.get("said", True)] or samples
-        empty = [s for s in said if not s.get("pics") and float(s.get("ink") or 0) < MIN_INK]
+        empty = [s for s in said if not s.get("pics") and not s.get("cards") and int(s.get("body", s.get("content")) or 0) < MIN_BODY]
         if said and len(empty) / float(len(said)) > EMPTY_SHARE:
             add(bid, "empty_board", "the board is empty for %d%% of the narration (at %s of the beat)" % (
                 round(100.0 * len(empty) / len(said)), ", ".join("%.2f" % float(s.get("u") or 0) for s in empty[:5])))

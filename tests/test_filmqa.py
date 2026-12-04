@@ -18,8 +18,9 @@ import slk_filmauto as A  # noqa: E402
 import slk_filmkit as FK  # noqa: E402
 
 
-def sample(ink=6.0, pics=0, said=True, small=None, dashed=None, u=0.5):
-    return {"content": int(ink * 10), "ink": ink, "pics": pics, "said": said, "small": small or [], "dashed": dashed or [], "u": u}
+def sample(ink=6.0, pics=0, said=True, small=None, dashed=None, u=0.5, body=None):
+    return {"content": int(ink * 10), "body": int(ink * 10) if body is None else body, "ink": ink, "pics": pics, "said": said,
+            "small": small or [], "dashed": dashed or [], "u": u}
 
 
 class Rules(unittest.TestCase):
@@ -31,11 +32,16 @@ class Rules(unittest.TestCase):
         return [f["rule"] for f in Q.findings(rep)]
 
     def test_a_board_empty_for_a_third_of_its_narration_fails(self):
-        # the recap on an empty card for the first third (a heading alone covers about 1 % of the stage)
-        s = [sample(0.9, u=(i + 0.5) / 12) for i in range(4)] + [sample(5.0) for _ in range(8)]
+        # the recap on an empty card for the first third (a heading alone: no letters outside it)
+        s = [sample(0.9, u=(i + 0.5) / 12, body=0) for i in range(4)] + [sample(5.0) for _ in range(8)]
         self.assertEqual(self.rules(self.report(s)), ["empty_board"])
         # a quarter or less passes; a picture alone is not empty; after the narration (the thinking time) is not counted
-        self.assertEqual(self.rules(self.report([sample(0.9)] * 3 + [sample()] * 9)), [])
+        self.assertEqual(self.rules(self.report([sample(0.9, body=0)] * 3 + [sample()] * 9)), [])
+        # short statements or options are content, however little of the stage they cover (true / false, choice)
+        self.assertEqual(self.rules(self.report([sample(1.2, body=14)] * 12)), [])
+        nums = sample(0.8, body=2)
+        nums["cards"] = 3  # three options «60», «90», «15»: cards on the board
+        self.assertEqual(self.rules(self.report([nums] * 12)), [])
         self.assertEqual(self.rules(self.report([sample(0, pics=1)] * 12)), [])
         self.assertEqual(self.rules(self.report([sample()] * 6 + [sample(0, said=False)] * 6)), [])
 
@@ -105,9 +111,26 @@ class RuleTable(unittest.TestCase):
         A.auto_pick(o2, PULSE)
         self.assertIsNone(o2["beats"][1].get("effect"))
 
+    def test_compare_only_for_a_real_comparison_a_rule_and_its_trick_stack(self):
+        items = {"k1": {"id": "k1", "type": "callout", "kind": "remember", "text": "الفِعْلُ الماضي يَدُلُّ على عَمَلٍ انْتَهى."},
+                 "k2": {"id": "k2", "type": "callout", "kind": "trick", "text": "حيلَةٌ: إِذا انْتَهى العَمَلُ فَالفِعْلُ ماضٍ."},
+                 "f1": {"id": "f1", "type": "fact", "front": "الماضي", "back": "عَمَلٌ انْتَهى"},
+                 "f2": {"id": "f2", "type": "fact", "front": "المُضارِع", "back": "عَمَلٌ يَحْدُثُ الآن"},
+                 "d1": {"id": "d1", "type": "callout", "kind": "definition", "text": "الاِسْمُ كَلِمَةٌ."}}
+        shape = lambda ids: A.beat_shape({"id": "b", "items": ids}, 1, 4, items, None, {}, {})[0]
+        self.assertEqual(shape(["k1", "k2"]), "rules")
+        self.assertEqual(shape(["f1", "f2"]), "two")
+        self.assertEqual(shape(["f1", "d1"]), "two")
+        self.assertEqual(shape(["k1", "f1"]), "rules")
+        lesson = {"lang": "ar", "items": list(items.values()), "skills": []}
+        o = {"beats": [{"id": "b1", "items": []}, {"id": "b2", "items": ["k1", "k2"]}, {"id": "b3", "items": ["f1", "f2"]}, {"id": "b4", "items": []}]}
+        A.auto_layout(o, lesson)
+        self.assertEqual(o["beats"][1]["layout"], "stack")
+        self.assertEqual(o["beats"][2]["layout"], "compare")
+
     def test_the_layouts_that_keep_their_parts_together(self):
         lay = FK.registry()["layouts"]
-        self.assertEqual(sorted(n for n, s in lay.items() if s.get("together")), ["compare", "side", "zoom"])
+        self.assertEqual(sorted(n for n, s in lay.items() if s.get("together")), ["compare", "side", "stack", "zoom"])
         bad = dict(lay["side"], together="yes")
         self.assertTrue(FK._schema_problems(FK.LAYOUT_SCHEMA, bad, "layout.json"))
 

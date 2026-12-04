@@ -7682,7 +7682,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
   C.slide = {
     css: [
-      ".scl-cols{flex:1;min-height:0;display:grid;gap:22px}",
+      // the columns are as tall as their cards (never a tall empty frame; the waiting pool sits clear under them)
+      ".scl-cols{flex:1;min-height:0;display:grid;gap:22px;align-items:start}",
       ".scl-col{border:3px solid;border-radius:24px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px;min-height:0}",
       ".scl-name{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;font-size:34px;text-align:center;line-height:1.25;overflow-wrap:anywhere}",
       ".scl-list{display:flex;flex-direction:column;gap:10px;min-height:0}",
@@ -22560,7 +22561,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
  * Edit the files in film/ and run `python3 slk.py bundle` again (film/README.md).
  * Styles: chalkboard@1, clean@2, museum@1, notebook@1
  * Effects: answer_reveal@1, balance@1, boxed@1, chalk_write@1, countdown_ring@1, counter@1, heartbeat@1, highlight@1, kashida@1, ken_burns@1, page_turn@1, part_banner@1, parts_map@1, pause_card@1, push_in@1, spotlight@1, stamp@1, star_reward@1, timeline_train@1, typewriter@1, walk_trail@1, wipe@1, your_turn@1
- * Layouts: bleed@1, card@1, compare@1, desk@1, side@1, word@1, zoom@1
+ * Layouts: bleed@1, card@1, compare@1, desk@1, side@1, stack@1, word@1, zoom@1
  * Avatars: finch@1
  */
 (function (root) {
@@ -25167,6 +25168,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       "recap",
       "title",
       "rule",
+      "rules",
       "two",
       "picture",
       "picture_rule",
@@ -25229,7 +25231,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     "about": "Two items side by side, the first on the reading-start side, each coming when the voice names it, a hinge between them.",
     "about_ar": "عُنْصُرانِ جَنْبًا إِلى جَنْب، الأَوَّلُ في جِهَةِ بِدايَةِ القِراءَة، يَظْهَرُ كُلٌّ مِنْهُما حينَ يَذْكُرُهُ الصَّوْت.",
     "about_fr": "Deux éléments côte à côte, le premier du côté où la lecture commence, chacun quand la voix le nomme.",
-    "when": "A beat with two items of different kinds and no picture (a rule and its watch-out, a statement and a diagram).",
+    "when": "A real comparison: two notions side by side (two facts or definitions) with no picture; never a rule and its trick (the stack layout).",
     "fits": [
       "two"
     ],
@@ -25241,7 +25243,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
 /* film/layouts/compare/layout.js */
 /* compare — two items side by side, the first on the reading-start side: each column comes when the voice names it
- * (nothing is drawn where the other will come), a hinge between them; the column being said is marked. For a beat that shows
+ * (nothing is drawn where the other will come), a hinge between them; the column being said is marked by a short bar
+ * over it (no frame round a column: it would be far larger than a short card). For a beat that shows
  * two items of different kinds (a rule and its watch-out, a statement and a diagram). Pure of lc.t.
  */
 (function (root) {
@@ -25263,7 +25266,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       if (!p.shown) return; // nothing waits where the column will come (an empty frame looks broken)
       var e = lc.light ? 1 : X.settle(p.on, 0.5, 0.66, 0.7), from = (q === 0) === lc.rtl ? 1 : -1;
       var st = e < 1 ? "opacity:" + n(Math.min(1, p.on * 2), 3) + ";transform:translateX(" + n(from * 90 * (1 - e), 1) + "px) rotate(" + n(from * 2.5 * (1 - e), 2) + "deg)" : "";
-      html += "<div class=\"fl-compare-col" + (p.cur ? " fl-compare-now" : "") + "\" style=\"left:" + n(x - 8, 1) + "px;top:" + n(TOP - 8, 1) + "px;width:" + (W + 16) + "px;height:" + (H + 16) + "px" + (st ? ";" + st : "") + "\"></div>";
+      // no frame around the column (it would be far larger than a short card): the column being said gets a short
+      // accent bar over it
+      if (p.cur && parts[items[1]].shown) html += "<div class=\"fl-compare-now\" style=\"left:" + n(x + W / 2 - 60, 1) + "px;top:" + n(TOP - 22, 1) + "px" + (st ? ";" + st : "") + "\"></div>";
       html += lc.slot(lc.slide(j), [x, TOP, W, H], 0.66, st, "fl-compare-card");
     });
     // the hinge: a short line and a round badge between the two columns, once both are there
@@ -25275,7 +25280,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 (function (root) {
   "use strict";
   var SLK = root.SLK, f = SLK.filmLayouts["compare"];
-  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["compare"]; f.css = ".fl-compare .fl-compare-cam{position:absolute;inset:0;transform-origin:50% 50%}\n.fl-compare .fl-compare-col{position:absolute;border-radius:26px;background:rgba(255,255,255,.55);box-shadow:0 18px 40px -22px rgba(60,40,10,.4)}\n.fl-compare .fl-compare-now{box-shadow:0 0 0 4px var(--fs-accent,#0b6e60),0 18px 40px -22px rgba(60,40,10,.4)}\n.fl-compare .fl-compare-card .sl{padding:22px 26px}\n.fl-compare .fl-compare-hinge{position:absolute;top:310px;width:52px;height:52px;border-radius:50%;background:var(--fs-accent,#0b6e60);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}\n.fl-compare .fl-compare-hinge b{font-weight:700;line-height:1}\n.fl-compare.fl-lite .fl-compare-col{box-shadow:none;border:2px solid #e4dccd}\n.fl-compare.fl-lite .fl-compare-now{border-color:var(--fs-accent,#0b6e60)}\n.fl-compare.fl-lite .fl-compare-hinge{box-shadow:none}\n"; }
+  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["compare"]; f.css = ".fl-compare .fl-compare-cam{position:absolute;inset:0;transform-origin:50% 50%}\n.fl-compare .fl-compare-now{position:absolute;width:120px;height:8px;border-radius:6px;background:var(--fs-accent,#0b6e60)}\n.fl-compare .fl-compare-card .sl{padding:22px 26px}\n.fl-compare .fl-compare-hinge{position:absolute;top:310px;width:52px;height:52px;border-radius:50%;background:var(--fs-accent,#0b6e60);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}\n.fl-compare .fl-compare-hinge b{font-weight:700;line-height:1}\n.fl-compare.fl-lite .fl-compare-hinge{box-shadow:none}\n"; }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* ================================================================ layout desk */
@@ -25298,6 +25303,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     "fits": [
       "question",
       "rule",
+      "rules",
       "two",
       "recap",
       "any"
@@ -25465,6 +25471,67 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   if (typeof f === "function") { f.spec = SLK.filmkit.layouts["side"]; f.css = ".fl-side .fl-side-print{position:absolute;top:34px;margin:0;padding:12px 12px 10px;border-radius:8px;background:#fff;box-shadow:0 22px 44px -16px rgba(60,40,10,.42),0 2px 6px rgba(60,40,10,.12);transform-origin:50% 0}\n.fl-side .fl-side-clip{position:relative;overflow:hidden;border-radius:3px;line-height:0;display:flex;justify-content:center}\n.fl-side .fl-side-move{transform-origin:50% 45%}\n.fl-side .fl-side-print figcaption{margin:10px 4px 0;font-size:24px;line-height:1.35;color:#4a4238;text-align:center;overflow-wrap:anywhere}\n.fl-side .fl-side-card .sl{padding:18px 22px}\n.fl-side .fl-side-now::after{content:\"\";position:absolute;top:50%;height:min(150px,70%);transform:translateY(-50%);inset-inline-start:-14px;width:8px;border-radius:6px;background:var(--fs-accent,#0b6e60)}\n.fl-side .fl-side-line{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;fill:none;stroke:var(--fs-accent,#0b6e60);stroke-width:4;stroke-linecap:round;opacity:.55}\n.fl-side .fl-side-line circle{fill:var(--fs-accent,#0b6e60);stroke:none}\n.fl-side.fl-lite .fl-side-print{box-shadow:none;border:2px solid #e4dccd}\n"; }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
+/* ================================================================ layout stack */
+/* film/layouts/stack/layout.json */
+(function (root) {
+  "use strict";
+  var SLK = root.SLK;
+  SLK.filmkit.layouts["stack"] = {
+    "name": "stack",
+    "version": 1,
+    "label": {
+      "ar": "بِطاقَتانِ بَعْضُهُما تَحْتَ بَعْض",
+      "fr": "Les fiches l’une sous l’autre",
+      "en": "Cards one under another"
+    },
+    "about": "A rule and its trick (or a few cards) one under another, each sliding in when the voice names it; the card being said is lit.",
+    "about_ar": "القاعِدَةُ وَحيلَتُها (أَوْ بِطاقاتٌ قَليلَة) بَعْضُها تَحْتَ بَعْض، تَنْزَلِقُ كُلُّ واحِدَةٍ حينَ يَذْكُرُها الصَّوْت، وَالبِطاقَةُ المَقْروءَةُ مُضاءَة.",
+    "about_fr": "Une règle et son truc (ou quelques fiches) l’une sous l’autre, chacune glisse quand la voix la nomme ; la fiche lue est éclairée.",
+    "when": "A beat with two or three rule, trick or fact cards and no picture that do not contrast two notions (a rule and its trick).",
+    "fits": [
+      "rules"
+    ],
+    "together": true,
+    "rank": 1,
+    "host": "explain"
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* film/layouts/stack/layout.js */
+/* stack — a rule and its trick (or two or three cards) one under another, centred, sized to their words (no frame
+ * around them: each card is its own component's box). Each card slides in from the reading start when the voice
+ * names it and stays; the card being said is lit (a bar on its reading-start side), the others a little quieter; the
+ * camera leans in slowly. Pure of lc.t.
+ */
+(function (root) {
+  "use strict";
+  var SLK = root.SLK = root.SLK || {};
+  SLK.filmLayouts = SLK.filmLayouts || {};
+  var BOX = [120, 36, 1040, 648], GAP = 20, ZOOM = { 1: 1.1, 2: 1.05, 3: 0.86 };
+
+  SLK.filmLayouts.stack = function (parts, lc) {
+    var X = lc.fx, n = X.n, items = [];
+    parts.forEach(function (p, j) { if (p.kind === "item") items.push(j); });
+    if (!items.length || items.length !== parts.length || items.length > 3) return SLK.filmLayouts.card(parts, lc);
+    var m = items.length, h = (BOX[3] - GAP * (m - 1)) / m, z = ZOOM[m], html = "";
+    items.forEach(function (j, q) {
+      var p = parts[j];
+      if (!p.shown) return; // nothing waits where a card will come
+      var e = lc.light ? 1 : X.settle(p.on, 0.5, 0.68, 0.7), dx = (lc.rtl ? -1 : 1) * 80 * (1 - e);
+      var quiet = m > 1 && !p.cur && !lc.light && lc.t < 1 ? ";opacity:.82" : "";
+      var st = e < 1 ? "opacity:" + n(Math.min(1, p.on * 2), 3) + ";transform:translateX(" + n(dx, 1) + "px) rotate(" + n((lc.rtl ? -1 : 1) * 1.5 * (1 - e), 2) + "deg)" : quiet.slice(1);
+      html += lc.slot(lc.slide(j), [BOX[0], BOX[1] + q * (h + GAP), BOX[2], h], z, st, "fl-stack-card" + (p.cur && m > 1 ? " fl-stack-now" : ""));
+    });
+    var v = lc.cam ? X.easeInOut(lc.t) : 0;
+    return { html: "<div class=\"fl-stack-cam\"" + (v ? " style=\"transform:scale(" + n(1 + 0.025 * v, 4) + ")\"" : "") + ">" + html + "</div>" };
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);
+(function (root) {
+  "use strict";
+  var SLK = root.SLK, f = SLK.filmLayouts["stack"];
+  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["stack"]; f.css = ".fl-stack .fl-stack-cam{position:absolute;inset:0;transform-origin:50% 45%}\n.fl-stack .fl-stack-card .sl{padding:10px 18px;justify-content:center}\n.fl-stack .fl-stack-card .slc-in,.fl-stack .fl-stack-card .slc-in>div{width:100%}\n.fl-stack .fl-stack-card .c-callout{width:100%;padding:22px 32px}\n.fl-stack .fl-stack-now::after{content:\"\";position:absolute;top:50%;height:min(140px,60%);transform:translateY(-50%);inset-inline-start:-18px;width:8px;border-radius:6px;background:var(--fs-accent,#0b6e60)}\n"; }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
 /* ================================================================ layout word */
 /* film/layouts/word/layout.json */
 (function (root) {
@@ -25511,12 +25578,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     if (!parts.length && !lc.recap) {
       var ws = X.words(lc.title).filter(function (w) { return !w.s; }), N = ws.length, all = 0;
       var size = N <= 2 ? 132 : N <= 4 ? 104 : N <= 7 ? 80 : 62;
+      // the title is there from the start: its words pop in one after the other within the first second; a word the
+      // voice says then gets its emphasis on top (a lift and a glow as it is said)
       var line = ws.map(function (w, i) {
-        var at = lc.said(w.w), e;
-        if (at === null || at < 0 && lc.t >= 0.5) at = lc.light ? 1 : X.clamp((lc.t - 0.02 - 0.06 * i) * lc.base / 0.5);
-        e = at < 0 ? 0 : lc.light ? 1 : X.settle(at, 0.45, 0.55, 0.6);
+        var pin = lc.light ? 1 : X.clamp((lc.t * lc.base - 0.05 - 0.12 * i) / 0.45), e = lc.light ? 1 : X.settle(pin, 0.45, 0.55, 0.6);
+        var at = lc.said(w.w), hi = at === null || at <= 0 || at >= 1 || lc.light ? 0 : Math.sin(Math.PI * at);
         all += e >= 1 ? 1 : 0;
-        return "<span class=\"fl-word-w\"" + pop(e, X, n) + ">" + lc.esc(w.w) + "</span>";
+        var st = e < 1 ? pop(e, X, n) : hi > 0.01 ? " style=\"transform:translateY(" + n(-8 * hi, 1) + "px) scale(" + n(1 + 0.08 * hi, 4) + ");text-shadow:0 0 " + n(24 * hi, 1) + "px var(--fs-glow,rgba(127,214,200,.9))\"" : "";
+        return "<span class=\"fl-word-w\"" + st + ">" + lc.esc(w.w) + "</span>";
       }).join(" ");
       var sweep = lc.light ? 1 : X.clamp(all / Math.max(1, N)) * X.clamp((lc.t - 0.05) * lc.base / 1.2);
       html += "<div class=\"fl-word-glow\"" + (v ? " style=\"transform:scale(" + n(1 + 0.12 * v, 4) + ")\"" : "") + "></div>";
@@ -26846,7 +26915,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     return out;
   }
   // ------------------------------------------------------------------ the quality pass (?qa=1, slk.py film-qa)
-  // qaMeasure(stage) -> {content (the letters on the board), ink (% of the stage its words cover: a heading alone
+  // qaMeasure(stage) -> {content (the letters on the board), body (those outside a heading), cards (cards shown), ink (% of the stage its words cover: a heading alone
   //   about 1-2, a title or a card 5+), pics (pictures shown), minpx,
   //   small: [{px, text}]
   //   (text drawn smaller than QA_MIN px at 1080p), dashed: [{w, h}] (an empty dashed frame), stage: its scale}
@@ -26864,7 +26933,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     return o;
   }
   function qaMeasure(stage) {
-    var sr = stage.getBoundingClientRect(), k = sr.width / 1280 || 1, out = { content: 0, ink: 0, pics: 0, small: [], dashed: [], ans: {}, scale: Math.round(k * 1000) / 1000 };
+    var sr = stage.getBoundingClientRect(), k = sr.width / 1280 || 1, out = { content: 0, body: 0, cards: 0, ink: 0, pics: 0, small: [], dashed: [], ans: {}, scale: Math.round(k * 1000) / 1000 };
     var inside = function (r) { return r.width > 1 && r.height > 1 && r.right > sr.left + 2 && r.left < sr.right - 2 && r.bottom > sr.top + 2 && r.top < sr.bottom - 2; };
     var board = stage.querySelectorAll(".fs-board, .fs-band");
     var walker, node, seenSmall = {};
@@ -26882,7 +26951,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       var inBoard = false;
       for (var bi = 0; bi < board.length; bi++) if (board[bi].contains(pe)) inBoard = true;
       if (inBoard) {
-        out.content += txt.replace(/[^\p{L}\p{N}]/gu, "").length;
+        var letters = txt.replace(/[^\p{L}\p{N}]/gu, "").length;
+        out.content += letters;
+        // what the board shows besides a heading: a statement, an option, a card, a row, a title (a heading alone is
+        // an empty board)
+        if (!pe.closest(".sl-head, .sl-dots")) out.body += letters;
         // the room its words take on the stage (a big title fills a board, a heading alone does not)
         Array.prototype.forEach.call(rg.getClientRects(), function (q) { out.ink += q.width * q.height / (k * k); });
       }
@@ -26895,6 +26968,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         out.small.push({ px: Math.round(px * 10) / 10, text: txt.slice(0, 24) });
       }
     }
+    // the cards shown (an option, a statement, a row: content however short its words)
+    Array.prototype.forEach.call(stage.querySelectorAll(".fs-board .sl-card"), function (e) {
+      if (String(e.textContent || "").replace(/\s+/g, "") && inside(e.getBoundingClientRect()) && qaSeen(e, stage) >= 0.5) out.cards++;
+    });
     // the pictures and the dashed frames
     Array.prototype.forEach.call(stage.querySelectorAll(".fs-board img, .fs-band img, .fs-board svg image"), function (im) {
       var r = im.getBoundingClientRect();

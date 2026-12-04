@@ -1,5 +1,6 @@
 /* compare — two items side by side, the first on the reading-start side: each column comes when the voice names it
- * (nothing is drawn where the other will come), a hinge between them; the column being said is marked. For a beat that shows
+ * (nothing is drawn where the other will come), a hinge between them; the column being said is marked by a short bar
+ * over it (no frame round a column: it would be far larger than a short card). For a beat that shows
  * two items of different kinds (a rule and its watch-out, a statement and a diagram). Pure of lc.t.
  */
 (function (root) {
@@ -21,7 +22,9 @@
       if (!p.shown) return; // nothing waits where the column will come (an empty frame looks broken)
       var e = lc.light ? 1 : X.settle(p.on, 0.5, 0.66, 0.7), from = (q === 0) === lc.rtl ? 1 : -1;
       var st = e < 1 ? "opacity:" + n(Math.min(1, p.on * 2), 3) + ";transform:translateX(" + n(from * 90 * (1 - e), 1) + "px) rotate(" + n(from * 2.5 * (1 - e), 2) + "deg)" : "";
-      html += "<div class=\"fl-compare-col" + (p.cur ? " fl-compare-now" : "") + "\" style=\"left:" + n(x - 8, 1) + "px;top:" + n(TOP - 8, 1) + "px;width:" + (W + 16) + "px;height:" + (H + 16) + "px" + (st ? ";" + st : "") + "\"></div>";
+      // no frame around the column (it would be far larger than a short card): the column being said gets a short
+      // accent bar over it
+      if (p.cur && parts[items[1]].shown) html += "<div class=\"fl-compare-now\" style=\"left:" + n(x + W / 2 - 60, 1) + "px;top:" + n(TOP - 22, 1) + "px" + (st ? ";" + st : "") + "\"></div>";
       html += lc.slot(lc.slide(j), [x, TOP, W, H], 0.66, st, "fl-compare-card");
     });
     // the hinge: a short line and a round badge between the two columns, once both are there

@@ -48,11 +48,12 @@ auto_layout`), never the same twice in a row; a script may name one (`"layout": 
 
 | Layout | What it draws | Fits |
 |---|---|---|
-| `word` | the title's words pop in as they are said; or a rule's key word large above its card | title, one rule card |
+| `word` | the title on screen from the start (its words pop in within the first second, each lifted as the voice says it); or a rule's key word large above its card | title, one rule card |
 | `bleed` | the book page fills the screen, blurred, greyed and shaded from the first frame around its sharp picture, a ring draws round it, the rule as a caption band | a picture with its rule / trick (needs a crop) |
 | `side` | the picture on the reading-start side, the rule building card by card on the other (a wide picture across the top, the cards under it) | a picture and up to 3 light items |
 | `zoom` | two-plane camera into the book page (never readable: blurred and veiled from the first frame, only the picture sharp): a ring finds the picture, the page falls behind as the picture lifts off it | a cropped picture and a few items |
-| `compare` | two items side by side, the first on the reading-start side (alone, it stands in the middle until the second comes) | two items of different kinds |
+| `compare` | two items side by side, the first on the reading-start side (alone, it stands in the middle until the second comes), no frame round a column | a real comparison: two notions (two facts or definitions) |
+| `stack` | two or three cards one under another, each sliding in when the voice names it, the one being said lit | a rule and its trick, a few cards that do not contrast two notions |
 | `desk` | each part on a sheet of paper lying on the desk, tilted, settling flat while it is read | a question, one item, the recap |
 | `card` | one part at a time, centred, a drifting camera, a Ken Burns on pictures (every layout's fallback) | anything |
 
@@ -60,7 +61,7 @@ A layout is one folder, `film/layouts/<name>/`:
 
 | File | What it holds |
 |---|---|
-| `layout.json` | `name`, `version`, `label` {ar, fr, en}, `about` (+ `about_ar`, `about_fr`), `when`, `fits` (the beat shapes it draws: title, recap, question, busy, picture, picture_rule, picture_only, two, rule, any), `rank` (1 first … 9 last), optional `needs: ["crop"]`, `host` (off \| explain) and `together` (true: the parts stay on the board together, so a part the voice never names comes right after the one before it, 0.45 s, never late into an empty board; side, zoom, compare). Shape: `LAYOUT_SCHEMA` in `tools/slk_filmkit.py` |
+| `layout.json` | `name`, `version`, `label` {ar, fr, en}, `about` (+ `about_ar`, `about_fr`), `when`, `fits` (the beat shapes it draws: title, recap, question, busy, picture, picture_rule, picture_only, two, rule, rules, any), `rank` (1 first … 9 last), optional `needs: ["crop"]`, `host` (off \| explain) and `together` (true: the parts stay on the board together, so a part the voice never names comes right after the one before it, 0.45 s, never late into an empty board; side, zoom, compare, stack). Shape: `LAYOUT_SCHEMA` in `tools/slk_filmkit.py` |
 | `layout.js` | `SLK.filmLayouts.<name> = function (parts, lc) -> {html, cls?}`: pure of `lc.t` (the same purity check as effects). `parts`: each part's kind, item type, picture, `at` / `end`, `on` (its entrance), `local`, `shown`, `cur`; `lc`: lang, dir, rtl, light, `cam` (false when the beat's own effect moves the camera), t, base (seconds), the helpers `slide(j)` (the part drawn by its component, steps on the voice, key words lit), `pic`, `region` (the page around a crop), `slot`, `said`, `keys`, `mark`, `frame`, `fx` |
 | `layout.css` | every selector starts with `.fl-<name>`; light mode: `.fl-<name>.fl-lite` |
 | `golden/<case>.json` | `{about, lesson, beat, base, t: [..], light?}`; the tests keep `<case>.out.json` (`SLK_UPDATE_GOLDEN=<name> node tests/run.mjs`) |

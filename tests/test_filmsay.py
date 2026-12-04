@@ -132,7 +132,7 @@ class Layouts(unittest.TestCase):
 
     def test_every_layout_module_is_fine_and_listed(self):
         reg = FK.registry()["layouts"]
-        self.assertTrue({"card", "desk", "bleed", "side", "zoom", "compare", "word"} <= set(reg))
+        self.assertTrue({"card", "desk", "bleed", "side", "zoom", "compare", "word", "stack"} <= set(reg))
         self.assertEqual([p for p in FK.problems() if "layouts" in p], [])
         for name, spec in reg.items():
             self.assertTrue(set(spec["fits"]) <= set(FK.SHAPES), name)
@@ -142,11 +142,11 @@ class Layouts(unittest.TestCase):
                          {"id": "b2", "items": ["k1", "k2"], "media": MEDIA},             # a picture and its rule
                          {"id": "b3", "items": ["t1"]},                                   # a question
                          {"id": "b4", "items": ["k1", "t1"], "media": MEDIA},             # a picture, rule and question
-                         {"id": "b5", "items": ["k1", "k2"]},                             # two kinds of card
+                         {"id": "b5", "items": ["k1", "k2"]},                             # a rule and its trick: stacked
                          {"id": "b6", "items": ["k3"]},                                   # one rule alone
                          {"id": "b7", "items": ["c1"]},                                   # a question
                          {"id": "b8", "items": []}])                                      # the recap
-        self.assertEqual(got, ["word", "bleed", "desk", "side", "compare", "word", "card", "desk"])
+        self.assertEqual(got, ["word", "bleed", "desk", "side", "stack", "word", "card", "desk"])
 
     def test_never_the_same_layout_twice_in_a_row(self):
         beats = [{"id": "b1", "items": []}] + [{"id": "b%d" % i, "items": [["t1"], ["c1"], ["k1", "k2"], ["k3"]][i % 4],

@@ -262,3 +262,37 @@ test("the stage never plays a question past its question before its moment: the 
     assert.ok(shownAnswers(S.film.compose(beat, L, ctx, 1, { quiz: q, base: 9, title: "t" }).board.html).length > 0);
   }
 });
+
+// ------------------------------------------------------------------ a film with no pictures (fi3l-madi review)
+
+test("the title is on screen from the start: its words pop in within the first second, the spoken word lifted on top", () => {
+  const ctx = ctxOf(AR), base = 4;
+  // the voice says the title's words late (at 2 s of 4): they are there long before
+  const text = "أَتَعَلَّمُ اليَوْمَ " + AR.title;
+  const n = S.film.sayTokens(text).length;
+  const beat = { id: "b1", layout: "word", items: [], text, say: { w: Array.from({ length: n }, (_, i) => [(i < 2 ? 0.2 + i * 0.6 : 2 + (i - 2) * 0.5) / base, 0.99]), base, how: "clip" } };
+  const at = (sec) => S.film.layoutHtml("word", beat, AR, ctx, sec / base, { title: AR.title });
+  const words = (h) => [...h.matchAll(/<span class="fl-word-w"([^>]*)>/g)].map((m) => m[1]);
+  assert.ok(words(at(1.2)).length >= 1);
+  assert.ok(words(at(1.2)).every((s) => !/opacity/.test(s)), "every word there at 1.2 s: " + words(at(1.2)));
+  assert.ok(words(at(0.2)).some((s) => /opacity/.test(s)), "they pop in (not all at once)");
+  assert.ok(words(at(2.2)).some((s) => /text-shadow/.test(s)), "the spoken word gets its emphasis on top");
+  assert.ok(words(at(4)).every((s) => s === ""), "at rest: plain");
+});
+
+test("a rule and its trick stack calmly (no comparison frame); compare draws no column frame; classify's columns hug their cards", () => {
+  const ctx = ctxOf(AR), text = "أَتَذَكَّرُ: الزَّمانُ يَمْتَدُّ مِنَ الماضي إِلى الحاضِر. حِيلَتي: أَقْرَأُ الخَطَّ مِنَ اليَمين.";
+  const st = Object.assign({ id: "b", layout: "stack", items: ["k1", "k2"], text });
+  st.say = S.film.sayBeat(st, { base: 8 });
+  for (const t of TS) {
+    const h = S.film.layoutHtml("stack", st, AR, ctx, t, {});
+    assert.doesNotMatch(h, /-wait|dashed|fl-compare/);
+    if (t === 1) assert.equal((h.match(/fl-slot fl-stack-card/g) || []).length, 2);
+  }
+  const cp = Object.assign({ id: "b", layout: "compare", items: ["f1", "k1"], text });
+  cp.say = S.film.sayBeat(cp, { base: 8 });
+  for (const t of TS) assert.doesNotMatch(S.film.layoutHtml("compare", cp, AR, ctx, t, {}), /fl-compare-col/);
+  assert.match(S.components.classify.slide.css, /\.scl-cols\{[^}]*align-items:start/);
+  assert.equal(S.filmkit.layouts.stack.together, true);
+  assert.deepEqual(plain(S.filmkit.layouts.compare.fits), ["two"]);
+});

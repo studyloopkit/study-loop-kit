@@ -416,6 +416,11 @@ RULE_TYPES = ("callout", "fact")
 LAYOUT_FX = ("part_banner", "wipe", "page_turn", "stamp", "push_in", "ken_burns")
 
 
+def _notion(it: Dict[str, Any]) -> bool:
+    """A card that names a notion (two of them side by side contrast): a fact, or a definition callout."""
+    return it.get("type") == "fact" or (it.get("type") == "callout" and it.get("kind") == "definition")
+
+
 def beat_shape(b: Dict[str, Any], i: int, n: int, items: Dict[str, Any], plan: Any, effects: Dict[str, Any],
                reg: Optional[Dict[str, Any]] = None) -> Tuple[str, bool]:
     """(the beat's shape for the layouts' "fits", whether its first picture has a crop and a size)"""
@@ -447,11 +452,12 @@ def beat_shape(b: Dict[str, Any], i: int, n: int, items: Dict[str, Any], plan: A
         if len(its) <= 2 and all(it.get("type") in RULE_TYPES for it in its):
             return "picture_rule", cropped
         return "picture", cropped
-    if len(its) == 2 and not pics and not dense:
-        a, c = its
-        kinds = (a.get("type"), a.get("kind")), (c.get("type"), c.get("kind"))
-        if kinds[0] != kinds[1]:
-            return "two", False
+    # a real comparison: two notions side by side (two facts or definitions); a rule and its trick, or any cards that
+    # do not contrast two notions, stack calmly one under another ("rules")
+    if len(its) == 2 and not pics and not dense and all(_notion(it) for it in its):
+        return "two", False
+    if 2 <= len(its) <= 3 and not pics and all(it.get("type") in RULE_TYPES for it in its):
+        return "rules", False
     if len(its) == 1 and not pics and its[0].get("type") == "callout" and its[0].get("kind") in ("remember", "definition", None):
         return "rule", False
     return "any", cropped

@@ -5,7 +5,7 @@
   "about": "Two items side by side, the first on the reading-start side, each coming when the voice names it, a hinge between them.",
   "about_ar": "عُنْصُرانِ جَنْبًا إِلى جَنْب، الأَوَّلُ في جِهَةِ بِدايَةِ القِراءَة، يَظْهَرُ كُلٌّ مِنْهُما حينَ يَذْكُرُهُ الصَّوْت.",
   "about_fr": "Deux éléments côte à côte, le premier du côté où la lecture commence, chacun quand la voix le nomme.",
-  "when": "A beat with two items of different kinds and no picture (a rule and its watch-out, a statement and a diagram).",
+  "when": "A real comparison: two notions side by side (two facts or definitions) with no picture; never a rule and its trick (the stack layout).",
   "fits": ["two"],
   "together": true,
   "rank": 1,

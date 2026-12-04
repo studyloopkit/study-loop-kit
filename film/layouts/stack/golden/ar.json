@@ -1,0 +1,12 @@
+{
+ "about": "the stack layout, ar: a rule then its trick, each on its words",
+ "lesson": "film/gallery/sample-ar.lesson.json",
+ "beat": {
+  "id": "b",
+  "layout": "stack",
+  "items": ["k1", "k2"],
+  "text": "أَتَذَكَّرُ: الزَّمانُ يَمْتَدُّ مِنَ الماضي إِلى الحاضِر. حِيلَتي: أَقْرَأُ الخَطَّ مِنَ اليَمين."
+ },
+ "base": 8,
+ "t": [0, 0.15, 0.4, 0.7, 1]
+}

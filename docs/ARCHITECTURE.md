@@ -1780,7 +1780,7 @@ pauses), parity fixture `tests/fixtures/filmsay/estimate.json`, the layouts' gol
 - **Steps** (`stepWarp`, `stepsOf`): a component whose slide lists its steps (`slide.steps(v, ctx) -> [{at, text}]`, `at`
   = the slide's own t where step k starts) plays step k when the voice says its words: the stage maps the part's
   local time piecewise to the slide's t; without steps, the slide's own time over the part's span.
-- **Layouts**: `card`, `desk`, `bleed`, `side`, `zoom`, `compare`, `word` (film/README.md). `auto_layout` (make, after
+- **Layouts**: `card`, `desk`, `bleed`, `side`, `zoom`, `compare`, `word`, `stack` (film/README.md). `auto_layout` (make, after
   the effects): the beat's shape (title, recap, question, busy = a stage effect that owns the board, picture,
   picture_rule, picture_only, two, rule, any; a question with its picture is a picture beat) -> the layouts that fit
   (`fits`, `needs: crop`, no paper desk on a dark look), the best `rank` + 3 per earlier use, never the previous beat's
@@ -1824,6 +1824,14 @@ pauses), parity fixture `tests/fixtures/filmsay/estimate.json`, the layouts' gol
   answer step. `askPoint` reads `slide.ask`. `SLK.film.asking(beat, lesson, ctx, t, {quiz, base})` says which
   parts are still before their answer moment (from the beat's clock); slides on a layout carry `data-part`;
   `film-qa` FAILs `answer_leak` when a visible answer (`data-ans`, `.sl-ok`, `.sl-bad`) belongs to such a part.
+- **A film with no pictures** (the fi3l-madi review). The title (`word`) is on screen from the start: its words pop
+  in within the first second, a word the voice says lifted and lit on top. `compare` only for a real comparison
+  (shape `two`: two facts or definitions); a rule and its trick, or any 2-3 rule / trick / fact cards, are shape
+  `rules` -> the new `stack` layout (the cards one under another, sized to their words, each sliding in when named,
+  the one being said lit; `together`). No layout draws a frame larger than its content: `compare` lost its column
+  frames (a short bar marks the column being said); classify's columns are as tall as their cards, so the waiting
+  pool sits clear under them. `film-qa`'s empty board: no picture, no card shown and fewer than 4 letters outside a
+  heading (a statement, an option or a row is content however short; a heading alone is not).
 
 ## 9. Curriculum profiles
 
