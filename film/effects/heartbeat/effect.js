@@ -1,14 +1,16 @@
 /* heartbeat — a heart that beats at a rate (film/README.md; the owner's beat() and ripples(): sci1build.py). The board
  * shrinks to 0.8 toward its reading-start side; on the free end side a glossy heart beats params.bpm times a minute of
  * the beat (its length: ctx.secs, 8 s when unknown), each beat a quick double swell (lub-dub), and a ring leaves it
- * on each beat, growing and fading. Under it: the rate («80 / د», « 80 / min ») and params.label. At p = 1 the heart
+ * on each beat, growing and fading. Under it: the rate in words («80 نَبْضَةً في الدَّقيقَة», « 80 battements par
+ * minute »; params.label replaces the words after the number). At p = 1 the heart
  * rests at its size, with no ring.
  */
 (function (root) {
   "use strict";
   var SLK = root.SLK = root.SLK || {};
   SLK.filmfx = SLK.filmfx || {};
-  var MIN = { ar: "د", fr: "min", en: "min" };
+  // the rate in words a child reads at once («80 / د» was unclear)
+  var UNIT = { ar: "نَبْضَةً في الدَّقيقَة", fr: "battements par minute", en: "beats per minute" };
   var EAST = "٠١٢٣٤٥٦٧٨٩";
   var HEART = "<path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/>" +
     "<path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/>";
@@ -32,13 +34,13 @@
         rings += "<i class=\"fx-heartbeat-ring\" style=\"left:" + (cx - 90) + "px;top:" + (cy - 90) + "px;transform:scale(" + n(0.45 + 1.15 * X.ease(a), 3) + ");opacity:" + n(0.85 * (1 - a)) + "\"></i>";
       }
     }
-    var label = String(P.label || "").replace(/\s+/g, " ").trim(), rate = bpm + " / " + X.pick(ctx, MIN);
+    var label = String(P.label || "").replace(/\s+/g, " ").trim() || X.pick(ctx, UNIT), rate = String(bpm);
     if (ctx.digits === "eastern") rate = rate.replace(/[0-9]/g, function (d) { return EAST.charAt(+d); });
     var hs = n(s * inn, 4);
     var html = rings + "<div class=\"fx-heartbeat\" style=\"left:" + (cx - 85) + "px;top:" + (cy - 85) + "px" + (hs !== "1" ? ";transform:scale(" + hs + ")" : "") + "\">" +
       "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\">" + DEFS + HEART + "</svg></div>" +
-      "<div class=\"fx-heartbeat-rate\" style=\"left:" + (cx - 120) + "px;top:" + (cy + 96) + "px\" dir=\"" + X.esc(ctx.dir) + "\" lang=\"" + X.esc(ctx.lang) + "\">" +
-      "<b dir=\"" + X.esc(ctx.dir) + "\">" + X.esc(rate) + "</b>" + (label ? "<span>" + X.esc(label) + "</span>" : "") + "</div>";
+      "<div class=\"fx-heartbeat-rate\" style=\"left:" + (cx - 125) + "px;top:" + (cy + 96) + "px\" dir=\"" + X.esc(ctx.dir) + "\" lang=\"" + X.esc(ctx.lang) + "\">" +
+      "<b>" + X.esc(rate) + "</b> <span>" + X.esc(label) + "</span></div>";
     return { html: html, style: board };
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

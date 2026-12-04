@@ -426,7 +426,9 @@
       // what stage effects may use: the child's gender when the player knows it (f | m), the lesson's skills (a map of
       // its parts), the beat's own skill and its book pages, the beat's seconds, the stars earned before this beat
       g: ctx.g === "f" || ctx.g === "m" ? ctx.g : null, skills: skillNames(lesson).map(function (x) { return K.digits(x, ctx); }),
-      label: K.digits(sk.name, ctx), pages: K.digits(sk.pages, ctx), secs: +opts.seconds > 0 ? +opts.seconds : 0, stars: Math.max(0, Math.floor(+opts.stars || 0)) };
+      label: K.digits(sk.name, ctx), pages: K.digits(sk.pages, ctx), secs: +opts.seconds > 0 ? +opts.seconds : 0, stars: Math.max(0, Math.floor(+opts.stars || 0)),
+      // the closing recap (its rows fill the board's width: an effect that lands on the board finds free space)
+      recap: recap };
 
     if (spec.target === "text") {
       var given = typeof params.text === "string" && params.text.trim() ? K.digits(params.text, ctx) : "";
@@ -538,6 +540,11 @@
     return { html: K.picture({ image: m.image, crop: crop, size: z, alt: m.alt }, url, { box: box, cls: "fl-region" }),
       ring: { x: +n((c[0] / 100 * W - x) * k, 1), y: +n((c[1] / 100 * H - y) * k, 1), w: +n(cw * k, 1), h: +n(ch * k, 1) } };
   }
+  var LEAD_T = 0.3, LEAD_S = 1.0;
+  function leadIn(u, secs) {
+    if (!(secs > LEAD_S / LEAD_T)) return u;
+    return Math.max(u, Math.min(LEAD_T, u * secs / LEAD_S * LEAD_T));
+  }
   function runLayout(nm, beat, lesson, ctx, t, opts) {
     var F = SLK.film, K = SLK.kit, c = F.cues(beat, lesson), base = c.say.base, light = !!opts.light, map = lessonItems(lesson);
     var fxn = beat && typeof beat.effect === "string" ? beat.effect : "", spec = fxn ? kit().effects[fxn] : null;
@@ -565,9 +572,13 @@
         if (p.kind === "pic") return F.picSlide(p.media, ctx, u);
         var it = map[p.id], v = F.variant(it, lesson), comp = SLK.components && SLK.components[it.type];
         if (beat && beat.quiz === "ask") return F.paperSlide(v, ctx, u, true);
+        var warped = false;
         if (comp && comp.slide && typeof comp.slide.steps === "function") {
-          try { u = F.stepWarp(u, F.stepsOf(beat, lesson, j, comp.slide.steps(v, ctx))); } catch (e1) { /* its own time */ }
+          try { var st = F.stepsOf(beat, lesson, j, comp.slide.steps(v, ctx)); if (st.length) { u = F.stepWarp(u, st); warped = true; } } catch (e1) { /* its own time */ }
         }
+        // without steps on the voice: the slide's opening (its first line, first option, first row: its own t up to
+        // LEAD_T) comes within LEAD_S seconds of the part, however long the part is said; the rest keeps its time
+        if (!warped && local === undefined) u = leadIn(u, (parts[j].end - parts[j].at) * base);
         try { html = F.slide(v, ctx, u); } catch (e2) { html = F.paperSlide(v, ctx, u); }
         return F.markWords(html, c.keys[j], t, { base: base, light: light, dir: ctx.dir, ctx: ctx });
       },

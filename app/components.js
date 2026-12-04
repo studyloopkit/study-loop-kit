@@ -1954,7 +1954,8 @@
       ".scl-g2{border-color:#7a3e8c;background:#f3e8f6}.scl-g2 .scl-name{color:#6a2f7c}",
       ".scl-g3{border-color:#2563a6;background:#e5eef8}.scl-g3 .scl-name{color:#1f528a}",
       ".slk-light .scl-tray{display:none}",
-      ".scl-tray{position:absolute;left:52px;right:52px;z-index:0;border:3px dashed rgba(128,118,100,.55);border-radius:22px;background:rgba(255,253,248,.92)}",
+      // the pool's tray: a soft, borderless shade (an empty dashed frame looks broken once its cards have left)
+      ".scl-tray{position:absolute;left:52px;right:52px;z-index:0;border-radius:22px;background:rgba(236,228,214,.55);box-shadow:inset 0 2px 10px rgba(60,40,10,.10)}",
       SLK.act ? SLK.act.css : ""
     ].join("\n"),
 

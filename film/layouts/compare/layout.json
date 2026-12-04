@@ -7,6 +7,7 @@
   "about_fr": "Deux éléments côte à côte, le premier du côté où la lecture commence, chacun quand la voix le nomme.",
   "when": "A beat with two items of different kinds and no picture (a rule and its watch-out, a statement and a diagram).",
   "fits": ["two"],
+  "together": true,
   "rank": 1,
   "host": "off"
 }

@@ -1,0 +1,175 @@
+// Study Loop Kit — the films' quality rules (contract §8.21 "Quality pass"): what a frame-by-frame review of two real
+// films found, as rules every film keeps. The page around a book picture is never readable (zoom, bleed: from the
+// first frame); no empty dashed frame waits for a card; a part the voice never names comes right after the one
+// before it on a layout that keeps its parts together; a slide's opening comes within a second; the recap's rows come
+// at once, then as spoken; the recap's stamp never lands on its rows; the heartbeat says its rate in words; every
+// look's caption is as large as the clean look's, with strong contrast. The browser side (each beat measured at 12
+// moments: tools/slk_cmd_film_qa.py, app/ui/film.js qaMeasure) is tested in tests/test_filmqa.py.
+// Imported by tests/run.mjs.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import vm from "node:vm";
+import fs from "node:fs";
+import path from "node:path";
+
+const T = globalThis.SLK_TEST;
+const ROOT = T ? T.ROOT : path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const CORE = ["slk.js", "schema.js", "lesson.js", "evidence.js", "compare.js", "kit.js", "voice.js", "film.js", "filmsay.js", "filmstage.js", "filmhost.js"];
+const plain = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+
+function loadKit() {
+  const ctx = vm.createContext({ console });
+  for (const f of CORE) vm.runInContext(fs.readFileSync(path.join(ROOT, "app", "core", f), "utf8"), ctx, { filename: f });
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "app", "components.js"), "utf8"), ctx, { filename: "components.js" });
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "app", "filmkit.js"), "utf8"), ctx, { filename: "filmkit.js" });
+  return ctx.SLK;
+}
+const S = loadKit();
+function lessonAt(rel) {
+  const r = S.lesson.load(fs.readFileSync(path.join(ROOT, rel), "utf8"), S.specs);
+  return Object.assign({}, r.lesson, { items: r.lesson.items.filter((it) => r.accepted.includes(it.id)) });
+}
+const AR = lessonAt("film/gallery/sample-ar.lesson.json"), FR = lessonAt("film/gallery/sample-fr.lesson.json");
+const MEDIA = { image: "p.jpg", size: [1200, 1600], crop: [10, 20, 40, 25], alt: "شَجَرَةٌ في الرَّسْم" };
+const ctxOf = (L) => S.film.ctx(L, null, (p) => "pictures/" + p);
+const TS = [0, 0.01, 0.03, 0.08, 0.3, 0.55, 0.8, 1];
+
+test("the book page around a picture is never readable: zoom and bleed blur and grey it from the first frame (light: faint)", () => {
+  for (const L of [AR, FR]) {
+    const ctx = ctxOf(L);
+    for (const light of [false, true]) {
+      const beat = { id: "b", items: ["k1"], media: MEDIA, text: "شَجَرَةٌ في الرَّسْم. أَتَذَكَّرُ: الزَّمانُ يَمْتَدّ." };
+      beat.say = S.film.sayBeat(beat, { base: 8 });
+      for (const t of TS) {
+        const z = S.film.layoutHtml("zoom", Object.assign({}, beat, { layout: "zoom" }), L, ctx, t, { light });
+        const page = /class="fl-zoom-page" style="([^"]*)"/.exec(z)[1];
+        assert.ok(light ? /opacity:\.18/.test(page) : /blur\(14px\) saturate\(\.25\)/.test(page), "zoom t=" + t + ": " + page);
+        const b = S.film.layoutHtml("bleed", Object.assign({}, beat, { layout: "bleed" }), L, ctx, t, { light });
+        const ctxs = /class="fl-bleed-ctx" style="([^"]*)"/.exec(b)[1];
+        assert.ok(light ? /opacity:0\.18/.test(ctxs) : /blur\(14px\) saturate\(\.25\)/.test(ctxs), "bleed t=" + t + ": " + ctxs);
+        if (!light) assert.match(b, /class="fl-bleed-shade" style="opacity:0\.6"/);
+      }
+      // before the dive the picture's crop is sharp in its place on the soft page (the ring finds it there)
+      if (!light) assert.match(S.film.layoutHtml("zoom", Object.assign({}, beat, { layout: "zoom" }), L, ctx, 0, {}), /class="fl-zoom-sharp"/);
+    }
+  }
+});
+
+test("no empty dashed frame waits for a card: side, zoom and compare draw nothing where a part will come", () => {
+  const css = ["side", "zoom", "compare"].map((n) => fs.readFileSync(path.join(ROOT, "film", "layouts", n, "layout.css"), "utf8")).join("\n");
+  assert.doesNotMatch(css, /dashed/);
+  for (const L of [AR, FR]) {
+    const ctx = ctxOf(L);
+    const text = "هذا رَسْمٌ مِنَ الكِتاب في أَوَّلِ الدَّرْس. أَتَذَكَّرُ: الزَّمانُ يَمْتَدُّ. حِيلَتي: أَقْرَأُ الخَطَّ مِنَ اليَمين.";
+    for (const [name, beat] of [["side", { items: ["k1", "k2"], media: MEDIA }], ["zoom", { items: ["k1", "k2"], media: MEDIA }], ["compare", { items: ["f1", "k1"] }]]) {
+      const b = Object.assign({ id: "b", layout: name, text }, beat);
+      b.say = S.film.sayBeat(b, { base: 12 });
+      for (const t of TS) assert.doesNotMatch(S.film.layoutHtml(name, b, L, ctx, t, {}), /-wait|dashed/, name + " t=" + t);
+    }
+  }
+  // compare: the first column alone stands in the middle of the board, then steps to its side
+  const b = { id: "b", layout: "compare", items: ["f1", "k1"], text: "x x x x x x x x. أَتَذَكَّرُ: الزَّمانُ يَمْتَدُّ مِنَ الماضي إِلى الحاضِر." };
+  b.say = S.film.sayBeat(b, { base: 12 });
+  const left = (t) => +/class="fl-slot fl-compare-card[^"]*" style="left:([0-9.]+)px/.exec(S.film.layoutHtml("compare", b, AR, ctxOf(AR), t, {}))[1];
+  assert.equal(left(0.02), 360);
+  assert.ok(left(1) > 640, "at rest the first column is on the reading-start side (right in Arabic): " + left(1));
+});
+
+test("a part the voice never names: right after the part before it on a layout that keeps its parts together, else between", () => {
+  const text = "هذا رَسْمٌ مِنَ الكِتاب، نَنْظُرُ إِلَيْهِ مَعًا طَويلًا وَنَتَأَمَّلُ ما فيه مِنْ أَشْياءَ جَميلَة";
+  const base = 10, n = S.film.sayTokens(text).length;
+  const say = { w: Array.from({ length: n }, (_, i) => [(0.3 + i * 0.6) / base, (0.8 + i * 0.6) / base]), base, how: "clip" };
+  for (const name of ["side", "zoom"]) {
+    const c = S.film.cues({ id: "b", layout: name, items: ["k1"], media: MEDIA, text, say }, AR);
+    assert.equal(c.n, 2);
+    assert.ok(Math.abs(c.at[1] * base - S.film.SAY.STAGGER) < 1e-6, name + ": the card comes 0.45 s in, not halfway: " + c.at);
+    assert.equal(S.filmkit.layouts[name].together, true);
+  }
+  const card = S.film.cues({ id: "b", layout: "card", items: ["k1"], media: MEDIA, text, say }, AR);
+  assert.ok(card.at[1] > 0.3, "one part at a time: the picture keeps its screen time: " + card.at);
+});
+
+test("a slide's opening comes within a second of its part, however long the part is said (no steps on the voice)", () => {
+  const ctx = ctxOf(AR), it = AR.items.find((x) => x.id === "c1"), base = 20;
+  const beat = { id: "b", layout: "card", items: ["c1"], text: "سُؤالٌ طَويلٌ جِدًّا يُقْرَأُ بِبُطْء" };
+  beat.say = S.film.sayBeat(beat, { base });
+  const h = S.film.layoutHtml("card", beat, AR, ctx, 1.0 / base, {});
+  assert.ok(h.includes(S.film.slide(S.film.variant(it, AR), ctx, 0.3)), "1 s in, the slide is at its own t = 0.3");
+  // a short part keeps its own time
+  const short = Object.assign({}, beat, { say: S.film.sayBeat(beat, { base: 3 }) });
+  assert.ok(S.film.layoutHtml("card", short, AR, ctx, 0.1, {}).includes(S.film.slide(S.film.variant(it, AR), ctx, 0.1)));
+});
+
+test("the recap's rows come at once (a short stagger), a row the voice names when it is said; never an empty card", () => {
+  const L = Object.assign({}, AR, { skills: [{ id: "s1", name: "أُرَتِّبُ أَحْداثي حَسَبَ زَمَنِها" }, { id: "s2", name: "أَرْسُمُ الخَطَّ الزَّمَنِيَّ وَأَكْتُبُ عَلَيْه" }, { id: "s3", name: "أَقْرَأُ الخَريطَة" }] });
+  const ctx = ctxOf(L), base = 10;
+  const text = "تَذَكَّرْ ما تَعَلَّمْناه اليَوْمَ في هذا الدَّرْسِ الجَميل، ثُمَّ أَرْسُمُ الخَطَّ الزَّمَنِيَّ في دَفْتَري";
+  const n = S.film.sayTokens(text).length;
+  const beat = { id: "r", items: [], recap: true, text, say: { w: Array.from({ length: n }, (_, i) => [(0.3 + i * 0.6) / base, (0.8 + i * 0.6) / base]), base, how: "clip" } };
+  const rc = S.film.recapCues(beat, L, ["أُرَتِّبُ أَحْداثي حَسَبَ زَمَنِها", "أَرْسُمُ الخَطَّ الزَّمَنِيَّ وَأَكْتُبُ عَلَيْه", "أَقْرَأُ الخَريطَة"]);
+  assert.ok(rc.at[0] * base < 0.7, "the first row at once: " + rc.at);
+  const said = S.film.sayTokens(text).indexOf("أَرْسُمُ");
+  assert.ok(Math.abs(rc.at[1] - (beat.say.w[said][0] - 0.15 / base)) < 1e-6, "the second row when it is said: " + rc.at);
+  assert.ok(rc.at[2] > rc.at[1] && (rc.at[2] - rc.at[1]) * base < 0.5, "a row never named: right after the one before");
+  // drawn: at 0.6 s the heading and the first row are there (no row waits at opacity 0 before the voice reaches it)
+  const h = S.film.frame(beat, L, ctx, 0.9 / base, "t");
+  const rows = h.split("<li").slice(1);
+  assert.equal(rows.length, 3);
+  assert.doesNotMatch(rows[0], /^ class="sl-card" style="opacity:0"/);
+  assert.match(rows[1], /^ class="sl-card" style="opacity:0"/);
+  // a recap with no narration (the old pages, the storyboard) still has every row by 40 % of the beat
+  const quiet = S.film.frame({ id: "r", items: [], recap: true }, L, ctx, 0.41, "t");
+  assert.doesNotMatch(quiet, /style="opacity:0"/);
+});
+
+test("the recap's stamp lands on the heading's free end, smaller, never over the rows; elsewhere it stays where it was", () => {
+  const run = (lang, recap) => S.film.fxRun("stamp", 1, { text: "مُمْتاز!", color: "green" }, Object.assign(S.film.ctx(lang === "ar" ? AR : FR), { seed: "x", text: "", parts: [], recap }));
+  const ar = run("ar", true).html, fr = run("fr", true).html, plainAr = run("ar", false).html;
+  assert.match(ar, /class="fx-stamp fx-stamp-green" style="left:230px;top:92px;transform:translate\(-50%,-50%\) rotate\(-8deg\) scale\(0\.7\)"/);
+  assert.match(fr, /style="left:1050px;top:92px;/);
+  assert.match(plainAr, /style="left:244px;top:205px;transform:translate\(-50%,-50%\) rotate\(-8deg\)"/);
+  // its ink specks stay above the first row (the heading's line is about 40-140 px; the rows start lower)
+  for (const m of ar.matchAll(/fx-stamp-speck[^"]*" style="left:[0-9.]+px;top:([0-9.]+)px/g)) assert.ok(+m[1] < 140, "a speck at " + m[1]);
+  // compose tells a stage effect it is on the recap
+  const c = S.film.compose({ id: "r", items: [], recap: true, effect: "stamp", params: { text: "!" } }, AR, S.film.ctx(AR), 1, { title: "t" });
+  assert.match(c.over.html, /top:92px/);
+});
+
+test("the heartbeat says its rate in words («80 نَبْضَةً في الدَّقيقَة»), unless the script gives a label", () => {
+  const run = (L, params) => S.film.fxRun("heartbeat", 1, params, Object.assign(S.film.ctx(L), { seed: "x", text: "", parts: [] })).html;
+  assert.match(run(AR, {}), /<b>80<\/b> <span>نَبْضَةً في الدَّقيقَة<\/span>/);
+  assert.match(run(FR, { bpm: 72 }), /<b>72<\/b> <span>battements par minute<\/span>/);
+  assert.match(run(AR, { label: "بَعْدَ الجَرْي" }), /<b>80<\/b> <span>بَعْدَ الجَرْي<\/span>/);
+  assert.doesNotMatch(run(AR, {}), /\/ د/);
+});
+
+// WCAG contrast of two #rrggbb colours
+function contrast(a, b) {
+  const lum = (h) => {
+    const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const x = lum(a), y = lum(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+test("every look's caption is as readable as the clean look's: its colours only (no size, no zoom), contrast 7:1 or more", () => {
+  const dir = path.join(ROOT, "film", "styles");
+  for (const name of fs.readdirSync(dir).filter((n) => fs.existsSync(path.join(dir, n, "style.css")))) {
+    const css = fs.readFileSync(path.join(dir, name, "style.css"), "utf8");
+    for (const m of css.matchAll(/([^{}]*\.fu-cap[^{}]*)\{([^}]*)\}/g)) {
+      const body = m[2];
+      assert.doesNotMatch(body, /(^|;)\s*(font-size|font|line-height|zoom|transform|letter-spacing|opacity)\s*:/, name + ": the caption's size is the player's: " + body);
+      const fg = /(?:^|;)\s*color:\s*(#[0-9a-f]{6})/i.exec(body), bg = /(?:^|;)\s*background(?:-color)?:\s*(#[0-9a-f]{6})/i.exec(body);
+      if (fg || bg) {
+        assert.ok(fg && bg, name + ": a caption rule sets both its colour and its background (#rrggbb): " + body);
+        assert.ok(contrast(fg[1], bg[1]) >= 7, name + ": caption contrast " + contrast(fg[1], bg[1]).toFixed(2));
+        assert.doesNotMatch(body, /background-image/, name + ": no lines or texture behind the caption's words");
+      }
+    }
+  }
+  // the player's own caption at 1080p (render mode) is not overridden by a look's selector
+  const ui = fs.readFileSync(path.join(ROOT, "app", "ui", "film.js"), "utf8");
+  assert.match(ui, /\.fu-render \.fu-stagewrap \.fu-cap\{height:108px;[^}]*font-size:36px/);
+});

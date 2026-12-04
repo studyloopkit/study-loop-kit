@@ -32,7 +32,7 @@
   }
 
   // the cards of parts `list` in area g.items (a column, or a row in reading order): each comes in when said, the
-  // one being said marked; a dashed outline waits where a card will come
+  // one being said marked; nothing is drawn where a card will come
   function stack(parts, list, g, lc) {
     var X = lc.fx, n = X.n, m = Math.max(1, list.length), gap = 18, A = g.items, out = "", anchors = [];
     var cw = g.row ? (A[2] - gap * (m - 1)) / m : A[2], ch = g.row ? A[3] : (A[3] - gap * (m - 1)) / m;
@@ -40,7 +40,7 @@
     list.forEach(function (j, q) {
       var p = parts[j], x = g.row ? (lc.rtl ? A[0] + A[2] - cw - q * (cw + gap) : A[0] + q * (cw + gap)) : A[0], y = g.row ? A[1] : A[1] + q * (ch + gap);
       anchors.push([g.row ? x + cw / 2 : x, g.row ? y : y + ch / 2, p, x, y, cw, ch]);
-      if (!p.shown) { out += "<div class=\"fl-side-wait\" style=\"left:" + n(x, 1) + "px;top:" + n(y, 1) + "px;width:" + n(cw, 1) + "px;height:" + n(ch, 1) + "px\"></div>"; return; }
+      if (!p.shown) return; // nothing waits where a card will come (an empty frame looks broken)
       var e = lc.light ? 1 : X.settle(p.on, 0.5, 0.68, 0.7), dx = (lc.rtl ? -1 : 1) * 70 * (1 - e);
       var st = e < 1 ? "opacity:" + n(Math.min(1, p.on * 2), 3) + ";transform:" + (g.row ? "translateY(" + n(60 * (1 - e), 1) + "px)" : "translateX(" + n(dx, 1) + "px)") : "";
       out += lc.slot(lc.slide(j), [x, y, cw, ch], z, st, "fl-side-card" + (p.cur && lc.n > 1 ? " fl-side-now" : ""));

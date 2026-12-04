@@ -202,7 +202,7 @@
   };
   var s = SLK.filmStyles["museum"] = SLK.filmStyles["museum"] || {};
   s.spec = SLK.filmkit.styles["museum"];
-  s.css = ".fs-museum{--fs-accent:#8c3b2a;--fs-ink:#2a2522;--fs-muted:#6e6358;--fs-sheet:#f1ebe0;--fs-sheet-img:radial-gradient(ellipse 70% 60% at 50% 0%,#fbf7ef,#e8e0d1);--fx-chalk:#8c3b2a;--fx-sheen:#ffe9b8}\n.fs-museum .fs-bg{background:#e6ded0;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .22 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E\"),linear-gradient(180deg,#d9cfbd 0,#ece5d8 9%,#efe8db 70%,#ddd3c2 100%)}\n.fs-museum .fs-mu-cone{position:absolute;left:50%;top:-40px;width:1100px;height:820px;margin-left:-550px;background:radial-gradient(ellipse 50% 62% at 50% 6%,rgba(255,246,222,.85),rgba(255,246,222,.35) 45%,rgba(255,246,222,0) 72%)}\n.fs-museum .fs-mu-rail{position:absolute;left:0;right:0;top:6px;height:5px;background:linear-gradient(180deg,#b9a88d,#8f7c62);box-shadow:0 2px 3px rgba(60,40,20,.25)}\n.fs-museum .fs-mu-frame{position:absolute;top:20px;bottom:20px;left:24px;right:24px;border:10px solid #3b2f27;outline:1px solid #b89a62;outline-offset:-4px;box-shadow:0 18px 38px rgba(50,35,20,.32),0 3px 8px rgba(50,35,20,.25),inset 0 0 0 6px #f4eee3,inset 0 0 0 7px #d9ccb5}\n.fs-museum .fs-mu-mat{position:absolute;top:36px;bottom:36px;left:40px;right:40px;background:#f6f1e7;background-image:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(255,252,242,1),rgba(246,241,231,0) 70%)}\n.fs-museum .fs-mu-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,248,225,.9);box-shadow:0 0 4px rgba(255,240,200,.8)}\n.fs-museum .sl{padding:56px 76px 52px;color:#2a2522}\n.fs-museum .sl-head,.fs-museum .sl-title-main,.fs-museum .fs-band-in{font-family:\"Scheherazade\",\"Noto Naskh Arabic\",\"Iowan Old Style\",\"Palatino\",Georgia,\"Times New Roman\",serif;color:#2a2522;font-weight:700}\n.fs-museum .sl-head{font-size:44px;letter-spacing:.01em}\n.fs-museum .sl-title-main{font-size:72px;line-height:1.25}\n.fs-museum .sl-title-main::after{content:\"\";display:block;width:180px;height:3px;margin:22px auto 0;background:linear-gradient(90deg,rgba(176,138,74,0),#b08a4a,rgba(176,138,74,0))}\n.fs-museum .sl-title-sub{color:#6e6358;font-family:\"Scheherazade\",\"Noto Naskh Arabic\",Georgia,serif;font-size:36px}\n.fs-museum .sl-card{border-color:#d8cdb9;border-width:1.5px;border-radius:6px;box-shadow:0 1px 0 rgba(60,40,20,.08),0 10px 22px rgba(60,40,20,.14)}\n.fs-museum .sl-card:not(.sl-ok):not(.sl-bad){background:#fbf8f1}\n.fs-museum .sl-badge{background:#8c3b2a}\n.fs-museum .sl-dots i.on{background:#8c3b2a}\n.fs-museum .ssq-bar{background:#8c3b2a}\n.fs-museum .sft-front{color:#2a2522;font-family:\"Scheherazade\",\"Noto Naskh Arabic\",Georgia,serif}\n.fs-museum.fs-light .fs-bg{background-image:none}\n.fs-museum.fs-light .fs-mu-frame{box-shadow:inset 0 0 0 6px #f4eee3}\n.fs-museum.fs-light .sl-card{box-shadow:none}\n.fs-museum-page .fu-cap{background:#f7f2e8;color:#2a2522;border:1px solid #d8cdb9;font-family:\"Scheherazade\",\"Noto Naskh Arabic\",Georgia,serif;font-size:clamp(18px,2.4vw,27px)}\n";
+  s.css = ".fs-museum{--fs-accent:#8c3b2a;--fs-ink:#2a2522;--fs-muted:#6e6358;--fs-sheet:#f1ebe0;--fs-sheet-img:radial-gradient(ellipse 70% 60% at 50% 0%,#fbf7ef,#e8e0d1);--fx-chalk:#8c3b2a;--fx-sheen:#ffe9b8}\n.fs-museum .fs-bg{background:#e6ded0;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .22 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E\"),linear-gradient(180deg,#d9cfbd 0,#ece5d8 9%,#efe8db 70%,#ddd3c2 100%)}\n.fs-museum .fs-mu-cone{position:absolute;left:50%;top:-40px;width:1100px;height:820px;margin-left:-550px;background:radial-gradient(ellipse 50% 62% at 50% 6%,rgba(255,246,222,.85),rgba(255,246,222,.35) 45%,rgba(255,246,222,0) 72%)}\n.fs-museum .fs-mu-rail{position:absolute;left:0;right:0;top:6px;height:5px;background:linear-gradient(180deg,#b9a88d,#8f7c62);box-shadow:0 2px 3px rgba(60,40,20,.25)}\n.fs-museum .fs-mu-frame{position:absolute;top:20px;bottom:20px;left:24px;right:24px;border:10px solid #3b2f27;outline:1px solid #b89a62;outline-offset:-4px;box-shadow:0 18px 38px rgba(50,35,20,.32),0 3px 8px rgba(50,35,20,.25),inset 0 0 0 6px #f4eee3,inset 0 0 0 7px #d9ccb5}\n.fs-museum .fs-mu-mat{position:absolute;top:36px;bottom:36px;left:40px;right:40px;background:#f6f1e7;background-image:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(255,252,242,1),rgba(246,241,231,0) 70%)}\n.fs-museum .fs-mu-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,248,225,.9);box-shadow:0 0 4px rgba(255,240,200,.8)}\n.fs-museum .sl{padding:56px 76px 52px;color:#2a2522}\n.fs-museum .sl-head,.fs-museum .sl-title-main,.fs-museum .fs-band-in{font-family:\"Scheherazade\",\"Noto Naskh Arabic\",\"Iowan Old Style\",\"Palatino\",Georgia,\"Times New Roman\",serif;color:#2a2522;font-weight:700}\n.fs-museum .sl-head{font-size:44px;letter-spacing:.01em}\n.fs-museum .sl-title-main{font-size:72px;line-height:1.25}\n.fs-museum .sl-title-main::after{content:\"\";display:block;width:180px;height:3px;margin:22px auto 0;background:linear-gradient(90deg,rgba(176,138,74,0),#b08a4a,rgba(176,138,74,0))}\n.fs-museum .sl-title-sub{color:#6e6358;font-family:\"Scheherazade\",\"Noto Naskh Arabic\",Georgia,serif;font-size:36px}\n.fs-museum .sl-card{border-color:#d8cdb9;border-width:1.5px;border-radius:6px;box-shadow:0 1px 0 rgba(60,40,20,.08),0 10px 22px rgba(60,40,20,.14)}\n.fs-museum .sl-card:not(.sl-ok):not(.sl-bad){background:#fbf8f1}\n.fs-museum .sl-badge{background:#8c3b2a}\n.fs-museum .sl-dots i.on{background:#8c3b2a}\n.fs-museum .ssq-bar{background:#8c3b2a}\n.fs-museum .sft-front{color:#2a2522;font-family:\"Scheherazade\",\"Noto Naskh Arabic\",Georgia,serif}\n.fs-museum.fs-light .fs-bg{background-image:none}\n.fs-museum.fs-light .fs-mu-frame{box-shadow:inset 0 0 0 6px #f4eee3}\n.fs-museum.fs-light .sl-card{box-shadow:none}\n.fs-museum-page .fu-cap{background:#2a2522;color:#fbf6ec;border-top:3px solid #8c3b2a}\n";
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* film/styles/museum/bg.js */
@@ -268,7 +268,7 @@
   };
   var s = SLK.filmStyles["notebook"] = SLK.filmStyles["notebook"] || {};
   s.spec = SLK.filmkit.styles["notebook"];
-  s.css = ".fs-notebook{--fs-accent:#c0392b;--fs-ink:#1f3a8a;--fs-muted:#5b6b8c;--fs-sheet:#fdfcf6;--fs-sheet-img:repeating-linear-gradient(0deg,rgba(80,120,200,.16) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(90deg,rgba(80,120,200,.16) 0 1px,rgba(0,0,0,0) 1px 32px);--fx-chalk:#1f3a8a;--fx-sheen:#ffe1d6}\n.fs-notebook .fs-bg{background:#b98a5c;background-image:repeating-linear-gradient(92deg,rgba(90,55,25,.10) 0 3px,rgba(0,0,0,0) 3px 17px),linear-gradient(180deg,#c99a6a,#a8784a)}\n.fs-notebook .fs-nb-page{position:absolute;top:14px;bottom:16px;left:22px;right:22px;border-radius:3px;background-color:#fdfcf6;background-image:repeating-linear-gradient(0deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(90deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(0deg,rgba(80,120,200,.10) 0 1px,rgba(0,0,0,0) 1px 8px);box-shadow:0 1px 0 #e8e4d6,0 3px 0 #f3f0e5,0 5px 0 #e3dfd0,0 16px 34px rgba(50,30,10,.45)}\n.fs-notebook .fs-nb-margin{position:absolute;top:14px;bottom:16px;width:2px;background:rgba(214,60,60,.65);box-shadow:4px 0 0 rgba(214,60,60,.25)}\n.fs-notebook .fs-nb-hole{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 45% 40%,#8a6040,#a8784a 60%);box-shadow:inset 0 2px 3px rgba(0,0,0,.45)}\n.fs-notebook .fs-nb-curl{position:absolute;bottom:16px;width:120px;height:90px;background:linear-gradient(135deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.08) 70%,rgba(255,255,255,.7) 72%,#efeadb 85%)}\n.fs-notebook .fs-nb-sun{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,248,220,0) 20%,rgba(255,248,220,.22) 40%,rgba(255,248,220,0) 60%)}\n.fs-notebook .sl{padding-inline-start:122px;padding-inline-end:56px;color:#1d2b5c}\n.fs-notebook .sl-head,.fs-notebook .sl-title-main,.fs-notebook .fs-band-in{color:#1f3a8a}\n.fs-notebook .sl-title-main{text-decoration:underline;text-decoration-color:rgba(192,57,43,.7);text-decoration-thickness:4px;text-underline-offset:14px}\n.fs-notebook .sl-title-sub{color:#5b6b8c}\n.fs-notebook .sl-card{box-shadow:0 1px 0 rgba(31,58,138,.10),0 8px 16px rgba(40,50,80,.14)}\n.fs-notebook .sl-badge{background:#1f3a8a}\n.fs-notebook .sl-dots i.on{background:#1f3a8a}\n.fs-notebook .ssq-bar{background:#1f3a8a}\n.fs-notebook .sft-front{color:#1f3a8a}\n.fs-notebook.fs-light .fs-bg{background-image:none}\n.fs-notebook.fs-light .fs-nb-page{box-shadow:none;background-image:repeating-linear-gradient(0deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(90deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px)}\n.fs-notebook.fs-light .sl-card{box-shadow:none}\n.fs-notebook-page .fu-cap{background:#fdfcf6;color:#1f3a8a;border:1px solid #c9d3ea;background-image:repeating-linear-gradient(0deg,rgba(80,120,200,.18) 0 1px,rgba(0,0,0,0) 1px 22px)}\n";
+  s.css = ".fs-notebook{--fs-accent:#c0392b;--fs-ink:#1f3a8a;--fs-muted:#5b6b8c;--fs-sheet:#fdfcf6;--fs-sheet-img:repeating-linear-gradient(0deg,rgba(80,120,200,.16) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(90deg,rgba(80,120,200,.16) 0 1px,rgba(0,0,0,0) 1px 32px);--fx-chalk:#1f3a8a;--fx-sheen:#ffe1d6}\n.fs-notebook .fs-bg{background:#b98a5c;background-image:repeating-linear-gradient(92deg,rgba(90,55,25,.10) 0 3px,rgba(0,0,0,0) 3px 17px),linear-gradient(180deg,#c99a6a,#a8784a)}\n.fs-notebook .fs-nb-page{position:absolute;top:14px;bottom:16px;left:22px;right:22px;border-radius:3px;background-color:#fdfcf6;background-image:repeating-linear-gradient(0deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(90deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(0deg,rgba(80,120,200,.10) 0 1px,rgba(0,0,0,0) 1px 8px);box-shadow:0 1px 0 #e8e4d6,0 3px 0 #f3f0e5,0 5px 0 #e3dfd0,0 16px 34px rgba(50,30,10,.45)}\n.fs-notebook .fs-nb-margin{position:absolute;top:14px;bottom:16px;width:2px;background:rgba(214,60,60,.65);box-shadow:4px 0 0 rgba(214,60,60,.25)}\n.fs-notebook .fs-nb-hole{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 45% 40%,#8a6040,#a8784a 60%);box-shadow:inset 0 2px 3px rgba(0,0,0,.45)}\n.fs-notebook .fs-nb-curl{position:absolute;bottom:16px;width:120px;height:90px;background:linear-gradient(135deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.08) 70%,rgba(255,255,255,.7) 72%,#efeadb 85%)}\n.fs-notebook .fs-nb-sun{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,248,220,0) 20%,rgba(255,248,220,.22) 40%,rgba(255,248,220,0) 60%)}\n.fs-notebook .sl{padding-inline-start:122px;padding-inline-end:56px;color:#1d2b5c}\n.fs-notebook .sl-head,.fs-notebook .sl-title-main,.fs-notebook .fs-band-in{color:#1f3a8a}\n.fs-notebook .sl-title-main{text-decoration:underline;text-decoration-color:rgba(192,57,43,.7);text-decoration-thickness:4px;text-underline-offset:14px}\n.fs-notebook .sl-title-sub{color:#5b6b8c}\n.fs-notebook .sl-card{box-shadow:0 1px 0 rgba(31,58,138,.10),0 8px 16px rgba(40,50,80,.14)}\n.fs-notebook .sl-badge{background:#1f3a8a}\n.fs-notebook .sl-dots i.on{background:#1f3a8a}\n.fs-notebook .ssq-bar{background:#1f3a8a}\n.fs-notebook .sft-front{color:#1f3a8a}\n.fs-notebook.fs-light .fs-bg{background-image:none}\n.fs-notebook.fs-light .fs-nb-page{box-shadow:none;background-image:repeating-linear-gradient(0deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px),repeating-linear-gradient(90deg,rgba(80,120,200,.28) 0 1px,rgba(0,0,0,0) 1px 32px)}\n.fs-notebook.fs-light .sl-card{box-shadow:none}\n.fs-notebook-page .fu-cap{background:#fdfcf6;color:#1a2f73;border:1px solid #c9d3ea;font-weight:600}\n";
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* film/styles/notebook/bg.js */
@@ -858,9 +858,9 @@
       "fr": "Battements de cœur",
       "en": "Heartbeat"
     },
-    "about": "A glossy heart beside the board beats at the given rate (a lub-dub swell per beat) and sends out rings; the rate is written under it (80 / min).",
-    "about_ar": "قَلْبٌ لامِعٌ بِجانِبِ اللَّوْحَةِ يَنْبِضُ بِالسُّرْعَةِ المُعْطاة (نَبْضَتانِ في كُلِّ دَقَّة) وَتَخْرُجُ مِنْهُ حَلَقات؛ وَتُكْتَبُ السُّرْعَةُ تَحْتَه (80 / د).",
-    "about_fr": "Un cœur brillant à côté du tableau bat au rythme donné (un double battement par pulsation) et lance des ondes ; le rythme est écrit dessous (80 / min).",
+    "about": "A glossy heart beside the board beats at the given rate (a lub-dub swell per beat) and sends out rings; the rate under it in words (80 beats per minute).",
+    "about_ar": "قَلْبٌ لامِعٌ بِجانِبِ اللَّوْحَةِ يَنْبِضُ بِالسُّرْعَةِ المُعْطاة (نَبْضَتانِ في كُلِّ دَقَّة) وَتَخْرُجُ مِنْهُ حَلَقات؛ وَتُكْتَبُ السُّرْعَةُ تَحْتَه (80 نَبْضَةً في الدَّقيقَة).",
+    "about_fr": "Un cœur brillant à côté du tableau bat au rythme donné (un double battement par pulsation) et lance des ondes ; le rythme est écrit dessous (80 battements par minute).",
     "when": "For the heart, the pulse, effort and rest (bpm: the rate the lesson gives, faster after effort), or any steady rhythm the lesson counts.",
     "params": {
       "type": "object",
@@ -876,7 +876,7 @@
           "maxLength": 24,
           "default": "",
           "examples": [
-            "نَبْضَة / دَقيقَة"
+            "نَبْضَةً في الدَّقيقَة"
           ]
         }
       }
@@ -888,14 +888,16 @@
 /* heartbeat — a heart that beats at a rate (film/README.md; the owner's beat() and ripples(): sci1build.py). The board
  * shrinks to 0.8 toward its reading-start side; on the free end side a glossy heart beats params.bpm times a minute of
  * the beat (its length: ctx.secs, 8 s when unknown), each beat a quick double swell (lub-dub), and a ring leaves it
- * on each beat, growing and fading. Under it: the rate («80 / د», « 80 / min ») and params.label. At p = 1 the heart
+ * on each beat, growing and fading. Under it: the rate in words («80 نَبْضَةً في الدَّقيقَة», « 80 battements par
+ * minute »; params.label replaces the words after the number). At p = 1 the heart
  * rests at its size, with no ring.
  */
 (function (root) {
   "use strict";
   var SLK = root.SLK = root.SLK || {};
   SLK.filmfx = SLK.filmfx || {};
-  var MIN = { ar: "د", fr: "min", en: "min" };
+  // the rate in words a child reads at once («80 / د» was unclear)
+  var UNIT = { ar: "نَبْضَةً في الدَّقيقَة", fr: "battements par minute", en: "beats per minute" };
   var EAST = "٠١٢٣٤٥٦٧٨٩";
   var HEART = "<path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/>" +
     "<path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/>";
@@ -919,20 +921,20 @@
         rings += "<i class=\"fx-heartbeat-ring\" style=\"left:" + (cx - 90) + "px;top:" + (cy - 90) + "px;transform:scale(" + n(0.45 + 1.15 * X.ease(a), 3) + ");opacity:" + n(0.85 * (1 - a)) + "\"></i>";
       }
     }
-    var label = String(P.label || "").replace(/\s+/g, " ").trim(), rate = bpm + " / " + X.pick(ctx, MIN);
+    var label = String(P.label || "").replace(/\s+/g, " ").trim() || X.pick(ctx, UNIT), rate = String(bpm);
     if (ctx.digits === "eastern") rate = rate.replace(/[0-9]/g, function (d) { return EAST.charAt(+d); });
     var hs = n(s * inn, 4);
     var html = rings + "<div class=\"fx-heartbeat\" style=\"left:" + (cx - 85) + "px;top:" + (cy - 85) + "px" + (hs !== "1" ? ";transform:scale(" + hs + ")" : "") + "\">" +
       "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\">" + DEFS + HEART + "</svg></div>" +
-      "<div class=\"fx-heartbeat-rate\" style=\"left:" + (cx - 120) + "px;top:" + (cy + 96) + "px\" dir=\"" + X.esc(ctx.dir) + "\" lang=\"" + X.esc(ctx.lang) + "\">" +
-      "<b dir=\"" + X.esc(ctx.dir) + "\">" + X.esc(rate) + "</b>" + (label ? "<span>" + X.esc(label) + "</span>" : "") + "</div>";
+      "<div class=\"fx-heartbeat-rate\" style=\"left:" + (cx - 125) + "px;top:" + (cy + 96) + "px\" dir=\"" + X.esc(ctx.dir) + "\" lang=\"" + X.esc(ctx.lang) + "\">" +
+      "<b>" + X.esc(rate) + "</b> <span>" + X.esc(label) + "</span></div>";
     return { html: html, style: board };
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 (function (root) {
   "use strict";
   var SLK = root.SLK, f = SLK.filmfx["heartbeat"];
-  if (typeof f === "function") { f.spec = SLK.filmkit.effects["heartbeat"]; f.css = ".fx-heartbeat{position:absolute;width:170px;height:170px;transform-origin:50% 55%;filter:drop-shadow(0 16px 18px rgba(140,20,50,.35))}\n.fx-heartbeat svg{width:170px;height:170px;overflow:visible}\n.fx-heartbeat-ring{position:absolute;width:180px;height:180px;border-radius:50%;border:6px solid #e2456c}\n.fx-heartbeat-rate{position:absolute;width:240px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}\n.fx-heartbeat-rate b{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;font-size:40px;line-height:1.2;color:#c42452;white-space:nowrap}\n.fx-heartbeat-rate span{font-family:\"Readex\",system-ui,\"Geeza Pro\",sans-serif;font-size:22px;line-height:1.3;color:#6b4a3a}\n"; }
+  if (typeof f === "function") { f.spec = SLK.filmkit.effects["heartbeat"]; f.css = ".fx-heartbeat{position:absolute;width:170px;height:170px;transform-origin:50% 55%;filter:drop-shadow(0 16px 18px rgba(140,20,50,.35))}\n.fx-heartbeat svg{width:170px;height:170px;overflow:visible}\n.fx-heartbeat-ring{position:absolute;width:180px;height:180px;border-radius:50%;border:6px solid #e2456c}\n.fx-heartbeat-rate{position:absolute;width:250px;text-align:center;line-height:1.25;color:#7a2a3e}\n.fx-heartbeat-rate b{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;font-size:44px;line-height:1.1;color:#c42452;white-space:nowrap}\n.fx-heartbeat-rate span{font-family:\"Readex\",system-ui,\"Geeza Pro\",sans-serif;font-weight:600;font-size:26px;line-height:1.3;color:#7a2a3e}\n"; }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* ================================================================ effect highlight */
@@ -1839,6 +1841,8 @@
 /* stamp — a rubber stamp slams onto the board (film/README.md). Pure function of p: it drops from above (larger,
  * blurred, turning), hits at p = 0.3 (the board jolts, a ring of air, ink specks), squashes a little and settles.
  * At p = 1 it rests, turned -8°, with its specks. Text: params.text, else "Right" in the lesson's language.
+ * On the recap (ctx.recap: its rows run the board's whole width) it never lands on a row: a little smaller, on the
+ * heading's line at its free end (the heading is short and sits at the reading start), its specks kept above the rows.
  */
 (function (root) {
   "use strict";
@@ -1851,18 +1855,21 @@
     var X = ctx.fx, n = X.n, rtl = ctx.dir === "rtl";
     var text = String(P.text || "").replace(/\s+/g, " ").trim() || X.pick(ctx, WORD);
     var center = P.at === "center", x = center ? 640 : ((P.at === "start") === rtl ? 1036 : 244), y = center ? 360 : 205;
+    // the recap: on the heading's line, at the end where the reading line ends (never over the rows' words)
+    var recap = !!ctx.recap && !center, zk = recap ? 0.7 : 1;
+    if (recap) { x = rtl ? 230 : 1050; y = 92; }
     var color = P.color === "blue" || P.color === "green" ? P.color : "red";
     if (p <= 0) return {};
     var style = "", ring = "", specks = "", board = "";
     if (p < HIT) {
       var q = p / HIT, e = q * q;
       style = "left:" + x + "px;top:" + y + "px;opacity:" + n(Math.min(1, q * 2.5)) +
-        ";transform:translate(-50%,-50%) rotate(" + n(-22 + 14 * e, 2) + "deg) scale(" + n(2.6 - 1.6 * e) + ")" +
+        ";transform:translate(-50%,-50%) rotate(" + n(-22 + 14 * e, 2) + "deg) scale(" + n(zk * (2.6 - 1.6 * e)) + ")" +
         ";filter:blur(" + n(8 * (1 - e), 2) + "px)";
     } else {
       var d = p - HIT, rest = p >= 1;
       var squash = rest ? 0 : 0.075 * Math.exp(-d * 16) * Math.cos(d * 52);
-      style = "left:" + x + "px;top:" + y + "px;transform:translate(-50%,-50%) rotate(-8deg)" + (squash ? " scale(" + n(1 - squash, 4) + "," + n(1 + squash * 0.6, 4) + ")" : "");
+      style = "left:" + x + "px;top:" + y + "px;transform:translate(-50%,-50%) rotate(-8deg)" + (squash ? " scale(" + n(zk * (1 - squash), 4) + "," + n(zk * (1 + squash * 0.6), 4) + ")" : zk < 1 ? " scale(" + zk + ")" : "");
       if (!rest) {
         var jy = 7 * Math.exp(-d * 20) * Math.sin(d * 64), jx = 3 * Math.exp(-d * 20) * Math.sin(d * 47 + 1);
         if (Math.abs(jy) > 0.05 || Math.abs(jx) > 0.05) board = "transform:translate(" + n(jx, 2) + "px," + n(jy, 2) + "px)";
@@ -1871,8 +1878,8 @@
       }
       var rng = ctx.rng, k = X.clamp(d / 0.08);
       for (var i = 0; i < 9; i++) {
-        var a = rng() * Math.PI * 2, rr = 150 + rng() * 70, s = 3 + rng() * 6;
-        var sx = x + Math.cos(a) * rr, sy = y + Math.sin(a) * rr * 0.5;
+        var a = rng() * Math.PI * 2, rr = (150 + rng() * 70) * zk, s = 3 + rng() * 6;
+        var sx = x + Math.cos(a) * rr, sy = y + Math.sin(a) * rr * (recap ? 0.25 : 0.5);
         specks += "<i class=\"fx-stamp-speck fx-stamp-" + color + "\" style=\"left:" + n(sx, 1) + "px;top:" + n(sy, 1) + "px;width:" + n(s, 1) + "px;height:" + n(s, 1) + "px" +
           (k < 1 ? ";opacity:" + n(0.8 * k) : "") + "\"></i>";
       }
@@ -2486,7 +2493,7 @@
       "fr": "La page en plein écran",
       "en": "Full-bleed page"
     },
-    "about": "The book page fills the screen, then the focus pulls to its picture (the page blurs around it), a ring draws round it, the rule comes as a caption band.",
+    "about": "The book page fills the screen, blurred and shaded around its sharp picture (never readable); a ring draws round it, the rule comes as a caption band.",
     "about_ar": "صَفْحَةُ الكِتابِ تَمْلَأُ الشّاشَة؛ تَقْتَرِبُ الكاميرا مِنَ التَّفْصيل، وَتُرْسَمُ حَوْلَهُ دائِرَة، وَتَأْتي القاعِدَةُ في شَريطٍ أَسْفَل.",
     "about_fr": "La page du livre remplit l’écran ; la caméra s’approche du détail, un cercle se dessine autour, la règle arrive en bandeau.",
     "when": "An explain beat with one book picture and its rule (and trick) cards: the picture first, then the rule said over it.",
@@ -2503,8 +2510,8 @@
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* film/layouts/bleed/layout.js */
-/* bleed — the book page fills the screen around its picture, then the focus pulls to the picture: the page around it
- * blurs, greys and dims (its text and a site's mark become a soft backdrop, never readable), the picture stays sharp and lifts a little, a
+/* bleed — the book page fills the screen around its picture, the focus already on the picture: the page around it is
+ * blurred, greyed and dimmed from the first frame (its text and a site's mark a soft backdrop, never readable), the picture sharp, lifting a little, a
  * hand-drawn ring draws itself around it, the camera pushes slowly toward it, and the rule comes as a caption band
  * at the foot when the voice says it (its key words lit as they are said). Only the page's inner part is shown (its
  * margins hold page numbers and a site's mark). Light mode: no blur, the page dimmed, the ring drawn. Pure of lc.t.
@@ -2532,7 +2539,8 @@
     var p = pj >= 0 ? parts[pj] : null, r = p ? lc.region(p.media, [W, H], { grow: 1.45, aim: [0.5, 0.4], maxh: 0.58 }) : null;
     if (!r || !r.html || !r.ring) return SLK.filmLayouts.card(parts, lc);
     var s0 = (lc.t - p.at) * lc.base, ring = r.ring, html = "";
-    // the focus pull: the page sharp at first, then soft and darker around the picture (0.3 - 1.5 s)
+    // the page around the picture is past reading from the first frame (blurred, greyed, shaded: its other texts and a
+    // site's mark never show); the picture lifts off it over 0.3 - 1.5 s
     var f = lc.light ? 1 : X.easeInOut(X.clamp((s0 - 0.3) / 1.2));
     var u = lc.cam ? X.easeInOut(X.clamp((lc.t - p.at) / Math.max(0.05, 1 - p.at))) : 0;
     var rx = ring.x + ring.w / 2, ry = ring.y + ring.h / 2;
@@ -2542,8 +2550,8 @@
     tx = Math.min(0, Math.max(W - sc * W, tx)); ty = Math.min(0, Math.max(H - sc * H, ty));
     var show = lc.light ? 1 : X.clamp(p.on * 1.6);
     html += "<div class=\"fl-bleed-cam\" style=\"transform:translate(" + n(tx, 1) + "px," + n(ty, 1) + "px) scale(" + n(sc, 4) + ")" + (show < 1 ? ";opacity:" + n(show, 3) : "") + "\">";
-    html += "<div class=\"fl-bleed-ctx\"" + (lc.light ? " style=\"opacity:0.18\"" : " style=\"filter:blur(" + n(14 * f, 2) + "px) saturate(" + n(1 - 0.75 * f, 3) + ")\"") + ">" + r.html + "</div>";
-    html += "<div class=\"fl-bleed-shade\" style=\"opacity:" + n(0.6 * f, 3) + "\"></div>";
+    html += "<div class=\"fl-bleed-ctx\"" + (lc.light ? " style=\"opacity:0.18\"" : " style=\"filter:blur(14px) saturate(.25)\"") + ">" + r.html + "</div>";
+    html += "<div class=\"fl-bleed-shade\" style=\"opacity:0.6\"></div>";
     var lift = lc.light ? 0 : f;
     html += "<div class=\"fl-bleed-sharp\" style=\"left:" + n(ring.x, 1) + "px;top:" + n(ring.y, 1) + "px;width:" + n(ring.w, 1) + "px;height:" + n(ring.h, 1) + "px" +
       (lift ? ";box-shadow:0 " + n(16 * lift, 1) + "px " + n(40 * lift, 1) + "px rgba(0,0,0," + n(0.45 * lift, 3) + ")" : "") + "\">" + lc.pic(p.media, [ring.w, ring.h], "fl-bleed-pic") + "</div>";
@@ -2667,6 +2675,7 @@
     "fits": [
       "two"
     ],
+    "together": true,
     "rank": 1,
     "host": "off"
   };
@@ -2674,7 +2683,7 @@
 
 /* film/layouts/compare/layout.js */
 /* compare — two items side by side, the first on the reading-start side: each column comes when the voice names it
- * (the other waits as a dashed outline), a hinge between them; the column being said is marked. For a beat that shows
+ * (nothing is drawn where the other will come), a hinge between them; the column being said is marked. For a beat that shows
  * two items of different kinds (a rule and its watch-out, a statement and a diagram). Pure of lc.t.
  */
 (function (root) {
@@ -2689,9 +2698,11 @@
     if (items.length !== 2 || items.length !== parts.length) return SLK.filmLayouts.card(parts, lc);
     var x0 = (1280 - 2 * W - GAP) / 2, xs = lc.rtl ? [x0 + W + GAP, x0] : [x0, x0 + W + GAP], html = "";
     var v = lc.cam ? X.easeInOut(lc.t) : 0;
+    // alone, the first column stands in the middle; it steps to its side as the second comes
+    var p2 = parts[items[1]], e2 = !p2.shown ? 0 : lc.light ? 1 : X.settle(p2.on, 0.5, 0.66, 0.7);
     items.forEach(function (j, q) {
-      var p = parts[j], x = xs[q];
-      if (!p.shown) { html += "<div class=\"fl-compare-wait\" style=\"left:" + n(x, 1) + "px;top:" + TOP + "px;width:" + W + "px;height:" + H + "px\"></div>"; return; }
+      var p = parts[j], x = q === 0 ? X.mix((1280 - W) / 2, xs[0], Math.min(1, Math.max(0, e2))) : xs[q];
+      if (!p.shown) return; // nothing waits where the column will come (an empty frame looks broken)
       var e = lc.light ? 1 : X.settle(p.on, 0.5, 0.66, 0.7), from = (q === 0) === lc.rtl ? 1 : -1;
       var st = e < 1 ? "opacity:" + n(Math.min(1, p.on * 2), 3) + ";transform:translateX(" + n(from * 90 * (1 - e), 1) + "px) rotate(" + n(from * 2.5 * (1 - e), 2) + "deg)" : "";
       html += "<div class=\"fl-compare-col" + (p.cur ? " fl-compare-now" : "") + "\" style=\"left:" + n(x - 8, 1) + "px;top:" + n(TOP - 8, 1) + "px;width:" + (W + 16) + "px;height:" + (H + 16) + "px" + (st ? ";" + st : "") + "\"></div>";
@@ -2706,7 +2717,7 @@
 (function (root) {
   "use strict";
   var SLK = root.SLK, f = SLK.filmLayouts["compare"];
-  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["compare"]; f.css = ".fl-compare .fl-compare-cam{position:absolute;inset:0;transform-origin:50% 50%}\n.fl-compare .fl-compare-col{position:absolute;border-radius:26px;background:rgba(255,255,255,.55);box-shadow:0 18px 40px -22px rgba(60,40,10,.4)}\n.fl-compare .fl-compare-now{box-shadow:0 0 0 4px var(--fs-accent,#0b6e60),0 18px 40px -22px rgba(60,40,10,.4)}\n.fl-compare .fl-compare-wait{position:absolute;border:3px dashed rgba(120,100,70,.25);border-radius:26px}\n.fl-compare .fl-compare-card .sl{padding:22px 26px}\n.fl-compare .fl-compare-hinge{position:absolute;top:310px;width:52px;height:52px;border-radius:50%;background:var(--fs-accent,#0b6e60);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}\n.fl-compare .fl-compare-hinge b{font-weight:700;line-height:1}\n.fl-compare.fl-lite .fl-compare-col{box-shadow:none;border:2px solid #e4dccd}\n.fl-compare.fl-lite .fl-compare-now{border-color:var(--fs-accent,#0b6e60)}\n.fl-compare.fl-lite .fl-compare-hinge{box-shadow:none}\n"; }
+  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["compare"]; f.css = ".fl-compare .fl-compare-cam{position:absolute;inset:0;transform-origin:50% 50%}\n.fl-compare .fl-compare-col{position:absolute;border-radius:26px;background:rgba(255,255,255,.55);box-shadow:0 18px 40px -22px rgba(60,40,10,.4)}\n.fl-compare .fl-compare-now{box-shadow:0 0 0 4px var(--fs-accent,#0b6e60),0 18px 40px -22px rgba(60,40,10,.4)}\n.fl-compare .fl-compare-card .sl{padding:22px 26px}\n.fl-compare .fl-compare-hinge{position:absolute;top:310px;width:52px;height:52px;border-radius:50%;background:var(--fs-accent,#0b6e60);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}\n.fl-compare .fl-compare-hinge b{font-weight:700;line-height:1}\n.fl-compare.fl-lite .fl-compare-col{box-shadow:none;border:2px solid #e4dccd}\n.fl-compare.fl-lite .fl-compare-now{border-color:var(--fs-accent,#0b6e60)}\n.fl-compare.fl-lite .fl-compare-hinge{box-shadow:none}\n"; }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* ================================================================ layout desk */
@@ -2792,6 +2803,7 @@
       "picture",
       "picture_rule"
     ],
+    "together": true,
     "rank": 2,
     "host": "explain"
   };
@@ -2832,7 +2844,7 @@
   }
 
   // the cards of parts `list` in area g.items (a column, or a row in reading order): each comes in when said, the
-  // one being said marked; a dashed outline waits where a card will come
+  // one being said marked; nothing is drawn where a card will come
   function stack(parts, list, g, lc) {
     var X = lc.fx, n = X.n, m = Math.max(1, list.length), gap = 18, A = g.items, out = "", anchors = [];
     var cw = g.row ? (A[2] - gap * (m - 1)) / m : A[2], ch = g.row ? A[3] : (A[3] - gap * (m - 1)) / m;
@@ -2840,7 +2852,7 @@
     list.forEach(function (j, q) {
       var p = parts[j], x = g.row ? (lc.rtl ? A[0] + A[2] - cw - q * (cw + gap) : A[0] + q * (cw + gap)) : A[0], y = g.row ? A[1] : A[1] + q * (ch + gap);
       anchors.push([g.row ? x + cw / 2 : x, g.row ? y : y + ch / 2, p, x, y, cw, ch]);
-      if (!p.shown) { out += "<div class=\"fl-side-wait\" style=\"left:" + n(x, 1) + "px;top:" + n(y, 1) + "px;width:" + n(cw, 1) + "px;height:" + n(ch, 1) + "px\"></div>"; return; }
+      if (!p.shown) return; // nothing waits where a card will come (an empty frame looks broken)
       var e = lc.light ? 1 : X.settle(p.on, 0.5, 0.68, 0.7), dx = (lc.rtl ? -1 : 1) * 70 * (1 - e);
       var st = e < 1 ? "opacity:" + n(Math.min(1, p.on * 2), 3) + ";transform:" + (g.row ? "translateY(" + n(60 * (1 - e), 1) + "px)" : "translateX(" + n(dx, 1) + "px)") : "";
       out += lc.slot(lc.slide(j), [x, y, cw, ch], z, st, "fl-side-card" + (p.cur && lc.n > 1 ? " fl-side-now" : ""));
@@ -2892,7 +2904,7 @@
 (function (root) {
   "use strict";
   var SLK = root.SLK, f = SLK.filmLayouts["side"];
-  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["side"]; f.css = ".fl-side .fl-side-print{position:absolute;top:34px;margin:0;padding:12px 12px 10px;border-radius:8px;background:#fff;box-shadow:0 22px 44px -16px rgba(60,40,10,.42),0 2px 6px rgba(60,40,10,.12);transform-origin:50% 0}\n.fl-side .fl-side-clip{position:relative;overflow:hidden;border-radius:3px;line-height:0;display:flex;justify-content:center}\n.fl-side .fl-side-move{transform-origin:50% 45%}\n.fl-side .fl-side-print figcaption{margin:10px 4px 0;font-size:24px;line-height:1.35;color:#4a4238;text-align:center;overflow-wrap:anywhere}\n.fl-side .fl-side-wait{position:absolute;border:3px dashed rgba(120,100,70,.22);border-radius:22px}\n.fl-side .fl-side-card .sl{padding:18px 22px}\n.fl-side .fl-side-now::after{content:\"\";position:absolute;top:50%;height:min(150px,70%);transform:translateY(-50%);inset-inline-start:-14px;width:8px;border-radius:6px;background:var(--fs-accent,#0b6e60)}\n.fl-side .fl-side-line{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;fill:none;stroke:var(--fs-accent,#0b6e60);stroke-width:4;stroke-linecap:round;opacity:.55}\n.fl-side .fl-side-line circle{fill:var(--fs-accent,#0b6e60);stroke:none}\n.fl-side.fl-lite .fl-side-print{box-shadow:none;border:2px solid #e4dccd}\n"; }
+  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["side"]; f.css = ".fl-side .fl-side-print{position:absolute;top:34px;margin:0;padding:12px 12px 10px;border-radius:8px;background:#fff;box-shadow:0 22px 44px -16px rgba(60,40,10,.42),0 2px 6px rgba(60,40,10,.12);transform-origin:50% 0}\n.fl-side .fl-side-clip{position:relative;overflow:hidden;border-radius:3px;line-height:0;display:flex;justify-content:center}\n.fl-side .fl-side-move{transform-origin:50% 45%}\n.fl-side .fl-side-print figcaption{margin:10px 4px 0;font-size:24px;line-height:1.35;color:#4a4238;text-align:center;overflow-wrap:anywhere}\n.fl-side .fl-side-card .sl{padding:18px 22px}\n.fl-side .fl-side-now::after{content:\"\";position:absolute;top:50%;height:min(150px,70%);transform:translateY(-50%);inset-inline-start:-14px;width:8px;border-radius:6px;background:var(--fs-accent,#0b6e60)}\n.fl-side .fl-side-line{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;fill:none;stroke:var(--fs-accent,#0b6e60);stroke-width:4;stroke-linecap:round;opacity:.55}\n.fl-side .fl-side-line circle{fill:var(--fs-accent,#0b6e60);stroke:none}\n.fl-side.fl-lite .fl-side-print{box-shadow:none;border:2px solid #e4dccd}\n"; }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* ================================================================ layout word */
@@ -2994,7 +3006,7 @@
       "fr": "Dans la page du livre",
       "en": "Into the book page"
     },
-    "about": "Two-plane camera into the book page: a ring finds the picture, the page blurs behind as the picture lifts off it; the rule builds beside it.",
+    "about": "Two-plane camera into the book page (blurred, never readable): a ring finds the sharp picture, which lifts off it; the rule builds beside it.",
     "about_ar": "كاميرا بِمُسْتَوَيَيْن داخِلَ صَفْحَةِ الكِتاب: دائِرَةٌ تَجِدُ الصّورَة، وَالصَّفْحَةُ تَنْعُمُ خَلْفَها وَهِيَ تَرْتَفِع؛ وَالقاعِدَةُ تُبْنى بِجانِبِها.",
     "about_fr": "Caméra à deux plans dans la page : un cercle trouve l’image, la page se floute derrière quand l’image s’en détache ; la règle se construit à côté.",
     "when": "A beat with a cropped book picture (where it sits on its page matters) and a few light items: the child sees where the picture is in the book.",
@@ -3003,6 +3015,7 @@
       "picture_rule",
       "picture_only"
     ],
+    "together": true,
     "rank": 3,
     "needs": [
       "crop"
@@ -3012,16 +3025,19 @@
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* film/layouts/zoom/layout.js */
-/* zoom — into the book page: the whole page shows first, a ring finds the picture on it, then the two-plane camera
- * dives in: the page falls behind (it grows toward the picture, blurs and dims) while the picture lifts off it and
- * lands as a print on the reading-start side; the rule builds on the other side as the voice names it. Light mode
- * (or a beat whose own effect moves the camera): the page still and dimmed behind, the print in place. Pure of lc.t.
+/* zoom — into the book page: the whole page is there from the first frame, but never readable (blurred, greyed and
+ * veiled: its other texts and a site's mark are only a soft backdrop); only the picture's crop is sharp on it, a ring
+ * finds it, then the two-plane camera dives in: the page falls behind (it grows toward the picture) while the picture
+ * lifts off it and lands as a print on the reading-start side; the rule builds on the other side as the voice names
+ * it. Light mode (or a beat whose own effect moves the camera): the page faint behind, the print in place. Pure of lc.t.
  */
 (function (root) {
   "use strict";
   var SLK = root.SLK = root.SLK || {};
   SLK.filmLayouts = SLK.filmLayouts || {};
   var FIND = [0.1, 0.8], DIVE = [0.6, 1.9];
+  // the page behind the picture: past reading on every frame (as the bleed layout's page)
+  var SOFT = "filter:blur(14px) saturate(.25) brightness(.96)";
 
   SLK.filmLayouts.zoom = function (parts, lc) {
     var X = lc.fx, n = X.n, side = SLK.filmLayouts.side, pics = [], items = [];
@@ -3042,9 +3058,11 @@
     var sc = 1 + (Z - 1) * dive, cx = d.x + d.w / 2, cy = d.y + d.h / 2;
     var page = lc.pic({ image: m.image, size: z, alt: "" }, [pw, ph], "fl-zoom-img");
     var html = "<div class=\"fl-zoom-page\" style=\"left:" + n(left, 1) + "px;top:" + n(top0, 1) + "px;width:" + n(pw, 1) + "px;height:" + n(ph, 1) + "px;transform-origin:" +
-      n(cx - left, 1) + "px " + n(cy - top0, 1) + "px;transform:scale(" + n(sc, 4) + ")" + (lc.light ? ";opacity:.32" : ";filter:blur(" + n(6 * dive, 2) + "px) brightness(" + n(1 - 0.12 * dive, 3) + ")") + "\">" + page + "</div>";
-    if (!still) html += "<div class=\"fl-zoom-veil\" style=\"opacity:" + n(0.45 * dive, 3) + "\"></div>";
-    else html += "<div class=\"fl-zoom-veil\" style=\"opacity:.45\"></div>";
+      n(cx - left, 1) + "px " + n(cy - top0, 1) + "px;transform:scale(" + n(sc, 4) + ")" + (lc.light ? ";opacity:.18" : ";" + SOFT) + "\">" + page + "</div>";
+    html += "<div class=\"fl-zoom-veil\" style=\"opacity:" + (still ? ".6" : n(0.6 + 0.25 * dive, 3)) + "\"></div>";
+    // before the dive: the picture's crop, sharp, in its place on the soft page (the ring finds it there)
+    if (!still && s < DIVE[0] - 0.05) html += "<div class=\"fl-zoom-sharp\" style=\"left:" + n(d.x, 1) + "px;top:" + n(d.y, 1) + "px;width:" + n(d.w, 1) + "px;height:" + n(d.h, 1) + "px\">" +
+      lc.pic(m, [d.w, d.h], "fl-zoom-pic") + "</div>";
     // the ring that finds the picture on the page, before the dive
     if (!still && s < DIVE[1]) {
       var r = X.clamp((s - FIND[0]) / (FIND[1] - FIND[0])), fade = 1 - X.clamp((s - DIVE[0]) / 0.5), len = Math.PI * (d.w + d.h) / 2 * 1.1;
@@ -3072,7 +3090,7 @@
 (function (root) {
   "use strict";
   var SLK = root.SLK, f = SLK.filmLayouts["zoom"];
-  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["zoom"]; f.css = ".fl-zoom{background:#e9e1d3;border-radius:16px}\n.fl-zoom .fl-zoom-page{position:absolute;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.35)}\n.fl-zoom .fl-zoom-page .slk-pic{margin:0}\n.fl-zoom .fl-zoom-veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(250,246,239,.55),rgba(250,246,239,.9))}\n.fl-zoom .fl-zoom-ring{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;fill:none;stroke:#f08a24;stroke-width:6;stroke-linecap:round}\n.fl-zoom .fl-zoom-fly{position:absolute;transform-origin:0 0;background:#fff;border-radius:6px;box-shadow:0 26px 50px -18px rgba(0,0,0,.5);line-height:0}\n.fl-zoom .fl-zoom-panel{position:absolute;border-radius:28px;background:rgba(255,253,248,.9);box-shadow:0 20px 50px -24px rgba(40,28,12,.5)}\n.fl-zoom .fl-side-print{position:absolute;top:34px;margin:0;padding:12px 12px 10px;border-radius:8px;background:#fff;box-shadow:0 22px 44px -16px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.2);transform-origin:50% 0}\n.fl-zoom .fl-side-clip{position:relative;overflow:hidden;border-radius:3px;line-height:0;display:flex;justify-content:center}\n.fl-zoom .fl-side-move{transform-origin:50% 45%}\n.fl-zoom .fl-side-print figcaption{margin:10px 4px 0;font-size:24px;line-height:1.35;color:#4a4238;text-align:center;overflow-wrap:anywhere}\n.fl-zoom .fl-side-wait{position:absolute;border:3px dashed rgba(120,100,70,.25);border-radius:22px}\n.fl-zoom .fl-side-card .sl{padding:18px 22px}\n.fl-zoom .fl-side-now::after{content:\"\";position:absolute;top:50%;height:min(150px,70%);transform:translateY(-50%);inset-inline-start:-14px;width:8px;border-radius:6px;background:var(--fs-accent,#0b6e60)}\n.fl-zoom .sl-dots{bottom:4px}\n.fl-zoom.fl-lite .fl-zoom-veil{background:rgba(250,246,239,.86)}\n.fl-zoom.fl-lite .fl-zoom-panel{box-shadow:none}\n.fl-zoom.fl-lite .fl-side-print{box-shadow:none}\n"; }
+  if (typeof f === "function") { f.spec = SLK.filmkit.layouts["zoom"]; f.css = ".fl-zoom{background:#e9e1d3;border-radius:16px}\n.fl-zoom .fl-zoom-page{position:absolute;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.35)}\n.fl-zoom .fl-zoom-page .slk-pic{margin:0}\n.fl-zoom .fl-zoom-veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(236,230,220,.5),rgba(236,230,220,.92))}\n.fl-zoom .fl-zoom-sharp{position:absolute;line-height:0;border-radius:3px;box-shadow:0 10px 26px -10px rgba(0,0,0,.45)}\n.fl-zoom .fl-zoom-sharp .slk-pic{margin:0}\n.fl-zoom .fl-zoom-ring{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;fill:none;stroke:#f08a24;stroke-width:6;stroke-linecap:round}\n.fl-zoom .fl-zoom-fly{position:absolute;transform-origin:0 0;background:#fff;border-radius:6px;box-shadow:0 26px 50px -18px rgba(0,0,0,.5);line-height:0}\n.fl-zoom .fl-zoom-panel{position:absolute;border-radius:28px;background:rgba(255,253,248,.9);box-shadow:0 20px 50px -24px rgba(40,28,12,.5)}\n.fl-zoom .fl-side-print{position:absolute;top:34px;margin:0;padding:12px 12px 10px;border-radius:8px;background:#fff;box-shadow:0 22px 44px -16px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.2);transform-origin:50% 0}\n.fl-zoom .fl-side-clip{position:relative;overflow:hidden;border-radius:3px;line-height:0;display:flex;justify-content:center}\n.fl-zoom .fl-side-move{transform-origin:50% 45%}\n.fl-zoom .fl-side-print figcaption{margin:10px 4px 0;font-size:24px;line-height:1.35;color:#4a4238;text-align:center;overflow-wrap:anywhere}\n.fl-zoom .fl-side-card .sl{padding:18px 22px}\n.fl-zoom .fl-side-now::after{content:\"\";position:absolute;top:50%;height:min(150px,70%);transform:translateY(-50%);inset-inline-start:-14px;width:8px;border-radius:6px;background:var(--fs-accent,#0b6e60)}\n.fl-zoom .sl-dots{bottom:4px}\n.fl-zoom.fl-lite .fl-zoom-veil{background:rgba(250,246,239,.7)}\n.fl-zoom.fl-lite .fl-zoom-panel{box-shadow:none}\n.fl-zoom.fl-lite .fl-side-print{box-shadow:none}\n"; }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* ================================================================ avatar finch */

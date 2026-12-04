@@ -115,6 +115,9 @@ LAYOUT_SCHEMA: Dict[str, Any] = {
         "rank": {"type": "integer", "minimum": 1, "maximum": 9},
         "needs": {"type": "array", "maxItems": 3, "items": {"type": "string", "enum": ["crop"]}},
         "host": {"type": "string", "enum": ["off", "explain"]},
+        # the parts stay on the board together (a column of cards beside a picture, two columns): a part the voice
+        # never names then comes right after the one before it, never late into an empty board (app/core/filmsay.js)
+        "together": {"type": "boolean"},
     },
 }
 

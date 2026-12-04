@@ -310,7 +310,8 @@ def auto_pick(outline: Dict[str, Any], lesson: Any, gender: Optional[str] = None
     beats (the question beats' own effects are not counted, as in the outline's rule), in this order of value:
     parts_map on the title of a long film (3+ parts, 8+ beats); part_banner (the part's name, the book's page) on the
     first beat of each part (2+ parts; a part with no pages: wipe); timeline_train on a timeline (a beat with no book picture: the train covers the board); heartbeat where the
-    lesson is about the pulse, walk_trail where it is about moving (once each); stamp on the recap; ken_burns on a
+    lesson is about the pulse, walk_trail where it is about moving (once each, never on a beat that asks something: a
+    match or an order is a question too); stamp on the recap; ken_burns on a
     beat that shows only a book picture; highlight on the rule's key word (a remember callout with a title). Never on
     a question beat, a custom beat or a pause card. texts: {beat id: narration} (else the beat's text or intent).
     -> [(beat id, effect)]"""
@@ -325,6 +326,7 @@ def auto_pick(outline: Dict[str, Any], lesson: Any, gender: Optional[str] = None
         kit = {}
     items = F.lesson_items(lesson)
     lang = _lang(lesson)
+    reg = _reg()
     plans = F.quiz_plan(beats, lesson, on=outline.get("quiz") is not False)
     skills = _skills(lesson)
     parts: List[str] = []
@@ -371,12 +373,15 @@ def auto_pick(outline: Dict[str, Any], lesson: Any, gender: Optional[str] = None
             continue
         raw = (texts or {}).get(b.get("id")) or b.get("text") or b.get("intent") or ""
         said = norm(raw)
-        if not used_topic["heartbeat"] and (PULSE.search(said) or PULSE.search(text_all)) and PULSE.search(said):
+        # a topic effect takes room beside the board: never on a beat that asks something (a match, an order… that
+        # has no question flow is still a question), only where the beat teaches
+        asks = b.get("quiz") == "ask" or any(not is_teach(x, reg) for x in its)
+        if not asks and not used_topic["heartbeat"] and (PULSE.search(said) or PULSE.search(text_all)) and PULSE.search(said):
             m = BPM.search(raw)
             used_topic["heartbeat"] = True
             want.append((3, i, "heartbeat", {"bpm": int(m.group(1))} if m and 40 <= int(m.group(1)) <= 180 else {}))
             continue
-        mv = next(((mode, icon) for mode, rx, icon in MOVE if re.search(rx, said)), None)
+        mv = None if asks else next(((mode, icon) for mode, rx, icon in MOVE if re.search(rx, said)), None)
         if not used_topic["walk_trail"] and mv:
             used_topic["walk_trail"] = True
             want.append((3, i, "walk_trail", {"mode": mv[0], "icon": mv[1]}))

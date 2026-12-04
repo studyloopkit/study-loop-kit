@@ -228,7 +228,8 @@
     ".fu-render .fu-player{max-width:none;padding:0;gap:0;width:1920px;height:1080px}.fu-render .fu-stagewrap{gap:0}",
     ".fu-render .fu-player>:not(.fu-stagewrap){display:none}",
     ".fu-render .fu-player .fu-frame{width:1728px;min-width:0;margin:0 auto;border:0;border-radius:0}",
-    ".fu-render .fu-cap{height:108px;min-height:0;border-radius:0;font-size:36px;display:flex;align-items:center;justify-content:center}",
+    /* the caption is as large in every look (a look's style.css sets its colours only: tests/filmqa.test.mjs) */
+    ".fu-render .fu-stagewrap .fu-cap{height:108px;min-height:0;border-radius:0;font-size:36px;display:flex;align-items:center;justify-content:center}",
     /* the app's overlay */
     ".fu-over{position:fixed;inset:0;z-index:1000;background:#faf6ef;overflow:auto;-webkit-overflow-scrolling:touch}",
     ".fu-top{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:#faf6ef;border-bottom:1px solid var(--fu-line)}",
@@ -1004,7 +1005,34 @@
           root.__seek(S.tl.starts[si] + Math.min(S.tl.durations[si] * at, S.tl.durations[si] - 0.001));
         }
       }
+      // ?qa=1[&moments=N]: the film's quality pass (slk.py film-qa reads it with the browser's --dump-dom): each beat
+      // drawn at N moments as the MP4 export draws it, measured (SLK.filmUi.qaMeasure)
+      if (/[?&]qa=1\b/.test(q)) {
+        var mm = /[?&]moments=([0-9]{1,2})\b/.exec(q);
+        setTimeout(function () { qaRun(Math.max(4, Math.min(40, mm ? +mm[1] : 12))); }, 250);
+      }
       if (opts.autoplay) play();
+    }
+    function qaRun(N) {
+      var rows = [], stage = box._stage;
+      beats.forEach(function (b, i) {
+        var samples = [], dur = S.tl.durations[i], said = S.base[i] > 0 ? Math.min(dur, S.base[i]) : dur;
+        for (var j = 0; j < N; j++) {
+          var u = (j + 0.5) / N;
+          root.__seek(S.tl.starts[i] + Math.min(dur * u, dur - 0.001));
+          var m = qaMeasure(stage);
+          m.u = Math.round(u * 1000) / 1000;
+          m.said = dur * u <= said + 0.05;
+          samples.push(m);
+        }
+        rows.push({ beat: b.id, index: i, layout: b.layout || "", effect: b.effect || "", recap: !!b.recap, secs: Math.round(dur * 10) / 10, samples: samples });
+      });
+      var rep = doc.createElement("pre");
+      rep.id = "fu-qa-report";
+      rep.hidden = true;
+      rep.textContent = JSON.stringify({ look: look, beats: rows, caption: qaCaption(cap, stage) });
+      doc.body.appendChild(rep);
+      root.__qaReady = true;
     }
     // clips the app keeps (opts.clip) are looked up first; then the device's voices may still be loading
     var waits = [];
@@ -1098,6 +1126,88 @@
     if (debug) out.stats = stats;
     return out;
   }
+  // ------------------------------------------------------------------ the quality pass (?qa=1, slk.py film-qa)
+  // qaMeasure(stage) -> {content (the letters on the board), ink (% of the stage its words cover: a heading alone
+  //   about 1-2, a title or a card 5+), pics (pictures shown), minpx,
+  //   small: [{px, text}]
+  //   (text drawn smaller than QA_MIN px at 1080p), dashed: [{w, h}] (an empty dashed frame), stage: its scale}
+  // What is seen: an element and its ancestors' opacity multiplied (≥ 0.5 for words, ≥ 0.2 for a frame), not hidden,
+  // inside the stage. The stage is drawn as the MP4 export draws it (1728 px wide in a 1920 × 1080 frame).
+  var QA_MIN = 18;
+  function qaSeen(e, stage) {
+    var o = 1;
+    for (var x = e; x && x !== stage; x = x.parentElement) {
+      var cs = root.getComputedStyle(x);
+      if (cs.display === "none" || cs.visibility === "hidden") return 0;
+      o *= +cs.opacity;
+      if (o < 0.05) return 0;
+    }
+    return o;
+  }
+  function qaMeasure(stage) {
+    var sr = stage.getBoundingClientRect(), k = sr.width / 1280 || 1, out = { content: 0, ink: 0, pics: 0, small: [], dashed: [], scale: Math.round(k * 1000) / 1000 };
+    var inside = function (r) { return r.width > 1 && r.height > 1 && r.right > sr.left + 2 && r.left < sr.right - 2 && r.bottom > sr.top + 2 && r.top < sr.bottom - 2; };
+    var board = stage.querySelectorAll(".fs-board, .fs-band");
+    var walker, node, seenSmall = {};
+    // the words: every text node of the stage (the brand mark left out)
+    walker = doc.createTreeWalker(stage, 4, null);
+    while ((node = walker.nextNode())) {
+      var txt = String(node.nodeValue || "").replace(/\s+/g, ""), pe = node.parentElement;
+      if (!txt || !pe || pe.closest(".fs-mark, .fs-bg, style, script")) continue;
+      var rg = doc.createRange();
+      rg.selectNodeContents(node);
+      var rr = rg.getBoundingClientRect();
+      if (!inside(rr)) continue;
+      var op = qaSeen(pe, stage);
+      if (op < 0.5) continue;
+      var inBoard = false;
+      for (var bi = 0; bi < board.length; bi++) if (board[bi].contains(pe)) inBoard = true;
+      if (inBoard) {
+        out.content += txt.replace(/[^\p{L}\p{N}]/gu, "").length;
+        // the room its words take on the stage (a big title fills a board, a heading alone does not)
+        Array.prototype.forEach.call(rg.getClientRects(), function (q) { out.ink += q.width * q.height / (k * k); });
+      }
+      // its size on the 1080p frame: the font size times every scale above it (transforms, zoom)
+      var cs = root.getComputedStyle(pe), fs = parseFloat(cs.fontSize) || 0, sc = pe.offsetWidth > 0 ? pe.getBoundingClientRect().width / pe.offsetWidth : k;
+      var px = fs * sc;
+      if (px > 0 && (!out.minpx || px < out.minpx)) out.minpx = Math.round(px * 10) / 10;
+      if (px > 0 && px < QA_MIN && !seenSmall[txt.slice(0, 24)]) {
+        seenSmall[txt.slice(0, 24)] = 1;
+        out.small.push({ px: Math.round(px * 10) / 10, text: txt.slice(0, 24) });
+      }
+    }
+    // the pictures and the dashed frames
+    Array.prototype.forEach.call(stage.querySelectorAll(".fs-board img, .fs-band img, .fs-board svg image"), function (im) {
+      var r = im.getBoundingClientRect();
+      if (inside(r) && r.width * r.height > 0.01 * sr.width * sr.height && qaSeen(im, stage) >= 0.5) out.pics++;
+    });
+    Array.prototype.forEach.call(stage.querySelectorAll(".fs-board *, .fs-band *, .fs-over *, .fs-quiz *"), function (e) {
+      var cs = root.getComputedStyle(e);
+      if ([cs.borderTopStyle, cs.borderRightStyle, cs.borderBottomStyle, cs.borderLeftStyle].filter(function (v) { return v === "dashed"; }).length < 3) return;
+      var r = e.getBoundingClientRect();
+      if (!inside(r) || r.width < 120 * k || r.height < 80 * k || qaSeen(e, stage) < 0.2) return;
+      var words = String(e.textContent || "").replace(/\s+/g, "").length, pics = e.querySelectorAll("img, svg").length;
+      if (!words && !pics) out.dashed.push({ w: Math.round(r.width / k), h: Math.round(r.height / k) });
+    });
+    out.ink = Math.round(out.ink / 92.16) / 100; // a share of the stage (1280 × 720 = 100 %)
+    return out;
+  }
+  // the caption band: its size on the 1080p frame and its contrast (WCAG ratio of its words on its background)
+  function qaCaption(cap, stage) {
+    var cs = root.getComputedStyle(cap), rgb = function (v) { var m = /rgba?\(([^)]+)\)/.exec(v || ""); return m ? m[1].split(",").map(function (x) { return parseFloat(x); }) : null; };
+    var lum = function (c) {
+      var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+    };
+    var fg = rgb(cs.color), bg = null;
+    for (var x = cap; x && !bg; x = x.parentElement) {
+      var c = rgb(root.getComputedStyle(x).backgroundColor);
+      if (c && (c.length < 4 || c[3] > 0.9)) bg = c;
+    }
+    var ratio = fg && bg ? (Math.max(lum(fg), lum(bg)) + 0.05) / (Math.min(lum(fg), lum(bg)) + 0.05) : 0;
+    return { px: Math.round(parseFloat(cs.fontSize) * 10) / 10, contrast: Math.round(ratio * 100) / 100, font: String(cs.fontFamily || "").slice(0, 60) };
+  }
+
   // the photo of an <img> as luminance, its long side at most 900 px (a canvas; null when the page may not read it)
   function grayOf(im) {
     try {
@@ -1517,7 +1627,7 @@
     return { label: "🎯 " + T(appLang(), "child_film"), cls: "btn-film btn-child-film", onClick: function () { openChildFilm(lesson.id, id); } };
   }
 
-  SLK.filmUi = { edgeCut: edgeCut, storyboard: storyboard, player: player, css: css, paint: paint, still: still, words: WORDS, take: take, lessonButton: lessonButton,
+  SLK.filmUi = { edgeCut: edgeCut, qaMeasure: qaMeasure, qaCaption: qaCaption, QA_MIN: QA_MIN, storyboard: storyboard, player: player, css: css, paint: paint, still: still, words: WORDS, take: take, lessonButton: lessonButton,
     films: films, openFilm: openFilm, openBoard: openBoard, keepFilms: keepFilms, childFilms: childFilms, openChildFilm: openChildFilm,
     childButton: childButton, childLimits: childLimits, skillsOf: skillsOf, hostRow: hostRow, appHost: appHost };
 
