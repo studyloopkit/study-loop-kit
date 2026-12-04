@@ -99,8 +99,7 @@ def page(lesson: Dict[str, Any], seed: str, now: str, assets: Dict[str, str], mo
          recipe: str = "review", weights: Optional[Dict[str, float]] = None) -> str:
     lang = lesson.get("lang") if lesson.get("lang") in WORDS else "ar"
     direction = lesson.get("dir") if lesson.get("dir") in ("rtl", "ltr") else ("rtl" if lang == "ar" else "ltr")
-    used = sorted(set(it.get("type") for it in (lesson.get("items") or [])
-                      if isinstance(it, dict) and isinstance(it.get("type"), str)))
+    used = F.used_types(lesson.get("items"))
     # the lesson's components, the ones that draw a block at the top of every summary (the lesson map), and the one
     # that draws the skills' traps ("callout", named by app/core/summary.js; cut out when it is not installed)
     used = sorted(set(used) | set(F.summary_top_components()) | {"callout"})
@@ -143,7 +142,9 @@ def page(lesson: Dict[str, Any], seed: str, now: str, assets: Dict[str, str], mo
 
 
 def _add_args(p: argparse.ArgumentParser) -> None:
-    p.add_argument("lesson", help="lesson file (lesson.json or *.lesson.json)")
+    p.add_argument("lesson", nargs="?", default=None, help="lesson file (lesson.json or *.lesson.json)")
+    p.add_argument("--subject", default=None, help="instead of a lesson: the subject's one-page summary of all its "
+                                                   "lessons (subjects/<subject>/subject-summary.html)")
     p.add_argument("-o", "--out", default=None, help="the page to write (default: <lesson folder>/summary.html)")
     p.add_argument("--seed", default=None, help="the practice sheet's seed (default: a fresh one; printed)")
     p.add_argument("--pdf", action="store_true", help="also print it to a .pdf beside the page with a Chromium browser "
@@ -212,7 +213,26 @@ def write_page(lesson_path: str, out: Optional[str] = None, seed: Optional[str] 
             "weights": weights or None}
 
 
+def run_subject(args: argparse.Namespace) -> int:
+    import slk_papers as PP
+    r = PP.subject(args.subject, out=args.out, pdf=getattr(args, "pdf", False))
+    if not r["html"]:
+        sys.stderr.write(r["note"] + "\n")
+        return 1
+    print("wrote %s (%d lessons on one page)" % (r["html"], r["lessons"]))
+    if r["pdf"]:
+        print("wrote %s" % r["pdf"])
+    elif getattr(args, "pdf", False):
+        print("No PDF: %s." % r["note"])
+    return 0 if r["ok"] else 1
+
+
 def run(args: argparse.Namespace) -> int:
+    if getattr(args, "subject", None):
+        return run_subject(args)
+    if not args.lesson:
+        sys.stderr.write("give a lesson file, or --subject <subject> for the subject's one-page summary\n")
+        return 2
     got = F.load_lesson(args.lesson)
     lesson = got["lesson"]
     if not lesson:

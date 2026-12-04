@@ -1,0 +1,20 @@
+{
+ "about": "French, science steps, boxes for the ranks, no model paragraph (the key gives a marking hint)",
+ "seed": "g0ld",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "ow2",
+  "skill": "S1",
+  "type": "order_write",
+  "events": [
+   "Je mets la graine dans la terre.",
+   "J’arrose la graine.",
+   "La tige sort de la terre.",
+   "Les feuilles poussent."
+  ],
+  "write": "J’écris un petit paragraphe qui raconte comment pousse la plante, dans l’ordre.",
+  "lines": 4
+ }
+}

@@ -2,8 +2,9 @@
 Python 3.9 stdlib only.
 
 Written from the plan (library/plan.json) and each unit's state.json: subjects -> lessons in the plan's order ->
-ready / being made / to do -> film · summary · test · answers · the lesson's page, the teacher's notes, the exam
-date. `slk.py plan check` writes it when the plan is OK, `slk.py plan page` writes and opens it, and `slk.py make`
+ready / being made / to do -> film · summary · test · answers · writing sheet · the lesson's page, the teacher's
+notes, the exam date; under each subject's name its papers when made (the mock exam, its key, the one-page summary:
+tools/slk_papers.py). `slk.py plan check` writes it when the plan is OK, `slk.py plan page` writes and opens it, and `slk.py make`
 refreshes it after each lesson of the plan and opens it in place of the unit's page. A static page (no script):
 it opens from the file system and works offline; every text is escaped. The studyloopkit.org mark at the foot
 (slk_registry.brand, twin of SLK.kit.brand) like the other pages.
@@ -38,7 +39,8 @@ WORDS: Dict[str, Dict[str, str]] = {
                   "الورقة إلى مساعدكم.",
            "app": "افتح التطبيق", "app_sub": "كلّ الدروس الجاهزة للتدرّب",
            "app_dead": "إن لم ينفتح: قولوا لمساعدكم «افتح حلقة المراجعة».", "html": "(صفحة تُطبع)",
-           "requirement": "مطلوب", "status": "الحالة", "then": "ثمّ: %s", "more": "دروس أخرى لم تبدأ بعد: %d",
+           "requirement": "مطلوب", "writing": "ورقة الكتابة", "mock": "اختبار تجريبي", "mock_key": "حلّ الاختبار التجريبي",
+           "subject_summary": "ملخّص المادّة (صفحة واحدة)", "status": "الحالة", "then": "ثمّ: %s", "more": "دروس أخرى لم تبدأ بعد: %d",
            "ask": "دروس قائمة المعلّم جاهزة. سيسألكم مساعدكم هل يُكمل الدروس الأخرى (%d).",
            "done_list": "كلّ دروس قائمة المعلّم جاهزة.",
            "no_date": "تاريخ الاختبار غير معروف: أخبروا مساعدكم به (مثلًا «الاختبار يوم 14 ديسمبر») ليظهر هنا."},
@@ -53,7 +55,8 @@ WORDS: Dict[str, Dict[str, str]] = {
                   "L'enfant répond seul, puis envoyez les photos de la feuille à votre assistant.",
            "app": "Ouvrir l'application", "app_sub": "toutes les leçons prêtes, pour s'entraîner",
            "app_dead": "Si elle ne s'ouvre pas : dites à votre assistant « ouvre Study Loop ».",
-           "html": "(page à imprimer)", "requirement": "demandé", "status": "état", "then": "Ensuite : %s",
+           "html": "(page à imprimer)", "requirement": "demandé", "writing": "Fiche d'écriture", "mock": "Examen blanc",
+           "mock_key": "Corrigé de l'examen blanc", "subject_summary": "Résumé de la matière (une page)", "status": "état", "then": "Ensuite : %s",
            "more": "%d autres leçons à faire",
            "ask": "Les leçons de la liste de l'enseignant sont prêtes. Votre assistant vous demande s'il continue avec les %d autres.",
            "done_list": "Toutes les leçons de la liste de l'enseignant sont prêtes.",
@@ -68,7 +71,8 @@ WORDS: Dict[str, Dict[str, str]] = {
                   "answers alone, then send photos of the sheet to your assistant.",
            "app": "Open the app", "app_sub": "every ready lesson, to practise",
            "app_dead": "If it does not open, tell your assistant: \"open Study Loop\".", "html": "(page to print)",
-           "requirement": "asked", "status": "status", "then": "Then: %s", "more": "%d more lessons to do",
+           "requirement": "asked", "writing": "Writing sheet", "mock": "Mock exam", "mock_key": "Mock exam answers",
+           "subject_summary": "Subject summary (one page)", "status": "status", "then": "Then: %s", "more": "%d more lessons to do",
            "ask": "The lessons on the teacher's list are ready. Your assistant asks you whether to go on with the other %d.",
            "done_list": "Every lesson on the teacher's list is ready.",
            "no_date": "Exam date not known: tell your assistant (\"the exam is on 14 December\") and it shows here."},
@@ -209,7 +213,7 @@ def _exam_line(date: Any, w: Dict[str, str], today: datetime.date, lang: str = "
 
 
 def page_html(plan: Dict[str, Any], rows: List[Dict[str, Any]], man: Optional[Dict[str, Any]] = None,
-              just: Optional[Tuple[str, str]] = None, today: Optional[datetime.date] = None) -> str:
+              just: Optional[Tuple[str, str]] = None, today: Optional[datetime.date] = None, kit: str = ROOT) -> str:
     lang = plan.get("lang") if isinstance(plan.get("lang"), str) and plan["lang"] in WORDS else "en"
     w = WORDS[lang]
     direction = "rtl" if lang == "ar" else "ltr"
@@ -262,7 +266,7 @@ def page_html(plan: Dict[str, Any], rows: List[Dict[str, Any]], man: Optional[Di
         if r["subject"] not in order:
             order.append(r["subject"])
     labels = (("film", w["film"]), ("summary", w["summary"]), ("check", w["check"]), ("check_key", w["key"]),
-              ("page", w["page"]))
+              ("writing", w["writing"]), ("page", w["page"]))
     for sid in order:
         mine = [r for r in rows if r["subject"] == sid]
         if not mine:
@@ -277,7 +281,7 @@ def page_html(plan: Dict[str, Any], rows: List[Dict[str, Any]], man: Optional[Di
                 href = r["links"].get(key)
                 if href:
                     links.append('<a href="%s"%s>%s</a>' % (e(href), ' title="%s"' % e(w["html"]) if href.split("?")[0].endswith(".html")
-                                                             and key in ("summary", "check", "check_key") else "", e(label)))
+                                                             and key in ("summary", "check", "check_key", "writing") else "", e(label)))
             req = "".join('<span class="req" title="%s">%s</span>' % (e(w["requirement"]), e(x)) for x in r["requirements"])
             # lessons not started yet fold away after the first one of the subject (or the next lesson): a short page
             fold = r["status"] == "todo" and r is not nxt and shown_todo >= 1
@@ -294,8 +298,14 @@ def page_html(plan: Dict[str, Any], rows: List[Dict[str, Any]], man: Optional[Di
                     ('<nav class="links">%s</nav>' % " ".join(links)) if links else ""))
         more = ('<details><summary>%s</summary><ol>%s</ol></details>' % (e(w["more"] % len(folded)), "".join(folded))
                 if folded else "")
-        out.append('<section class="subject"><h2><span dir="auto">%s</span> <small><bdi dir="ltr">%d/%d</bdi></small></h2><ol>%s</ol>%s</section>' % (
-            e(_subject_name(sid, lang, man)), done, len(mine), "".join(items), more))
+        # the subject's papers (slk.py exam, summary --subject: tools/slk_papers.py): the mock exam, its key, the summary
+        import slk_papers as PP
+        sf = PP.subject_files(sid, kit)
+        papers = " ".join('<a href="%s">%s</a>' % (e(sf[k]), e(w[label])) for k, label in (
+            ("exam", "mock"), ("exam_key", "mock_key"), ("subject_summary", "subject_summary")) if sf.get(k))
+        out.append('<section class="subject"><h2><span dir="auto">%s</span> <small><bdi dir="ltr">%d/%d</bdi></small></h2>%s<ol>%s</ol>%s</section>' % (
+            e(_subject_name(sid, lang, man)), done, len(mine),
+            ('<nav class="links papers">%s</nav>' % papers) if papers else "", "".join(items), more))
     out.append('<p class="note">%s</p>' % e(w["how"]))
     if nxt or step["ask"]:
         out.append('<p class="note">%s</p>' % e(w["continue"]))
@@ -338,6 +348,7 @@ ol{list-style:none;margin:0;padding:0}
 .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .links a{color:var(--accent);border:1px solid var(--line);border-radius:10px;padding:6px 12px;text-decoration:none;font-size:15px;min-height:36px;display:inline-flex;align-items:center}
 .links a:hover,.links a:focus-visible{border-color:var(--accent);outline:none}
+.papers{margin:-4px 0 10px}.papers a{background:var(--soft);font-weight:600}
 .note{color:var(--muted);font-size:15px;margin:6px 4px}
 details{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}summary{cursor:pointer;color:var(--muted);font-size:15px;min-height:32px}
 details[open] summary{margin-bottom:8px}
@@ -371,7 +382,7 @@ def build(kit: str = ROOT, just: Optional[Tuple[str, str]] = None, today: Option
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(page_html(plan, rows, LB.read_manifest(kit), just, today))
+        fh.write(page_html(plan, rows, LB.read_manifest(kit), just, today, kit))
     os.replace(tmp, path)
     step = plan_step(rows, plan)
     nxt = step["next"]

@@ -1,0 +1,14 @@
+{
+ "id": "w3#tw03",
+ "skill": "S1",
+ "type": "trace_write",
+ "title": "Le passé",
+ "text": "Le passé, c’est ce qui est déjà arrivé.\nLe présent, c’est maintenant.",
+ "copies": 1,
+ "drawn": true,
+ "lines": [
+  "Le passé, c’est ce qui est déjà arrivé.",
+  "Le présent, c’est maintenant."
+ ],
+ "item": "w3"
+}

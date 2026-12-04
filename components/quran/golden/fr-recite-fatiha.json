@@ -1,0 +1,14 @@
+{
+ "about": "French lesson, task recite: al-Fatiha from memory; the instruction in French, the verses in Arabic (key only); verse 1 is the basmala itself",
+ "seed": "fa71",
+ "lang": "fr",
+ "dir": "ltr",
+ "item": {
+  "id": "q3",
+  "skill": "S1",
+  "type": "quran",
+  "surah": 1,
+  "prompt": "Je récite la Fatiha de mémoire.",
+  "reciter": "Mahmoud Khalil Al-Husary"
+ }
+}

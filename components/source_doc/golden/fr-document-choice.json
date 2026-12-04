@@ -1,0 +1,39 @@
+{
+ "about": "French document with a credit line, then two choice questions",
+ "seed": "g2",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "s2",
+  "skill": "S1",
+  "type": "source_doc",
+  "title": "Document 1",
+  "text": "Le 5 juillet 1962, l'Algérie fête son indépendance. Les familles sortent dans les rues avec le drapeau.",
+  "credit": "D'après le livre d'histoire",
+  "questions": [
+   {
+    "type": "choice",
+    "question": "En quelle année l'Algérie fête-t-elle son indépendance ?",
+    "options": [
+     "1962",
+     "1954",
+     "1830"
+    ],
+    "answer": "1962",
+    "show": 3
+   },
+   {
+    "type": "choice",
+    "question": "Que portent les familles ?",
+    "options": [
+     "le drapeau",
+     "un livre",
+     "un cartable"
+    ],
+    "answer": "le drapeau",
+    "show": 3
+   }
+  ]
+ }
+}

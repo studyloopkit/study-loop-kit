@@ -41,7 +41,7 @@ Set up, update: KIT/SETUP.md (step 6).
    ONE `lesson.json` in the unit: each skill on the pages, the book's own words, 2+ question types per skill
    (sorting, choice, true/false, fill-in: the test uses another per skill).
    Add 1-3 `callout`s; a book scheme or map: 1 `diagram`.
-3. `slk.py card script`; write `film-script.json`: 6–10 beats, every skill. Every beat SHOWS something: its
+3. `slk.py card script`; write `film-script.json`: 6-10 beats, every skill. Every beat SHOWS something: its
    items, or the book's picture: `"media": {"image": "sources/<photo>", "crop": [x, y, w, h]}`, ALWAYS cropped to
    the one picture, % of the photo. One sentence per part: pictures first, then items.
 4. `python3 slk.py make <unit>` (timeout 600000): `slk.py check`, film, frames, PDFs, `index.html`, the app.
@@ -54,7 +54,7 @@ Set up, update: KIT/SETUP.md (step 6).
 
 Voice: run `slk.py voice-key` first; TELL block: give its note in your first reply, never wait for it,
 never ask again (key pasted in chat: `--stdin`). REMAKE line: `make` those units.
-Never ask the parent to run a command or alter settings; never offer an MP4. A kit command fails, no `fix:`: say so, stop; never improvise a replacement.
+Never ask the parent to run a command or alter settings; never offer an MP4. A kit command fails, no `fix:`: say so, stop; never improvise.
 No server possible: open `app/index.html`, say: press "I received a lesson".
 
 ## A. A paste from the app, or a .slksync file
@@ -72,9 +72,9 @@ No server possible: open `app/index.html`, say: press "I received a lesson".
 
 ## C. Only on request
 
-Storyboard first: `card outline` → `slk.py storyboard`, `card narration` → `slk.py video`. Looks: `card effects`.
-Creative film: [references/creative-film.md](references/creative-film.md). MP4: `skills/explainer-video`. Summary
-page alone: `slk.py summary <lesson.json>`. Older rounds: `skills/mastery-tutor`; voice: `skills/voice-and-audio`.
+Storyboard first: `card outline` -> `slk.py storyboard`, `card narration` -> `slk.py video`. Looks: `card effects`.
+Creative film: [references/creative-film.md](references/creative-film.md). MP4: `skills/explainer-video`. `slk.py summary`,
+exam: [references/papers.md](references/papers.md). Older rounds: `skills/mastery-tutor`; voice: `skills/voice-and-audio`.
 
 ## Rules
 

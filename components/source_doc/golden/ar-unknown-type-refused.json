@@ -1,0 +1,30 @@
+{
+ "about": "Arabic: question 2 names a kind the kit does not have: refused (the key says it needs fixing)",
+ "seed": "g4",
+ "refused": true,
+ "lang": "ar",
+ "dir": "rtl",
+ "digits": "western",
+ "item": {
+  "id": "s4",
+  "skill": "S1",
+  "type": "source_doc",
+  "text": "نَحْتَفِلُ بِعيدِ الاِسْتِقْلالِ يَوْمَ 5 جويلِيَة.",
+  "questions": [
+   {
+    "type": "truefalse",
+    "true": [
+     "عيدُ الاِسْتِقْلالِ يَوْمَ 5 جويلِيَة"
+    ],
+    "false": [
+     "عيدُ الاِسْتِقْلالِ يَوْمَ 1 نوفَمْبَر"
+    ],
+    "show": 2
+   },
+   {
+    "type": "essay_question",
+    "question": "ماذا نَفْعَلُ؟"
+   }
+  ]
+ }
+}

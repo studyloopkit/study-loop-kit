@@ -1,0 +1,17 @@
+{
+ "id": "q5#b4q2",
+ "skill": "S1",
+ "type": "quran",
+ "surah": 2,
+ "from": 255,
+ "to": 255,
+ "task": "recite",
+ "blanks": 3,
+ "drawn": true,
+ "verses": [],
+ "basmala": "",
+ "name": "",
+ "problem": "surah 2 is not in the kit's verified text: only al-Fatiha (1) and Juz' 'Amma (78-114) are bundled",
+ "words": [],
+ "item": "q5"
+}

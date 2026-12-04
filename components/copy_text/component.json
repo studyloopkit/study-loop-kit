@@ -48,7 +48,7 @@
       }
     }
   },
-  "card": "Copy to memorise: a sura, poem or definition, written with less help each time.\nThe app moves from trace → copy → first letters → alone as the child succeeds; an adult marks the writing.\ntext: the exact words to learn, 60 words / 8 lines at most (≤ 600 characters; cut a longer text into items); \\n = new line (one verse or line per line).\ntitle: optional name or source (\"سورة الإخلاص\", the poet). Fully vowelled text when the book has it.\nquran: true for Quran text: copy it exactly from a reliable mushaf text, never retyped from memory or changed;\nno verse numbers or ornaments (۝١): one verse per line instead.",
+  "card": "Copy to memorise: a sura, poem or definition, written with less help each time.\nThe app moves from trace → copy → first letters → alone as the child succeeds; an adult marks the writing.\ntext: the exact words to learn, 60 words / 8 lines at most (≤ 600 characters; cut a longer text into items); \\n = new line (one verse or line per line).\ntitle: optional name or source (\"سورة الإخلاص\", the poet). Fully vowelled text when the book has it.\nQur'an verses: NEVER here (check refuses them): a quran item names the surah and verses, task \"write\" (card quran).\nquran: kept for older lessons only; such an item is refused too.",
   "example": {
     "id": "t1",
     "skill": "S1",

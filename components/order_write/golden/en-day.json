@@ -1,0 +1,23 @@
+{
+ "about": "English, a day in order, 3 writing lines",
+ "seed": "g0ld",
+ "lang": "en",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "ow3",
+  "skill": "S1",
+  "type": "order_write",
+  "prompt": "I put my day in order.",
+  "events": [
+   "I wake up.",
+   "I have breakfast.",
+   "I go to school.",
+   "I do my homework.",
+   "I go to bed."
+  ],
+  "write": "I write three sentences about my day, in the right order.",
+  "lines": 3,
+  "model": "First I wake up and have breakfast. Then I go to school. In the evening I do my homework and go to bed."
+ }
+}

@@ -1495,6 +1495,58 @@ while the exams test grammar); hand-made revisions planned from the exams did be
   `tests/fixtures/conventions/cases.json` (`tests/conventions.test.mjs`, `tests/test_conventions.py`).
 - Tests: `tests/test_plan_exams.py`, `tests/test_conventions.py`, `tests/conventions.test.mjs`.
 
+### 8.17 As built (Stage 11: the subject's papers — mock exam, writing sheet, subject summary; the Qur'an text)
+
+- **One page each, the summary page's way** (`tools/slk_papers.py`, `app/ui/papers.js`): fonts, `app.css`, the app's
+  scripts (only the components the page uses: `slk_film.used_types`, which also counts the types of the questions an
+  item holds in a list, `source_doc`) and `window.SLK_PAPERS_PAGE = {kind: exam | writing | subject, …}`, laid out by
+  the paper shell (`SLK.paper.layout`: fixed A4 pages, the brand mark only in the footer). `?part=sheet|key` keeps one
+  part; empty pages are dropped and renumbered. `--pdf` prints with a Chromium already on the computer.
+- **`slk.py exam <subject> [--seed S] [--pdf] [-o F] [--json]`**: a mock exam in the real exam's format, from the
+  subject's ready lessons (`subjects/<s>/<u>/lesson.json`, the plan's order, `on_exam: false` left out) and their
+  OWN items, no new writing: `pick` takes every lesson in turn, the kind with the highest weight the exam has used
+  the least (seeded, deterministic). Weights: the plan's subject `"exam": {"formats": {kind: 0-5}, "minutes",
+  "points", "exercises", "level"}` (optional, written by the planning step), else `"exam_formats"`, else defaults
+  (45 minutes, 10 points, 3-6 exercises; read-aloud and copying only from the exam file). The optional exam file
+  `subjects/<s>/exam.json` (`card exam`: 1-3 items, the parts the lessons do not hold: `source_doc`, `order_write`,
+  `read_aloud` with oral questions) is checked like a lesson (schemas, the app's checks, the Qur'an rule); its items
+  come last. The sheet: a header box (subject, level, title, name, the time limit «المُدَّة: 45 دَقيقَة», the mark
+  `/10`), «التَّمْرينُ n» with its marks (`SLK.papers.marks`: each item's sheet points in proportion, in halves,
+  summing exactly to the total), each exercise its component's `paper.render`; the adult's pages: how to give it, the
+  marking scheme and the key. Writes `subjects/<s>/exam.html`, `exam.pdf`, `exam-key.pdf`.
+- **`slk.py writing <lesson> [--pdf]`** and `make`: the teacher's «مكتوبة» (plan `requirements` or a skill's
+  `teacher_wording` matching مكتوب/كتابة/écrit/written: `wants_writing`) → `writing.html`/`.pdf` beside the lesson,
+  `state.json` `files.writing`, a row on the unit's page and a link on the revision page. Its items
+  (`writing_items`): quran items as task `write` (≤ 10 verses each), a `copy_text` whose text holds bundled verses
+  becomes those verses from the verified text (its typed letters are never printed), other texts and `trace_write`
+  items as they are, else the lesson's definitions (`fact` back, cut into lines of about 40 letters at spaces), else
+  its skills' summaries.
+- **`slk.py summary --subject <s> [--pdf]`**: `subjects/<s>/subject-summary.html`: ONE dense page from the lessons'
+  own summary data (`SLK.summary.data`, `SLK.summary.view`): a colour box per lesson (two columns), per skill an icon,
+  its summary, its facts as a table, its first view, its first trap; the type shrinks from 10 to 6.5 pt until it fits
+  one page.
+- **The revision page** links, under each subject's name, its mock exam, the exam's key and the subject summary when
+  they exist (`slk_papers.subject_files`), and a lesson's writing sheet.
+- **New components**: `quran`, `trace_write`, `source_doc` (a document, text or picture, then 1-6 questions of the
+  kit's kinds), `order_write` (put in order, then write a paragraph); `read_aloud` takes optional oral `questions`.
+- **The Qur'an text** (`components/quran/data.js`, generated once by `python3 tools/slk_quran.py build`): the Tanzil
+  Project's Uthmani text 1.1 (tanzil.net, CC BY 3.0, verbatim with its notice; pause marks, sajdah, superscript alef,
+  small tanween signs) for al-Fatiha and Juz' 'Amma (78-114, 571 verses). Every verse was compared with
+  alquran.cloud's `quran-uthmani` character for character (7 differ only in encoding: a byte-order mark, the ۞ sign,
+  hamza on a tatweel; reported, not changed) and with api.quran.com's `text_uthmani` on the letters' skeleton; a
+  mismatch writes nothing. A `quran` item names `surah`, `from`, `to` and `task` (`recite` · `complete` · `write`);
+  the component fills in the verses, shows Tanzil's basmala at the start of verse 1 as a heading, keeps the verse
+  numbers in the lesson's digits and never a digit inside a verse; `listen: false` (the device never reads a verse);
+  `reciter` is the films' later recitation hook. **The rule** (`C.lint` + `slk_quran.lint`, fixtures
+  `tests/fixtures/quran/`): `SLK.kit.check` runs every component's optional `lint(item, lesson)` on every item (a
+  generic hook), and `slk.py check` runs the Python twin first: verses typed into another kind (a run of bundled
+  verses of 12+ letters, compared on the skeleton: no vowel marks, alef/hamza forms, final ya, spaces, so the common
+  and the Uthmani spelling meet; the basmala and «الحَمْدُ لِلّٰهِ رَبِّ العالَمينَ» alone are a dhikr, not looked
+  for), a `copy_text` with `quran: true`, or a book picture whose `alt` names a surah or verse are refused with the
+  quran item to write. A verse outside the bundle cannot be detected.
+- Tests: `tests/quran.test.mjs`, `tests/test_quran.py`, `tests/papers.test.mjs`, `tests/test_papers.py`, the
+  components' goldens.
+
 ## 9. Curriculum profiles
 
 `curricula/dz-primary.json`: `{ id, country, lang, digits, timeline_dir: "rtl", marking_scale: 20, instruction_verbs:
@@ -1539,6 +1591,7 @@ Every command runs from any folder (`python3 /full/path/StudyLoop/slk.py …`): 
 | `registry build` · `registry check` · `registry files` | the shared lessons: `packs/index.json`, `site/index.html`, `site/coverage.html`, `site/shared.js`; `files` lists what of `packs/` may be published (§8.2) |
 | `storyboard <outline> [--lesson F] [-o F] [--check]` · `video <outline> <narration> [--no-storyboard] [--mix F] [--make-voice [--dry-run]]` | the film's storyboard page; the film page and `film.json` (§8.7); `card outline` / `card narration` print their cards; `card film_reply` the reply's `films` (§8.12) |
 | `summary <lesson> [-o FILE] [--seed S] [--pdf]` | the lesson summary + a practice sheet + its key as one static page that prints to PDF from any browser (§8.9); `--pdf` also writes the PDF (§8.13) |
+| `summary --subject <subject> [--pdf]` · `exam <subject> [--seed S] [--pdf]` · `writing <lesson> [--pdf]` | the subject's one-page summary; a mock exam in the real exam's format with its key; the tracing and writing sheet of a lesson the teacher wants written (§8.17) |
 | `component new <name> [--display] [--no-goldens]` | start a component (§4 "Starting one"): a working folder that passes the tests at once, bundled, its golden outputs written |
 | `ci [--list]` | everything CI runs (§8.2) |
 | `apk [--release] [--hosted] [--check] [--prepare] [--capacitor DIR] [--online] [--clean]` | maintainers: build the Android app into `dist/study-loop-<version>[-debug].apk`, or check that its web copy equals the sources (§8.5, `docs/ANDROID.md`) |

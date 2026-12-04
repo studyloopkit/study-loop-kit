@@ -902,6 +902,21 @@ def components_js(names: Optional[List[str]] = None) -> str:
     return "".join(out) + "\n"
 
 
+def used_types(items: Any) -> List[str]:
+    """The component names a page must load for these items: each item's type, and the type of each question an item
+    holds in a list of objects (a document with questions of other kinds, source_doc "questions")."""
+    out = set()
+    for it in items if isinstance(items, list) else []:
+        if not isinstance(it, dict):
+            continue
+        if isinstance(it.get("type"), str):
+            out.add(it["type"])
+        for v in it.values():
+            if isinstance(v, list):
+                out.update(x["type"] for x in v if isinstance(x, dict) and isinstance(x.get("type"), str))
+    return sorted(out)
+
+
 def summary_top_components() -> List[str]:
     """The components whose component.json says "summary_top": true (they draw a block at the top of every lesson's
     summary, the lesson map), read from app/components.js: a summary page loads them even when the lesson has no item
@@ -922,8 +937,7 @@ def page(kind: str, data: Dict[str, Any], title: str, lang: str, direction: str)
     esc = lambda s: (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")  # noqa: E731
                      .replace('"', "&quot;"))
     import slk_filmkit as FK
-    used = sorted(set(it.get("type") for it in ((data.get("lesson") or {}).get("items") or [])
-                      if isinstance(it, dict) and isinstance(it.get("type"), str)))
+    used = used_types((data.get("lesson") or {}).get("items"))
     # the film's look and the beats' effects: only those modules go in the page (data["kit"] = "all": every one)
     o = data.get("outline") if isinstance(data.get("outline"), dict) else {}
     reg = FK.registry()

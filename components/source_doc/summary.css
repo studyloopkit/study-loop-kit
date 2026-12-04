@@ -1,0 +1,4 @@
+/* source_doc — the summary view: the document's text in a soft box (--c / --cs: the skill's colours). */
+.smsd-doc { margin: 0; padding: .4em .7em; border-inline-start: 1.2mm solid var(--c); background: var(--cs); border-radius: 2mm; line-height: 1.6; }
+.smsd-doc .sd-p { margin: 0 0 .25em; }
+.smsd-doc .sd-credit { margin: 0; font-size: .85em; opacity: .8; }

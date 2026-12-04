@@ -1,0 +1,17 @@
+{
+ "about": "French, two paragraphs, then 2 oral questions the adult asks after the reading",
+ "seed": "fr2p",
+ "lang": "fr",
+ "dir": "ltr",
+ "digits": "western",
+ "item": {
+  "id": "r8",
+  "skill": "S1",
+  "type": "read_aloud",
+  "text": "Le matin, Léo prend son cartable et marche jusqu’à l’école – elle est à 300 mètres.\nÀ midi, il mange à la cantine avec ses amis. Après le repas, ils jouent dans la cour jusqu’à la sonnerie, puis ils rentrent en classe pour lire une histoire.",
+  "questions": {
+   "Comment Léo va-t-il à l’école ?": "à pied",
+   "Où mange-t-il à midi ?": "à la cantine"
+  }
+ }
+}

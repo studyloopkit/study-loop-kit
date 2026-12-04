@@ -521,9 +521,16 @@
   function needs(lesson, registry) {
     var reg = SLK.lesson.registry(registry || {}), names = [];
     (Array.isArray(lesson.items) ? lesson.items : []).forEach(function (it) {
-      if (!isObj(it) || typeof it.type !== "string") return;
-      var n = SLK.lesson.resolveType(it.type, reg);
-      if (n && names.indexOf(n) < 0) names.push(n);
+      if (!isObj(it)) return;
+      // an item's own type, and the types of the questions it holds (source_doc "questions": [{"type": …}])
+      var types = [it.type];
+      Object.keys(it).forEach(function (k) {
+        if (Array.isArray(it[k])) it[k].forEach(function (x) { if (isObj(x)) types.push(x.type); });
+      });
+      types.forEach(function (t) {
+        var n = typeof t === "string" ? SLK.lesson.resolveType(t, reg) : null;
+        if (n && names.indexOf(n) < 0) names.push(n);
+      });
     });
     names.sort();
     var out = {};

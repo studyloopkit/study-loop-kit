@@ -7,6 +7,9 @@
  * right, max: words read, response: "produced", by: "parent_tap", support: "oral_only", detail: {seconds, words, read,
  * wrong, wcpm, goal, misread: [words]}}. correct = 95 % of the words read right and the goal reached (no goal: the
  * whole text read). The shell hides its Listen button ("listen": false in component.json).
+ * With oral questions (optional `questions`), saving opens them one at a time for the adult (the question, its expected
+ * answer, Right / Not yet); the one report then counts the reading 1 and each question 1 (max 1 + questions), the
+ * reading's numbers kept in detail (detail.reading, detail.questions).
  * Lesson text is only ever set with textContent. The clock is cleared by destroy(). Nothing global is touched.
  */
 (function (root) {
@@ -198,15 +201,66 @@
         var r = result(), misread = [];
         wordBtns.forEach(function (b, n) { if (wrong[n] && n <= end) misread.push(b.textContent); });
         paint();
-        box.classList.add("rda-done");
-        report({
+        var reading = {
           // right = the words read were read well (95 %) and the goal, when there is one, is reached; a timed minute need
           // not reach the end of the text. score / max = words read right / words read.
           correct: r.accuracy >= 0.95 && (r.met === true || (r.met === null && r.read === total)),
           score: r.right, max: Math.max(1, r.read), response: "produced", by: "parent_tap", support: "oral_only",
           detail: { seconds: r.seconds, words: total, read: r.read, wrong: r.wrong, wcpm: r.wcpm, goal: v.wpm || null,
             misread: misread.slice(0, 20) }
-        });
+        };
+        if (!qs.length) { box.classList.add("rda-done"); report(reading); return; }
+        askOral(reading);
+      }
+
+      // the oral questions (optional `questions`): one at a time for the adult, with the expected answer; then ONE
+      // report: the reading counts 1 (right as above), each question 1; the reading's numbers stay in detail
+      var qs = C.questions(v).slice(0, C.MAX_QUESTIONS);
+      var orals = node("div", "rda-orals");
+      orals.hidden = true;
+      box.appendChild(orals);
+      function askOral(reading) {
+        var at = 0, got = [];
+        orals.hidden = false;
+        orals.appendChild(node("p", "rda-oh", tx.oral));
+        orals.appendChild(node("p", "rda-help", tx.oralHow));
+        var count = node("p", "rda-help");
+        count.setAttribute("dir", "ltr");
+        var qText = node("p", "rda-oqtext"), qAns = node("p", "rda-oqa");
+        qText.setAttribute("dir", "auto");
+        qAns.setAttribute("dir", "auto");
+        var row2 = node("div", "rda-row2");
+        var yes = button("rda-qyes", tx.qRight), no = button("rda-qno", tx.qNot);
+        row2.appendChild(yes);
+        row2.appendChild(no);
+        [count, qText, qAns, row2].forEach(function (x) { orals.appendChild(x); });
+        function show() {
+          count.textContent = K.digits((at + 1) + " / " + qs.length, ctx);
+          qText.textContent = K.digits(qs[at].q, ctx);
+          qAns.textContent = K.digits(tx.expected + " " + qs[at].a, ctx);
+        }
+        function judge(ok) {
+          if (at >= qs.length) return;
+          got.push(ok);
+          at++;
+          if (at < qs.length) { show(); return; }
+          yes.disabled = true;
+          no.disabled = true;
+          row2.hidden = true;
+          qAns.textContent = "";
+          qText.textContent = K.digits(tx.oralDone, ctx);
+          box.classList.add("rda-done");
+          var right = got.filter(Boolean).length, score = (reading.correct ? 1 : 0) + right;
+          var d = reading.detail;
+          d.reading = { correct: reading.correct, score: reading.score, max: reading.max };
+          d.questions = got.map(function (x) { return x ? "right" : "not_yet"; });
+          report({ correct: reading.correct && right === qs.length, score: score, max: 1 + qs.length, response: "produced",
+            by: "parent_tap", support: "oral_only", detail: d });
+        }
+        yes.addEventListener("click", function () { judge(true); });
+        no.addEventListener("click", function () { judge(false); });
+        show();
+        try { yes.focus({ preventScroll: true }); } catch (e) { /* old browsers */ }
       }
 
       paint();

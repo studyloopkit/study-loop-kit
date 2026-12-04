@@ -1,0 +1,15 @@
+{
+ "about": "Arabic, surah 2 (al-Baqara) is not in the bundled text (al-Fatiha and Juz' 'Amma only): refused, never typed in",
+ "seed": "b4q2",
+ "lang": "ar",
+ "dir": "rtl",
+ "refused": true,
+ "item": {
+  "id": "q5",
+  "skill": "S1",
+  "type": "quran",
+  "surah": 2,
+  "from": 255,
+  "to": 255
+ }
+}

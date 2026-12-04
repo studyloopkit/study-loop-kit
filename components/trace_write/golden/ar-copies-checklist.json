@@ -1,0 +1,17 @@
+{
+ "about": "Arabic, two writing lines per line and the teacher's own checklist",
+ "seed": "tw02",
+ "lang": "ar",
+ "dir": "rtl",
+ "item": {
+  "id": "w2",
+  "skill": "S1",
+  "type": "trace_write",
+  "text": "أَرْكانُ الإِسْلامِ خَمْسَةٌ.",
+  "copies": 2,
+  "checklist": [
+   "كَتَبْتُ الهَمْزَةَ عَلى الأَلِف",
+   "وَضَعْتُ التَّنْوين"
+  ]
+ }
+}

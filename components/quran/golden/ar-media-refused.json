@@ -1,0 +1,18 @@
+{
+ "about": "Arabic, a quran item with a book picture: refused (the verses come from the verified text, never from a crop)",
+ "seed": "m3d1",
+ "lang": "ar",
+ "dir": "rtl",
+ "refused": true,
+ "item": {
+  "id": "q6",
+  "skill": "S1",
+  "type": "quran",
+  "surah": 108,
+  "task": "recite",
+  "media": {
+   "image": "sources/p74.jpg",
+   "alt": "سورة الكوثر في الكتاب"
+  }
+ }
+}

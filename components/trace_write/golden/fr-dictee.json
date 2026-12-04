@@ -1,0 +1,13 @@
+{
+ "about": "French, two lines to trace and copy (cursive practice of a definition)",
+ "seed": "tw03",
+ "lang": "fr",
+ "dir": "ltr",
+ "item": {
+  "id": "w3",
+  "skill": "S1",
+  "type": "trace_write",
+  "title": "Le passé",
+  "text": "Le passé, c’est ce qui est déjà arrivé.\nLe présent, c’est maintenant."
+ }
+}

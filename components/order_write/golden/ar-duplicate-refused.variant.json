@@ -1,0 +1,19 @@
+{
+ "id": "ow4#g0ld",
+ "skill": "S1",
+ "type": "order_write",
+ "events": [
+  "عيدُ الاِسْتِقْلالِ",
+  "اِنْدِلاعُ الثَّوْرَةِ",
+  "عيدُ الاِسْتِقْلالِ"
+ ],
+ "write": "أَكْتُبُ جُمْلَتَيْنِ عَنْ هذَيْنِ الحَدَثَيْن.",
+ "lines": 4,
+ "timeline": false,
+ "problem": "each event once: two equal events cannot be put in order",
+ "order": [
+  "اِنْدِلاعُ الثَّوْرَةِ",
+  "عيدُ الاِسْتِقْلالِ"
+ ],
+ "item": "ow4"
+}

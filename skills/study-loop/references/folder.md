@@ -30,7 +30,7 @@ The parent's own instructions win ("do everything", "only history", "Arabic firs
    for it. Run `python3 <KIT>/slk.py make subjects/<s>/<u>`: it copies the plan's pages into `sources/` and lists
    them. Then the router's part B from 2 with those pages: `lesson.json` written FROM those pages (their words,
    examples, questions; never general knowledge), its skills and question types aimed at the exam topics (the
-   subject's `exam_formats` first; a requirement «مكتوبة» = a written answer: `copy_text` or `passage`), each skill's
+   subject's `exam_formats` first; a requirement «مكتوبة» = a written answer: `copy_text` or `passage`, for the Qur'an `quran` with `"task": "write"`; `make` adds the writing sheet), each skill's
    `"pages"` = the numbers printed on the book's pages (`make` stops without them), `film-script.json` with the
    pages' own pictures (cropped; one sentence per picture and per item), `make` until `PACK OK`, LOOK at the frames.
    No pages (not in the book): the lesson from the teacher's list, the exams and the curriculum; the film shows its
