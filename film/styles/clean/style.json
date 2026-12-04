@@ -1,6 +1,6 @@
 {
   "name": "clean",
-  "version": 1,
+  "version": 2,
   "label": { "ar": "بَسيط", "fr": "Sobre", "en": "Clean" },
   "about": "The app's own look: warm paper, teal headings, white cards with soft shadows. The default.",
   "about_ar": "شَكْلُ التَّطْبيقِ نَفْسِه: وَرَقٌ دافِئ، عَناوينُ خَضْراءُ مُزْرَقَّة، وَبِطاقاتٌ بَيْضاءُ بِظِلٍّ خَفيف. هُوَ الشَّكْلُ المُعْتاد.",
@@ -8,5 +8,5 @@
   "palette": { "bg": "#faf6ef", "ink": "#2b2620", "accent": "#0b6e60", "muted": "#6b6257", "card": "#ffffff" },
   "fonts": ["Readex", "Baloo"],
   "caption": { "position": "below", "size": "m" },
-  "frame": "No frame: the stage is a sheet of warm paper with two soft light pools (teal top corner, sand bottom corner) and a faint grain."
+  "frame": "No frame: warm paper with a faint grain, three soft colour fields that drift very slowly (by subject, turned per part), a faint dot pattern and a warm floor glow; still in light mode."
 }

@@ -1,0 +1,9 @@
+{
+ "about": "zoom out, soft",
+ "lang": "ar",
+ "text": "الحَدَثُ وَالمَكانُ وَالزَّمان",
+ "params": {
+  "zoom": "soft",
+  "move": "out"
+ }
+}

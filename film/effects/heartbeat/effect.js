@@ -1,0 +1,44 @@
+/* heartbeat — a heart that beats at a rate (film/README.md; the owner's beat() and ripples(): sci1build.py). The board
+ * shrinks to 0.8 toward its reading-start side; on the free end side a glossy heart beats params.bpm times a minute of
+ * the beat (its length: ctx.secs, 8 s when unknown), each beat a quick double swell (lub-dub), and a ring leaves it
+ * on each beat, growing and fading. Under it: the rate («80 / د», « 80 / min ») and params.label. At p = 1 the heart
+ * rests at its size, with no ring.
+ */
+(function (root) {
+  "use strict";
+  var SLK = root.SLK = root.SLK || {};
+  SLK.filmfx = SLK.filmfx || {};
+  var MIN = { ar: "د", fr: "min", en: "min" };
+  var EAST = "٠١٢٣٤٥٦٧٨٩";
+  var HEART = "<path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/>" +
+    "<path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/>";
+  var DEFS = "<defs><radialGradient id=\"fx-heartbeat-g\" cx=\"36%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#ff8fa8\"/><stop offset=\".5\" stop-color=\"#e2456c\"/><stop offset=\"1\" stop-color=\"#a3123a\"/></radialGradient></defs>";
+
+  SLK.filmfx.heartbeat = function (p, P, ctx) {
+    var X = ctx.fx, n = X.n, rtl = ctx.dir === "rtl";
+    if (p <= 0) return {};
+    var bpm = Math.max(30, Math.min(200, Math.round(+P.bpm || 80))), secs = (+ctx.secs > 0 ? +ctx.secs : 8) * 0.92;
+    var beats = Math.max(1, Math.floor(secs * bpm / 60)), room = X.ease(X.clamp(p / 0.1));
+    var board = "transform-origin:" + (rtl ? "100%" : "0") + " 50%;transform:scale(" + (room >= 1 ? ".8" : n(1 - 0.2 * room, 4)) + ")";
+    var cx = rtl ? 128 : 1152, cy = 300, s = 1, rings = "";
+    var inn = X.settle(X.clamp(p / 0.1), 0.45, 0.5, 0.5);
+    if (p < 1) {
+      var b = p * beats, k = Math.floor(b), f = b - k, sec = f * 60 / bpm;
+      s = 1 + 0.13 * Math.exp(-sec * 14) * Math.min(1, sec * 60) + (sec > 0.16 ? 0.08 * Math.exp(-(sec - 0.16) * 14) : 0);
+      for (var j = 0; j < 2; j++) {
+        var age = (f + j) * 60 / bpm;
+        if (k - j < 0 || age > 0.8) continue;
+        var a = age / 0.8;
+        rings += "<i class=\"fx-heartbeat-ring\" style=\"left:" + (cx - 90) + "px;top:" + (cy - 90) + "px;transform:scale(" + n(0.45 + 1.15 * X.ease(a), 3) + ");opacity:" + n(0.85 * (1 - a)) + "\"></i>";
+      }
+    }
+    var label = String(P.label || "").replace(/\s+/g, " ").trim(), rate = bpm + " / " + X.pick(ctx, MIN);
+    if (ctx.digits === "eastern") rate = rate.replace(/[0-9]/g, function (d) { return EAST.charAt(+d); });
+    var hs = n(s * inn, 4);
+    var html = rings + "<div class=\"fx-heartbeat\" style=\"left:" + (cx - 85) + "px;top:" + (cy - 85) + "px" + (hs !== "1" ? ";transform:scale(" + hs + ")" : "") + "\">" +
+      "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\">" + DEFS + HEART + "</svg></div>" +
+      "<div class=\"fx-heartbeat-rate\" style=\"left:" + (cx - 120) + "px;top:" + (cy + 96) + "px\" dir=\"" + X.esc(ctx.dir) + "\" lang=\"" + X.esc(ctx.lang) + "\">" +
+      "<b dir=\"" + X.esc(ctx.dir) + "\">" + X.esc(rate) + "</b>" + (label ? "<span>" + X.esc(label) + "</span>" : "") + "</div>";
+    return { html: html, style: board };
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);

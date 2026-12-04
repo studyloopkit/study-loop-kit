@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(0.8034)",
+   "html": "<div class=\"fx-balance\" style=\"transform:translateY(53.4px)\" lang=\"ar\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(0deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:265px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">كيلوغْرام</span></div><div class=\"fx-balance-pan\" style=\"left:825px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">غْرام</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"ar\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(0deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:265px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">كيلوغْرام</span></div><div class=\"fx-balance-pan\" style=\"left:825px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">غْرام</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"ar\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(0deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:265px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">كيلوغْرام</span></div><div class=\"fx-balance-pan\" style=\"left:825px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">غْرام</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"ar\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(-2.05deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:265.2px;top:530px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">كيلوغْرام</span></div><div class=\"fx-balance-pan\" style=\"left:824.8px;top:510px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">غْرام</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"ar\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(-10.53deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:269.7px;top:571.2px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">كيلوغْرام</span></div><div class=\"fx-balance-pan\" style=\"left:820.3px;top:468.8px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">غْرام</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"ar\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(-11deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:270.1px;top:573.4px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">كيلوغْرام</span></div><div class=\"fx-balance-pan\" style=\"left:819.9px;top:466.6px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">غْرام</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"ar\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(-11deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:270.1px;top:573.4px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">كيلوغْرام</span></div><div class=\"fx-balance-pan\" style=\"left:819.9px;top:466.6px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">غْرام</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"ar\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(-11deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:270.1px;top:573.4px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">كيلوغْرام</span></div><div class=\"fx-balance-pan\" style=\"left:819.9px;top:466.6px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">غْرام</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"ar\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(-11deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:270.1px;top:573.4px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">كيلوغْرام</span></div><div class=\"fx-balance-pan\" style=\"left:819.9px;top:466.6px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">غْرام</span></div></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

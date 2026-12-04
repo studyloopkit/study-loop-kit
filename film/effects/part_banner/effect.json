@@ -1,0 +1,21 @@
+{
+  "name": "part_banner",
+  "version": 1,
+  "kind": "entrance",
+  "target": "stage",
+  "window": [0.0, 0.22],
+  "heavy": false,
+  "label": { "ar": "شَريطُ الجُزْء", "fr": "Bandeau de partie", "en": "Part banner" },
+  "about": "A teal ribbon with the part's name and a golden page tag («ص 12») slides in at the top reading-start corner; the board steps down to make room.",
+  "about_ar": "شَريطٌ فَيْروزِيٌّ بِاسْمِ الجُزْءِ يَنْزَلِقُ في أَعْلى زاوِيَةِ بِدايَةِ القِراءَة، مَعَهُ بِطاقَةُ الصَّفْحَةِ الذَّهَبِيَّة («ص 12»)، وَتَنْزِلُ اللَّوْحَةُ قَليلًا لِتُفْسِحَ لَه.",
+  "about_fr": "Un ruban sarcelle au nom de la partie glisse dans le coin haut (début de lecture), avec une étiquette dorée de page (« p. 12 ») ; le tableau descend un peu pour lui faire place.",
+  "when": "On the first beat of each part, to name it and send the child to the book's page (text and page default to the beat's skill and its pages).",
+  "sfx": [{ "at": 0.15, "sound": "whoosh", "gain": -3 }],
+  "params": {
+    "type": "object",
+    "properties": {
+      "text": { "type": "string", "maxLength": 40, "default": "", "examples": ["الحَدَثُ وَالمَكان"] },
+      "page": { "type": "string", "maxLength": 12, "default": "", "examples": ["12", "8 - 13"] }
+    }
+  }
+}

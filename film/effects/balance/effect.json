@@ -1,0 +1,22 @@
+{
+  "name": "balance",
+  "version": 1,
+  "kind": "emphasis",
+  "target": "stage",
+  "window": [0.1, 0.8],
+  "heavy": false,
+  "label": { "ar": "ميزانٌ يَميل", "fr": "Balance", "en": "Balance" },
+  "about": "A wooden balance rises under the board with a word in each pan, stays level a moment, then tips to the heavier side with a springy wobble (or settles level).",
+  "about_ar": "ميزانٌ خَشَبِيٌّ يَظْهَرُ تَحْتَ اللَّوْحَةِ وَفي كُلِّ كَفَّةٍ كَلِمَة، يَبْقى مُسْتَوِيًا لَحْظَةً ثُمَّ يَميلُ إِلى الكَفَّةِ الأَثْقَلِ بِاهْتِزازٍ (أَوْ يَسْتَوي).",
+  "about_fr": "Une balance en bois monte sous le tableau, un mot dans chaque plateau ; elle reste droite un instant puis penche du côté le plus lourd en oscillant (ou reste à l’équilibre).",
+  "when": "To compare two things (more / less, heavier / lighter, greater than), or to show that both sides are equal (tilt: level). left / right are the screen's sides.",
+  "sfx": [{ "at": 0.32, "sound": "whoosh", "gain": -5 }],
+  "params": {
+    "type": "object",
+    "properties": {
+      "left": { "type": "string", "maxLength": 16, "default": "" },
+      "right": { "type": "string", "maxLength": 16, "default": "" },
+      "tilt": { "type": "string", "enum": ["left", "right", "level"], "default": "left" }
+    }
+  }
+}

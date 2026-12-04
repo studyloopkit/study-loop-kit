@@ -1,0 +1,12 @@
+{
+ "about": "only the counter (a beat without a question), Eastern digits",
+ "lang": "ar",
+ "text": "الحَدَثُ وَالمَكانُ وَالزَّمان",
+ "params": {
+  "star": false
+ },
+ "ctx": {
+  "stars": 2,
+  "digits": "eastern"
+ }
+}

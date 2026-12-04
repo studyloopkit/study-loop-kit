@@ -1,0 +1,34 @@
+{
+ "about": "a quiz written as text is dropped with a warning; the effects stay on",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": {
+  "slk": 1,
+  "kind": "outline",
+  "lesson": "dz/3ap/history/t1-d1",
+  "title": "t",
+  "quiz": "no",
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "title",
+    "items": []
+   },
+   {
+    "id": "b2",
+    "intent": "a question",
+    "items": [
+     "a3"
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1",
+   "b2"
+  ],
+  "warnings": 1
+ }
+}

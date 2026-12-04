@@ -1,0 +1,12 @@
+{
+ "about": "your_turn in light mode (Arabic)",
+ "lang": "ar",
+ "text": "الحَدَثُ وَالمَكانُ وَالزَّمان",
+ "params": {},
+ "light": true,
+ "p": [
+  0,
+  0.5,
+  1
+ ]
+}

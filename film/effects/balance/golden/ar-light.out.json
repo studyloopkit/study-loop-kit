@@ -1,0 +1,27 @@
+{
+ "p": [
+  0,
+  0.5,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"ar\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(-10.53deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:269.7px;top:571.2px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i></div><div class=\"fx-balance-pan\" style=\"left:820.3px;top:468.8px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"ar\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(-11deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:270.1px;top:573.4px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i></div><div class=\"fx-balance-pan\" style=\"left:819.9px;top:466.6px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i></div></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

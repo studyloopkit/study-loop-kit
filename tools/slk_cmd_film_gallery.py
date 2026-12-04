@@ -48,7 +48,35 @@ DEMO: Dict[str, Dict[str, Any]] = {
     "push_in": {"items": ["f1"], "params": {"ar": {"amount": "strong"}, "fr": {"amount": "strong"}}},
     "page_turn": {"items": ["f1"], "params": {}},
     "timeline_train": {"items": ["s1"], "params": {}},
+    "countdown_ring": {"items": ["c1"], "params": {}},
+    "your_turn": {"items": ["c1"], "params": {}},
+    "answer_reveal": {"items": ["c1"], "params": {}},
+    "star_reward": {"items": ["c1"], "params": {}},
+    "pause_card": {"items": [], "params": {"ar": {"text": "وَأُجيبُ عَنِ الأَسْئِلَةِ الخَمْسَة"}, "fr": {"text": "Les questions 1 à 5"}}},
+    "wipe": {"items": ["f1"], "params": {}},
+    "part_banner": {"items": ["f1"], "params": {"ar": {"page": "12"}, "fr": {"page": "12"}}},
+    "parts_map": {"items": [], "params": {"ar": {"labels": ["الحَدَث", "المَكان", "الزَّمان", "الخَطُّ الزَّمَنِيّ"]},
+                                          "fr": {"labels": ["L'événement", "Le lieu", "Le temps", "La frise"]}}},
+    "ken_burns": {"items": [], "media": True, "params": {"ar": {"zoom": "strong", "move": "end"}, "fr": {"zoom": "strong", "move": "end"}}},
+    "walk_trail": {"items": ["f1"], "params": {"ar": {"icon": "🐇", "mode": "hop"}, "fr": {"icon": "🐇", "mode": "hop"}}},
+    "heartbeat": {"items": ["f1"], "params": {"ar": {"bpm": 90, "label": "نَبْضَة في الدَّقيقَة"}, "fr": {"bpm": 90, "label": "battements par minute"}}},
+    "counter": {"items": ["f1"], "params": {"ar": {"from": 0, "to": 80, "step": 10, "unit": "نَبْضَة"}, "fr": {"from": 0, "to": 80, "step": 10, "unit": "battements"}}},
+    "balance": {"items": ["f1"], "params": {"ar": {"left": "كيلوغْرام", "right": "غْرام"}, "fr": {"left": "1 kg", "right": "100 g"}}},
 }
+# a book picture for the effects that move one (ken_burns): drawn here as an SVG engraving, inlined as a data: URL
+PICTURE = ("<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='800' viewBox='0 0 1200 800'>"
+           "<defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f6e7c8'/><stop offset='1' stop-color='#e9cf9c'/></linearGradient>"
+           "<pattern id='h' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(35)'><path d='M0 0V8' stroke='#7a5a35' stroke-width='1.2' opacity='.35'/></pattern></defs>"
+           "<rect width='1200' height='800' fill='url(#s)'/><circle cx='920' cy='190' r='86' fill='#f3c76a' stroke='#7a5a35' stroke-width='3'/>"
+           "<path d='M0 520 C180 420 330 450 480 500 S820 430 1200 470 V800 H0Z' fill='#c9a56b' stroke='#5a3f22' stroke-width='3'/>"
+           "<path d='M0 520 C180 420 330 450 480 500 S820 430 1200 470 V800 H0Z' fill='url(#h)'/>"
+           "<path d='M0 640 C260 580 520 610 760 650 S1060 610 1200 620 V800 H0Z' fill='#a9824a' stroke='#5a3f22' stroke-width='3'/>"
+           "<path d='M240 520 V360 M240 400 L190 350 M240 430 L300 370' stroke='#4a3220' stroke-width='14' stroke-linecap='round' fill='none'/>"
+           "<circle cx='240' cy='320' r='92' fill='#7d9a52' stroke='#3e4a22' stroke-width='3'/><circle cx='240' cy='320' r='92' fill='url(#h)'/>"
+           "<path d='M620 500 l60 -90 l60 90 Z M640 500 v-60 h80 v60' fill='#e8d3a8' stroke='#5a3f22' stroke-width='4'/>"
+           "<path d='M820 560 q30 -30 60 0 q30 -30 60 0' stroke='#5a3f22' stroke-width='4' fill='none'/></svg>")
+PICTURE_URL = "data:image/svg+xml;charset=utf-8," + PICTURE.replace("#", "%23").replace("<", "%3C").replace(">", "%3E")
+PICTURE_ALT = {"ar": "رَسْمٌ مِنَ الكِتاب: قَرْيَةٌ وَشَجَرَةٌ تَحْتَ الشَّمْس", "fr": "Image du livre : un village et un arbre au soleil"}
 LOOK_DEMO = ["f1"]
 
 PAGE_SCRIPTS = [s for s in F.PAGE_SCRIPTS if s != "app/ui/film.js"] + ["app/ui/film.js"]
@@ -99,11 +127,12 @@ BOOT = r"""
     if (pv.kind === "look") return { beat: { id: "look", items: G.lookItems }, style: pv.name };
     var d = G.demo[pv.name] || { items: [], params: {} };
     var params = (d.params && d.params[sampleLang]) || {};
-    return { beat: { id: "fx-" + pv.name, items: d.items.filter(function (id) { return L.items.some(function (it) { return it.id === id; }); }), effect: pv.name, params: params },
-      style: d.style && fxLook === "clean" ? d.style : fxLook };
+    var beat = { id: "fx-" + pv.name, items: d.items.filter(function (id) { return L.items.some(function (it) { return it.id === id; }); }), effect: pv.name, params: params };
+    if (d.media) beat.media = { image: "gallery-picture.svg", size: [1200, 800], alt: G.pictureAlt[sampleLang] || "" };
+    return { beat: beat, style: d.style && fxLook === "clean" ? d.style : fxLook };
   }
   function draw(pv, now) {
-    var L = lessons[sampleLang], ctx = SLK.film.ctx(L), b = beatOf(pv);
+    var L = lessons[sampleLang], ctx = SLK.film.ctx(L, null, function (p) { return p === "gallery-picture.svg" ? G.picture : null; }), b = beatOf(pv);
     var cyc = 7, u = ((now / 1000) / cyc + pv.offset) % 1, t = still ? 1 : Math.min(1, u * cyc / 6);
     var w = pv.box.clientWidth || 360;
     if (pv.w !== w) { pv.stage.style.transform = "scale(" + (w / 1280) + ")"; pv.w = w; }
@@ -463,6 +492,7 @@ def page_text() -> str:
     words = _words()
     repo = _repo()
     data = {"lessons": lessons, "words": words, "demo": DEMO, "lookItems": LOOK_DEMO, "brandSvg": R.BRAND_SVG,
+            "picture": PICTURE_URL, "pictureAlt": PICTURE_ALT,
             "themeSvg": R.THEME_SVG,
             "menu": {lang: [list(m) for m in R.site_menu(lang)] for lang in ("ar", "fr", "en")},
             "footer": {lang: {"links": [list(x) for x in R.footer_links(lang, repo)], "line": R.footer_line(lang)}

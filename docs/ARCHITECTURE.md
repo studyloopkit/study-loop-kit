@@ -956,6 +956,21 @@ text, light mode, Arabic joins), `tests/test_filmkit.py`.
 - **The player** (Stage 8 review): the caption is always a band under the stage, never over it (a phone on its side
   and full screen included: there the bar stands at the side); the 1280 × 800 page fits without scrolling; Next or
   Play before the player is ready does nothing.
+- **Question beats, stage and motion effects, sounds** (the owner's decisions of 2026-12-04, from the hand-made engine
+  `arabic/lib`): effects `countdown_ring`, `your_turn`, `answer_reveal`, `star_reward` (effect.json `"auto":
+  "question"`), `pause_card`, `wipe`, `part_banner`, `parts_map`, `ken_burns`, `walk_trail`, `heartbeat`, `counter`,
+  `balance`; effect.json may carry `when` (a line for `card effects`) and `sfx` (its sound cues). A beat whose last
+  part is a choice, true / false or cloze item is a **question beat** (`SLK.film.quizPlan`, twin `slk_film.quiz_plan`):
+  after its narration the film holds 5 s (the slide stopped just before its answer, the countdown and the your-turn
+  badge in the `.fs-quiz` layer over a board that makes room), then 2.2–2.8 s of answer (the slide's reveal,
+  `answer_reveal`, a star into the counter that stays on every beat). Not a beat effect: never counted in the
+  half-the-beats rule; `"quiz": false` in the script / outline (or `?quiz=0`) turns it off. The player, `--mix` and the
+  MP4 use the same seconds. The badge and the pause card follow the child's gender when the player knows it (the
+  app's settings; `?g=f|m` on a film page), else the kit's first person. `clean` has a `bg.js` (soft colour fields
+  by subject, turned per part). Sounds: `app/core/filmsfx.js` + twin `tools/slk_sfx.py` (cues and samples, parity
+  `tests/test_filmsfx.py`): synthesised whoosh, click, chime, shimmer, pop; at most 0.35 cues a second in any 10 s,
+  1.2 s apart (a countdown counts once), 11 dB under the narration (clicks 18 dB); WebAudio in the page after the
+  first Play, a mute button, none in light mode; `video --mix` mixes them (`--no-sfx`).
 
 ### 8.11 As built (Stage 8: creative film mode, opt-in)
 

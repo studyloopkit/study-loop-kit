@@ -1,0 +1,9 @@
+{
+ "about": "a rabbit hops left to right (mirrored)",
+ "lang": "fr",
+ "text": "Les repères du temps",
+ "params": {
+  "icon": "🐇",
+  "mode": "hop"
+ }
+}

@@ -33,7 +33,7 @@ import slk_voice as V  # noqa: E402
 
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,24}$")
 MAX_BEATS, MAX_ITEMS, INTENT_MAX, TEXT_MAX, TITLE_MAX, ITEM_WORDS_MAX = 40, 4, 200, 700, 160, 60
-OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "beats"]
+OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "beats"]
 BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media"]
 MAX_MEDIA = 3
 SAFE_PATH = re.compile(r"^(?![\\/])(?!.*(^|[\\/])\.\.([\\/]|$))(?!.*:)[^\x00]+$")
@@ -130,9 +130,14 @@ def effects_card() -> str:
     for k, v in sorted(reg["effects"].items()):
         props = ((v.get("params") or {}).get("properties") or {})
         ps = ", ".join(_param_word(n, p) for n, p in props.items() if isinstance(p, dict))
-        lines.append("- %s [%s]: %s%s" % (k, v.get("kind", ""), v.get("about", ""), (" params: " + ps) if ps else ""))
+        lines.append("- %s [%s%s]: %s%s%s" % (k, v.get("kind", ""), ", auto: question beats" if v.get("auto") else "",
+                                             v.get("about", ""), (" params: " + ps) if ps else "",
+                                             (" When: " + v["when"]) if isinstance(v.get("when"), str) else ""))
     lines.append("Text effects (kashida, boxed, typewriter, chalk_write) draw the beat's heading, or params.text above the "
-                 "board. An unknown name is dropped with a warning. Gallery: python3 slk.py film-gallery (site/film.html).")
+                 "board. An unknown name is dropped with a warning. Gallery: python3 slk.py film-gallery (site/film.html). "
+                 "Question beats (a choice, true/false or cloze item last in the beat) get the auto effects by themselves "
+                 "(thinking time, the answer, a star; never counted in the half-the-beats rule); \"quiz\": false in the "
+                 "script or outline turns them off. Sounds (whoosh, click, chime, shimmer) come with the film, quiet and sparse.")
     return "\n".join(lines)
 
 
@@ -396,6 +401,13 @@ def outline(inp: Any, lesson: Any = None, registry: Any = None, kit: Any = None)
         else:
             res["warnings"].append({"path": "mode", "note": "mode %s dropped: the only mode is \"creative\" (custom scenes, "
                                     "the parent approves)" % _got(v["mode"])})
+    # the question effects (app/core/filmstage.js quizPlan; quiz_plan here) are on by default; false turns them off
+    if "quiz" in v and v["quiz"] is not None:
+        if v["quiz"] is False:
+            out["quiz"] = False
+        elif v["quiz"] is not True:
+            res["warnings"].append({"path": "quiz", "note": "quiz %s dropped: write false to turn the question effects "
+                                    "off (on by default)" % _got(v["quiz"])})
     _unknown(v, OUTLINE_KEYS, "", res)
 
     beats_in = v.get("beats")
@@ -758,6 +770,37 @@ def beat_parts(beat: Dict[str, Any], items: Dict[str, Any], reg: Optional[Dict[s
     return out
 
 
+# ------------------------------------------------------------------ question beats (twin of SLK.film.quizPlan)
+# A beat whose last part is a question item gets THINK seconds of thinking time and its answer after the narration
+# (app/core/filmstage.js): the film's timeline and the MP4's sound follow these seconds.
+QUIZ_THINK = 5
+QUIZ_REVEAL = {"choice": 2.4, "truefalse": 2.2, "cloze": 2.8}
+
+
+def quiz_plan(beats: List[Dict[str, Any]], lesson: Any, on: bool = True,
+              reg: Optional[Dict[str, Any]] = None) -> List[Optional[Dict[str, Any]]]:
+    """[None | {k, n, item, type, think, reveal}] per beat (the JS plan also holds "ask", the slide's pause point)."""
+    items = lesson_items(lesson)
+    out: List[Optional[Dict[str, Any]]] = []
+    for b in beats:
+        if not on or not isinstance(b, dict) or b.get("effect") in ("custom", "pause_card"):
+            out.append(None)
+            continue
+        ps = beat_parts(b, items, reg)
+        last = ps[-1] if ps else None
+        it = items.get(last["id"]) if last and last["kind"] == "item" else None
+        if not isinstance(it, dict) or it.get("type") not in QUIZ_REVEAL:
+            out.append(None)
+            continue
+        out.append({"k": len(ps) - 1, "n": len(ps), "item": it["id"], "type": it["type"], "think": QUIZ_THINK,
+                    "reveal": QUIZ_REVEAL[it["type"]]})
+    return out
+
+
+def quiz_seconds(q: Any) -> float:
+    return float(q["think"]) + float(q["reveal"]) if isinstance(q, dict) and q.get("type") else 0.0
+
+
 def _js_num(x: Any) -> str:
     if isinstance(x, bool):
         return "true" if x else "false"
@@ -791,7 +834,7 @@ def minutes(sec: float) -> str:
 # number words, every component (their slide.js, or their paper view as the fallback) and the film's DOM code;
 # app/config.js gives the site's address for the brand mark in the corner of every frame (SLK.kit.brand)
 PAGE_SCRIPTS = ["app/core/slk.js", "app/core/schema.js", "app/core/lesson.js", "app/core/compare.js", "app/core/kit.js",
-                "app/core/voice.js", "app/core/film.js", "app/core/filmstage.js", "app/config.js", "app/components.js",
+                "app/core/voice.js", "app/core/film.js", "app/core/filmstage.js", "app/core/filmsfx.js", "app/config.js", "app/components.js",
                 "app/filmkit.js", "app/ui/film.js"]
 # Readex is a variable font (one file covers 300-700); the titles' Baloo is left out to keep the page light
 FONTS = [("Readex", "300 700", "readex-arabic-400.woff2", ""),
@@ -889,6 +932,9 @@ def page(kind: str, data: Dict[str, Any], title: str, lang: str, direction: str)
     else:
         looks = sorted(set(["clean"] + ([o["style"]] if isinstance(o.get("style"), str) else [])))
         fxs = sorted(set(b["effect"] for b in (o.get("beats") or []) if isinstance(b, dict) and isinstance(b.get("effect"), str)))
+        # the question effects a question beat gets by itself (effect.json "auto"), unless the film turns them off
+        if o.get("quiz") is not False:
+            fxs = sorted(set(fxs) | set(k for k, v in reg["effects"].items() if isinstance(v, dict) and v.get("auto")))
     families = sorted(set(f for s in looks for f in FK.fonts_of(s)))
 
     def source(rel: str) -> str:

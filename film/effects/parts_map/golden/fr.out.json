@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\" style=\"opacity:0.578\"></div><div class=\"fx-parts_map-head\" dir=\"ltr\" style=\"transform:translate(-50%,0) scale(0.714);opacity:0.858\">Le plan de la leçon</div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:220px;width:520px;opacity:0\"><b style=\"background:#14a08c\">1</b><span>Un</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:310px;width:520px;opacity:0\"><b style=\"background:#ff7a3d\">2</b><span>Deux</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:400px;width:520px;opacity:0\"><b style=\"background:#e2456c\">3</b><span>Trois</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:220px;width:520px;opacity:0\"><b style=\"background:#3ba3e8\">4</b><span>Quatre</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:310px;width:520px;opacity:0\"><b style=\"background:#8a5cd6\">5</b><span>Cinq</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:400px;width:520px;opacity:0\"><b style=\"background:#4db04a\">6</b><span>Six</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"ltr\">Le plan de la leçon</div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:220px;width:520px;transform:translateX(9px) scale(0.955);opacity:0.667\"><b style=\"background:#14a08c\">1</b><span>Un</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:310px;width:520px;opacity:0\"><b style=\"background:#ff7a3d\">2</b><span>Deux</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:400px;width:520px;opacity:0\"><b style=\"background:#e2456c\">3</b><span>Trois</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:220px;width:520px;opacity:0\"><b style=\"background:#3ba3e8\">4</b><span>Quatre</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:310px;width:520px;opacity:0\"><b style=\"background:#8a5cd6\">5</b><span>Cinq</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:400px;width:520px;opacity:0\"><b style=\"background:#4db04a\">6</b><span>Six</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"ltr\">Le plan de la leçon</div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:220px;width:520px;transform:translateX(-13px) scale(1.065)\"><b style=\"background:#14a08c\">1</b><span>Un</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:310px;width:520px;transform:translateX(44.2px) scale(0.779);opacity:0.381\"><b style=\"background:#ff7a3d\">2</b><span>Deux</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:400px;width:520px;opacity:0\"><b style=\"background:#e2456c\">3</b><span>Trois</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:220px;width:520px;opacity:0\"><b style=\"background:#3ba3e8\">4</b><span>Quatre</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:310px;width:520px;opacity:0\"><b style=\"background:#8a5cd6\">5</b><span>Cinq</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:400px;width:520px;opacity:0\"><b style=\"background:#4db04a\">6</b><span>Six</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"ltr\">Le plan de la leçon</div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:220px;width:520px;transform:translateX(-12.6px) scale(1.063)\"><b style=\"background:#14a08c\">1</b><span>Un</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:310px;width:520px;transform:translateX(31.3px) scale(0.843);opacity:0.476\"><b style=\"background:#ff7a3d\">2</b><span>Deux</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:400px;width:520px;opacity:0\"><b style=\"background:#e2456c\">3</b><span>Trois</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:220px;width:520px;opacity:0\"><b style=\"background:#3ba3e8\">4</b><span>Quatre</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:310px;width:520px;opacity:0\"><b style=\"background:#8a5cd6\">5</b><span>Cinq</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:400px;width:520px;opacity:0\"><b style=\"background:#4db04a\">6</b><span>Six</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"ltr\">Le plan de la leçon</div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:220px;width:520px\"><b style=\"background:#14a08c\">1</b><span>Un</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:310px;width:520px;transform:translateX(2.1px) scale(0.989)\"><b style=\"background:#ff7a3d\">2</b><span>Deux</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:400px;width:520px;transform:translateX(-7.5px) scale(1.037)\"><b style=\"background:#e2456c\">3</b><span>Trois</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:220px;width:520px;transform:translateX(0.6px) scale(0.997);opacity:0.762\"><b style=\"background:#3ba3e8\">4</b><span>Quatre</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:310px;width:520px;opacity:0\"><b style=\"background:#8a5cd6\">5</b><span>Cinq</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:400px;width:520px;opacity:0\"><b style=\"background:#4db04a\">6</b><span>Six</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"ltr\">Le plan de la leçon</div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:220px;width:520px\"><b style=\"background:#14a08c\">1</b><span>Un</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:310px;width:520px\"><b style=\"background:#ff7a3d\">2</b><span>Deux</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:400px;width:520px\"><b style=\"background:#e2456c\">3</b><span>Trois</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:220px;width:520px\"><b style=\"background:#3ba3e8\">4</b><span>Quatre</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:310px;width:520px;transform:translateX(2.1px) scale(0.99)\"><b style=\"background:#8a5cd6\">5</b><span>Cinq</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:400px;width:520px;transform:translateX(-5.4px) scale(1.027)\"><b style=\"background:#4db04a\">6</b><span>Six</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"ltr\">Le plan de la leçon</div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:220px;width:520px\"><b style=\"background:#14a08c\">1</b><span>Un</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:310px;width:520px\"><b style=\"background:#ff7a3d\">2</b><span>Deux</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:400px;width:520px\"><b style=\"background:#e2456c\">3</b><span>Trois</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:220px;width:520px\"><b style=\"background:#3ba3e8\">4</b><span>Quatre</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:310px;width:520px\"><b style=\"background:#8a5cd6\">5</b><span>Cinq</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:400px;width:520px\"><b style=\"background:#4db04a\">6</b><span>Six</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"ltr\">Le plan de la leçon</div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:220px;width:520px\"><b style=\"background:#14a08c\">1</b><span>Un</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:310px;width:520px\"><b style=\"background:#ff7a3d\">2</b><span>Deux</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:400px;width:520px\"><b style=\"background:#e2456c\">3</b><span>Trois</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:220px;width:520px\"><b style=\"background:#3ba3e8\">4</b><span>Quatre</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:310px;width:520px\"><b style=\"background:#8a5cd6\">5</b><span>Cinq</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:400px;width:520px\"><b style=\"background:#4db04a\">6</b><span>Six</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"ltr\">Le plan de la leçon</div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:220px;width:520px\"><b style=\"background:#14a08c\">1</b><span>Un</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:310px;width:520px\"><b style=\"background:#ff7a3d\">2</b><span>Deux</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:100px;top:400px;width:520px\"><b style=\"background:#e2456c\">3</b><span>Trois</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:220px;width:520px\"><b style=\"background:#3ba3e8\">4</b><span>Quatre</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:310px;width:520px\"><b style=\"background:#8a5cd6\">5</b><span>Cinq</span></div><div class=\"fx-parts_map-pill\" dir=\"ltr\" style=\"left:660px;top:400px;width:520px\"><b style=\"background:#4db04a\">6</b><span>Six</span></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

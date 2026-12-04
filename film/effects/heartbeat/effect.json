@@ -1,0 +1,20 @@
+{
+  "name": "heartbeat",
+  "version": 1,
+  "kind": "emphasis",
+  "target": "stage",
+  "window": [0.04, 0.96],
+  "heavy": false,
+  "label": { "ar": "نَبَضاتُ القَلْب", "fr": "Battements de cœur", "en": "Heartbeat" },
+  "about": "A glossy heart beside the board beats at the given rate (a lub-dub swell per beat) and sends out rings; the rate is written under it (80 / min).",
+  "about_ar": "قَلْبٌ لامِعٌ بِجانِبِ اللَّوْحَةِ يَنْبِضُ بِالسُّرْعَةِ المُعْطاة (نَبْضَتانِ في كُلِّ دَقَّة) وَتَخْرُجُ مِنْهُ حَلَقات؛ وَتُكْتَبُ السُّرْعَةُ تَحْتَه (80 / د).",
+  "about_fr": "Un cœur brillant à côté du tableau bat au rythme donné (un double battement par pulsation) et lance des ondes ; le rythme est écrit dessous (80 / min).",
+  "when": "For the heart, the pulse, effort and rest (bpm: the rate the lesson gives, faster after effort), or any steady rhythm the lesson counts.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "bpm": { "type": "integer", "minimum": 30, "maximum": 200, "default": 80 },
+      "label": { "type": "string", "maxLength": 24, "default": "", "examples": ["نَبْضَة / دَقيقَة"] }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+.fx-counter{position:absolute;top:170px;width:240px;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:20px 14px 26px;border-radius:44px;text-align:center;background:linear-gradient(180deg,#ffffff 0%,#fff8ec 100%);box-shadow:0 30px 50px -22px rgba(110,60,10,.5),inset 0 -6px 0 rgba(214,160,80,.22),inset 0 0 0 4px rgba(226,69,108,.12)}
+.fx-counter-n{display:block;font-family:"Baloo","Readex",system-ui,sans-serif;font-weight:700;font-size:96px;line-height:1.05;color:#c42452;letter-spacing:-.01em}
+.fx-counter-u{font-family:"Baloo","Readex",system-ui,"Geeza Pro",sans-serif;font-weight:700;font-size:28px;line-height:1.2;color:#9a6a2c}
+.fx-counter-l{font-family:"Readex",system-ui,"Geeza Pro",sans-serif;font-size:22px;line-height:1.3;color:#5a4330}

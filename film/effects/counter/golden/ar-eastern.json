@@ -1,0 +1,13 @@
+{
+ "about": "Eastern digits",
+ "lang": "ar",
+ "text": "الحَدَثُ وَالمَكانُ وَالزَّمان",
+ "params": {
+  "from": 1954,
+  "to": 1962,
+  "step": 1
+ },
+ "ctx": {
+  "digits": "eastern"
+ }
+}

@@ -189,6 +189,8 @@ def check(film_path: str, lesson_path: Optional[str] = None, strict: bool = Fals
             finds.append(_f(bid, "big_crop", "the crop of %s covers %d%% of a page" % (img, crop[2] * crop[3] / 100.0),
                             "Crop to the one picture on the page, inside its frame (not the whole page).", "warn"))
     out["pictures"] = len(used)
+    # a question beat's thinking time and answer (F.quiz_plan) make the film longer too
+    total += sum(F.quiz_seconds(q) for q in F.quiz_plan(beats, lesson, on=ro["outline"].get("quiz") is not False))
     out["seconds"] = round(total, 1)
     photos = photos_in(base)
     if photos and not used:

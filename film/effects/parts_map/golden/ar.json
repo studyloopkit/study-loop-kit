@@ -1,0 +1,14 @@
+{
+ "about": "the map of 4 parts (labels from the lesson's skills)",
+ "lang": "ar",
+ "text": "الحَدَثُ وَالمَكانُ وَالزَّمان",
+ "params": {},
+ "ctx": {
+  "skills": [
+   "الحَدَث",
+   "المَكان",
+   "الزَّمان",
+   "الخَطُّ الزَّمَنِيّ"
+  ]
+ }
+}

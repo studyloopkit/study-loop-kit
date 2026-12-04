@@ -1,0 +1,20 @@
+{
+  "name": "ken_burns",
+  "version": 1,
+  "kind": "camera",
+  "target": "stage",
+  "window": [0.0, 1.0],
+  "heavy": false,
+  "label": { "ar": "تَقْريبٌ بَطيءٌ لِلصّورَة", "fr": "Zoom lent (Ken Burns)", "en": "Ken Burns" },
+  "about": "A slow zoom and pan across the beat's book picture (in, out, toward the reading start or end, up or down), eased in and out, so a still photo feels alive.",
+  "about_ar": "تَقْريبٌ وَتَحْريكٌ بَطيءٌ عَلى صورَةِ الكِتابِ في المَشْهَد (إِلى الدّاخِل، إِلى الخارِج، نَحْوَ بِدايَةِ القِراءَةِ أَوْ نِهايَتِها، إِلى أَعْلى أَوْ أَسْفَل).",
+  "about_fr": "Un zoom et un panoramique lents sur l’image du livre de la scène (avant, arrière, vers le début ou la fin de lecture, haut ou bas) : la photo prend vie.",
+  "when": "On a beat that shows a book picture (media) for several seconds: an engraving, a map, a scene; move toward what the narration names.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "zoom": { "type": "string", "enum": ["soft", "medium", "strong"], "default": "medium" },
+      "move": { "type": "string", "enum": ["in", "out", "start", "end", "up", "down"], "default": "in" }
+    }
+  }
+}

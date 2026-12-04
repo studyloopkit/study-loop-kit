@@ -1,0 +1,10 @@
+{
+ "about": "level",
+ "lang": "fr",
+ "text": "Les repères du temps",
+ "params": {
+  "left": "1 kg",
+  "right": "1000 g",
+  "tilt": "level"
+ }
+}

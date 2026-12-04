@@ -36,7 +36,7 @@ import slk_lesson as L  # noqa: E402
 import slk_media as M  # noqa: E402
 import slk_voice as V  # noqa: E402
 
-SCRIPT_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "beats"]
+SCRIPT_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "beats"]
 INTENT_WORDS = 14
 
 
@@ -53,7 +53,7 @@ def split_script(value: Dict[str, Any]) -> Dict[str, Any]:
     "narration" or "say"; an intent is made from the text when missing)."""
     probs: List[str] = []
     o: Dict[str, Any] = {"slk": 1, "kind": "outline"}
-    for k in ("lesson", "id", "title", "style", "mode"):
+    for k in ("lesson", "id", "title", "style", "mode", "quiz"):
         if k in value:
             o[k] = value[k]
     beats = value.get("beats") if isinstance(value.get("beats"), list) else []
@@ -213,7 +213,7 @@ def build(script_path: str, lesson_path: Optional[str] = None, out_dir: Optional
     stem = stem_of(script_path)
     page_path = os.path.join(odir, stem + ".html")
     clips = VID.find_clips(nlines, adir, odir)
-    total = sum((clips[b["id"]]["dur"] + VID.LEAD + VID.TAIL) if b["id"] in clips else VID.read_seconds(b["text"]) for b in beats)
+    total = sum(VID.beat_seconds(beats, clips, F.quiz_plan(beats, lesson, on=o.get("quiz") is not False)))
     ids = sorted(set(i for b in beats for i in b["items"]))
     page_lesson = F.lesson_for_page(lesson, ids)
     pics = M.pictures({"beats": beats, "items": page_lesson.get("items")})

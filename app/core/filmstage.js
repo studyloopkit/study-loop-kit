@@ -232,6 +232,104 @@
     return out;
   }
 
+  // the lesson's skills (their names), the skill of a beat's first item ({index, name, pages}; index -1: none) and the
+  // lesson's subject (lesson.subject, else a word of its id: dz/3ap/history/… -> history), for the looks and effects
+  function skillNames(lesson) {
+    return (isObj(lesson) && Array.isArray(lesson.skills) ? lesson.skills : []).filter(function (x) { return isObj(x) && typeof x.name === "string" && x.name; })
+      .slice(0, 8).map(function (x) { return x.name; });
+  }
+  function skillOf(beat, lesson) {
+    var map = lessonItems(lesson), list = isObj(lesson) && Array.isArray(lesson.skills) ? lesson.skills : [];
+    var ids = (beat && beat.items) || [];
+    for (var i = 0; i < ids.length; i++) {
+      var it = map[ids[i]];
+      if (!it || typeof it.skill !== "string") continue;
+      for (var k = 0; k < list.length; k++) if (isObj(list[k]) && list[k].id === it.skill) {
+        return { index: k, name: typeof list[k].name === "string" ? list[k].name : "", pages: typeof list[k].pages === "string" ? list[k].pages : "" };
+      }
+    }
+    return { index: -1, name: "", pages: "" };
+  }
+  var SUBJECTS = [["history", /^(hist|histoire|tarikh|تاريخ)/], ["geography", /^(geo|جغرافيا)/], ["science", /^(sci|svt|bio|علوم)/],
+    ["math", /^(math|رياضيات)/], ["islamic", /^(islam|quran|tarbiya|تربية)/], ["arabic", /^(arab|lugha|عربية)/],
+    ["french", /^(french|francais|français|فرنسية)$/], ["english", /^(english|anglais|إنجليزية)$/], ["civic", /^(civi|madani)/]];
+  function subjectOf(lesson) {
+    if (!isObj(lesson)) return "";
+    var words = [].concat(typeof lesson.subject === "string" ? [lesson.subject] : [], typeof lesson.id === "string" ? lesson.id.split("/").slice(1) : []); // dz/3ap/history/…: not the country
+    for (var i = 0; i < words.length; i++) {
+      var w = String(words[i]).toLowerCase();
+      for (var k = 0; k < SUBJECTS.length; k++) if (SUBJECTS[k][1].test(w)) return SUBJECTS[k][0];
+    }
+    return "";
+  }
+
+  // ------------------------------------------------------------------ question beats (the quiz layer)
+  // A beat whose LAST part is a question item (choice; true / false; cloze) gets thinking time by itself: the film
+  // plays the beat as usual (its slide stops just before the answer), then holds THINK seconds (the countdown ring
+  // and the your-turn badge), then plays the answer (answer_reveal) and a star flies to the counter (star_reward).
+  // Never through beat.effect: it does not count toward the outline's "effects on half the beats" rule.
+  // Twin: tools/slk_film.py quiz_plan (the same beats and seconds; ask is drawing only, JS side).
+  var THINK = 5;
+  var QUIZ = { choice: 2.4, truefalse: 2.2, cloze: 2.8 };
+  // the slide's own time at which the question is asked and no answer shows (components/<type>/slide.js)
+  function askPoint(type, item, lesson) {
+    if (type === "choice") return 0.66;
+    if (type === "cloze") return 0.235;
+    var n = 1;
+    try {
+      var C = SLK.components && SLK.components.truefalse, v = SLK.film.variant(item, lesson);
+      n = Math.max(1, (C && typeof C.list === "function" ? C.list(v) : (v.statements || [])).length);
+    } catch (e) { n = 1; }
+    var slot = 0.8 / (2 * n);
+    return 0.14 + slot * (2 * n - 1) - 0.003; // just before the last verdict
+  }
+  function quizPlan(beats, lesson, opts) {
+    var on = !(isObj(opts) && opts.on === false), map = lessonItems(lesson);
+    return (Array.isArray(beats) ? beats : []).map(function (b) {
+      if (!on || !isObj(b) || b.effect === "custom" || b.effect === "pause_card") return null;
+      var ps = SLK.film.parts(b, lesson), last = ps[ps.length - 1];
+      if (!last || last.kind !== "item" || !map[last.id] || !QUIZ[map[last.id].type]) return null;
+      var it = map[last.id];
+      return { k: ps.length - 1, n: ps.length, item: it.id, type: it.type, think: THINK, reveal: QUIZ[it.type], ask: askPoint(it.type, it, lesson) };
+    });
+  }
+  function quizSeconds(q) { return isObj(q) && q.type ? (+q.think || 0) + (+q.reveal || 0) : 0; }
+  // where a question beat is at t (0..1 of the whole beat, base = the narration's seconds):
+  // {stage: ask | think | reveal, p (0..1 in the stage), slide (the board's own t)}
+  function quizAt(q, beat, lesson, t, base) {
+    var B = +base > 0 ? +base : 8, D = B + q.think + q.reveal, s = clamp(t) * D;
+    var sp = SLK.film.split(beat, lesson, 0), ck = sp.cuts[q.k] || 0, ask = clamp(+q.ask || 0.66);
+    if (s < B) {
+      var tb = s / B;
+      return { stage: "ask", p: tb, slide: tb < ck ? tb : ck + ask * (tb - ck) };
+    }
+    if (s < B + q.think) return { stage: "think", p: (s - B) / q.think, slide: ck + ask * (1 - ck) };
+    var u = clamp((s - B - q.think) / q.reveal), lu = clamp(u / 0.6);
+    return { stage: "reveal", p: u, slide: t >= 1 ? 1 : ck + (ask + (1 - ask) * lu) * (1 - ck) };
+  }
+  function quizLayer(out, beat, lesson, ctx, t, opts) {
+    var q = opts.quiz, at = quizAt(q, beat, lesson, t, opts.base);
+    var c = fxCtx(ctx, { light: !!opts.light, seed: String((beat && beat.id) || "") + ":q", t: t, parts: [], text: "", role: "stage",
+      g: ctx.g === "f" || ctx.g === "m" ? ctx.g : null, secs: q.think, stars: Math.max(0, Math.floor(+opts.stars || 0)) });
+    var html = "";
+    if (at.stage === "think") {
+      var ring = fxRun("countdown_ring", at.p, { seconds: Math.round(q.think) }, c), turn = fxRun("your_turn", at.p, {}, c);
+      if (ring && ring.style) out.board.html = "<div class=\"fs-qz-room\" style=\"" + ring.style + "\">" + out.board.html + "</div>";
+      html += (ring ? ring.html : "") + (turn ? turn.html : "");
+    }
+    if (at.stage === "reveal") {
+      var ar = fxRun("answer_reveal", clamp((at.p - 0.1) / 0.35), {}, c);
+      if (ar) {
+        if (ar.cls) out.board.cls = (out.board.cls ? out.board.cls + " " : "") + ar.cls;
+        if (ar.style) out.board.style = (out.board.style ? out.board.style + ";" : "") + ar.style;
+      }
+    }
+    var star = fxRun("star_reward", at.stage === "reveal" ? clamp((at.p - 0.3) / 0.6) : 0, { star: true }, c);
+    if (star) html += star.html;
+    out.quiz = { html: html, style: "", cls: "" };
+    return at;
+  }
+
   function titleParts(beat, lesson, title) {
     var main = title || (isObj(lesson) && lesson.title) || "";
     var sub = isObj(lesson) && lesson.title && lesson.title !== main ? lesson.title : "";
@@ -255,13 +353,26 @@
   function compose(beat, lesson, ctx, t, opts) {
     opts = opts || {};
     t = clamp(+t || 0);
+    // a question beat (opts.quiz: one plan of quizPlan): the frame at the slide's own time, then the quiz layer
+    if (isObj(opts.quiz) && QUIZ[opts.quiz.type] && SLK.film.split) {
+      var inner = {};
+      Object.keys(opts).forEach(function (k) { if (k !== "quiz") inner[k] = opts[k]; });
+      var at = quizAt(opts.quiz, beat, lesson, t, opts.base), o2 = withHud(composeBeat(beat, lesson, ctx, at.slide, inner), beat, ctx, inner);
+      quizLayer(o2, beat, lesson, ctx, t, opts);
+      return o2;
+    }
+    return withHud(composeBeat(beat, lesson, ctx, t, opts), beat, ctx, opts);
+  }
+
+  function composeBeat(beat, lesson, ctx, t, opts) {
     var F = SLK.film, K = SLK.kit, K2 = kit(), style = look(opts.style), light = !!opts.light;
     var out = { cls: "fs-root fs-" + style + (light ? " fs-light" : ""), style: style, effect: null,
       bg: { html: "", style: "" }, board: { html: "", style: "", cls: "" }, band: null, over: null, mark: brandMark(ctx) };
     var sty = SLK.filmStyles[style];
     if (sty && typeof sty.bg === "function") {
       try {
-        var b = sty.bg(+opts.time || 0, { lang: ctx.lang, dir: ctx.dir, light: light, w: 1280, h: 720, fx: FX });
+        var b = sty.bg(+opts.time || 0, { lang: ctx.lang, dir: ctx.dir, light: light, w: 1280, h: 720, fx: FX,
+          subject: subjectOf(lesson), part: Math.max(0, skillOf(beat, lesson).index) });
         out.bg.html = typeof b === "string" ? b : "";
       } catch (e) { out.bg.html = ""; }
     }
@@ -298,7 +409,12 @@
       var v = beat.params[k];
       params[k] = typeof v === "string" ? K.digits(v, ctx) : Array.isArray(v) ? v.map(function (x) { return typeof x === "string" ? K.digits(x, ctx) : x; }) : v;
     });
-    var base = { light: light, seed: seed, t: t, parts: partsOf(beat, lesson).map(function (x) { return K.digits(x, ctx); }) };
+    var sk = skillOf(beat, lesson);
+    var base = { light: light, seed: seed, t: t, parts: partsOf(beat, lesson).map(function (x) { return K.digits(x, ctx); }),
+      // what stage effects may use: the child's gender when the player knows it (f | m), the lesson's skills (a map of
+      // its parts), the beat's own skill and its book pages, the beat's seconds, the stars earned before this beat
+      g: ctx.g === "f" || ctx.g === "m" ? ctx.g : null, skills: skillNames(lesson).map(function (x) { return K.digits(x, ctx); }),
+      label: K.digits(sk.name, ctx), pages: K.digits(sk.pages, ctx), secs: +opts.seconds > 0 ? +opts.seconds : 0, stars: Math.max(0, Math.floor(+opts.stars || 0)) };
 
     if (spec.target === "text") {
       var given = typeof params.text === "string" && params.text.trim() ? K.digits(params.text, ctx) : "";
@@ -360,17 +476,27 @@
     return out;
   }
 
+  // a beat of a film that has questions (opts.hud): the star counter stays in its corner (star_reward without a star)
+  function withHud(out, beat, ctx, opts) {
+    if (!opts || !opts.hud || out.quiz) return out;
+    var r = fxRun("star_reward", 1, { star: false }, fxCtx(ctx, { light: !!opts.light, seed: "hud", t: 1, parts: [], text: "", role: "stage",
+      stars: Math.max(0, Math.floor(+opts.stars || 0)) }));
+    if (r && r.html) out.quiz = { html: r.html, style: "", cls: "" };
+    return out;
+  }
+
   function layer(cls, part, dir) {
     if (!part) return "";
     return "<div class=\"" + cls + (part.cls ? " " + part.cls : "") + "\"" + (part.style ? " style=\"" + part.style + "\"" : "") + ">" + part.html + "</div>";
   }
   function stageHtml(c) {
-    return "<div class=\"" + c.cls + "\">" + layer("fs-bg", c.bg) + layer("fs-board", c.board) + layer("fs-band", c.band) + layer("fs-over", c.over) + layer("fs-mark", c.mark) + "</div>";
+    return "<div class=\"" + c.cls + "\">" + layer("fs-bg", c.bg) + layer("fs-board", c.board) + layer("fs-band", c.band) + layer("fs-over", c.over) + layer("fs-quiz", c.quiz) + layer("fs-mark", c.mark) + "</div>";
   }
 
   var CSS = [
     ".fs-root{position:absolute;inset:0;overflow:hidden}",
-    ".fs-bg,.fs-board,.fs-band,.fs-over,.fs-mark{position:absolute;inset:0}",
+    ".fs-bg,.fs-board,.fs-band,.fs-over,.fs-quiz,.fs-mark{position:absolute;inset:0}",
+    ".fs-quiz{pointer-events:none}.fs-qz-room{position:absolute;inset:0}",
     ".fs-bg{overflow:hidden;transform-origin:50% 50%}",
     ".fs-board{transform-origin:50% 50%}",
     ".fs-board.fs-banded{transform:translateY(38px) scale(.89);transform-origin:50% 100%}",
@@ -390,6 +516,10 @@
     n: n, clusters: clusters, words: words, isArabic: isArabic, kashida: kashida, stretchable: stretchable, longest: longest,
     findWord: findWord, hand: hand, esc: esc, pick: pick };
 
+  SLK.film.quizPlan = quizPlan;
+  SLK.film.quizSeconds = quizSeconds;
+  SLK.film.quizAt = quizAt;
+  SLK.film.subjectOf = subjectOf;
   SLK.film.kit = kit;
   SLK.film.look = look;
   SLK.film.compose = compose;

@@ -1,0 +1,27 @@
+{
+ "p": [
+  0,
+  0.5,
+  1
+ ],
+ "out": [
+  {
+   "style": "--kbs:1;--kbx:0px;--kby:0px",
+   "html": "",
+   "cls": "fx-ken_burns",
+   "bg": ""
+  },
+  {
+   "style": "--kbs:1.06;--kbx:0px;--kby:0px",
+   "html": "",
+   "cls": "fx-ken_burns",
+   "bg": ""
+  },
+  {
+   "style": "--kbs:1.12;--kbx:0px;--kby:0px",
+   "html": "",
+   "cls": "fx-ken_burns",
+   "bg": ""
+  }
+ ]
+}

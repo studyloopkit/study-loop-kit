@@ -1,0 +1,27 @@
+{
+ "p": [
+  0,
+  0.5,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-pause_card-veil\"></div><div class=\"fx-pause_card\" style=\"transform:rotate(-0.47deg) scale(1.0067)\" dir=\"rtl\" lang=\"ar\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">أُوقِفُ الفيديو وَأُجيب</div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-pause_card-veil\"></div><div class=\"fx-pause_card\" dir=\"rtl\" lang=\"ar\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">أُوقِفُ الفيديو وَأُجيب</div></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

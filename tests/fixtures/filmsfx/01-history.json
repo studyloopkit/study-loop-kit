@@ -1,0 +1,63 @@
+{
+ "about": "a film with three question beats (choice, cloze, true/false last), facts and a title: thinking time, clicks, chimes, whooshes; a wipe and a banner",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "beats": [
+  {
+   "id": "b1",
+   "items": []
+  },
+  {
+   "id": "b2",
+   "items": [
+    "a7"
+   ],
+   "effect": "part_banner"
+  },
+  {
+   "id": "b3",
+   "items": [
+    "a3"
+   ]
+  },
+  {
+   "id": "b4",
+   "items": [
+    "a7",
+    "a5"
+   ]
+  },
+  {
+   "id": "b5",
+   "items": [
+    "c6"
+   ],
+   "effect": "wipe"
+  },
+  {
+   "id": "b6",
+   "items": [
+    "a6"
+   ]
+  },
+  {
+   "id": "b7",
+   "items": [
+    "a1"
+   ]
+  },
+  {
+   "id": "b8",
+   "items": []
+  }
+ ],
+ "base": [
+  5.2,
+  7.1,
+  6.4,
+  9.8,
+  6.0,
+  7.7,
+  8.3,
+  6.6
+ ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "star_reward",
+  "version": 1,
+  "kind": "emphasis",
+  "target": "stage",
+  "window": [0.72, 1.0],
+  "heavy": false,
+  "auto": "question",
+  "label": { "ar": "نَجْمَةُ المُكافَأَة", "fr": "Étoile gagnée", "en": "Star reward" },
+  "about": "A golden star pops in a small burst of confetti and flies into the star counter in the bottom corner, which counts one more; the counter stays all film.",
+  "about_ar": "نَجْمَةٌ ذَهَبِيَّةٌ تَظْهَرُ بِرَشَّةِ أَلْوانٍ صَغيرَة، تَدورُ وَتَطيرُ إِلى عَدّادِ النُّجومِ في الزّاوِيَة، فَيَكْبُرُ وَيَزيدُ واحِدًا؛ وَيَبْقى العَدّادُ طولَ الفيلْم.",
+  "about_fr": "Une étoile dorée surgit dans une petite gerbe de confettis, tourne et file dans le compteur d’étoiles du coin, qui bondit et compte une de plus ; le compteur reste tout le film.",
+  "when": "Added by itself after the answer of every question beat (one star per question); name it after a beat where the child succeeded at something worth a star.",
+  "sfx": [{ "at": 0.02, "sound": "chime" }],
+  "params": {
+    "type": "object",
+    "properties": {
+      "star": { "type": "boolean", "default": true }
+    }
+  }
+}

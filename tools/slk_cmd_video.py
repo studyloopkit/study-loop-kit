@@ -17,7 +17,8 @@ gets a "Film" button under Lessons.
 
 --make-voice makes the missing narration clips with a Gemini key, like `slk.py voice` (--dry-run: the cost only).
 Narration clips are never put in a lesson file. --mix FILE writes the narration as one WAV that follows the film's
-timing, for an optional MP4: node tools/render_stream.mjs film.html --audio FILE --out out/ (needs Chrome, ffmpeg and
+timing (a question beat's thinking time included) with the film's quiet sound effects mixed in (--no-sfx: without),
+for an optional MP4: node tools/render_stream.mjs film.html --audio FILE --out out/ (needs Chrome, ffmpeg and
 playwright-core; a screen recording of the page is enough for a quick share).
 """
 from __future__ import annotations
@@ -29,7 +30,7 @@ import math
 import os
 import sys
 import time
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -71,9 +72,24 @@ def find_clips(lines: List[Dict[str, Any]], adir: str, out_dir: str) -> Dict[str
     return found
 
 
-def write_mix(path: str, beats: List[Dict[str, Any]], clips: Dict[str, Any]) -> str:
+def beat_seconds(beats: List[Dict[str, Any]], clips: Dict[str, Any], plans: Optional[List[Any]] = None) -> List[float]:
+    """Each beat's seconds as the film page plays it (app/ui/film.js durOf): LEAD + clip + TAIL, else the reading time,
+    plus a question beat's thinking time and answer (F.quiz_plan)."""
+    plans = plans or []
+    out = []
+    for i, b in enumerate(beats):
+        d = (clips[b["id"]]["dur"] + LEAD + TAIL) if b["id"] in clips else read_seconds(b["text"])
+        out.append(d + F.quiz_seconds(plans[i] if i < len(plans) else None))
+    return out
+
+
+def write_mix(path: str, beats: List[Dict[str, Any]], clips: Dict[str, Any], plans: Optional[List[Any]] = None,
+              sfx: bool = True) -> str:
     """The narration as one mono WAV on the film's timeline: per beat LEAD s, its clip, TAIL s; a beat without a clip is
-    silence for its reading time. Returns "" or what went wrong."""
+    silence for its reading time; a question beat then holds its thinking time and answer (plans: F.quiz_plan) in
+    silence. With sfx, the film's quiet sound effects (tools/slk_sfx.py, the cues the page plays) are mixed in, 11 dB
+    under the narration's measured level. Returns "" or what went wrong."""
+    plans = plans or []
     # read every clip first: the WAV's one rate is the clips' rate, so a beat without a clip that comes before the
     # first clip is silence at that same rate (a gap written at another rate would shift the rest of the mix)
     waves = {}
@@ -91,14 +107,27 @@ def write_mix(path: str, beats: List[Dict[str, Any]], clips: Dict[str, Any]) -> 
         waves[b["id"]] = w
     rate = rate or 24000
     out = array.array("h")
-    for b in beats:
+    for i, b in enumerate(beats):
         w = waves.get(b["id"])
+        # each beat starts where the page starts it (the sum of the seconds before it): no drift from rounding
+        start = int(round(sum(beat_seconds(beats[:i], clips, plans)) * rate))
+        if len(out) < start:
+            out.extend([0] * (start - len(out)))
         if w:
             out.extend([0] * int(LEAD * rate))
             out.extend(w["samples"])
             out.extend([0] * int(TAIL * rate))
         else:
             out.extend([0] * int(read_seconds(b["text"]) * rate))
+    end = int(round(sum(beat_seconds(beats, clips, plans)) * rate))
+    if len(out) < end:
+        out.extend([0] * (end - len(out)))
+    if sfx:
+        import slk_filmkit as FK
+        import slk_sfx as SX
+        level = SX.voice_level(out, rate) if waves else None
+        cues = SX.cues(beats, beat_seconds(beats, clips, plans), plans, FK.registry()["effects"])
+        SX.mix_into(out, rate, cues, level)
     with open(path, "wb") as fh:
         fh.write(V.wav(out, rate))
     return ""
@@ -172,6 +201,7 @@ def _add_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("-o", "--out", default=None, help="the page to write (default: film.html next to the narration)")
     p.add_argument("--no-storyboard", action="store_true", help="the storyboard was skipped: every beat must be narrated")
     p.add_argument("--mix", metavar="FILE", default=None, help="also write the narration as one WAV on the film's timing")
+    p.add_argument("--no-sfx", action="store_true", help="with --mix: leave the quiet sound effects out of the WAV")
     p.add_argument("--make-voice", action="store_true", help="make the missing narration clips first (a Gemini key)")
     p.add_argument("--dry-run", action="store_true", help="with --make-voice: print the cost, call nothing")
     p.add_argument("--env", metavar="FILE", default=None, help="a .env file with GEMINI_API_KEY")
@@ -227,7 +257,8 @@ def run(args: argparse.Namespace) -> int:
     out = args.out or os.path.join(os.path.dirname(os.path.abspath(args.narration)), "film.html")
     out_dir = os.path.dirname(os.path.abspath(out))
     clips = find_clips(nlines, adir, out_dir)
-    total = sum((clips[b["id"]]["dur"] + LEAD + TAIL) if b["id"] in clips else read_seconds(b["text"]) for b in beats)
+    plans = F.quiz_plan(beats, lesson, on=o.get("quiz") is not False)
+    total = sum(beat_seconds(beats, clips, plans))
     print("Film: %d beats, %s; %d with a recorded voice (the others: the device voice, else captions)." % (
         len(beats), F.minutes(total), len(clips)))
     ids = sorted(set(i for b in beats for i in b["items"]))
@@ -246,7 +277,7 @@ def run(args: argparse.Namespace) -> int:
     print("Wrote %s (%d KB) and %s (open it in the app: the lesson gets a Film button)." % (
         os.path.relpath(out), len(html.encode("utf-8")) // 1024, os.path.relpath(fj)))
     if args.mix:
-        why = write_mix(args.mix, beats, clips)
+        why = write_mix(args.mix, beats, clips, plans, sfx=not getattr(args, "no_sfx", False))
         print(("NOT OK: no mix: " + why) if why else "Wrote %s (the narration on the film's timing)." % os.path.relpath(args.mix))
     print("MP4 is optional: node tools/render_stream.mjs %s%s --out out/ (or a screen recording)." % (
         os.path.relpath(out), " --audio " + os.path.relpath(args.mix) if args.mix else ""))

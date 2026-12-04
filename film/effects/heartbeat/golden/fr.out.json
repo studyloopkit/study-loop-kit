@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(0.825)",
+   "html": "<i class=\"fx-heartbeat-ring\" style=\"left:1062px;top:210px;transform:scale(1.504);opacity:0.372\"></i><div class=\"fx-heartbeat\" style=\"left:1067px;top:215px;transform:scale(1.1633)\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-heartbeat-g\" cx=\"36%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#ff8fa8\"/><stop offset=\".5\" stop-color=\"#e2456c\"/><stop offset=\"1\" stop-color=\"#a3123a\"/></radialGradient></defs><path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/><path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/></svg></div><div class=\"fx-heartbeat-rate\" style=\"left:1032px;top:396px\" dir=\"ltr\" lang=\"fr\"><b dir=\"ltr\">120 / min</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<i class=\"fx-heartbeat-ring\" style=\"left:1062px;top:210px;transform:scale(1.226);opacity:0.584\"></i><i class=\"fx-heartbeat-ring\" style=\"left:1062px;top:210px;transform:scale(1.6);opacity:0.053\"></i><div class=\"fx-heartbeat\" style=\"left:1067px;top:215px;transform:scale(1.0266)\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-heartbeat-g\" cx=\"36%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#ff8fa8\"/><stop offset=\".5\" stop-color=\"#e2456c\"/><stop offset=\"1\" stop-color=\"#a3123a\"/></radialGradient></defs><path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/><path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/></svg></div><div class=\"fx-heartbeat-rate\" style=\"left:1032px;top:396px\" dir=\"ltr\" lang=\"fr\"><b dir=\"ltr\">120 / min</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<i class=\"fx-heartbeat-ring\" style=\"left:1062px;top:210px;transform:scale(1.115);opacity:0.638\"></i><i class=\"fx-heartbeat-ring\" style=\"left:1062px;top:210px;transform:scale(1.598);opacity:0.106\"></i><div class=\"fx-heartbeat\" style=\"left:1067px;top:215px;transform:scale(1.0536)\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-heartbeat-g\" cx=\"36%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#ff8fa8\"/><stop offset=\".5\" stop-color=\"#e2456c\"/><stop offset=\"1\" stop-color=\"#a3123a\"/></radialGradient></defs><path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/><path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/></svg></div><div class=\"fx-heartbeat-rate\" style=\"left:1032px;top:396px\" dir=\"ltr\" lang=\"fr\"><b dir=\"ltr\">120 / min</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<i class=\"fx-heartbeat-ring\" style=\"left:1062px;top:210px;transform:scale(1.302);opacity:0.542\"></i><i class=\"fx-heartbeat-ring\" style=\"left:1062px;top:210px;transform:scale(1.6);opacity:0.011\"></i><div class=\"fx-heartbeat\" style=\"left:1067px;top:215px;transform:scale(1.0152)\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-heartbeat-g\" cx=\"36%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#ff8fa8\"/><stop offset=\".5\" stop-color=\"#e2456c\"/><stop offset=\"1\" stop-color=\"#a3123a\"/></radialGradient></defs><path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/><path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/></svg></div><div class=\"fx-heartbeat-rate\" style=\"left:1032px;top:396px\" dir=\"ltr\" lang=\"fr\"><b dir=\"ltr\">120 / min</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<i class=\"fx-heartbeat-ring\" style=\"left:1062px;top:210px;transform:scale(0.45);opacity:0.85\"></i><i class=\"fx-heartbeat-ring\" style=\"left:1062px;top:210px;transform:scale(1.539);opacity:0.319\"></i><div class=\"fx-heartbeat\" style=\"left:1067px;top:215px\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-heartbeat-g\" cx=\"36%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#ff8fa8\"/><stop offset=\".5\" stop-color=\"#e2456c\"/><stop offset=\"1\" stop-color=\"#a3123a\"/></radialGradient></defs><path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/><path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/></svg></div><div class=\"fx-heartbeat-rate\" style=\"left:1032px;top:396px\" dir=\"ltr\" lang=\"fr\"><b dir=\"ltr\">120 / min</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<i class=\"fx-heartbeat-ring\" style=\"left:1062px;top:210px;transform:scale(1.226);opacity:0.584\"></i><i class=\"fx-heartbeat-ring\" style=\"left:1062px;top:210px;transform:scale(1.6);opacity:0.053\"></i><div class=\"fx-heartbeat\" style=\"left:1067px;top:215px;transform:scale(1.0266)\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-heartbeat-g\" cx=\"36%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#ff8fa8\"/><stop offset=\".5\" stop-color=\"#e2456c\"/><stop offset=\"1\" stop-color=\"#a3123a\"/></radialGradient></defs><path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/><path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/></svg></div><div class=\"fx-heartbeat-rate\" style=\"left:1032px;top:396px\" dir=\"ltr\" lang=\"fr\"><b dir=\"ltr\">120 / min</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<i class=\"fx-heartbeat-ring\" style=\"left:1062px;top:210px;transform:scale(0.83);opacity:0.744\"></i><i class=\"fx-heartbeat-ring\" style=\"left:1062px;top:210px;transform:scale(1.582);opacity:0.213\"></i><div class=\"fx-heartbeat\" style=\"left:1067px;top:215px;transform:scale(1.0321)\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-heartbeat-g\" cx=\"36%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#ff8fa8\"/><stop offset=\".5\" stop-color=\"#e2456c\"/><stop offset=\"1\" stop-color=\"#a3123a\"/></radialGradient></defs><path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/><path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/></svg></div><div class=\"fx-heartbeat-rate\" style=\"left:1032px;top:396px\" dir=\"ltr\" lang=\"fr\"><b dir=\"ltr\">120 / min</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<i class=\"fx-heartbeat-ring\" style=\"left:1062px;top:210px;transform:scale(1.467);opacity:0.414\"></i><div class=\"fx-heartbeat\" style=\"left:1067px;top:215px;transform:scale(1.0028)\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-heartbeat-g\" cx=\"36%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#ff8fa8\"/><stop offset=\".5\" stop-color=\"#e2456c\"/><stop offset=\"1\" stop-color=\"#a3123a\"/></radialGradient></defs><path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/><path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/></svg></div><div class=\"fx-heartbeat-rate\" style=\"left:1032px;top:396px\" dir=\"ltr\" lang=\"fr\"><b dir=\"ltr\">120 / min</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-heartbeat\" style=\"left:1067px;top:215px\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-heartbeat-g\" cx=\"36%\" cy=\"30%\" r=\"80%\"><stop offset=\"0\" stop-color=\"#ff8fa8\"/><stop offset=\".5\" stop-color=\"#e2456c\"/><stop offset=\"1\" stop-color=\"#a3123a\"/></radialGradient></defs><path d=\"M50 88 C22 66 6 50 6 31 C6 17 17 7 30 7 C39 7 46 12 50 20 C54 12 61 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 88 Z\" fill=\"url(#fx-heartbeat-g)\" stroke=\"#a3123a\" stroke-width=\"2.5\"/><path d=\"M24 22 C30 15 38 16 41 22 C34 21 28 25 25 32 Z\" fill=\"rgba(255,255,255,.6)\"/></svg></div><div class=\"fx-heartbeat-rate\" style=\"left:1032px;top:396px\" dir=\"ltr\" lang=\"fr\"><b dir=\"ltr\">120 / min</b></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

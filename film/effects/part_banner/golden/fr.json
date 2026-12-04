@@ -1,0 +1,9 @@
+{
+ "about": "French ribbon from params.text and a page range",
+ "lang": "fr",
+ "text": "Les repères du temps",
+ "params": {
+  "text": "Les repères",
+  "page": "8 - 13"
+ }
+}

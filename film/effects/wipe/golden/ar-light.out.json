@@ -1,0 +1,27 @@
+{
+ "p": [
+  0,
+  0.5,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "<div class=\"fx-wipe\"><i class=\"fx-wipe-band\" style=\"background:#14a08c;z-index:3;transform:translateX(0px) skewX(-12deg)\"></i><i class=\"fx-wipe-band\" style=\"background:#ffb627;z-index:2;transform:translateX(0px) skewX(-12deg)\"></i><i class=\"fx-wipe-band\" style=\"background:#fff6e6;z-index:1;transform:translateX(0px) skewX(-12deg)\"></i></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fs-fade\" style=\"opacity:0.5\"><div class=\"fx-wipe\"><i class=\"fx-wipe-band\" style=\"background:#14a08c;z-index:3;transform:translateX(0px) skewX(-12deg)\"></i><i class=\"fx-wipe-band\" style=\"background:#ffb627;z-index:2;transform:translateX(0px) skewX(-12deg)\"></i><i class=\"fx-wipe-band\" style=\"background:#fff6e6;z-index:1;transform:translateX(0px) skewX(-12deg)\"></i></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

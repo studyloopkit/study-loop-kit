@@ -37,6 +37,7 @@ slide for contrast (the cards stay light paper).
 |---|---|
 | `effect.json` | `name`, `version`, `kind` (entrance \| emphasis \| transition \| camera), `target` (text: it draws a text; stage: it moves the board and draws an overlay), `window` [a, b] (the part of the beat it plays in: `p` = 0 → 1 between `t` = a and b), `heavy` (true when it blurs, turns in 3D or redraws much), `label` {ar, fr, en}, `about`, `params` (a schema: `{"type":"object","properties":{…}}`, every property with a `default`; texts with `maxLength`). Shape: `EFFECT_SCHEMA` |
 | `effect.js` | `SLK.filmfx.<name> = function (p, params, ctx) -> {style?, html?, cls?, bg?}`: a pure function of `p` (seek-safe: no timers, no clock, no `Math.random`; `ctx.rng` is seeded); `params` come with their defaults; escape every text with `ctx.fx.esc`; `ctx` = {lang, dir, digits, text (target text: the title, the slide's heading, or `params.text`; its digits already set), parts (a sequence's steps, oldest first), light, seed, t, w, h, fx: the helpers clamp, mix, ease, easeIn, easeInOut, smooth, spring(u, response, damping), settle(p, response, damping, span), n(x, d) (a short number), clusters, words, isArabic, kashida(word, n), stretchable, longest, findWord, hand(rng, w, h, wob), esc, pick(ctx, {ar, fr, en}) — app/core/filmstage.js}. Text target: `html` replaces the text, `style`/`cls` go on its element. Stage target: `style` on the board, `html` in the overlay, `bg` on the background |
+| `effect.json` (optional keys) | `when` (one line: when to use it, shown by `card effects`), `auto: "question"` (the film adds it by itself to question beats; see below), `sfx` (its sounds: `[{"at": 0..1 of its window, "sound": whoosh \| click \| chime \| shimmer \| pop, "gain"?: dB, "each"?: "second"}]`) |
 | `effect.css` | optional; every selector starts with `.fx-<name>` |
 | `golden/<case>.json` | `{about, lang, text, parts?, params, light?, p?}` where `p` is a **list** of values 0..1 (`[0, 0.5, 1]`; default: ten values from 0 to 1); the tests keep `<case>.out.json` |
 
@@ -74,3 +75,22 @@ node tests/run.mjs && python3 -m unittest discover tests
 Quality bar: light, depth, materials, soft shadows, texture, considered type and timing — not flat clip-art. The
 owner's signature effects from the older film pipeline (`tools/fx/*.js`, `tools/motion.js`) are a good source of ideas:
 springs that settle, presence (enter/exit windows), seeded noise, two-plane camera.
+
+## Question beats, sounds and the default background
+
+- **Question beats, by themselves.** A beat whose last part is a choice, true / false or cloze item gets, after its
+  narration, 5 s of thinking time (`countdown_ring` and `your_turn`: «دَوْرُكِ!» / «دَوْرُكَ!» when the player knows
+  the child, else «دَوْري!») and then its answer (`answer_reveal`, then `star_reward`: a star flies into the counter,
+  which stays on every beat). `SLK.film.quizPlan` (`app/core/filmstage.js`; twin `tools/slk_film.py quiz_plan`) picks
+  the beats; `compose(…, {quiz, base, stars, hud})` draws them in the `.fs-quiz` layer. It is not a beat effect, so it
+  never counts toward "effects on half the beats". `"quiz": false` in the script or outline (or `?quiz=0` on a film
+  page) turns it off. A beat with `pause_card` (a mock exam's questions on paper) stops the player at its end.
+- **Sounds.** `app/core/filmsfx.js` (twin `tools/slk_sfx.py`) synthesises five quiet sounds and places them: a soft
+  whoosh when a beat starts, a shimmer on the opening title, a click each second of a countdown, a chime when a star
+  pops, and what an effect's `sfx` lists. Sparse (at most 0.35 cues a second in any 10 s, 1.2 s apart; a countdown
+  counts once) and 11 dB under the narration. The film page plays them (WebAudio, a mute button, none in light mode);
+  `slk.py video --mix` puts them in the MP4's sound (`--no-sfx`: without).
+- **The default look moves a little.** `clean` has a `bg.js`: three soft colour fields that drift over 70–110 s, a
+  faint dot pattern and a floor glow; colours by subject (history, science, math, arabic…), turned per part (the
+  beat's skill); still in light mode.
+

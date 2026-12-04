@@ -267,10 +267,15 @@ class TestVideoCommand(unittest.TestCase):
         self.assertEqual(data["page"], "video")
         self.assertEqual(data["clips"], {"b2": {"src": "assets/audio/%s.wav" % key, "dur": 1.5}})
         self.assertEqual([b["id"] for b in data["narration"]["beats"]], ["b%d" % i for i in range(1, 10)])
-        # the mix follows the page's timing: a clip beat lasts clip + 0.9 s, the others their reading time
+        # the mix follows the page's timing: a clip beat lasts clip + 0.9 s, the others their reading time, and a
+        # question beat (a choice, true / false or cloze item last) then its thinking time and answer (F.quiz_plan)
         with open(mix, "rb") as fh:
             w = V.read_wav(fh.read())
+        beats = F.film(data["outline"], data["narration"])
+        plans = F.quiz_plan(beats, F.load_lesson(self.lesson)["lesson"])
+        self.assertTrue(any(plans), "the film has question beats")
         want = sum(1.5 + 0.9 if b["id"] == "b2" else VID.read_seconds(b["text"]) for b in data["narration"]["beats"])
+        want += sum(F.quiz_seconds(q) for q in plans)
         self.assertAlmostEqual(w["duration"], want, delta=0.01)
         with open(os.path.join(self.tmp, "film.json"), encoding="utf-8") as fh:
             film = json.load(fh)

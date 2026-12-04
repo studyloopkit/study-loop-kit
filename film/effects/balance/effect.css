@@ -1,0 +1,9 @@
+.fx-balance{position:absolute;inset:0}
+.fx-balance-post{position:absolute;left:626px;top:520px;width:28px;height:170px;border-radius:10px;background:linear-gradient(90deg,#6b4a22,#b07f42 45%,#6b4a22);box-shadow:0 6px 10px rgba(60,30,0,.3)}
+.fx-balance-foot{position:absolute;left:550px;top:684px;width:180px;height:26px;border-radius:13px;background:linear-gradient(#8a6230,#5a3d18);box-shadow:0 8px 14px -4px rgba(60,30,0,.45)}
+.fx-balance-beam{position:absolute;left:350px;top:510px;width:580px;height:20px;border-radius:10px;background:linear-gradient(#c08a4a,#8a5e2a 60%,#6b4a22);box-shadow:0 6px 10px rgba(60,30,0,.35);transform-origin:50% 50%}
+.fx-balance-pin{position:absolute;left:624px;top:504px;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#d4a63a 55%,#9a7420);box-shadow:0 3px 6px rgba(60,30,0,.4)}
+.fx-balance-pan{position:absolute;width:190px;height:150px}
+.fx-balance-str{position:absolute;left:94px;top:0;width:3px;height:92px;background:#7a5a3a}
+.fx-balance-bowl{position:absolute;left:0;top:88px;width:190px;height:44px;border-radius:0 0 95px 95px;background:linear-gradient(#f3d692,#c9963e 70%,#9a6e28);box-shadow:0 10px 16px -6px rgba(80,50,0,.5),inset 0 4px 0 rgba(255,255,255,.35)}
+.fx-balance-w{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);white-space:nowrap;padding:2px 16px 6px;border-radius:14px;background:#fff;box-shadow:0 8px 14px -8px rgba(80,50,0,.55);font-family:"Baloo","Readex",system-ui,"Geeza Pro",sans-serif;font-weight:700;font-size:30px;line-height:1.3;color:#3a2c1f}

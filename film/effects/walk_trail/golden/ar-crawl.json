@@ -1,0 +1,9 @@
+{
+ "about": "a snail crawls",
+ "lang": "ar",
+ "text": "الحَدَثُ وَالمَكانُ وَالزَّمان",
+ "params": {
+  "icon": "🐌",
+  "mode": "crawl"
+ }
+}

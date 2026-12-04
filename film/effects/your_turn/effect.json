@@ -1,0 +1,21 @@
+{
+  "name": "your_turn",
+  "version": 1,
+  "kind": "emphasis",
+  "target": "stage",
+  "window": [0.0, 1.0],
+  "heavy": false,
+  "auto": "question",
+  "label": { "ar": "شارَةُ دَوْرِكَ", "fr": "À toi !", "en": "Your turn" },
+  "about": "A warm orange badge pops up and pulses gently while the child answers: «دَوْرُكِ!» or «دَوْرُكَ!» when the player knows the child, else «دَوْري!».",
+  "about_ar": "شارَةٌ بُرْتُقالِيَّةٌ تَظْهَرُ وَتَنْبِضُ بِلُطْفٍ وَقْتَ الجَواب: «دَوْرُكِ!» أَوْ «دَوْرُكَ!» إِذا عَرَفَ المُشَغِّلُ الطِّفْل، وَإِلّا «دَوْري!».",
+  "about_fr": "Un badge orange apparaît et bat doucement pendant que l’enfant répond : « À toi ! » quand le lecteur connaît l’enfant, sinon « À moi ! ».",
+  "when": "Added by itself with the countdown ring on every question beat; name it on a beat where the child does something (says, writes, points) during a silence.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "text": { "type": "string", "maxLength": 24, "default": "", "examples": ["أُكَرِّرُ!"] },
+      "icon": { "type": "string", "enum": ["hand", "pencil", "mic", "think"], "default": "hand" }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+ "about": "120 bpm after effort, 10 s beat",
+ "lang": "fr",
+ "text": "Les repères du temps",
+ "params": {
+  "bpm": 120
+ },
+ "ctx": {
+  "secs": 10
+ }
+}

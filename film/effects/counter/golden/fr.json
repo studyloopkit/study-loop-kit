@@ -1,0 +1,10 @@
+{
+ "about": "skip-count 2 to 12",
+ "lang": "fr",
+ "text": "Les repères du temps",
+ "params": {
+  "from": 2,
+  "to": 12,
+  "step": 2
+ }
+}
