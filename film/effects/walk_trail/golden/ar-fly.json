@@ -1,0 +1,9 @@
+{
+ "about": "a bird flies (flapping)",
+ "lang": "ar",
+ "text": "الحَدَثُ وَالمَكانُ وَالزَّمان",
+ "params": {
+  "icon": "🐦",
+  "mode": "fly"
+ }
+}

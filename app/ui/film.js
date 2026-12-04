@@ -27,7 +27,13 @@
  *   or opts.clip), else the device voice reads it (the beat waits for the voice to finish), else its caption shows
  *   for its reading time. Captions always on. Play / pause, previous / next beat. Light mode when frames are slow
  *   (median frame over 42 ms, or prefers-reduced-motion, or ?light=1): no shadows or gradients, fewer redraws.
- *   For an MP4 export (optional, tools/render_stream.mjs): window.__ready, __duration, __cues, __size, __seek(t).
+ *   For an MP4 export (optional, tools/render_stream.mjs): window.__ready, __duration, __cues, __size, __seek(t), __sfx.
+ *   Question beats (SLK.film.quizPlan: a choice, true / false or cloze item last) get their thinking time (countdown,
+ *   your-turn badge) and their answer (the right choice marked, a star to the counter) after the narration; off with
+ *   data.quiz === false (the outline's "quiz": false) or ?quiz=0. The badge and the pause card speak to the child as a
+ *   girl or a boy when opts.gender ("f" | "m"; ?g= on a film page) says so. Quiet sound effects (SLK.filmSfx: WebAudio,
+ *   after the first Play) with a mute button (kept in localStorage "slk-film-sfx"); none in light mode. A beat with the
+ *   pause_card effect stops the film at its end.
  */
 (function (root) {
   "use strict";
@@ -40,6 +46,7 @@
       board: "لَوْحَةُ الفيلْم", board_line: "قَبْلَ كِتابَةِ الكَلام: اِحْذِفوا أَوْ رَتِّبوا المَشاهِد، ثُمَّ وافِقوا.",
       beats: "{n} مَشاهِد", beat: "المَشْهَد {n}", earlier: "قَبْلُ", later: "بَعْدُ", remove: "حَذْف", restore: "إِرْجاع",
       long: "طَويلٌ جِدًّا", note: "مُلاحَظَةٌ قَصيرَة (اِخْتِيارِيّ)", approve: "مُوافَقَة", approved: "تَمَّتِ المُوافَقَة",
+      sfx_on: "المُؤَثِّراتُ الصَّوْتِيَّة: تَعْمَل", sfx_off: "المُؤَثِّراتُ الصَّوْتِيَّة: صامِتَة",
       full: "مِلْءُ الشّاشَة", exit_full: "خُروجٌ مِنْ مِلْءِ الشّاشَة", turn: "أُديرُ الهاتِفَ أَوْ أَلْمِسُ «مِلْءُ الشّاشَة» لِأَرى أَكْبَر.",
       enlarge: "تَكْبيرُ الصّورَة", rough: "تَقْديرٌ تَقْريبِيّ: الطّولُ الحَقيقِيُّ يَتْبَعُ الكَلامَ المَكْتوب.",
       copy: "نَسْخٌ لِمُساعِدي", copied: "نُسِخ ✓ أَلْصِقوهُ في المُحادَثَةِ مَعَ مُساعِدِكُم.", copy_fail: "اِنْسَخوا هذِهِ الأَسْطُرَ بِأَنْفُسِكُم:",
@@ -57,6 +64,7 @@
       board: "Storyboard du film", board_line: "Avant d’écrire le texte : retirez ou rangez les scènes, puis approuvez.",
       beats: "{n} scènes", beat: "Scène {n}", earlier: "Plus tôt", later: "Plus tard", remove: "Retirer", restore: "Remettre",
       long: "Trop long", note: "Un mot court (facultatif)", approve: "Approuver", approved: "Approuvé",
+      sfx_on: "Bruitages : activés", sfx_off: "Bruitages : coupés",
       full: "Plein écran", exit_full: "Quitter le plein écran", turn: "Je tourne le téléphone ou je touche « Plein écran » pour voir en grand.",
       enlarge: "Agrandir l’image", rough: "Estimation : la durée réelle dépend du texte écrit.",
       copy: "Copier pour mon assistant", copied: "Copié ✓ Collez-le dans la conversation avec votre assistant.", copy_fail: "Copiez ces lignes vous-même :",
@@ -74,6 +82,7 @@
       board: "Film storyboard", board_line: "Before the film's words are written: remove or reorder the beats, then approve.",
       beats: "{n} beats", beat: "Beat {n}", earlier: "Earlier", later: "Later", remove: "Remove", restore: "Put back",
       long: "Too long", note: "A short comment (optional)", approve: "Approve", approved: "Approved",
+      sfx_on: "Sound effects: on", sfx_off: "Sound effects: off",
       full: "Full screen", exit_full: "Leave full screen", turn: "I turn the phone or tap “Full screen” to see it bigger.",
       enlarge: "Enlarge the picture", rough: "An estimate: the real length follows the words written.",
       copy: "Copy for my assistant", copied: "Copied ✓ Paste it in the chat with your assistant.", copy_fail: "Copy these lines yourself:",
@@ -257,7 +266,7 @@
   }
   // one frame in layers (SLK.film.compose): only a layer whose html, style or class changed is rewritten, so the
   // look's background is not parsed again on every frame
-  var LAYERS = ["bg", "board", "band", "over", "mark"];
+  var LAYERS = ["bg", "board", "band", "over", "quiz", "mark"];
   function paint(stage, c) {
     if (!SLK.film.compose) return;
     var L = stage._layers;
@@ -584,6 +593,7 @@
     var assetUrl = pics ? function (p) { return Object.prototype.hasOwnProperty.call(pics, p) ? pics[p] : null; }
       : typeof opts.assetUrl === "function" ? opts.assetUrl : null;
     var lang = lang2(opts.lang || lesson.lang), ctx = F.ctx(lesson, null, assetUrl), title = data.title || lesson.title || "";
+    ctx.g = opts.gender === "f" || opts.gender === "m" ? opts.gender : null;
     var lessonLang = String(lesson.lang || "ar").slice(0, 2);
     var clips = isObj(data.clips) ? data.clips : {};
     var look = SLK.film.look ? SLK.film.look(data.style) : "clean";
@@ -608,7 +618,20 @@
     var fullB = button(T(lang, "full"), "fu-fullbtn", function () { full(!wrap.classList.contains("fu-full")); }, "⛶");
     fullB.querySelector(".fu-lbl").className = "fu-lbl fu-sr";
     fullB.title = T(lang, "full");
-    bar.appendChild(prevB); bar.appendChild(playB); bar.appendChild(pos); bar.appendChild(nextB); bar.appendChild(fullB);
+    // the quiet sound effects: on unless muted on this device (or in light mode)
+    var muted = store("slk-film-sfx") === "off";
+    var sfxB = button(T(lang, muted ? "sfx_off" : "sfx_on"), "fu-sfxbtn", function () {
+      muted = !muted;
+      store("slk-film-sfx", muted ? "off" : "on");
+      sfxB.querySelector(".fu-ico").textContent = muted ? "🔇" : "🔊";
+      sfxB.querySelector(".fu-lbl").textContent = T(lang, muted ? "sfx_off" : "sfx_on");
+      sfxB.title = T(lang, muted ? "sfx_off" : "sfx_on");
+      sfxB.setAttribute("aria-pressed", muted ? "false" : "true");
+    }, muted ? "🔇" : "🔊");
+    sfxB.querySelector(".fu-lbl").className = "fu-lbl fu-sr";
+    sfxB.title = T(lang, muted ? "sfx_off" : "sfx_on");
+    sfxB.setAttribute("aria-pressed", muted ? "false" : "true");
+    bar.appendChild(prevB); bar.appendChild(playB); bar.appendChild(pos); bar.appendChild(nextB); bar.appendChild(sfxB); bar.appendChild(fullB);
     var stageWrap = el("div", "fu-stagewrap"), turn = el("p", "fu-turn", T(lang, "turn"));
     stageWrap.appendChild(box); stageWrap.appendChild(cap);
     wrap.appendChild(h1);
@@ -651,9 +674,10 @@
     var chunks = beats.map(function (b) { return F.captions(b.text); });
     var spokenOf = beats.map(function (b) { return SLK.voice && SLK.voice.spoken ? SLK.voice.spoken(b.text, lessonLang) : b.text; });
     var S = { i: 0, sec: 0, playing: false, last: 0, raf: 0, html: "", cap: "", modes: [], durs: [], tl: null, dts: [],
-      light: false, speaking: false, ended: false, hold: 0, ready: false, started: false };
+      light: false, speaking: false, ended: false, hold: 0, ready: false, started: false, plans: [], base: [], stars: [], hud: false, cues: [] };
     var q = "";
     try { q = String(root.location && root.location.search || ""); } catch (e) { q = ""; }
+    var quizOn = data.quiz !== false && !/[?&]quiz=0\b/.test(q);
     try { if (/[?&]light=1/.test(q) || (root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches)) setLight(); } catch (e) { /* no media queries */ }
 
     function setLight() { S.light = true; wrap.classList.add("slk-light"); }
@@ -667,13 +691,52 @@
     }
     function build() {
       S.modes = beats.map(function (b, i) { return modeOf(i); });
-      S.durs = beats.map(function (b, i) { return durOf(i, S.modes[i]); });
+      // a question beat: its narration (base), then its thinking time and its answer (twin: slk_cmd_video.beat_seconds)
+      S.plans = F.quizPlan ? F.quizPlan(beats, lesson, { on: quizOn }) : beats.map(function () { return null; });
+      S.base = beats.map(function (b, i) { return durOf(i, S.modes[i]); });
+      S.durs = S.base.map(function (d, i) { return d + (F.quizSeconds ? F.quizSeconds(S.plans[i]) : 0); });
+      var n = 0;
+      S.stars = S.plans.map(function (p) { var before = n; if (p) n++; return before; });
+      S.hud = n > 0;
       S.tl = F.timeline(S.durs);
+      S.cues = SLK.filmSfx ? SLK.filmSfx.cues(beats, lesson, S.tl.durations, { plans: S.plans }) : [];
       root.__duration = Math.round(S.tl.total * 1000) / 1000;
       root.__cues = beats.map(function (b, i) {
         return { id: b.id, start: S.tl.starts[i], end: S.tl.starts[i] + S.tl.durations[i], text: b.text,
           clip: S.modes[i] === "clip" ? clips[b.id].src : null };
       });
+      root.__sfx = S.cues;
+    }
+    // ------------------------------------------------ the sound effects (WebAudio, made on the first Play)
+    var AC = null, bufs = {};
+    function audioOn() {
+      if (muted || S.light || !SLK.filmSfx) return null;
+      try {
+        if (!AC) { var C = root.AudioContext || root.webkitAudioContext; if (!C) return null; AC = new C(); }
+        if (AC.state === "suspended" && AC.resume) AC.resume();
+      } catch (e) { AC = null; }
+      return AC;
+    }
+    function playSfx(c) {
+      var ac = audioOn();
+      if (!ac) return;
+      try {
+        if (!bufs[c.sound]) {
+          var x = SLK.filmSfx.synth(c.sound), b = ac.createBuffer(1, x.length, SLK.filmSfx.RATE), ch = b.getChannelData(0);
+          for (var k = 0; k < x.length; k++) ch[k] = x[k];
+          bufs[c.sound] = b;
+        }
+        var src = ac.createBufferSource(), g = ac.createGain();
+        // the page cannot measure the voice: it is taken at about -18 dBFS (the recorded clips), the cue under it
+        g.gain.value = Math.pow(10, (-18 - SLK.filmSfx.REF + c.gain) / 20);
+        src.buffer = bufs[c.sound];
+        src.connect(g); g.connect(ac.destination);
+        src.start();
+      } catch (e) { /* no sound on this device */ }
+    }
+    function sfxBetween(a, b) {
+      if (!S.playing || b <= a) return;
+      S.cues.forEach(function (c) { if (c.t > a && c.t <= b) playSfx(c); });
     }
     function draw() {
       if (!beats.length) return;
@@ -684,14 +747,17 @@
       // captions over empty stages and a sorting scene with empty boxes, contract §8.13)
       var t = !S.started || (!S.playing && sec <= 0) ? restT(i) : Math.min(1, sec / d);
       if (F.compose) {
-        // the look and the beat's effect, in layers; the background follows the film's own clock
-        paint(box._stage, F.compose(beats[i], lesson, ctx, t, { title: title, style: look, light: S.light, time: S.tl.starts[i] + Math.min(sec, d), index: i }));
+        // the look and the beat's effect, in layers; the background follows the film's own clock; a question beat's
+        // thinking time and answer (S.plans), the star counter on every beat of a film with questions
+        paint(box._stage, F.compose(beats[i], lesson, ctx, t, { title: title, style: look, light: S.light, time: S.tl.starts[i] + Math.min(sec, d), index: i,
+          quiz: S.plans[i] || null, base: S.base[i], seconds: S.base[i], stars: S.stars[i] || 0, hud: S.hud }));
         if (SLK.creativeUi) SLK.creativeUi.sync(box._stage, t);
       } else {
         var html = F.frame(beats[i], lesson, ctx, t, title);
         if (html !== S.html) { box._stage.innerHTML = html; S.html = html; }
       }
-      var c = K.digits(F.captionAt(chunks[i], t), ctx);
+      // the caption follows the narration (a question beat's thinking time keeps its last words)
+      var c = K.digits(F.captionAt(chunks[i], S.plans[i] ? Math.min(1, t * d / Math.max(0.5, S.base[i])) : t), ctx);
       if (c !== S.cap) { cap.textContent = c; S.cap = c; }
       fill.style.width = (((S.tl.starts[i] + Math.min(S.sec, d)) / S.tl.total) * 100).toFixed(2) + "%";
       pos.textContent = num((i + 1) + " / " + beats.length);
@@ -757,16 +823,23 @@
           if (sorted[20] > 42) setLight();
         }
       }
+      var g0 = S.tl.starts[S.i] + S.sec;
       S.sec += Math.min(dt, 250) / 1000;
       var d = S.tl.durations[S.i];
       if (S.sec >= d) {
         // the device voice may need longer than the estimate: hold the last frame while it speaks (8 s at most)
         if (S.modes[S.i] === "device" && S.speaking && S.sec < d + 8) { S.sec = Math.max(S.sec, d); draw(); S.raf = root.requestAnimationFrame(frameTick); return; }
+        sfxBetween(g0, S.tl.starts[S.i] + d);
         if (S.i >= beats.length - 1) { S.sec = d; draw(); end(); return; }
+        // a pause card (a mock exam's questions on paper): the film stops at the start of the next beat
+        var stop = beats[S.i] && beats[S.i].effect === "pause_card";
         stopVoice();
         S.i++; S.sec = 0; S.html = "";
+        if (stop) { pause(); return; }
         startVoice();
+        g0 = S.tl.starts[S.i];
       }
+      sfxBetween(g0, S.tl.starts[S.i] + S.sec);
       draw();
       S.raf = root.requestAnimationFrame(frameTick);
     }
@@ -776,6 +849,7 @@
     }
     function play() {
       if (!beats.length || !S.ready) return;
+      audioOn(); // the first Play is the user's gesture that lets the page make sounds
       if (S.ended) { S.i = 0; S.sec = 0; S.ended = false; }
       S.playing = true; S.last = 0; S.started = true; S.html = "";
       if (S.modes[S.i] === "device") S.sec = 0; // the device voice cannot resume mid-sentence: the beat starts again
@@ -943,9 +1017,10 @@
     } else {
       var beats = SLK.film.film(P.outline, P.narration);
       if (/[?&]sheet=1\b/.test(q)) { SLK.filmUi.sheet = contactSheet(mount, beats, P); return; }
+      var gm = /[?&]g=(f|m)\b/.exec(q);
       SLK.filmUi.film = player(mount, { beats: beats, lesson: P.lesson, title: P.title, clips: P.clips || {}, style: P.outline && P.outline.style,
-        mode: P.outline && P.outline.mode, pictures: P.pictures || null },
-        { lang: lang, autoplay: /[?&]play=1\b/.test(q) });
+        mode: P.outline && P.outline.mode, pictures: P.pictures || null, quiz: !(P.outline && P.outline.quiz === false) },
+        { lang: lang, autoplay: /[?&]play=1\b/.test(q), gender: gm ? gm[1] : null });
     }
   }
 
@@ -991,6 +1066,10 @@
   }
 
   function appLang() { return SLK.app && typeof SLK.app.lang === "function" ? lang2(SLK.app.lang()) : "ar"; }
+  // the child's gender the parent set in the app (Settings), for the films' badges: "f" | "m" | null
+  function appGender() {
+    try { var g = SLK.app.store().settings.get().child.gender; return g === "f" || g === "m" ? g : null; } catch (e) { return null; }
+  }
   function appCopy(text) { return SLK.native && typeof SLK.native.copyText === "function" ? SLK.native.copyText(text) : copyText(text); }
 
   // a clip the app keeps for this spoken text (Settings → Voice, or a lesson file's clips): {url, dur} or null
@@ -1029,8 +1108,9 @@
     if (!entry.seen) { entry.seen = true; entry.seenAt = isoNow(); saveFilms(all); }
     var ov = overlay(T(lang, "film"), lang, o && o.back);
     var beats = SLK.film.film(entry.outline, entry.narration);
-    ov.set(player(ov.body, { beats: beats, lesson: lesson, title: entry.outline.title, style: entry.outline.style, mode: entry.outline.mode },
-      { lang: lang, clip: appClip, scenes: scenesFor(entry.outline.beats, entry), onScenes: function (yes) { keepScenes(lessonId, yes); },
+    ov.set(player(ov.body, { beats: beats, lesson: lesson, title: entry.outline.title, style: entry.outline.style, mode: entry.outline.mode,
+      quiz: entry.outline.quiz !== false },
+      { lang: lang, clip: appClip, gender: appGender(), scenes: scenesFor(entry.outline.beats, entry), onScenes: function (yes) { keepScenes(lessonId, yes); },
         assetUrl: SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(lesson) : null }));
   }
 
@@ -1212,8 +1292,8 @@
     var ov = overlay(T(lang, "child_film"), lang, o && o.back);
     var beats = SLK.film.film(f.outline, f.narration);
     // never a creative film here (refused when kept): its scenes are not run
-    ov.set(player(ov.body, { beats: beats, lesson: lesson, title: f.outline.title, style: f.outline.style },
-      { lang: lang, clip: appClip, scenes: "ask", assetUrl: SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(lesson) : null }));
+    ov.set(player(ov.body, { beats: beats, lesson: lesson, title: f.outline.title, style: f.outline.style, quiz: f.outline.quiz !== false },
+      { lang: lang, clip: appClip, scenes: "ask", gender: appGender(), assetUrl: SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(lesson) : null }));
     return true;
   }
 

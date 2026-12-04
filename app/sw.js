@@ -14,11 +14,11 @@
  */
 "use strict";
 
-var VERSION = "slk-shell-15";
+var VERSION = "slk-shell-16";
 var SHELL = [
   "index.html", "app.css", "components.js", "filmkit.js", "demo-lesson.js", "manifest.webmanifest",
   "core/slk.js", "core/schema.js", "core/lesson.js", "core/evidence.js", "core/compare.js", "core/kit.js",
-  "core/scheduler.js", "core/store.js", "core/pack.js", "core/exchange.js", "core/photos.js", "core/registry.js", "core/assets.js", "core/voice.js", "core/film.js", "core/filmstage.js", "core/creative.js", "core/summary.js", "core/release.js", "core/lan.js", "core/qrread.js", "config.js",
+  "core/scheduler.js", "core/store.js", "core/pack.js", "core/exchange.js", "core/photos.js", "core/registry.js", "core/assets.js", "core/voice.js", "core/film.js", "core/filmstage.js", "core/filmsfx.js", "core/creative.js", "core/summary.js", "core/release.js", "core/lan.js", "core/qrread.js", "config.js",
   "ui/i18n.js", "ui/sink.js", "ui/paper.js", "ui/sounds.js", "ui/play.js", "ui/screens.js", "ui/voice.js", "ui/creative.js", "ui/film.js", "ui/summary.js", "ui/loop.js", "ui/native.js", "ui/photos.js", "ui/wake.js", "ui/lan.js", "ui/boot.js"
 ];
 var EXTRA = [

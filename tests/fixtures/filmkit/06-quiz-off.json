@@ -1,0 +1,34 @@
+{
+ "about": "\"quiz\": false is kept (the question effects off); a quiz that is not a boolean is dropped with a warning; true is the default and is not written",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": {
+  "slk": 1,
+  "kind": "outline",
+  "lesson": "dz/3ap/history/t1-d1",
+  "title": "t",
+  "quiz": false,
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "title",
+    "items": []
+   },
+   {
+    "id": "b2",
+    "intent": "a question",
+    "items": [
+     "a3"
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1",
+   "b2"
+  ],
+  "warnings": 0
+ }
+}

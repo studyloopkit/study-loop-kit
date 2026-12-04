@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(0.8397)",
+   "html": "<svg class=\"fx-walk_trail-svg\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"></svg><i class=\"fx-walk_trail-shadow\" style=\"left:1036px;top:692px;transform:scale(1)\"></i><span class=\"fx-walk_trail-who\" style=\"left:1070px;top:640px;transform:translate(-50%,-50%) rotate(0deg) scale(1,1)\">🐦</span>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.8)",
+   "html": "<svg class=\"fx-walk_trail-svg\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><polyline class=\"fx-walk_trail-path\" points=\"1070,670 1054.8,657.1 1039.6,644.7 1024.4,633.4 1009.2,623.4 994,615 978.8,608.2\"/></svg><i class=\"fx-walk_trail-shadow\" style=\"left:944.8px;top:692px;transform:scale(0.794)\"></i><span class=\"fx-walk_trail-who\" style=\"left:978.8px;top:578.2px;transform:translate(-50%,-50%) rotate(0deg) scale(1,1)\">🐦</span>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.8)",
+   "html": "<svg class=\"fx-walk_trail-svg\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><polyline class=\"fx-walk_trail-path\" points=\"1070,670 1056,658.1 1042.1,646.7 1028.1,636 1014.2,626.5 1000.2,618.2 986.3,611.3 972.3,605.8 958.4,601.5 944.4,598.3 930.4,595.6\"/></svg><i class=\"fx-walk_trail-shadow\" style=\"left:896.4px;top:692px;transform:scale(0.752)\"></i><span class=\"fx-walk_trail-who\" style=\"left:930.4px;top:565.6px;transform:translate(-50%,-50%) rotate(0deg) scale(1,1)\">🐦</span>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.8)",
+   "html": "<svg class=\"fx-walk_trail-svg\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><polyline class=\"fx-walk_trail-path\" points=\"1070,670 1055,657.3 1040,645 1025,633.7 1009.9,623.8 994.9,615.4 979.9,608.7 964.9,603.4 949.9,599.5 934.9,596.4 919.9,593.9\"/></svg><i class=\"fx-walk_trail-shadow\" style=\"left:885.9px;top:692px;transform:scale(0.746)\"></i><span class=\"fx-walk_trail-who\" style=\"left:919.9px;top:563.9px;transform:translate(-50%,-50%) rotate(0deg) scale(1,1)\">🐦</span>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.8)",
+   "html": "<svg class=\"fx-walk_trail-svg\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><polyline class=\"fx-walk_trail-path\" points=\"1070,670 1055.6,657.8 1041.2,646 1026.8,635.1 1012.4,625.3 998,617 983.6,610.2 969.2,604.8 954.8,600.6 940.4,597.5 926,594.9 911.6,592.5 897.2,589.9 882.8,586.7 868.4,582.6 854,577.5 839.5,571.3 825.1,564.1 810.7,556.2 796.3,547.7 781.9,539.3 767.5,531.2 753.1,524 738.7,518 724.3,513.6 709.9,510.9 695.5,509.9 681.1,510.7\"/></svg><i class=\"fx-walk_trail-shadow\" style=\"left:647.1px;top:692px;transform:scale(0.469)\"></i><span class=\"fx-walk_trail-who\" style=\"left:681.1px;top:480.7px;transform:translate(-50%,-50%) rotate(0deg) scale(1,1)\">🐦</span>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.8)",
+   "html": "<svg class=\"fx-walk_trail-svg\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><polyline class=\"fx-walk_trail-path\" points=\"1070,670 1055.8,657.9 1041.6,646.3 1027.4,635.5 1013.2,625.8 999,617.5 984.8,610.7 970.6,605.2 956.4,601 942.2,597.8 928,595.2 913.8,592.9 899.6,590.4 885.4,587.4 871.2,583.5 857,578.7 842.8,572.8 828.6,566 814.4,558.3 800.3,550 786.1,541.7 771.9,533.6 757.7,526.2 743.5,519.9 729.3,514.9 715.1,511.6 700.9,510.1 686.7,510.2 672.5,511.9 658.3,514.9 644.1,518.8 629.9,523.2 615.7,527.7 601.5,531.9 587.3,535.6 573.1,538.4 558.9,540.2 544.7,541.2 530.5,541.3 516.3,540.9 502.1,540.3 487.9,539.9 473.7,540.1 459.5,541.3 445.3,543.7 431.1,547.7 416.9,553.3 402.7,560.5 388.5,569.2 374.3,579 360.1,589.7\"/></svg><i class=\"fx-walk_trail-shadow\" style=\"left:326.1px;top:692px;transform:scale(0.732)\"></i><span class=\"fx-walk_trail-who\" style=\"left:360.1px;top:559.7px;transform:translate(-50%,-50%) rotate(0deg) scale(1,0.62)\">🐦</span>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.8)",
+   "html": "<svg class=\"fx-walk_trail-svg\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><polyline class=\"fx-walk_trail-path\" points=\"1070,670 1055.6,657.8 1041.3,646 1026.9,635.2 1012.6,625.4 998.2,617.1 983.8,610.3 969.5,604.9 955.1,600.7 940.8,597.5 926.4,595 912,592.6 897.7,590 883.3,586.8 869,582.8 854.6,577.8 840.2,571.6 825.9,564.5 811.5,556.6 797.2,548.2 782.8,539.8 768.4,531.7 754.1,524.5 739.7,518.4 725.4,513.9 711,511 696.6,510 682.3,510.6 667.9,512.7 653.6,516.1 639.2,520.2 624.8,524.8 610.5,529.3 596.1,533.4 581.8,536.8 567.4,539.2 553,540.7 538.7,541.3 524.3,541.2 510,540.6 495.6,540.1 481.2,539.9 466.9,540.5 452.5,542.3 438.2,545.5 423.8,550.4 409.4,556.9 395.1,565 380.7,574.5 366.4,585 352,596 337.6,607.3 323.3,618.2 308.9,628.5 294.6,637.8 280.2,645.9 265.8,652.8 251.5,658.4 237.1,663\"/></svg><i class=\"fx-walk_trail-shadow\" style=\"left:203.1px;top:692px;transform:scale(0.977)\"></i><span class=\"fx-walk_trail-who\" style=\"left:237.1px;top:633px;transform:translate(-50%,-50%) rotate(0deg) scale(1,1)\">🐦</span>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.8)",
+   "html": "<svg class=\"fx-walk_trail-svg\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><polyline class=\"fx-walk_trail-path\" points=\"1070,670 1055.7,657.8 1041.3,646.1 1027,635.2 1012.7,625.5 998.4,617.2 984,610.3 969.7,604.9 955.4,600.8 941,597.6 926.7,595 912.4,592.6 898.1,590.1 883.7,586.9 869.4,583 855.1,578 840.7,571.9 826.4,564.8 812.1,556.9 797.8,548.6 783.4,540.2 769.1,532.1 754.8,524.8 740.4,518.7 726.1,514.1 711.8,511.1 697.5,510 683.1,510.5 668.8,512.6 654.5,515.8 640.1,520 625.8,524.5 611.5,529 597.2,533.1 582.8,536.6 568.5,539.1 554.2,540.6 539.8,541.3 525.5,541.2 511.2,540.7 496.9,540.1 482.5,539.9 468.2,540.4 453.9,542.1 439.5,545.2 425.2,549.8 410.9,556.2 396.6,564.1 382.2,573.4 367.9,583.8 353.6,594.8 339.2,606 324.9,617 310.6,627.4 296.3,636.8 281.9,645 267.6,652 253.3,657.8 238.9,662.5 224.6,666.4 210.3,669.9\"/></svg><i class=\"fx-walk_trail-shadow\" style=\"left:176.3px;top:692px;transform:scale(1)\"></i><span class=\"fx-walk_trail-who\" style=\"left:210.3px;top:639.9px;transform:translate(-50%,-50%) rotate(0deg) scale(1,0.62)\">🐦</span>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.8)",
+   "html": "<svg class=\"fx-walk_trail-svg\" viewBox=\"0 0 1280 720\" aria-hidden=\"true\"><polyline class=\"fx-walk_trail-path\" points=\"1070,670 1055.7,657.8 1041.3,646.1 1027,635.2 1012.7,625.5 998.3,617.2 984,610.3 969.7,604.9 955.3,600.8 941,597.6 926.7,595 912.3,592.6 898,590.1 883.7,586.9 869.3,582.9 855,577.9 840.7,571.8 826.3,564.8 812,556.9 797.7,548.5 783.3,540.1 769,532 754.7,524.7 740.3,518.6 726,514 711.7,511.1 697.3,510 683,510.5 668.7,512.6 654.3,515.9 640,520 625.7,524.5 611.3,529.1 597,533.2 582.7,536.6 568.3,539.1 554,540.7 539.7,541.3 525.3,541.2 511,540.7 496.7,540.1 482.3,539.9 468,540.4 453.7,542.1 439.3,545.2 425,549.9 410.7,556.3 396.3,564.3 382,573.6 367.7,584 353.3,595 339,606.2 324.7,617.2 310.3,627.6 296,637 281.7,645.2 267.3,652.1 253,657.9 238.7,662.5 224.3,666.5 210,670\"/></svg><i class=\"fx-walk_trail-shadow\" style=\"left:176px;top:692px;transform:scale(1)\"></i><span class=\"fx-walk_trail-who\" style=\"left:210px;top:640px;transform:translate(-50%,-50%) rotate(0deg) scale(1,1)\">🐦</span>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

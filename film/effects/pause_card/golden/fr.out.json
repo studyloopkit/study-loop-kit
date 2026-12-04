@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-pause_card-veil\" style=\"opacity:0.33\"></div><div class=\"fx-pause_card\" style=\"transform:rotate(-6deg) scale(0.6);opacity:0\" dir=\"ltr\" lang=\"fr\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">Mets la vidéo en pause et réponds</div><div class=\"fx-pause_card-s\">Les questions 1 à 5</div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-pause_card-veil\" style=\"opacity:0.947\"></div><div class=\"fx-pause_card\" style=\"transform:rotate(-2.91deg) scale(0.9643);opacity:0.714\" dir=\"ltr\" lang=\"fr\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">Mets la vidéo en pause et réponds</div><div class=\"fx-pause_card-s\">Les questions 1 à 5</div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-pause_card-veil\" style=\"opacity:0.984\"></div><div class=\"fx-pause_card\" style=\"transform:rotate(-2.19deg) scale(1.0421);opacity:0.952\" dir=\"ltr\" lang=\"fr\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">Mets la vidéo en pause et réponds</div><div class=\"fx-pause_card-s\">Les questions 1 à 5</div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-pause_card-veil\" style=\"opacity:0.989\"></div><div class=\"fx-pause_card\" style=\"transform:rotate(-2.06deg) scale(1.0506)\" dir=\"ltr\" lang=\"fr\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">Mets la vidéo en pause et réponds</div><div class=\"fx-pause_card-s\">Les questions 1 à 5</div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-pause_card-veil\"></div><div class=\"fx-pause_card\" style=\"transform:rotate(-0.47deg) scale(1.0067)\" dir=\"ltr\" lang=\"fr\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">Mets la vidéo en pause et réponds</div><div class=\"fx-pause_card-s\">Les questions 1 à 5</div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-pause_card-veil\"></div><div class=\"fx-pause_card\" style=\"transform:rotate(0deg) scale(0.9994)\" dir=\"ltr\" lang=\"fr\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">Mets la vidéo en pause et réponds</div><div class=\"fx-pause_card-s\">Les questions 1 à 5</div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-pause_card-veil\"></div><div class=\"fx-pause_card\" dir=\"ltr\" lang=\"fr\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">Mets la vidéo en pause et réponds</div><div class=\"fx-pause_card-s\">Les questions 1 à 5</div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-pause_card-veil\"></div><div class=\"fx-pause_card\" dir=\"ltr\" lang=\"fr\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">Mets la vidéo en pause et réponds</div><div class=\"fx-pause_card-s\">Les questions 1 à 5</div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-pause_card-veil\"></div><div class=\"fx-pause_card\" dir=\"ltr\" lang=\"fr\"><i class=\"fx-pause_card-sign\" aria-hidden=\"true\"><b></b><b></b></i><div class=\"fx-pause_card-t\">Mets la vidéo en pause et réponds</div><div class=\"fx-pause_card-s\">Les questions 1 à 5</div></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+.fx-answer_reveal .sl-ok{position:relative;z-index:1;transform:scale(calc(1 + .05 * var(--fxr,1)));outline:calc(7px * var(--fxr,1)) solid #4cc35b;outline-offset:0;box-shadow:0 22px 40px -14px rgba(40,140,50,.55);transition:none}
+.fx-answer_reveal .sl-ok::after{content:"✓";position:absolute;top:-20px;inset-inline-end:-16px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7be07a,#2e9c3a);color:#fff;font:700 32px/50px "Baloo","Readex",system-ui,sans-serif;text-align:center;box-shadow:0 8px 18px -6px rgba(0,80,0,.7);transform:scale(var(--fxr,1))}
+.fx-answer_reveal .sl-dim{filter:grayscale(1);transform:scale(calc(1 - .06 * var(--fxr,1)));opacity:.34}
+.fx-answer_reveal .sch-mark{display:none}
+.fx-answer_reveal .scz-gap.done .scz-ans{border-radius:10px;background:#e3f4e8;outline:calc(4px * var(--fxr,1)) solid #4cc35b}
+.fx-answer_reveal .stf-row .sl-ok,.fx-answer_reveal .stf-row .sl-bad{transform:none}
+.fx-answer_reveal .stf-row .sl-bad{outline:calc(5px * var(--fxr,1)) solid #e2a25b}

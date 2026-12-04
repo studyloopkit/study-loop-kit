@@ -1,0 +1,9 @@
+{
+ "about": "3 s countdown in French, ring centred",
+ "lang": "fr",
+ "text": "Les repères du temps",
+ "params": {
+  "seconds": 3,
+  "at": "center"
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 0;transform:scale(0.8775)",
+   "html": "<div class=\"fx-countdown_ring\" style=\"left:38px;top:548px;transform:scale(1.07)\"><svg viewBox=\"0 0 140 140\" aria-hidden=\"true\"><circle class=\"fx-countdown_ring-bed\" cx=\"70\" cy=\"70\" r=\"65\"/><circle class=\"fx-countdown_ring-arc\" cx=\"70\" cy=\"70\" r=\"62\" transform=\"rotate(-90 70 70)\" stroke-dasharray=\"389.56\" stroke-dashoffset=\"20.5\"/></svg><b class=\"fx-countdown_ring-n\" style=\"transform:scale(1.003);opacity:1\">٤</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 0;transform:scale(0.86)",
+   "html": "<div class=\"fx-countdown_ring\" style=\"left:38px;top:548px;transform:scale(1)\"><svg viewBox=\"0 0 140 140\" aria-hidden=\"true\"><circle class=\"fx-countdown_ring-bed\" cx=\"70\" cy=\"70\" r=\"65\"/><circle class=\"fx-countdown_ring-arc\" cx=\"70\" cy=\"70\" r=\"62\" transform=\"rotate(-90 70 70)\" stroke-dasharray=\"389.56\" stroke-dashoffset=\"102.52\"/></svg><b class=\"fx-countdown_ring-n\" style=\"transform:scale(1.167);opacity:1\">٣</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 0;transform:scale(0.86)",
+   "html": "<div class=\"fx-countdown_ring\" style=\"left:38px;top:548px;transform:scale(1)\"><svg viewBox=\"0 0 140 140\" aria-hidden=\"true\"><circle class=\"fx-countdown_ring-bed\" cx=\"70\" cy=\"70\" r=\"65\"/><circle class=\"fx-countdown_ring-arc\" cx=\"70\" cy=\"70\" r=\"62\" transform=\"rotate(-90 70 70)\" stroke-dasharray=\"389.56\" stroke-dashoffset=\"123.02\"/></svg><b class=\"fx-countdown_ring-n\" style=\"transform:scale(1)\">٣</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 0;transform:scale(0.86)",
+   "html": "<div class=\"fx-countdown_ring\" style=\"left:38px;top:548px;transform:scale(1)\"><svg viewBox=\"0 0 140 140\" aria-hidden=\"true\"><circle class=\"fx-countdown_ring-bed\" cx=\"70\" cy=\"70\" r=\"65\"/><circle class=\"fx-countdown_ring-arc\" cx=\"70\" cy=\"70\" r=\"62\" transform=\"rotate(-90 70 70)\" stroke-dasharray=\"389.56\" stroke-dashoffset=\"127.12\"/></svg><b class=\"fx-countdown_ring-n\" style=\"transform:scale(1)\">٣</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 0;transform:scale(0.86)",
+   "html": "<div class=\"fx-countdown_ring\" style=\"left:38px;top:548px;transform:scale(1)\"><svg viewBox=\"0 0 140 140\" aria-hidden=\"true\"><circle class=\"fx-countdown_ring-bed\" cx=\"70\" cy=\"70\" r=\"65\"/><circle class=\"fx-countdown_ring-arc\" cx=\"70\" cy=\"70\" r=\"62\" transform=\"rotate(-90 70 70)\" stroke-dasharray=\"389.56\" stroke-dashoffset=\"205.03\"/></svg><b class=\"fx-countdown_ring-n\" style=\"transform:scale(0.904)\">٢</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 0;transform:scale(0.86)",
+   "html": "<div class=\"fx-countdown_ring\" style=\"left:38px;top:548px;transform:scale(1)\"><svg viewBox=\"0 0 140 140\" aria-hidden=\"true\"><circle class=\"fx-countdown_ring-bed\" cx=\"70\" cy=\"70\" r=\"65\"/><circle class=\"fx-countdown_ring-arc\" cx=\"70\" cy=\"70\" r=\"62\" transform=\"rotate(-90 70 70)\" stroke-dasharray=\"389.56\" stroke-dashoffset=\"307.55\"/></svg><b class=\"fx-countdown_ring-n\" style=\"transform:scale(0.963)\">١</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 0;transform:scale(0.86)",
+   "html": "<div class=\"fx-countdown_ring\" style=\"left:38px;top:548px;transform:scale(1)\"><svg viewBox=\"0 0 140 140\" aria-hidden=\"true\"><circle class=\"fx-countdown_ring-bed\" cx=\"70\" cy=\"70\" r=\"65\"/><circle class=\"fx-countdown_ring-arc\" cx=\"70\" cy=\"70\" r=\"62\" transform=\"rotate(-90 70 70)\" stroke-dasharray=\"389.56\" stroke-dashoffset=\"369.05\"/></svg><b class=\"fx-countdown_ring-n\" style=\"transform:scale(1)\">١</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 0;transform:scale(0.9989)",
+   "html": "<div class=\"fx-countdown_ring\" style=\"left:38px;top:548px;transform:scale(0.744);opacity:0.488\"><svg viewBox=\"0 0 140 140\" aria-hidden=\"true\"><circle class=\"fx-countdown_ring-bed\" cx=\"70\" cy=\"70\" r=\"65\"/><circle class=\"fx-countdown_ring-arc\" cx=\"70\" cy=\"70\" r=\"62\" transform=\"rotate(-90 70 70)\" stroke-dasharray=\"389.56\" stroke-dashoffset=\"389.56\"/></svg><b class=\"fx-countdown_ring-n\" style=\"transform:scale(1);opacity:0\">١</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

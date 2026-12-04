@@ -1,0 +1,18 @@
+{
+  "name": "answer_reveal",
+  "version": 1,
+  "kind": "emphasis",
+  "target": "stage",
+  "window": [0.7, 0.9],
+  "heavy": false,
+  "auto": "question",
+  "label": { "ar": "كَشْفُ الجَواب", "fr": "La bonne réponse", "en": "Answer reveal" },
+  "about": "At the answer: the right choice grows with a green ring and a round tick, while the other choices turn grey and shrink a little; a filled blank glows green.",
+  "about_ar": "عِنْدَ الجَواب: يَكْبُرُ الاِخْتِيارُ الصَّحيحُ بِحَلْقَةٍ خَضْراءَ وَعَلامَةِ ✓، وَتَبْهَتُ الاِخْتِياراتُ الأُخْرى وَتَصْغُرُ قَليلًا.",
+  "about_fr": "À la réponse : le bon choix grandit, cerclé de vert avec une coche ronde, les autres pâlissent et rapetissent un peu.",
+  "when": "Added by itself at the answer of every question beat; name it on a choice or cloze beat whose answer must stand out (its window matches the slides' reveal).",
+  "params": {
+    "type": "object",
+    "properties": {}
+  }
+}

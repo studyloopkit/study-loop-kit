@@ -1,0 +1,21 @@
+{
+  "name": "parts_map",
+  "version": 1,
+  "kind": "emphasis",
+  "target": "stage",
+  "window": [0.04, 0.6],
+  "heavy": false,
+  "label": { "ar": "خَريطَةُ الأَجْزاء", "fr": "Plan des parties", "en": "Parts map" },
+  "about": "part 0: the lesson's map, numbered pills popping in one by one; part n: a big card «الجُزْءُ n / N» with that part's name, which then leaves.",
+  "about_ar": "الجُزْءُ 0: خَريطَةُ الدَّرْس، أَقْراصٌ مُلَوَّنَةٌ مُرَقَّمَةٌ تَظْهَرُ واحِدًا واحِدًا؛ الجُزْءُ n: بِطاقَةٌ كَبيرَة «الجُزْءُ n / N» بِاسْمِهِ ثُمَّ تَخْرُج.",
+  "about_fr": "partie 0 : le plan de la leçon, des pastilles numérotées qui apparaissent une à une ; partie n : une grande carte « Partie n / N » avec son nom, qui repart ensuite.",
+  "when": "part 0 on the title beat of a lesson with 3 or more parts (skills); then part 1, 2… on the first beat of each part. Labels: the parts' names, else the lesson's skills.",
+  "sfx": [{ "at": 0.05, "sound": "pop", "gain": -4 }],
+  "params": {
+    "type": "object",
+    "properties": {
+      "part": { "type": "integer", "minimum": 0, "maximum": 8, "default": 0 },
+      "labels": { "type": "array", "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "default": [] }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+ "about": "the question effects off: no thinking time, no clicks or chimes",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "quiz": false,
+ "beats": [
+  {
+   "id": "t",
+   "items": []
+  },
+  {
+   "id": "q1",
+   "items": [
+    "a3"
+   ]
+  },
+  {
+   "id": "q2",
+   "items": [
+    "c2"
+   ]
+  }
+ ],
+ "base": [
+  4.0,
+  6.0,
+  6.0
+ ]
+}

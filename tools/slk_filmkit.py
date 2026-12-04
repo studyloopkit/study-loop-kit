@@ -82,6 +82,17 @@ EFFECT_SCHEMA: Dict[str, Any] = {
         "params": {"type": "object", "required": ["type", "properties"], "properties": {
             "type": {"type": "string", "enum": ["object"]},
             "properties": {"type": "object"}}},
+        # when to use it, one line for the model (card effects); "question": the film adds it by itself to question
+        # beats (app/core/filmstage.js quiz layer), so it never counts toward the "half the beats" rule
+        "when": {"type": "string", "minLength": 10, "maxLength": 220},
+        "auto": {"type": "string", "enum": ["question"]},
+        # its sound cues (app/core/filmsfx.js, tools/slk_sfx.py): "at" is 0..1 of the effect's window; "each":
+        # "second" repeats it every second of the window (a countdown's clicks)
+        "sfx": {"type": "array", "maxItems": 3, "items": {"type": "object", "required": ["at", "sound"], "properties": {
+            "at": {"type": "number", "minimum": 0, "maximum": 1},
+            "sound": {"type": "string", "enum": ["whoosh", "click", "chime", "shimmer", "pop"]},
+            "gain": {"type": "number", "minimum": -24, "maximum": 0},
+            "each": {"type": "string", "enum": ["second"]}}}},
     },
 }
 

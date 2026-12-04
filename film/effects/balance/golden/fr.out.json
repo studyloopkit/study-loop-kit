@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(0.8034)",
+   "html": "<div class=\"fx-balance\" style=\"transform:translateY(53.4px)\" lang=\"fr\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(0deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:265px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1 kg</span></div><div class=\"fx-balance-pan\" style=\"left:825px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1000 g</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"fr\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(0deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:265px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1 kg</span></div><div class=\"fx-balance-pan\" style=\"left:825px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1000 g</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"fr\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(0deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:265px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1 kg</span></div><div class=\"fx-balance-pan\" style=\"left:825px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1000 g</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"fr\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(1.67deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:265.1px;top:511.9px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1 kg</span></div><div class=\"fx-balance-pan\" style=\"left:824.9px;top:528.1px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1000 g</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"fr\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(-0.09deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:265px;top:520.4px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1 kg</span></div><div class=\"fx-balance-pan\" style=\"left:825px;top:519.6px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1000 g</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"fr\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(0.01deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:265px;top:519.9px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1 kg</span></div><div class=\"fx-balance-pan\" style=\"left:825px;top:520.1px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1000 g</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"fr\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(0deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:265px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1 kg</span></div><div class=\"fx-balance-pan\" style=\"left:825px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1000 g</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"fr\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(0deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:265px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1 kg</span></div><div class=\"fx-balance-pan\" style=\"left:825px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1000 g</span></div></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:50% 0;transform:scale(.66)",
+   "html": "<div class=\"fx-balance\" lang=\"fr\"><i class=\"fx-balance-post\"></i><i class=\"fx-balance-foot\"></i><i class=\"fx-balance-beam\" style=\"transform:rotate(0deg)\"></i><i class=\"fx-balance-pin\"></i><div class=\"fx-balance-pan\" style=\"left:265px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1 kg</span></div><div class=\"fx-balance-pan\" style=\"left:825px;top:520px\"><i class=\"fx-balance-str\"></i><i class=\"fx-balance-bowl\"></i><span class=\"fx-balance-w\" dir=\"auto\">1000 g</span></div></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

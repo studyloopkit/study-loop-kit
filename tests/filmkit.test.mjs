@@ -80,7 +80,7 @@ function effectCases(name) {
   return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".out.json")).sort() : [];
 }
 function runEffect(SLK, name, c) {
-  const ctx = Object.assign(ctxOf(SLK, c.lang), { text: c.text || "", parts: c.parts || [], light: !!c.light, seed: "golden" });
+  const ctx = Object.assign(ctxOf(SLK, c.lang), { text: c.text || "", parts: c.parts || [], light: !!c.light, seed: "golden" }, c.ctx || {});
   if (c.p !== undefined && !Array.isArray(c.p)) throw new Error(name + ": golden \"p\" must be a list of values 0..1, e.g. [0, 0.5, 1] (got " + JSON.stringify(c.p) + ")");
   return (c.p || PS).map((p) => plain(SLK.film.fxRun(name, p, c.params || {}, ctx)));
 }
@@ -349,7 +349,7 @@ test("outline: style, effect and params against tests/fixtures/filmkit (warnings
   }
   const w = got["02-looks-unknown.json"].result.warnings.map((x) => x.path + ": " + x.note).join("\n");
   assert.match(w, /^style: unknown style «sepia» dropped: the clean look is used \(styles: chalkboard, clean, museum, notebook/m);
-  assert.match(w, /unknown effect «zoom_blur» dropped: the beat plays without one \(effects: boxed, /);
+  assert.match(w, /unknown effect «zoom_blur» dropped: the beat plays without one \(effects: answer_reveal, balance, boxed, /);
   assert.match(w, /params dropped: the beat has no effect/);
   // the film keeps effect and params on its beats, in the narration's order
   const o = got["01-looks-ok.json"].result.outline;

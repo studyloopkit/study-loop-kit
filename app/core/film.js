@@ -5,7 +5,8 @@
  * The assistant writes two small texts; code does the rest:
  *   outline   {"slk":1,"kind":"outline","lesson":"<lesson id>","title":"…","beats":[{"id":"b1","intent":"one line",
  *              "items":["a1","c3"],"component":"<optional>","effect":"<optional>","params":{}}],"style":"<optional>"}
- *              (python3 slk.py card outline; looks and effects: film/README.md, app/core/filmstage.js)
+ *              (python3 slk.py card outline; looks and effects: film/README.md, app/core/filmstage.js;
+ *              "quiz": false turns off the question effects a question beat gets by itself)
  *   narration {"slk":1,"kind":"narration","outline":"<outline id>","beats":[{"id":"b1","text":"…"}]}
  *              only the beats the parent kept, in the kept order        (python3 slk.py card narration)
  *
@@ -53,7 +54,7 @@
 
   var ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
   var MAX_BEATS = 40, MAX_ITEMS = 4, INTENT_MAX = 200, TEXT_MAX = 700, TITLE_MAX = 160, ITEM_WORDS_MAX = 60;
-  var OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "beats"];
+  var OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "beats"];
   var BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media"];
   var MAX_MEDIA = 3;
   var NARRATION_KEYS = ["slk", "kind", "outline", "lang", "beats"];
@@ -306,6 +307,12 @@
     if (has(v, "mode") && v.mode !== null && v.mode !== "") {
       if (typeof v.mode === "string" && trim(v.mode).toLowerCase() === "creative") out.mode = "creative";
       else res.warnings.push({ path: "mode", note: "mode " + got(v.mode) + " dropped: the only mode is \"creative\" (custom scenes, the parent approves)" });
+    }
+    // the question effects (countdown, your turn, the answer, a star: app/core/filmstage.js quizPlan) are on by
+    // default; "quiz": false turns them off for this film
+    if (has(v, "quiz") && v.quiz !== null) {
+      if (v.quiz === false) out.quiz = false;
+      else if (v.quiz !== true) res.warnings.push({ path: "quiz", note: "quiz " + got(v.quiz) + " dropped: write false to turn the question effects off (on by default)" });
     }
     unknownKeys(v, OUTLINE_KEYS, "", res);
 

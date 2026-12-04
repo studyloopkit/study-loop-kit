@@ -1,0 +1,11 @@
+{
+ "about": "Eastern digits when the lesson says so",
+ "lang": "ar",
+ "text": "الحَدَثُ وَالمَكانُ وَالزَّمان",
+ "params": {
+  "seconds": 4
+ },
+ "ctx": {
+  "digits": "eastern"
+ }
+}

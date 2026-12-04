@@ -1,0 +1,20 @@
+{
+  "name": "pause_card",
+  "version": 1,
+  "kind": "emphasis",
+  "target": "stage",
+  "window": [0.0, 0.22],
+  "heavy": false,
+  "label": { "ar": "بِطاقَةُ أَوْقِفِ الفيديو", "fr": "Mets en pause", "en": "Pause card" },
+  "about": "A big card over a soft veil: a pause sign and «أَوْقِفي الفيديو وَأَجيبي» (by gender when known, else first person); the player stops after the beat.",
+  "about_ar": "بِطاقَةٌ كَبيرَةٌ فَوْقَ سِتارٍ خَفيف: عَلامَةُ إيقافٍ وَ«أَوْقِفي الفيديو وَأَجيبي» (حَسَبَ الطِّفْلِ إِنْ عُرِف، وَإِلّا بِصيغَةِ المُتَكَلِّم)، وَيَتَوَقَّفُ المُشَغِّلُ في آخِرِ المَشْهَد.",
+  "about_fr": "Une grande carte sur un voile léger : un signe pause et « Mets la vidéo en pause et réponds » (selon l’enfant s’il est connu, sinon à la première personne) ; le lecteur s’arrête à la fin de la scène.",
+  "when": "Before the questions of a mock-exam section, or any task the child does on paper: the film stops after this beat until the child presses play again.",
+  "sfx": [{ "at": 0.05, "sound": "shimmer" }],
+  "params": {
+    "type": "object",
+    "properties": {
+      "text": { "type": "string", "maxLength": 60, "default": "", "examples": ["وَأُجيبُ عَنِ الأَسْئِلَةِ الخَمْسَة"] }
+    }
+  }
+}

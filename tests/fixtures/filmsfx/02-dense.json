@@ -1,0 +1,51 @@
+{
+ "about": "short beats: the sparse rule drops what would crowd (at most 0.35 cues a second in any 10 s, a countdown counts once)",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "beats": [
+  {
+   "id": "t",
+   "items": []
+  },
+  {
+   "id": "q1",
+   "items": [
+    "a3"
+   ]
+  },
+  {
+   "id": "q2",
+   "items": [
+    "a4"
+   ]
+  },
+  {
+   "id": "f1",
+   "items": [
+    "a7"
+   ],
+   "effect": "pause_card"
+  },
+  {
+   "id": "q3",
+   "items": [
+    "b3"
+   ],
+   "effect": "stamp"
+  },
+  {
+   "id": "f2",
+   "items": [
+    "a8"
+   ],
+   "effect": "countdown_ring"
+  }
+ ],
+ "base": [
+  2.0,
+  2.5,
+  2.5,
+  1.5,
+  3.0,
+  9.0
+ ]
+}

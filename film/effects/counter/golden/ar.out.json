@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 50%;transform:scale(0.825)",
+   "html": "<div class=\"fx-counter\" style=\"left:20px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في الدَّقيقَة</span><b class=\"fx-counter-n\" dir=\"ltr\" style=\"transform:scale(1.25)\">0</b><span class=\"fx-counter-u\">نَبْضَة</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:20px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في الدَّقيقَة</span><b class=\"fx-counter-n\" dir=\"ltr\">10</b><span class=\"fx-counter-u\">نَبْضَة</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:20px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في الدَّقيقَة</span><b class=\"fx-counter-n\" dir=\"ltr\">20</b><span class=\"fx-counter-u\">نَبْضَة</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:20px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في الدَّقيقَة</span><b class=\"fx-counter-n\" dir=\"ltr\">20</b><span class=\"fx-counter-u\">نَبْضَة</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:20px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في الدَّقيقَة</span><b class=\"fx-counter-n\" dir=\"ltr\">40</b><span class=\"fx-counter-u\">نَبْضَة</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:20px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في الدَّقيقَة</span><b class=\"fx-counter-n\" dir=\"ltr\">60</b><span class=\"fx-counter-u\">نَبْضَة</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:20px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في الدَّقيقَة</span><b class=\"fx-counter-n\" dir=\"ltr\">80</b><span class=\"fx-counter-u\">نَبْضَة</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:20px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في الدَّقيقَة</span><b class=\"fx-counter-n\" dir=\"ltr\">80</b><span class=\"fx-counter-u\">نَبْضَة</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:100% 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:20px\" dir=\"rtl\" lang=\"ar\"><span class=\"fx-counter-l\">في الدَّقيقَة</span><b class=\"fx-counter-n\" dir=\"ltr\">80</b><span class=\"fx-counter-u\">نَبْضَة</span></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

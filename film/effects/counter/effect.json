@@ -1,0 +1,23 @@
+{
+  "name": "counter",
+  "version": 1,
+  "kind": "emphasis",
+  "target": "stage",
+  "window": [0.06, 0.8],
+  "heavy": false,
+  "label": { "ar": "عَدّادٌ يَصْعَد", "fr": "Compteur", "en": "Counter" },
+  "about": "A big number beside the board counts up step by step (from, to, step), each new value popping in; a short label and a unit sit with it.",
+  "about_ar": "عَدَدٌ كَبيرٌ بِجانِبِ اللَّوْحَةِ يَصْعَدُ خُطْوَةً خُطْوَة (مِنْ، إِلى، الخُطْوَة)، كُلُّ قيمَةٍ جَديدَةٍ تَقْفِز؛ مَعَهُ وَحْدَةٌ وَكَلِمَةٌ قَصيرَة.",
+  "about_fr": "Un grand nombre à côté du tableau monte pas à pas (de, à, pas), chaque valeur surgit ; une unité et un mot court l’accompagnent.",
+  "when": "When the lesson counts or measures something that grows: beats in a minute, a sum built step by step, years passing, a skip-count (2, 4, 6…).",
+  "params": {
+    "type": "object",
+    "properties": {
+      "from": { "type": "integer", "minimum": -9999, "maximum": 99999, "default": 0 },
+      "to": { "type": "integer", "minimum": -9999, "maximum": 99999, "default": 10 },
+      "step": { "type": "integer", "minimum": 1, "maximum": 9999, "default": 1 },
+      "unit": { "type": "string", "maxLength": 16, "default": "" },
+      "label": { "type": "string", "maxLength": 30, "default": "" }
+    }
+  }
+}

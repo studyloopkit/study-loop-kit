@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "<div class=\"fx-star_reward-hud fx-star_reward-r\" dir=\"ltr\"><svg class=\"fx-star_reward-hs\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-star_reward-g\" cx=\"38%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".45\" stop-color=\"#ffc92e\"/><stop offset=\"1\" stop-color=\"#e88a00\"/></radialGradient></defs><path d=\"M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z\" fill=\"url(#fx-star_reward-g)\" stroke=\"#c86e00\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M50 14 L58 37 L40 40 Z\" fill=\"rgba(255,255,255,.55)\"/></svg><b>0</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-star_reward-star\" style=\"left:580px;top:190px;transform:rotate(-38.99deg) scale(1.359)\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-star_reward-g\" cx=\"38%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".45\" stop-color=\"#ffc92e\"/><stop offset=\"1\" stop-color=\"#e88a00\"/></radialGradient></defs><path d=\"M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z\" fill=\"url(#fx-star_reward-g)\" stroke=\"#c86e00\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M50 14 L58 37 L40 40 Z\" fill=\"rgba(255,255,255,.55)\"/></svg></div><i class=\"fx-star_reward-dot\" style=\"left:678.5px;top:243px;background:#ffc92e;transform:scale(0.983);opacity:1\"></i><i class=\"fx-star_reward-dot\" style=\"left:682.1px;top:278.7px;background:#ff7a3d;transform:scale(0.983);opacity:1\"></i><i class=\"fx-star_reward-dot\" style=\"left:656.5px;top:315.2px;background:#14a08c;transform:scale(0.983);opacity:1\"></i><i class=\"fx-star_reward-dot\" style=\"left:618.9px;top:286.3px;background:#e2456c;transform:scale(0.983);opacity:1\"></i><i class=\"fx-star_reward-dot\" style=\"left:583.9px;top:278.7px;background:#3ba3e8;transform:scale(0.983);opacity:1\"></i><i class=\"fx-star_reward-dot\" style=\"left:557.1px;top:243px;background:#ffc92e;transform:scale(0.983);opacity:1\"></i><i class=\"fx-star_reward-dot\" style=\"left:596.2px;top:216.2px;background:#7be07a;transform:scale(0.983);opacity:1\"></i><i class=\"fx-star_reward-dot\" style=\"left:614.2px;top:185.3px;background:#ff7a3d;transform:scale(0.983);opacity:1\"></i><i class=\"fx-star_reward-dot\" style=\"left:656.5px;top:170.8px;background:#ffc92e;transform:scale(0.983);opacity:1\"></i><i class=\"fx-star_reward-dot\" style=\"left:669.8px;top:216.2px;background:#e2456c;transform:scale(0.983);opacity:1\"></i><div class=\"fx-star_reward-hud fx-star_reward-r\" dir=\"ltr\"><svg class=\"fx-star_reward-hs\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-star_reward-g\" cx=\"38%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".45\" stop-color=\"#ffc92e\"/><stop offset=\"1\" stop-color=\"#e88a00\"/></radialGradient></defs><path d=\"M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z\" fill=\"url(#fx-star_reward-g)\" stroke=\"#c86e00\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M50 14 L58 37 L40 40 Z\" fill=\"rgba(255,255,255,.55)\"/></svg><b>0</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-star_reward-star\" style=\"left:588.7px;top:192.6px;transform:rotate(3.1deg) scale(1.238)\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-star_reward-g\" cx=\"38%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".45\" stop-color=\"#ffc92e\"/><stop offset=\"1\" stop-color=\"#e88a00\"/></radialGradient></defs><path d=\"M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z\" fill=\"url(#fx-star_reward-g)\" stroke=\"#c86e00\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M50 14 L58 37 L40 40 Z\" fill=\"rgba(255,255,255,.55)\"/></svg></div><i class=\"fx-star_reward-dot\" style=\"left:750.8px;top:243px;background:#ffc92e;transform:scale(0.32);opacity:0.662\"></i><i class=\"fx-star_reward-dot\" style=\"left:760px;top:335.3px;background:#ff7a3d;transform:scale(0.32);opacity:0.662\"></i><i class=\"fx-star_reward-dot\" style=\"left:693.7px;top:429.7px;background:#14a08c;transform:scale(0.32);opacity:0.662\"></i><i class=\"fx-star_reward-dot\" style=\"left:596.6px;top:355px;background:#e2456c;transform:scale(0.32);opacity:0.662\"></i><i class=\"fx-star_reward-dot\" style=\"left:506px;top:335.3px;background:#3ba3e8;transform:scale(0.32);opacity:0.662\"></i><i class=\"fx-star_reward-dot\" style=\"left:436.7px;top:243px;background:#ffc92e;transform:scale(0.32);opacity:0.662\"></i><i class=\"fx-star_reward-dot\" style=\"left:537.7px;top:173.8px;background:#7be07a;transform:scale(0.32);opacity:0.662\"></i><i class=\"fx-star_reward-dot\" style=\"left:584.5px;top:93.7px;background:#ff7a3d;transform:scale(0.32);opacity:0.662\"></i><i class=\"fx-star_reward-dot\" style=\"left:693.7px;top:56.3px;background:#ffc92e;transform:scale(0.32);opacity:0.662\"></i><i class=\"fx-star_reward-dot\" style=\"left:728.3px;top:173.8px;background:#e2456c;transform:scale(0.32);opacity:0.662\"></i><div class=\"fx-star_reward-hud fx-star_reward-r\" dir=\"ltr\"><svg class=\"fx-star_reward-hs\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-star_reward-g\" cx=\"38%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".45\" stop-color=\"#ffc92e\"/><stop offset=\"1\" stop-color=\"#e88a00\"/></radialGradient></defs><path d=\"M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z\" fill=\"url(#fx-star_reward-g)\" stroke=\"#c86e00\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M50 14 L58 37 L40 40 Z\" fill=\"rgba(255,255,255,.55)\"/></svg><b>0</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-star_reward-star\" style=\"left:623.9px;top:204.9px;transform:rotate(15.7deg) scale(1.187)\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-star_reward-g\" cx=\"38%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".45\" stop-color=\"#ffc92e\"/><stop offset=\"1\" stop-color=\"#e88a00\"/></radialGradient></defs><path d=\"M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z\" fill=\"url(#fx-star_reward-g)\" stroke=\"#c86e00\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M50 14 L58 37 L40 40 Z\" fill=\"rgba(255,255,255,.55)\"/></svg></div><i class=\"fx-star_reward-dot\" style=\"left:752.8px;top:243px;background:#ffc92e;transform:scale(0.302);opacity:0.294\"></i><i class=\"fx-star_reward-dot\" style=\"left:762.2px;top:336.9px;background:#ff7a3d;transform:scale(0.302);opacity:0.294\"></i><i class=\"fx-star_reward-dot\" style=\"left:694.7px;top:432.9px;background:#14a08c;transform:scale(0.302);opacity:0.294\"></i><i class=\"fx-star_reward-dot\" style=\"left:596px;top:356.9px;background:#e2456c;transform:scale(0.302);opacity:0.294\"></i><i class=\"fx-star_reward-dot\" style=\"left:503.8px;top:336.9px;background:#3ba3e8;transform:scale(0.302);opacity:0.294\"></i><i class=\"fx-star_reward-dot\" style=\"left:433.3px;top:243px;background:#ffc92e;transform:scale(0.302);opacity:0.294\"></i><i class=\"fx-star_reward-dot\" style=\"left:536.1px;top:172.6px;background:#7be07a;transform:scale(0.302);opacity:0.294\"></i><i class=\"fx-star_reward-dot\" style=\"left:583.6px;top:91.1px;background:#ff7a3d;transform:scale(0.302);opacity:0.294\"></i><i class=\"fx-star_reward-dot\" style=\"left:694.7px;top:53.1px;background:#ffc92e;transform:scale(0.302);opacity:0.294\"></i><i class=\"fx-star_reward-dot\" style=\"left:729.9px;top:172.6px;background:#e2456c;transform:scale(0.302);opacity:0.294\"></i><div class=\"fx-star_reward-hud fx-star_reward-r\" dir=\"ltr\"><svg class=\"fx-star_reward-hs\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-star_reward-g\" cx=\"38%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".45\" stop-color=\"#ffc92e\"/><stop offset=\"1\" stop-color=\"#e88a00\"/></radialGradient></defs><path d=\"M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z\" fill=\"url(#fx-star_reward-g)\" stroke=\"#c86e00\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M50 14 L58 37 L40 40 Z\" fill=\"rgba(255,255,255,.55)\"/></svg><b>0</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-star_reward-star\" style=\"left:635.8px;top:209.7px;transform:rotate(20deg) scale(1.17)\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-star_reward-g\" cx=\"38%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".45\" stop-color=\"#ffc92e\"/><stop offset=\"1\" stop-color=\"#e88a00\"/></radialGradient></defs><path d=\"M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z\" fill=\"url(#fx-star_reward-g)\" stroke=\"#c86e00\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M50 14 L58 37 L40 40 Z\" fill=\"rgba(255,255,255,.55)\"/></svg></div><i class=\"fx-star_reward-dot\" style=\"left:752.9px;top:243px;background:#ffc92e;transform:scale(0.301);opacity:0.221\"></i><i class=\"fx-star_reward-dot\" style=\"left:762.4px;top:337px;background:#ff7a3d;transform:scale(0.301);opacity:0.221\"></i><i class=\"fx-star_reward-dot\" style=\"left:694.8px;top:433.1px;background:#14a08c;transform:scale(0.301);opacity:0.221\"></i><i class=\"fx-star_reward-dot\" style=\"left:595.9px;top:357px;background:#e2456c;transform:scale(0.301);opacity:0.221\"></i><i class=\"fx-star_reward-dot\" style=\"left:503.6px;top:337px;background:#3ba3e8;transform:scale(0.301);opacity:0.221\"></i><i class=\"fx-star_reward-dot\" style=\"left:433.1px;top:243px;background:#ffc92e;transform:scale(0.301);opacity:0.221\"></i><i class=\"fx-star_reward-dot\" style=\"left:536px;top:172.5px;background:#7be07a;transform:scale(0.301);opacity:0.221\"></i><i class=\"fx-star_reward-dot\" style=\"left:583.6px;top:90.9px;background:#ff7a3d;transform:scale(0.301);opacity:0.221\"></i><i class=\"fx-star_reward-dot\" style=\"left:694.8px;top:52.9px;background:#ffc92e;transform:scale(0.301);opacity:0.221\"></i><i class=\"fx-star_reward-dot\" style=\"left:730px;top:172.5px;background:#e2456c;transform:scale(0.301);opacity:0.221\"></i><div class=\"fx-star_reward-hud fx-star_reward-r\" dir=\"ltr\"><svg class=\"fx-star_reward-hs\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-star_reward-g\" cx=\"38%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".45\" stop-color=\"#ffc92e\"/><stop offset=\"1\" stop-color=\"#e88a00\"/></radialGradient></defs><path d=\"M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z\" fill=\"url(#fx-star_reward-g)\" stroke=\"#c86e00\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M50 14 L58 37 L40 40 Z\" fill=\"rgba(255,255,255,.55)\"/></svg><b>0</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-star_reward-hud fx-star_reward-r\" dir=\"ltr\"><svg class=\"fx-star_reward-hs\" viewBox=\"0 0 100 100\" aria-hidden=\"true\" style=\"transform:scale(1.124)\"><defs><radialGradient id=\"fx-star_reward-g\" cx=\"38%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".45\" stop-color=\"#ffc92e\"/><stop offset=\"1\" stop-color=\"#e88a00\"/></radialGradient></defs><path d=\"M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z\" fill=\"url(#fx-star_reward-g)\" stroke=\"#c86e00\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M50 14 L58 37 L40 40 Z\" fill=\"rgba(255,255,255,.55)\"/></svg><b>1</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-star_reward-hud fx-star_reward-r\" dir=\"ltr\"><svg class=\"fx-star_reward-hs\" viewBox=\"0 0 100 100\" aria-hidden=\"true\" style=\"transform:scale(1.008)\"><defs><radialGradient id=\"fx-star_reward-g\" cx=\"38%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".45\" stop-color=\"#ffc92e\"/><stop offset=\"1\" stop-color=\"#e88a00\"/></radialGradient></defs><path d=\"M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z\" fill=\"url(#fx-star_reward-g)\" stroke=\"#c86e00\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M50 14 L58 37 L40 40 Z\" fill=\"rgba(255,255,255,.55)\"/></svg><b>1</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-star_reward-hud fx-star_reward-r\" dir=\"ltr\"><svg class=\"fx-star_reward-hs\" viewBox=\"0 0 100 100\" aria-hidden=\"true\" style=\"transform:scale(1.003)\"><defs><radialGradient id=\"fx-star_reward-g\" cx=\"38%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".45\" stop-color=\"#ffc92e\"/><stop offset=\"1\" stop-color=\"#e88a00\"/></radialGradient></defs><path d=\"M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z\" fill=\"url(#fx-star_reward-g)\" stroke=\"#c86e00\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M50 14 L58 37 L40 40 Z\" fill=\"rgba(255,255,255,.55)\"/></svg><b>1</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-star_reward-hud fx-star_reward-r\" dir=\"ltr\"><svg class=\"fx-star_reward-hs\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-star_reward-g\" cx=\"38%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".45\" stop-color=\"#ffc92e\"/><stop offset=\"1\" stop-color=\"#e88a00\"/></radialGradient></defs><path d=\"M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z\" fill=\"url(#fx-star_reward-g)\" stroke=\"#c86e00\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M50 14 L58 37 L40 40 Z\" fill=\"rgba(255,255,255,.55)\"/></svg><b>1</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-star_reward-hud fx-star_reward-r\" dir=\"ltr\"><svg class=\"fx-star_reward-hs\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><defs><radialGradient id=\"fx-star_reward-g\" cx=\"38%\" cy=\"30%\" r=\"75%\"><stop offset=\"0\" stop-color=\"#fff6b0\"/><stop offset=\".45\" stop-color=\"#ffc92e\"/><stop offset=\"1\" stop-color=\"#e88a00\"/></radialGradient></defs><path d=\"M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z\" fill=\"url(#fx-star_reward-g)\" stroke=\"#c86e00\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M50 14 L58 37 L40 40 Z\" fill=\"rgba(255,255,255,.55)\"/></svg><b>1</b></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

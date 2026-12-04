@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\" style=\"opacity:0.578\"></div><div class=\"fx-parts_map-head\" dir=\"rtl\" style=\"transform:translate(-50%,0) scale(0.714);opacity:0.858\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:190px;width:760px;opacity:0\"><b style=\"background:#14a08c\">1</b><span>الحَدَث</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:280px;width:760px;opacity:0\"><b style=\"background:#ff7a3d\">2</b><span>المَكان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:370px;width:760px;opacity:0\"><b style=\"background:#e2456c\">3</b><span>الزَّمان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:460px;width:760px;opacity:0\"><b style=\"background:#3ba3e8\">4</b><span>الخَطُّ الزَّمَنِيّ</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"rtl\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:190px;width:760px;transform:translateX(-9px) scale(0.955);opacity:0.667\"><b style=\"background:#14a08c\">1</b><span>الحَدَث</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:280px;width:760px;opacity:0\"><b style=\"background:#ff7a3d\">2</b><span>المَكان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:370px;width:760px;opacity:0\"><b style=\"background:#e2456c\">3</b><span>الزَّمان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:460px;width:760px;opacity:0\"><b style=\"background:#3ba3e8\">4</b><span>الخَطُّ الزَّمَنِيّ</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"rtl\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:190px;width:760px;transform:translateX(13px) scale(1.065)\"><b style=\"background:#14a08c\">1</b><span>الحَدَث</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:280px;width:760px;transform:translateX(-44.2px) scale(0.779);opacity:0.381\"><b style=\"background:#ff7a3d\">2</b><span>المَكان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:370px;width:760px;opacity:0\"><b style=\"background:#e2456c\">3</b><span>الزَّمان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:460px;width:760px;opacity:0\"><b style=\"background:#3ba3e8\">4</b><span>الخَطُّ الزَّمَنِيّ</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"rtl\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:190px;width:760px;transform:translateX(12.6px) scale(1.063)\"><b style=\"background:#14a08c\">1</b><span>الحَدَث</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:280px;width:760px;transform:translateX(-31.3px) scale(0.843);opacity:0.476\"><b style=\"background:#ff7a3d\">2</b><span>المَكان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:370px;width:760px;opacity:0\"><b style=\"background:#e2456c\">3</b><span>الزَّمان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:460px;width:760px;opacity:0\"><b style=\"background:#3ba3e8\">4</b><span>الخَطُّ الزَّمَنِيّ</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"rtl\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:190px;width:760px\"><b style=\"background:#14a08c\">1</b><span>الحَدَث</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:280px;width:760px;transform:translateX(-2.1px) scale(0.989)\"><b style=\"background:#ff7a3d\">2</b><span>المَكان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:370px;width:760px;transform:translateX(7.5px) scale(1.037)\"><b style=\"background:#e2456c\">3</b><span>الزَّمان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:460px;width:760px;transform:translateX(-0.6px) scale(0.997);opacity:0.762\"><b style=\"background:#3ba3e8\">4</b><span>الخَطُّ الزَّمَنِيّ</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"rtl\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:190px;width:760px\"><b style=\"background:#14a08c\">1</b><span>الحَدَث</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:280px;width:760px\"><b style=\"background:#ff7a3d\">2</b><span>المَكان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:370px;width:760px\"><b style=\"background:#e2456c\">3</b><span>الزَّمان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:460px;width:760px\"><b style=\"background:#3ba3e8\">4</b><span>الخَطُّ الزَّمَنِيّ</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"rtl\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:190px;width:760px\"><b style=\"background:#14a08c\">1</b><span>الحَدَث</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:280px;width:760px\"><b style=\"background:#ff7a3d\">2</b><span>المَكان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:370px;width:760px\"><b style=\"background:#e2456c\">3</b><span>الزَّمان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:460px;width:760px\"><b style=\"background:#3ba3e8\">4</b><span>الخَطُّ الزَّمَنِيّ</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"rtl\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:190px;width:760px\"><b style=\"background:#14a08c\">1</b><span>الحَدَث</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:280px;width:760px\"><b style=\"background:#ff7a3d\">2</b><span>المَكان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:370px;width:760px\"><b style=\"background:#e2456c\">3</b><span>الزَّمان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:460px;width:760px\"><b style=\"background:#3ba3e8\">4</b><span>الخَطُّ الزَّمَنِيّ</span></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "",
+   "html": "<div class=\"fx-parts_map-panel\"></div><div class=\"fx-parts_map-head\" dir=\"rtl\">خَريطَةُ الدَّرْس</div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:190px;width:760px\"><b style=\"background:#14a08c\">1</b><span>الحَدَث</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:280px;width:760px\"><b style=\"background:#ff7a3d\">2</b><span>المَكان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:370px;width:760px\"><b style=\"background:#e2456c\">3</b><span>الزَّمان</span></div><div class=\"fx-parts_map-pill\" dir=\"rtl\" style=\"left:260px;top:460px;width:760px\"><b style=\"background:#3ba3e8\">4</b><span>الخَطُّ الزَّمَنِيّ</span></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

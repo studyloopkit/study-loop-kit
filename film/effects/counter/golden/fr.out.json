@@ -1,0 +1,76 @@
+{
+ "p": [
+  0,
+  0.05,
+  0.25,
+  0.3,
+  0.31,
+  0.5,
+  0.75,
+  0.9,
+  0.99,
+  1
+ ],
+ "out": [
+  {
+   "style": "",
+   "html": "",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(0.825)",
+   "html": "<div class=\"fx-counter\" style=\"left:1020px\" dir=\"ltr\" lang=\"fr\"><b class=\"fx-counter-n\" dir=\"ltr\" style=\"transform:scale(1.25)\">2</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:1020px\" dir=\"ltr\" lang=\"fr\"><b class=\"fx-counter-n\" dir=\"ltr\" style=\"transform:scale(1.008)\">4</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:1020px\" dir=\"ltr\" lang=\"fr\"><b class=\"fx-counter-n\" dir=\"ltr\">4</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:1020px\" dir=\"ltr\" lang=\"fr\"><b class=\"fx-counter-n\" dir=\"ltr\">4</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:1020px\" dir=\"ltr\" lang=\"fr\"><b class=\"fx-counter-n\" dir=\"ltr\">6</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:1020px\" dir=\"ltr\" lang=\"fr\"><b class=\"fx-counter-n\" dir=\"ltr\">10</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:1020px\" dir=\"ltr\" lang=\"fr\"><b class=\"fx-counter-n\" dir=\"ltr\">12</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:1020px\" dir=\"ltr\" lang=\"fr\"><b class=\"fx-counter-n\" dir=\"ltr\">12</b></div>",
+   "cls": "",
+   "bg": ""
+  },
+  {
+   "style": "transform-origin:0 50%;transform:scale(.8)",
+   "html": "<div class=\"fx-counter\" style=\"left:1020px\" dir=\"ltr\" lang=\"fr\"><b class=\"fx-counter-n\" dir=\"ltr\">12</b></div>",
+   "cls": "",
+   "bg": ""
+  }
+ ]
+}

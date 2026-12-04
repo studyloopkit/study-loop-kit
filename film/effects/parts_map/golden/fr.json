@@ -1,0 +1,15 @@
+{
+ "about": "French map of 6 parts in two columns",
+ "lang": "fr",
+ "text": "Les repères du temps",
+ "params": {
+  "labels": [
+   "Un",
+   "Deux",
+   "Trois",
+   "Quatre",
+   "Cinq",
+   "Six"
+  ]
+ }
+}
