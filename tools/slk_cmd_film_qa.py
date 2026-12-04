@@ -81,7 +81,8 @@ def findings(report: Dict[str, Any]) -> List[Dict[str, Any]]:
         if dashed:
             add(bid, "dashed", "an empty dashed frame (%dx%d px) waits on the stage" % (dashed[0].get("w", 0), dashed[0].get("h", 0)))
         small: Dict[str, float] = {}
-        for s in samples:
+        seen: Dict[str, int] = {}
+        for i, s in enumerate(samples):
             for t in s.get("small") or []:
                 try:
                     px = float(t.get("px"))
@@ -90,6 +91,9 @@ def findings(report: Dict[str, Any]) -> List[Dict[str, Any]]:
                 if px < MIN_TEXT_PX:
                     key = str(t.get("text") or "")
                     small[key] = min(px, small.get(key, px))
+                    # a badge caught once while it pops in is not small text: small at the end, or twice
+                    seen[key] = seen.get(key, 0) + (2 if i == len(samples) - 1 else 1)
+        small = {k: v for k, v in small.items() if seen.get(k, 0) >= 2}
         if small:
             worst = sorted(small.items(), key=lambda kv: kv[1])[:3]
             add(bid, "small_text", "words smaller than %d px at 1080p: %s" % (

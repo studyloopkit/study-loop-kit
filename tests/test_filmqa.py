@@ -49,10 +49,16 @@ class Rules(unittest.TestCase):
         f = Q.findings(self.report([sample(dashed=[{"w": 560, "h": 600}])] + [sample()] * 11))
         self.assertEqual([x["rule"] for x in f], ["dashed"])
         self.assertIn("560x600", f[0]["note"])
-        f = Q.findings(self.report([sample(small=[{"px": 14.2, "text": "الأقدم"}, {"px": 19, "text": "ok"}])] + [sample()] * 11))
+        tiny = sample(small=[{"px": 14.2, "text": "الأقدم"}, {"px": 19, "text": "ok"}])
+        f = Q.findings(self.report([tiny, tiny] + [sample()] * 10))
         self.assertEqual([x["rule"] for x in f], ["small_text"])
         self.assertIn("الأقدم", f[0]["note"])
         self.assertNotIn("ok", f[0]["note"])
+        f = Q.findings(self.report([sample()] * 11 + [tiny]))
+        self.assertEqual([x["rule"] for x in f], ["small_text"], "small at the end of the beat")
+        # a badge caught once while it pops in (scaled near 0) is not small text
+        pop = sample(small=[{"px": 1.1, "text": "📝"}])
+        self.assertEqual(self.rules(self.report([sample(), pop] + [sample()] * 10)), [])
 
     def test_an_answer_before_its_moment_fails(self):
         def at(asking, ans, u=0.5):
