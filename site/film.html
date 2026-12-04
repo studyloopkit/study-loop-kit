@@ -69,6 +69,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 .fg-about{color:var(--muted);font-size:14px;text-align:start}
 .fg-small{color:var(--muted);font-size:14px}
 .fg-name{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--code);color:var(--ink);border-radius:6px;padding:2px 6px;display:inline-block;unicode-bidi:isolate}
+.fg-grid.fg-hosts{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}
+.fg-poses{display:flex;flex-wrap:wrap;gap:6px;margin:4px 6px}
+.fg-pose{margin:0;width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#faf6ef;border:1px solid var(--line);border-radius:10px;padding:4px 2px}
+.fg-pose .fs-host-art{position:relative;display:block;width:50px;height:60px;background-repeat:no-repeat;background-position:50% 100%;background-size:contain}
+.fg-pose figcaption{font-size:11px;color:#59625d;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
 .fg-add{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:22px 24px;margin-bottom:56px}
 .fg-add p{color:var(--muted)}
 .fg-link{margin-top:6px}
@@ -82,7 +87,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 <header id="fg-bar"><div class="fg-wrap fg-barin"><a class="fg-brand" href="../index.html" aria-label="حلقة المراجعة"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0b6e60"/><path d="M28.5 14.5a10 10 0 1 0 1.4 8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M29.6 8.8l-.6 6.4-6.3-1.1" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="20.5" r="3" fill="#f4c27a"/></svg><span>حلقة المراجعة<small lang="en">Study Loop</small></span></a><nav class="fg-menu" aria-label="صفحات المشروع"><a href="../index.html">المشروع</a><a href="../site/index.html">الدروس الجاهزة</a><a href="../site/coverage.html">الدروس الناقصة</a><a href="../site/film.html" aria-current="page">الأفلام</a><a href="../index.html#ar-guides">الأدلّة</a></nav><button type="button" class="fg-theme" aria-label="تبديل الوضع الفاتح والداكن" title="تبديل الوضع الفاتح والداكن"><svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg><svg class="i-sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><nav class="fg-langs" aria-label="اللغة"><a href="?lang=ar" lang="ar" data-set-lang="ar" aria-current="true">ع</a><a href="?lang=fr" lang="fr" data-set-lang="fr">FR</a><a href="?lang=en" lang="en" data-set-lang="en">EN</a></nav></div></header>
 <main id="fg-root"><noscript><style>.fg-theme{display:none}</style><section class="fg-hero"><div class="fg-wrap fg-head"><p class="fg-kick"><span class="fg-chip">معرض الأفلام</span></p><div class="fg-nojs"><div lang="ar" dir="rtl"><h2>أَشْكالُ الأَفْلامِ وَحَرَكاتُها</h2><p class="fg-intro">تتحرّك الأمثلة في هذه الصفحة بـ JavaScript، وهو معطّل في متصفّحكم. أسماء الأشكال والحركات، وطريقة إضافة شكل أو حركة، في دليل الأفلام (بالإنجليزية).</p><a class="fg-btn fg-link" href="../guides/films.html">دليل الأفلام</a></div><div lang="fr" dir="ltr"><h2>Styles et effets des films</h2><p class="fg-intro">Les exemples de cette page bougent grâce à JavaScript, désactivé dans votre navigateur. Les noms des styles et des effets, et comment en ajouter un, sont dans le guide des films (en anglais).</p><a class="fg-btn fg-link" href="../guides/films.html">Guide des films</a></div><div lang="en" dir="ltr"><h2>Film looks and effects</h2><p class="fg-intro">The examples on this page move with JavaScript, which is off in your browser. The names of the looks and effects, and how to add one, are in the films guide.</p><a class="fg-btn fg-link" href="../guides/films.html">Films guide</a></div></div></div></section></noscript></main>
 <footer id="fg-foot"><div class="fg-wrap"><div class="fg-cols"><a href="../app/index.html">التطبيق</a><a href="../site/index.html">الدروس الجاهزة</a><a href="../site/coverage.html">الدروس الناقصة</a><a href="../site/film.html">معرض الأفلام</a><a href="../guides/parents.html">دليل الأولياء</a><a href="../guides/assistant.html">ابدؤوا مع مساعدكم</a><a href="../guides/contribute.html">المساهمة</a><a href="https://github.com/studyloopkit/study-loop-kit">GitHub</a></div><p>مشروع مفتوح المصدر برخصة <bdi dir="ltr">MIT</bdi>. الدروس مشارَكة برخصة <bdi dir="ltr">CC BY-SA 4.0</bdi>، ولا تحمل أيّ معلومة عن الأطفال.</p></div></footer>
-<script>window.SLK_FILM_GALLERY = {"lessons":{"ar":{"slk":1,"kind":"lesson","id":"xx/film/gallery/ar","version":"1.0.0","title":"الحَدَثُ وَالمَكانُ وَالزَّمان","lang":"ar","dir":"rtl","digits":"western","license":"CC-BY-SA-4.0","authors":["Study Loop Kit"],"reviewed_by_teacher":false,"skills":[{"id":"S1","name":"الزَّمان"}],"items":[{"id":"f1","skill":"S1","type":"fact","front":"ما هُوَ الزَّمان؟","back":"الزَّمانُ فَتْرَةٌ طَويلَةٌ تَمْتَدُّ مِنَ الماضي إِلى الحاضِر."},{"id":"s1","skill":"S1","type":"sequence","prompt":"أُرَتِّبُ الأَحْداثَ مِنَ الأَقْدَمِ إِلى الأَحْدَث","steps":["مَجازِرُ 8 ماي 1945","اِنْدِلاعُ الثَّوْرَةِ 1954","يَوْمُ الطّالِبِ 1956","عيدُ الاِسْتِقْلالِ 1962"],"timeline":true},{"id":"c1","skill":"S1","type":"choice","question":"أَيْنَ أَضَعُ الحَدَثَ الأَقْدَمَ عَلى الخَطِّ الزَّمَنِيّ؟","options":["عَلى اليَمين","عَلى اليَسار"],"answer":"عَلى اليَمين","show":2,"shuffle":false}]},"fr":{"slk":1,"kind":"lesson","id":"xx/film/gallery/fr","version":"1.0.0","title":"Les repères du temps","lang":"fr","dir":"ltr","digits":"western","license":"CC-BY-SA-4.0","authors":["Study Loop Kit"],"reviewed_by_teacher":false,"skills":[{"id":"S1","name":"La frise du temps"}],"items":[{"id":"f1","skill":"S1","type":"fact","front":"Qu’est-ce qu’une époque ?","back":"Une époque est une longue période du passé, avec ses habitudes et ses grands événements."},{"id":"s1","skill":"S1","type":"sequence","prompt":"Je range les événements du plus ancien au plus récent","steps":["Invention de l’imprimerie 1450","Révolution française 1789","Premier vol en avion 1903","Premiers pas sur la Lune 1969"],"timeline":true},{"id":"c1","skill":"S1","type":"choice","question":"Où je place l’événement le plus ancien sur la frise ?","options":["À gauche","À droite"],"answer":"À gauche","show":2,"shuffle":false}]}},"words":{"ar":{"brand":"حلقة المراجعة","brand2":"Study Loop","menu":"صفحات المشروع","lang":"اللغة","theme":"تبديل الوضع الفاتح والداكن","chip":"معرض الأفلام","m_project":"المشروع","m_lessons":"الدروس الجاهزة","m_missing":"الدروس الناقصة","m_films":"الأفلام","m_guides":"الأدلّة","f_app":"التطبيق","f_films_guide":"دليل الأفلام","f_parents":"دليل الأولياء","f_contrib":"المساهمة","nojs":"تتحرّك الأمثلة في هذه الصفحة بـ JavaScript، وهو معطّل في متصفّحكم. أسماء الأشكال والحركات، وطريقة إضافة شكل أو حركة، في دليل الأفلام (بالإنجليزية).","title":"أَشْكالُ الأَفْلامِ وَحَرَكاتُها","intro":"يَخْتارُ مُساعِدُكُمْ شَكْلًا لِلْفيلْمِ وَحَرَكَةً لِبَعْضِ المَشاهِدِ بِكِتابَةِ اسْمِها فَقَط. هُنا تَرَوْنَها كُلَّها تَتَحَرَّكُ عَلى مِثال.","looks":"أَشْكالُ الفيلْم","looks_line":"شَكْلٌ واحِدٌ لِلْفيلْمِ كُلِّه.","effects":"حَرَكاتُ المَشاهِد","effects_line":"حَرَكَةٌ واحِدَةٌ لِمَشْهَد، في نِصْفِ المَشاهِدِ عَلى الأَكْثَر.","name":"الاِسْمُ في خُطَّةِ الفيلْم:","params":"خِيارات:","sample":"المِثال:","s_ar":"بِالعَرَبِيَّة","s_fr":"بِالفَرَنْسِيَّة","on_look":"عَلى شَكْل:","add":"أُضيفُ شَكْلًا أَوْ حَرَكَةً مِنْ عِنْدي","add_line":"مُجَلَّدٌ واحِد: film/styles/\u003cالاسم\u003e أَوْ film/effects/\u003cالاسم\u003e، ثُمَّ python3 slk.py bundle وَ python3 slk.py film-gallery. تَظْهَرُ هُنا وَحْدَها.","add_link":"طَريقَةُ الإِضافَة (film/README.md)"},"fr":{"brand":"Study Loop","brand2":"حلقة المراجعة","menu":"Pages du projet","lang":"Langue","theme":"Basculer entre mode clair et mode sombre","chip":"Galerie des films","m_project":"Le projet","m_lessons":"Leçons prêtes","m_missing":"Leçons manquantes","m_films":"Films","m_guides":"Guides","f_app":"L’application","f_films_guide":"Guide des films","f_parents":"Guide des parents","f_contrib":"Contribuer","nojs":"Les exemples de cette page bougent grâce à JavaScript, désactivé dans votre navigateur. Les noms des styles et des effets, et comment en ajouter un, sont dans le guide des films (en anglais).","title":"Styles et effets des films","intro":"Votre assistant choisit un style pour le film et un effet pour quelques scènes, juste en écrivant leur nom. Ici, vous les voyez tous bouger sur un exemple.","looks":"Styles du film","looks_line":"Un style pour tout le film.","effects":"Effets des scènes","effects_line":"Un effet par scène, dans la moitié des scènes au plus.","name":"Le nom dans le plan du film :","params":"Options :","sample":"Exemple :","s_ar":"en arabe","s_fr":"en français","on_look":"Sur le style :","add":"Ajouter mon style ou mon effet","add_line":"Un seul dossier : film/styles/\u003cnom\u003e ou film/effects/\u003cnom\u003e, puis python3 slk.py bundle et python3 slk.py film-gallery. Il apparaît ici tout seul.","add_link":"Comment en ajouter un (film/README.md)"},"en":{"brand":"Study Loop","brand2":"حلقة المراجعة","menu":"Project pages","lang":"Language","theme":"Switch between light and dark mode","chip":"Film gallery","m_project":"The project","m_lessons":"Ready lessons","m_missing":"Missing lessons","m_films":"Films","m_guides":"Guides","f_app":"The app","f_films_guide":"Films guide","f_parents":"Parents’ guide","f_contrib":"Contributing","nojs":"The examples on this page move with JavaScript, which is off in your browser. The names of the looks and effects, and how to add one, are in the films guide.","title":"Film looks and effects","intro":"Your assistant picks a look for the film and an effect for a few beats just by writing their name. Here you see them all moving on an example.","looks":"Film looks","looks_line":"One look for the whole film.","effects":"Beat effects","effects_line":"One effect per beat, in half the beats at most.","name":"The name in the film plan:","params":"Options:","sample":"Example:","s_ar":"in Arabic","s_fr":"in French","on_look":"On the look:","add":"Add your own look or effect","add_line":"One folder: film/styles/\u003cname\u003e or film/effects/\u003cname\u003e, then python3 slk.py bundle and python3 slk.py film-gallery. It shows up here by itself.","add_link":"How to add one (film/README.md)"}},"demo":{"kashida":{"items":[],"params":{"ar":{"word":"الزَّمان"},"fr":{"word":"temps"}}},"boxed":{"items":["s1"],"params":{"ar":{"word":"الأَقْدَمِ"},"fr":{"word":"ancien"}}},"typewriter":{"items":["c1"],"params":{}},"chalk_write":{"items":[],"params":{},"style":"chalkboard"},"stamp":{"items":["c1"],"params":{}},"spotlight":{"items":["f1"],"params":{"ar":{"focus":"center","size":"large"},"fr":{"focus":"center","size":"large"}}},"push_in":{"items":["f1"],"params":{"ar":{"amount":"strong"},"fr":{"amount":"strong"}}},"page_turn":{"items":["f1"],"params":{}},"timeline_train":{"items":["s1"],"params":{}},"countdown_ring":{"items":["c1"],"params":{}},"your_turn":{"items":["c1"],"params":{}},"answer_reveal":{"items":["c1"],"params":{}},"star_reward":{"items":["c1"],"params":{}},"pause_card":{"items":[],"params":{"ar":{"text":"عَنِ الأَسْئِلَةِ الخَمْسَة"},"fr":{"text":"Les questions 1 à 5"}}},"wipe":{"items":["f1"],"params":{}},"part_banner":{"items":["f1"],"params":{"ar":{"page":"12"},"fr":{"page":"12"}}},"parts_map":{"items":[],"params":{"ar":{"labels":["الحَدَث","المَكان","الزَّمان","الخَطُّ الزَّمَنِيّ"]},"fr":{"labels":["L'événement","Le lieu","Le temps","La frise"]}}},"ken_burns":{"items":[],"media":true,"params":{"ar":{"zoom":"strong","move":"end"},"fr":{"zoom":"strong","move":"end"}}},"walk_trail":{"items":["f1"],"params":{"ar":{"icon":"🐇","mode":"hop"},"fr":{"icon":"🐇","mode":"hop"}}},"heartbeat":{"items":["f1"],"params":{"ar":{"bpm":90,"label":"نَبْضَة في الدَّقيقَة"},"fr":{"bpm":90,"label":"battements par minute"}}},"counter":{"items":["f1"],"params":{"ar":{"from":0,"to":80,"step":10,"unit":"نَبْضَة"},"fr":{"from":0,"to":80,"step":10,"unit":"battements"}}},"balance":{"items":["f1"],"params":{"ar":{"left":"كيلوغْرام","right":"غْرام"},"fr":{"left":"1 kg","right":"100 g"}}}},"lookItems":["f1"],"brandSvg":"\u003csvg width=\"38\" height=\"38\" viewBox=\"0 0 40 40\" aria-hidden=\"true\"\u003e\u003crect width=\"40\" height=\"40\" rx=\"11\" fill=\"#0b6e60\"/\u003e\u003cpath d=\"M28.5 14.5a10 10 0 1 0 1.4 8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3.2\" stroke-linecap=\"round\"/\u003e\u003cpath d=\"M29.6 8.8l-.6 6.4-6.3-1.1\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/\u003e\u003ccircle cx=\"20\" cy=\"20.5\" r=\"3\" fill=\"#f4c27a\"/\u003e\u003c/svg\u003e","picture":"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800' viewBox='0 0 1200 800'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f6e7c8'/%3E%3Cstop offset='1' stop-color='%23e9cf9c'/%3E%3C/linearGradient%3E%3Cpattern id='h' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(35)'%3E%3Cpath d='M0 0V8' stroke='%237a5a35' stroke-width='1.2' opacity='.35'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23s)'/%3E%3Ccircle cx='920' cy='190' r='86' fill='%23f3c76a' stroke='%237a5a35' stroke-width='3'/%3E%3Cpath d='M0 520 C180 420 330 450 480 500 S820 430 1200 470 V800 H0Z' fill='%23c9a56b' stroke='%235a3f22' stroke-width='3'/%3E%3Cpath d='M0 520 C180 420 330 450 480 500 S820 430 1200 470 V800 H0Z' fill='url(%23h)'/%3E%3Cpath d='M0 640 C260 580 520 610 760 650 S1060 610 1200 620 V800 H0Z' fill='%23a9824a' stroke='%235a3f22' stroke-width='3'/%3E%3Cpath d='M240 520 V360 M240 400 L190 350 M240 430 L300 370' stroke='%234a3220' stroke-width='14' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='240' cy='320' r='92' fill='%237d9a52' stroke='%233e4a22' stroke-width='3'/%3E%3Ccircle cx='240' cy='320' r='92' fill='url(%23h)'/%3E%3Cpath d='M620 500 l60 -90 l60 90 Z M640 500 v-60 h80 v60' fill='%23e8d3a8' stroke='%235a3f22' stroke-width='4'/%3E%3Cpath d='M820 560 q30 -30 60 0 q30 -30 60 0' stroke='%235a3f22' stroke-width='4' fill='none'/%3E%3C/svg%3E","pictureAlt":{"ar":"رَسْمٌ مِنَ الكِتاب: قَرْيَةٌ وَشَجَرَةٌ تَحْتَ الشَّمْس","fr":"Image du livre : un village et un arbre au soleil"},"themeSvg":"\u003csvg class=\"i-moon\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"\u003e\u003cpath d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\" fill=\"currentColor\"/\u003e\u003c/svg\u003e\u003csvg class=\"i-sun\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"currentColor\"/\u003e\u003cpath d=\"M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/\u003e\u003c/svg\u003e","menu":{"ar":[["../index.html","المشروع","project"],["../site/index.html","الدروس الجاهزة","gallery"],["../site/coverage.html","الدروس الناقصة","coverage"],["../site/film.html","الأفلام","films"],["../index.html#ar-guides","الأدلّة","guides"]],"fr":[["../index.html","Le projet","project"],["../site/index.html","Leçons prêtes","gallery"],["../site/coverage.html","Leçons manquantes","coverage"],["../site/film.html","Films","films"],["../index.html#fr-guides","Guides","guides"]],"en":[["../index.html","The project","project"],["../site/index.html","Ready lessons","gallery"],["../site/coverage.html","Missing lessons","coverage"],["../site/film.html","Films","films"],["../index.html#en-guides","Guides","guides"]]},"footer":{"ar":{"links":[["../app/index.html","التطبيق"],["../site/index.html","الدروس الجاهزة"],["../site/coverage.html","الدروس الناقصة"],["../site/film.html","معرض الأفلام"],["../guides/parents.html","دليل الأولياء"],["../guides/assistant.html","ابدؤوا مع مساعدكم"],["../guides/contribute.html","المساهمة"],["https://github.com/studyloopkit/study-loop-kit","GitHub"]],"line":"مشروع مفتوح المصدر برخصة \u003cbdi dir=\"ltr\"\u003eMIT\u003c/bdi\u003e. الدروس مشارَكة برخصة \u003cbdi dir=\"ltr\"\u003eCC BY-SA 4.0\u003c/bdi\u003e، ولا تحمل أيّ معلومة عن الأطفال."},"fr":{"links":[["../app/index.html","L’application"],["../site/index.html","Leçons prêtes"],["../site/coverage.html","Leçons manquantes"],["../site/film.html","Galerie des films"],["../guides/parents.html","Guide des parents"],["../guides/assistant.html","Avec votre assistant"],["../guides/contribute.html","Contribuer"],["https://github.com/studyloopkit/study-loop-kit","GitHub"]],"line":"Projet open source sous licence \u003cbdi dir=\"ltr\"\u003eMIT\u003c/bdi\u003e. Leçons sous licence \u003cbdi dir=\"ltr\"\u003eCC BY-SA 4.0\u003c/bdi\u003e, sans aucune donnée d’enfant."},"en":{"links":[["../app/index.html","The app"],["../site/index.html","Ready lessons"],["../site/coverage.html","Missing lessons"],["../site/film.html","Film gallery"],["../guides/parents.html","Parents’ guide"],["../guides/assistant.html","With your assistant"],["../guides/contribute.html","Contributing"],["https://github.com/studyloopkit/study-loop-kit","GitHub"]],"line":"Open source under the \u003cbdi dir=\"ltr\"\u003eMIT\u003c/bdi\u003e licence. Lessons under \u003cbdi dir=\"ltr\"\u003eCC BY-SA 4.0\u003c/bdi\u003e, with no child data."}}};</script>
+<script>window.SLK_FILM_GALLERY = {"lessons":{"ar":{"slk":1,"kind":"lesson","id":"xx/film/gallery/ar","version":"1.0.0","title":"الحَدَثُ وَالمَكانُ وَالزَّمان","lang":"ar","dir":"rtl","digits":"western","license":"CC-BY-SA-4.0","authors":["Study Loop Kit"],"reviewed_by_teacher":false,"skills":[{"id":"S1","name":"الزَّمان"}],"items":[{"id":"f1","skill":"S1","type":"fact","front":"ما هُوَ الزَّمان؟","back":"الزَّمانُ فَتْرَةٌ طَويلَةٌ تَمْتَدُّ مِنَ الماضي إِلى الحاضِر."},{"id":"s1","skill":"S1","type":"sequence","prompt":"أُرَتِّبُ الأَحْداثَ مِنَ الأَقْدَمِ إِلى الأَحْدَث","steps":["مَجازِرُ 8 ماي 1945","اِنْدِلاعُ الثَّوْرَةِ 1954","يَوْمُ الطّالِبِ 1956","عيدُ الاِسْتِقْلالِ 1962"],"timeline":true},{"id":"c1","skill":"S1","type":"choice","question":"أَيْنَ أَضَعُ الحَدَثَ الأَقْدَمَ عَلى الخَطِّ الزَّمَنِيّ؟","options":["عَلى اليَمين","عَلى اليَسار"],"answer":"عَلى اليَمين","show":2,"shuffle":false}]},"fr":{"slk":1,"kind":"lesson","id":"xx/film/gallery/fr","version":"1.0.0","title":"Les repères du temps","lang":"fr","dir":"ltr","digits":"western","license":"CC-BY-SA-4.0","authors":["Study Loop Kit"],"reviewed_by_teacher":false,"skills":[{"id":"S1","name":"La frise du temps"}],"items":[{"id":"f1","skill":"S1","type":"fact","front":"Qu’est-ce qu’une époque ?","back":"Une époque est une longue période du passé, avec ses habitudes et ses grands événements."},{"id":"s1","skill":"S1","type":"sequence","prompt":"Je range les événements du plus ancien au plus récent","steps":["Invention de l’imprimerie 1450","Révolution française 1789","Premier vol en avion 1903","Premiers pas sur la Lune 1969"],"timeline":true},{"id":"c1","skill":"S1","type":"choice","question":"Où je place l’événement le plus ancien sur la frise ?","options":["À gauche","À droite"],"answer":"À gauche","show":2,"shuffle":false}]}},"words":{"ar":{"brand":"حلقة المراجعة","brand2":"Study Loop","menu":"صفحات المشروع","lang":"اللغة","theme":"تبديل الوضع الفاتح والداكن","chip":"معرض الأفلام","m_project":"المشروع","m_lessons":"الدروس الجاهزة","m_missing":"الدروس الناقصة","m_films":"الأفلام","m_guides":"الأدلّة","f_app":"التطبيق","f_films_guide":"دليل الأفلام","f_parents":"دليل الأولياء","f_contrib":"المساهمة","nojs":"تتحرّك الأمثلة في هذه الصفحة بـ JavaScript، وهو معطّل في متصفّحكم. أسماء الأشكال والحركات، وطريقة إضافة شكل أو حركة، في دليل الأفلام (بالإنجليزية).","title":"أَشْكالُ الأَفْلامِ وَحَرَكاتُها","intro":"يَخْتارُ مُساعِدُكُمْ شَكْلًا لِلْفيلْمِ وَحَرَكَةً لِبَعْضِ المَشاهِدِ بِكِتابَةِ اسْمِها فَقَط. هُنا تَرَوْنَها كُلَّها تَتَحَرَّكُ عَلى مِثال.","looks":"أَشْكالُ الفيلْم","looks_line":"شَكْلٌ واحِدٌ لِلْفيلْمِ كُلِّه.","effects":"حَرَكاتُ المَشاهِد","effects_line":"حَرَكَةٌ واحِدَةٌ لِمَشْهَد، في نِصْفِ المَشاهِدِ عَلى الأَكْثَر.","name":"الاِسْمُ في خُطَّةِ الفيلْم:","params":"خِيارات:","sample":"المِثال:","s_ar":"بِالعَرَبِيَّة","s_fr":"بِالفَرَنْسِيَّة","on_look":"عَلى شَكْل:","add":"أُضيفُ شَكْلًا أَوْ حَرَكَةً أَوْ مُضيفًا مِنْ عِنْدي","add_line":"مُجَلَّدٌ واحِد: film/styles/\u003cالاسم\u003e أَوْ film/effects/\u003cالاسم\u003e، ثُمَّ python3 slk.py bundle وَ python3 slk.py film-gallery. تَظْهَرُ هُنا وَحْدَها.","add_link":"طَريقَةُ الإِضافَة (film/README.md)","hosts":"مُضيفو الأَفْلام","hosts_line":"شَخْصِيَّةٌ صَغيرَةٌ بِجانِبِ اللَّوْحَة، لا تُغَطّيها: تَدْخُلُ في البِدايَة، تَتَكَلَّمُ مَعَ الصَّوْت، تُشيرُ إِلى صورَةِ الكِتاب، تَنْتَظِرُ دَوْرَ الطِّفْل، تَفْرَحُ بِالنَّجْمَة، وَتُوَدِّعُ في النِّهايَة. وَلا مُضيفَ في الرِّياضِيّات إِلّا إِذا اخْتَرْتُموه.","licence":"الرُّخْصَة:","add_host":"مُضيفٌ مِنْ عِنْدي: python3 slk.py avatar new \u003cالاسم\u003e يَكْتُبُ مُجَلَّدًا يَعْمَلُ في film/avatars/\u003cالاسم\u003e، ثُمَّ أَضَعُ رُسوماتي مَكانَ رُسوماتِه (خَلْفِيَّةٌ شَفّافَة، رَسْمٌ لا صورَةُ طِفْلٍ حَقيقِيّ، رُخْصَةٌ تَسْمَحُ بِالمُشارَكَة)."},"fr":{"brand":"Study Loop","brand2":"حلقة المراجعة","menu":"Pages du projet","lang":"Langue","theme":"Basculer entre mode clair et mode sombre","chip":"Galerie des films","m_project":"Le projet","m_lessons":"Leçons prêtes","m_missing":"Leçons manquantes","m_films":"Films","m_guides":"Guides","f_app":"L’application","f_films_guide":"Guide des films","f_parents":"Guide des parents","f_contrib":"Contribuer","nojs":"Les exemples de cette page bougent grâce à JavaScript, désactivé dans votre navigateur. Les noms des styles et des effets, et comment en ajouter un, sont dans le guide des films (en anglais).","title":"Styles et effets des films","intro":"Votre assistant choisit un style pour le film et un effet pour quelques scènes, juste en écrivant leur nom. Ici, vous les voyez tous bouger sur un exemple.","looks":"Styles du film","looks_line":"Un style pour tout le film.","effects":"Effets des scènes","effects_line":"Un effet par scène, dans la moitié des scènes au plus.","name":"Le nom dans le plan du film :","params":"Options :","sample":"Exemple :","s_ar":"en arabe","s_fr":"en français","on_look":"Sur le style :","add":"Ajouter mon style, mon effet ou mon hôte","add_line":"Un seul dossier : film/styles/\u003cnom\u003e ou film/effects/\u003cnom\u003e, puis python3 slk.py bundle et python3 slk.py film-gallery. Il apparaît ici tout seul.","add_link":"Comment en ajouter un (film/README.md)","hosts":"Les hôtes des films","hosts_line":"Un petit personnage à côté du tableau, jamais dessus : il entre au début, parle avec la voix, montre l’image du livre, attend le tour de l’enfant, se réjouit de l’étoile et dit au revoir à la fin. Aucun en maths, sauf si vous le choisissez.","licence":"Licence :","add_host":"Mon propre hôte : python3 slk.py avatar new \u003cnom\u003e écrit un dossier qui marche dans film/avatars/\u003cnom\u003e ; je remplace ses dessins par les miens (fond transparent, un dessin et jamais la photo d’un vrai enfant, une licence qui permet le partage)."},"en":{"brand":"Study Loop","brand2":"حلقة المراجعة","menu":"Project pages","lang":"Language","theme":"Switch between light and dark mode","chip":"Film gallery","m_project":"The project","m_lessons":"Ready lessons","m_missing":"Missing lessons","m_films":"Films","m_guides":"Guides","f_app":"The app","f_films_guide":"Films guide","f_parents":"Parents’ guide","f_contrib":"Contributing","nojs":"The examples on this page move with JavaScript, which is off in your browser. The names of the looks and effects, and how to add one, are in the films guide.","title":"Film looks and effects","intro":"Your assistant picks a look for the film and an effect for a few beats just by writing their name. Here you see them all moving on an example.","looks":"Film looks","looks_line":"One look for the whole film.","effects":"Beat effects","effects_line":"One effect per beat, in half the beats at most.","name":"The name in the film plan:","params":"Options:","sample":"Example:","s_ar":"in Arabic","s_fr":"in French","on_look":"On the look:","add":"Add your own look, effect or host","add_line":"One folder: film/styles/\u003cname\u003e or film/effects/\u003cname\u003e, then python3 slk.py bundle and python3 slk.py film-gallery. It shows up here by itself.","add_link":"How to add one (film/README.md)","hosts":"Film hosts","hosts_line":"A small character beside the board, never on it: it enters at the start, talks with the voice, points at the book's picture, waits for the child's turn, cheers on the star and waves goodbye at the end. None in maths unless you choose one.","licence":"Licence:","add_host":"Your own host: python3 slk.py avatar new \u003cname\u003e writes a working folder in film/avatars/\u003cname\u003e; replace its drawings with yours (a transparent background, a drawing and never a photo of a real child, a licence that allows sharing)."}},"demo":{"kashida":{"items":[],"params":{"ar":{"word":"الزَّمان"},"fr":{"word":"temps"}}},"boxed":{"items":["s1"],"params":{"ar":{"word":"الأَقْدَمِ"},"fr":{"word":"ancien"}}},"typewriter":{"items":["c1"],"params":{}},"chalk_write":{"items":[],"params":{},"style":"chalkboard"},"stamp":{"items":["c1"],"params":{}},"spotlight":{"items":["f1"],"params":{"ar":{"focus":"center","size":"large"},"fr":{"focus":"center","size":"large"}}},"push_in":{"items":["f1"],"params":{"ar":{"amount":"strong"},"fr":{"amount":"strong"}}},"page_turn":{"items":["f1"],"params":{}},"timeline_train":{"items":["s1"],"params":{}},"countdown_ring":{"items":["c1"],"params":{}},"your_turn":{"items":["c1"],"params":{}},"answer_reveal":{"items":["c1"],"params":{}},"star_reward":{"items":["c1"],"params":{}},"pause_card":{"items":[],"params":{"ar":{"text":"عَنِ الأَسْئِلَةِ الخَمْسَة"},"fr":{"text":"Les questions 1 à 5"}}},"wipe":{"items":["f1"],"params":{}},"part_banner":{"items":["f1"],"params":{"ar":{"page":"12"},"fr":{"page":"12"}}},"parts_map":{"items":[],"params":{"ar":{"labels":["الحَدَث","المَكان","الزَّمان","الخَطُّ الزَّمَنِيّ"]},"fr":{"labels":["L'événement","Le lieu","Le temps","La frise"]}}},"ken_burns":{"items":[],"media":true,"params":{"ar":{"zoom":"strong","move":"end"},"fr":{"zoom":"strong","move":"end"}}},"walk_trail":{"items":["f1"],"params":{"ar":{"icon":"🐇","mode":"hop"},"fr":{"icon":"🐇","mode":"hop"}}},"heartbeat":{"items":["f1"],"params":{"ar":{"bpm":90,"label":"نَبْضَة في الدَّقيقَة"},"fr":{"bpm":90,"label":"battements par minute"}}},"counter":{"items":["f1"],"params":{"ar":{"from":0,"to":80,"step":10,"unit":"نَبْضَة"},"fr":{"from":0,"to":80,"step":10,"unit":"battements"}}},"balance":{"items":["f1"],"params":{"ar":{"left":"كيلوغْرام","right":"غْرام"},"fr":{"left":"1 kg","right":"100 g"}}}},"lookItems":["f1"],"brandSvg":"\u003csvg width=\"38\" height=\"38\" viewBox=\"0 0 40 40\" aria-hidden=\"true\"\u003e\u003crect width=\"40\" height=\"40\" rx=\"11\" fill=\"#0b6e60\"/\u003e\u003cpath d=\"M28.5 14.5a10 10 0 1 0 1.4 8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3.2\" stroke-linecap=\"round\"/\u003e\u003cpath d=\"M29.6 8.8l-.6 6.4-6.3-1.1\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/\u003e\u003ccircle cx=\"20\" cy=\"20.5\" r=\"3\" fill=\"#f4c27a\"/\u003e\u003c/svg\u003e","picture":"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800' viewBox='0 0 1200 800'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f6e7c8'/%3E%3Cstop offset='1' stop-color='%23e9cf9c'/%3E%3C/linearGradient%3E%3Cpattern id='h' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(35)'%3E%3Cpath d='M0 0V8' stroke='%237a5a35' stroke-width='1.2' opacity='.35'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23s)'/%3E%3Ccircle cx='920' cy='190' r='86' fill='%23f3c76a' stroke='%237a5a35' stroke-width='3'/%3E%3Cpath d='M0 520 C180 420 330 450 480 500 S820 430 1200 470 V800 H0Z' fill='%23c9a56b' stroke='%235a3f22' stroke-width='3'/%3E%3Cpath d='M0 520 C180 420 330 450 480 500 S820 430 1200 470 V800 H0Z' fill='url(%23h)'/%3E%3Cpath d='M0 640 C260 580 520 610 760 650 S1060 610 1200 620 V800 H0Z' fill='%23a9824a' stroke='%235a3f22' stroke-width='3'/%3E%3Cpath d='M240 520 V360 M240 400 L190 350 M240 430 L300 370' stroke='%234a3220' stroke-width='14' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='240' cy='320' r='92' fill='%237d9a52' stroke='%233e4a22' stroke-width='3'/%3E%3Ccircle cx='240' cy='320' r='92' fill='url(%23h)'/%3E%3Cpath d='M620 500 l60 -90 l60 90 Z M640 500 v-60 h80 v60' fill='%23e8d3a8' stroke='%235a3f22' stroke-width='4'/%3E%3Cpath d='M820 560 q30 -30 60 0 q30 -30 60 0' stroke='%235a3f22' stroke-width='4' fill='none'/%3E%3C/svg%3E","pictureAlt":{"ar":"رَسْمٌ مِنَ الكِتاب: قَرْيَةٌ وَشَجَرَةٌ تَحْتَ الشَّمْس","fr":"Image du livre : un village et un arbre au soleil"},"themeSvg":"\u003csvg class=\"i-moon\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"\u003e\u003cpath d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\" fill=\"currentColor\"/\u003e\u003c/svg\u003e\u003csvg class=\"i-sun\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"\u003e\u003ccircle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"currentColor\"/\u003e\u003cpath d=\"M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/\u003e\u003c/svg\u003e","menu":{"ar":[["../index.html","المشروع","project"],["../site/index.html","الدروس الجاهزة","gallery"],["../site/coverage.html","الدروس الناقصة","coverage"],["../site/film.html","الأفلام","films"],["../index.html#ar-guides","الأدلّة","guides"]],"fr":[["../index.html","Le projet","project"],["../site/index.html","Leçons prêtes","gallery"],["../site/coverage.html","Leçons manquantes","coverage"],["../site/film.html","Films","films"],["../index.html#fr-guides","Guides","guides"]],"en":[["../index.html","The project","project"],["../site/index.html","Ready lessons","gallery"],["../site/coverage.html","Missing lessons","coverage"],["../site/film.html","Films","films"],["../index.html#en-guides","Guides","guides"]]},"footer":{"ar":{"links":[["../app/index.html","التطبيق"],["../site/index.html","الدروس الجاهزة"],["../site/coverage.html","الدروس الناقصة"],["../site/film.html","معرض الأفلام"],["../guides/parents.html","دليل الأولياء"],["../guides/assistant.html","ابدؤوا مع مساعدكم"],["../guides/contribute.html","المساهمة"],["https://github.com/studyloopkit/study-loop-kit","GitHub"]],"line":"مشروع مفتوح المصدر برخصة \u003cbdi dir=\"ltr\"\u003eMIT\u003c/bdi\u003e. الدروس مشارَكة برخصة \u003cbdi dir=\"ltr\"\u003eCC BY-SA 4.0\u003c/bdi\u003e، ولا تحمل أيّ معلومة عن الأطفال."},"fr":{"links":[["../app/index.html","L’application"],["../site/index.html","Leçons prêtes"],["../site/coverage.html","Leçons manquantes"],["../site/film.html","Galerie des films"],["../guides/parents.html","Guide des parents"],["../guides/assistant.html","Avec votre assistant"],["../guides/contribute.html","Contribuer"],["https://github.com/studyloopkit/study-loop-kit","GitHub"]],"line":"Projet open source sous licence \u003cbdi dir=\"ltr\"\u003eMIT\u003c/bdi\u003e. Leçons sous licence \u003cbdi dir=\"ltr\"\u003eCC BY-SA 4.0\u003c/bdi\u003e, sans aucune donnée d’enfant."},"en":{"links":[["../app/index.html","The app"],["../site/index.html","Ready lessons"],["../site/coverage.html","Missing lessons"],["../site/film.html","Film gallery"],["../guides/parents.html","Parents’ guide"],["../guides/assistant.html","With your assistant"],["../guides/contribute.html","Contributing"],["https://github.com/studyloopkit/study-loop-kit","GitHub"]],"line":"Open source under the \u003cbdi dir=\"ltr\"\u003eMIT\u003c/bdi\u003e licence. Lessons under \u003cbdi dir=\"ltr\"\u003eCC BY-SA 4.0\u003c/bdi\u003e, with no child data."}}};</script>
 <script>/* app/core/slk.js */
 /* Study Loop Kit — core namespace (contract §2, C1–C3).
  * Classic script, no modules. Adds to window.SLK in the browser and to globalThis.SLK in Node (vm).
@@ -3131,7 +3136,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
   var ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
   var MAX_BEATS = 40, MAX_ITEMS = 4, INTENT_MAX = 200, TEXT_MAX = 700, TITLE_MAX = 160, ITEM_WORDS_MAX = 60;
-  var OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "beats"];
+  var OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "host", "beats"];
   var BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media"];
   var MAX_MEDIA = 3;
   var NARRATION_KEYS = ["slk", "kind", "outline", "lang", "beats"];
@@ -3234,7 +3239,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   var CUSTOM = "custom";
   function kitOf(opts) {
     var k = opts && isObj(opts.kit) ? opts.kit : SLK.filmkit;
-    return { styles: isObj(k) && isObj(k.styles) ? k.styles : {}, effects: isObj(k) && isObj(k.effects) ? k.effects : {} };
+    return { styles: isObj(k) && isObj(k.styles) ? k.styles : {}, effects: isObj(k) && isObj(k.effects) ? k.effects : {},
+      avatars: isObj(k) && isObj(k.avatars) ? k.avatars : {} };
   }
   function namesOf(o) { var a = Object.keys(o).sort(); return a.length ? a.join(", ") : "none"; }
   function cloneJson(v) { return JSON.parse(JSON.stringify(v)); }
@@ -3390,6 +3396,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     if (has(v, "quiz") && v.quiz !== null) {
       if (v.quiz === false) out.quiz = false;
       else if (v.quiz !== true) res.warnings.push({ path: "quiz", note: "quiz " + got(v.quiz) + " dropped: write false to turn the question effects off (on by default)" });
+    }
+    // the film's host (contract §8.18): an avatar's name, "none", or "auto" (the kit's choice, as when left out)
+    if (has(v, "host") && v.host !== null && v.host !== "") {
+      var hn = typeof v.host === "string" ? trim(v.host).toLowerCase() : null;
+      if (hn && (hn === "none" || hn === "auto" || has(kit.avatars, hn))) out.host = hn;
+      else res.warnings.push({ path: "host", note: "unknown host " + got(v.host) + " dropped: the kit's choice is used (write none, auto or an avatar: " + namesOf(kit.avatars) + ")" });
     }
     unknownKeys(v, OUTLINE_KEYS, "", res);
 
@@ -4009,6 +4021,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
  *
  * A frame is drawn in four layers and the brand mark, so the player only rewrites the layer that changed:
  *   bg     the look's background (style.css + its bg.js: a pure function of the film's time)
+ *   host   the film's host beside the board, on the back plane (opts.host; app/core/filmhost.js), or none
  *   board  the beat's frame (SLK.film.frame: the component slides, or the title card)
  *   band   a strip above the board for an effect's own text (params.text)
  *   over   an effect's overlay (a stamp, a spotlight, a page turning, a train of dates)
@@ -4020,7 +4033,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
  * SLK.film.look(name) -> a style name that exists ("clean" otherwise)
  * SLK.film.compose(beat, lesson, ctx, t, opts) -> {cls, bg: {html, style}, board: {html, style, cls},
  *        band: {html, style, cls} | null, over: {html, style} | null, mark: {html, style, cls} | null, effect: name | null}
- *        opts: {title, style, light, time (the film's seconds, for the background), index}
+ *        opts: {title, style, light, time (the film's seconds, for the background), index, host?}
  *        beat.effect / beat.params name the effect; a text effect draws the title (title beat), else the slide's
  *        heading (its .sl-head), else params.text in the band. An unknown effect or one that throws draws nothing.
  *        A beat with "effect": "custom" (creative mode) is drawn by SLK.film.custom(beat, lesson, ctx, t, opts) ->
@@ -4364,9 +4377,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       Object.keys(opts).forEach(function (k) { if (k !== "quiz") inner[k] = opts[k]; });
       var at = quizAt(opts.quiz, beat, lesson, t, opts.base), o2 = withHud(composeBeat(beat, lesson, ctx, at.slide, inner), beat, ctx, inner);
       quizLayer(o2, beat, lesson, ctx, t, opts);
-      return o2;
+      return withHost(o2, beat, lesson, ctx, t, opts);
     }
-    return withHud(composeBeat(beat, lesson, ctx, t, opts), beat, ctx, opts);
+    return withHost(withHud(composeBeat(beat, lesson, ctx, t, opts), beat, ctx, opts), beat, lesson, ctx, t, opts);
+  }
+  // the film's host (opts.host: app/core/filmhost.js, contract §8.18): the .fs-host layer beside the board, which
+  // makes room for it; nothing when the film has none or the script is not loaded
+  function withHost(out, beat, lesson, ctx, t, opts) {
+    if (!opts || !opts.host || typeof SLK.film.hostApply !== "function") return out;
+    try { return SLK.film.hostApply(out, beat, lesson, ctx, t, opts); } catch (e) { return out; }
   }
 
   function composeBeat(beat, lesson, ctx, t, opts) {
@@ -4495,12 +4514,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     return "<div class=\"" + cls + (part.cls ? " " + part.cls : "") + "\"" + (part.style ? " style=\"" + part.style + "\"" : "") + ">" + part.html + "</div>";
   }
   function stageHtml(c) {
-    return "<div class=\"" + c.cls + "\">" + layer("fs-bg", c.bg) + layer("fs-board", c.board) + layer("fs-band", c.band) + layer("fs-over", c.over) + layer("fs-quiz", c.quiz) + layer("fs-mark", c.mark) + "</div>";
+    return "<div class=\"" + c.cls + "\">" + layer("fs-bg", c.bg) + layer("fs-host", c.host) + layer("fs-board", c.board) + layer("fs-band", c.band) + layer("fs-over", c.over) + layer("fs-quiz", c.quiz) + layer("fs-mark", c.mark) + "</div>";
   }
 
   var CSS = [
     ".fs-root{position:absolute;inset:0;overflow:hidden}",
-    ".fs-bg,.fs-board,.fs-band,.fs-over,.fs-quiz,.fs-mark{position:absolute;inset:0}",
+    ".fs-bg,.fs-host,.fs-board,.fs-band,.fs-over,.fs-quiz,.fs-mark{position:absolute;inset:0}",
     ".fs-quiz{pointer-events:none}.fs-qz-room{position:absolute;inset:0}",
     ".fs-bg{overflow:hidden;transform-origin:50% 50%}",
     ".fs-board{transform-origin:50% 50%}",
@@ -4533,6 +4552,266 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   SLK.film.fxParams = fxParams;
   SLK.film.fx = FX;
   SLK.film.stageCss = CSS;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+</script>
+<script>/* app/core/filmhost.js */
+/* Study Loop Kit — the film's host: a small character beside the board (contract §8.18, film/README.md "An avatar").
+ * Pure: no DOM, no clock, no storage. Needs app/core/film.js and filmstage.js; the avatars themselves come from
+ * app/filmkit.js (SLK.filmkit.avatars, SLK.filmAvatars[name].css: GENERATED from film/avatars/<name>/).
+ * Twin of the choice: tools/slk_avatars.py pick (tests/test_avatars.py checks both on the same cases).
+ *
+ * The owner's audiences looked at a talking character instead of the board, and found characters everywhere too much
+ * in maths. So the host: stands in the free margin at the end of the reading line (left in Arabic, right in French),
+ * on the back plane (drawn under the board, which makes room for it: never on the board's content); is small and
+ * still while the board explains (only its mouth moves, with the voice); is bigger on the title, points at a book
+ * picture, steps up beside the ring when it is the child's turn, cheers on a star and the recap, waves goodbye at the
+ * end; steps out of beats with a dense board or a stage effect that owns the margin. Light mode: one still pose.
+ *
+ * SLK.film.avatars() -> {name: avatar.json}
+ * SLK.film.hostPick({device, script, kit, lesson, avatars?}) -> name | null
+ *        the parent's choice on this device, then the film's "host", then the kit's (SLK.config.filmHost): "none" stops,
+ *        "auto" / "" / an unknown name asks the next; in the end "auto" = the kit's own host (finch), none in maths
+ * SLK.film.hostBeat(beat, lesson) -> {on, role: title | recap | beat, why}   is there a host on this beat, and how big
+ * SLK.film.hostFrame(name, st, ctx) -> {html, room: {scale, origin}, box: {x, y, w, h}} | null
+ *        st = {role, s (seconds into the beat), dur, first, last, talk: [a, b] | null (seconds the voice speaks),
+ *        env ("0123…": the mouth levels of the recorded clip, 12.5 a second from talk[0]), text (the narration, for
+ *        the mouth when no clip), point: [[a, b]] (seconds pointing at a picture), quiz: [base, think, reveal] | null,
+ *        light, seed}
+ * SLK.film.hostApply(out, beat, lesson, ctx, t, opts) -> out   (compose's last step: opts.host = {name, first, last,
+ *        talk, env, text}; adds out.host and wraps the board in the room it makes)
+ */
+(function (root) {
+  "use strict";
+  var SLK = root.SLK = root.SLK || {};
+  SLK.film = SLK.film || {};
+
+  var DEFAULT = "finch";
+  var SIZE = { title: 200, recap: 150, beat: 124, turn: 136 };  // the host's height on the 1280 × 720 stage
+  var EDGE = 20, FOOT = 26, GAP = 26, LIFT = 156;               // margins; LIFT: above the countdown ring
+  var MIN_ROOM = 0.82;
+  // stage effects the host stays with (the others own the margin or the whole stage: the host steps out)
+  var KEEP_FX = { push_in: 1, ken_burns: 1, part_banner: 1 };
+  // boards that fill the stage: the host steps out of the beat
+  var DENSE_TYPES = { compare: 1, source_doc: 1, passage: 1, classify: 1, match: 1, times_table: 1, column_arithmetic: 1 };
+  var DENSE_WORDS = 45;
+  var MOUTH_FPS = 12.5;
+
+  function isObj(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
+  function has(o, k) { return isObj(o) && Object.prototype.hasOwnProperty.call(o, k); }
+  function X() { return SLK.film.fx; }
+  function clamp(x, a, b) { a = a === undefined ? 0 : a; b = b === undefined ? 1 : b; return x < a ? a : x > b ? b : x; }
+  function n(x, d) { var k = Math.pow(10, d === undefined ? 2 : d), v = Math.round((+x || 0) * k) / k; return String(v === 0 ? 0 : v); }
+  // a small fixed hash of a text and a number (the same everywhere): 0 .. 1
+  function hash(seed, i) {
+    var h = 2166136261, s = String(seed) + ":" + i;
+    for (var k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul ? Math.imul(h, 16777619) : (h * 16777619) | 0; }
+    h ^= h >>> 13; h = Math.imul ? Math.imul(h, 1274126177) : (h * 1274126177) | 0; h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+
+  function avatars() { var k = SLK.filmkit; return isObj(k) && isObj(k.avatars) ? k.avatars : {}; }
+  function word(v) { return typeof v === "string" ? v.trim().toLowerCase() : ""; }
+
+  function hostPick(o) {
+    o = isObj(o) ? o : {};
+    var av = isObj(o.avatars) ? o.avatars : avatars(), list = [o.device, o.script, o.kit];
+    for (var i = 0; i < list.length; i++) {
+      var w = word(list[i]);
+      if (!w || w === "auto") continue;
+      if (w === "none") return null;
+      if (has(av, w)) return w;
+    }
+    if (SLK.film.subjectOf && SLK.film.subjectOf(o.lesson) === "math") return null;
+    return has(av, DEFAULT) ? DEFAULT : null;
+  }
+
+  function lessonItems(lesson) {
+    var map = Object.create(null);
+    (isObj(lesson) && Array.isArray(lesson.items) ? lesson.items : []).forEach(function (it) { if (isObj(it) && typeof it.id === "string" && !map[it.id]) map[it.id] = it; });
+    return map;
+  }
+
+  function hostBeat(beat, lesson) {
+    if (!isObj(beat)) return { on: false, role: "beat", why: "none" };
+    if (beat.effect === "custom") return { on: false, role: "beat", why: "scene" };
+    var fx = typeof beat.effect === "string" ? beat.effect : "", spec = fx && isObj(SLK.filmkit) && isObj(SLK.filmkit.effects) ? SLK.filmkit.effects[fx] : null;
+    if (spec && spec.target === "stage" && !KEEP_FX[fx]) return { on: false, role: "beat", why: "effect" };
+    var map = lessonItems(lesson), ids = Array.isArray(beat.items) ? beat.items : [], shown = 0;
+    for (var i = 0; i < ids.length; i++) {
+      var it = map[ids[i]];
+      if (!it) continue;
+      shown++;
+      if (DENSE_TYPES[it.type]) return { on: false, role: "beat", why: "dense" };
+      var w = 0;
+      try { w = SLK.film.itemWords(SLK.film.variant(it, lesson)); } catch (e) { w = 0; }
+      if (w >= DENSE_WORDS) return { on: false, role: "beat", why: "dense" };
+    }
+    var media = SLK.film.mediaList ? SLK.film.mediaList(beat.media).length : 0;
+    if (!shown && !media) return { on: true, role: beat.recap ? "recap" : "title", why: "" };
+    return { on: true, role: "beat", why: "" };
+  }
+
+  // the mouth: 0 = shut, 1..3 = more open. From the clip's levels when the film has a recorded voice; else from the
+  // narration's sentences spread over the talking time (a short pause between two), syllables about 7 a second
+  function mouth(st, s) {
+    var tk = Array.isArray(st.talk) ? st.talk : null;
+    if (!tk || s < tk[0] || s >= tk[1]) return 0;
+    var u = s - tk[0];
+    if (typeof st.env === "string" && st.env) {
+      var c = st.env.charCodeAt(Math.floor(u * MOUTH_FPS)) - 48;
+      return c >= 0 && c <= 3 ? c : 0;
+    }
+    var len = tk[1] - tk[0], ss = [];
+    try { ss = SLK.film.sentences ? SLK.film.sentences(st.text || "") : []; } catch (e) { ss = []; }
+    if (ss.length > 1) {
+      var all = 0, acc = 0;
+      ss.forEach(function (x) { all += Math.max(1, x.length); });
+      for (var i = 0; i < ss.length - 1; i++) {
+        acc += Math.max(1, ss[i].length);
+        var cut = len * acc / all;
+        if (u > cut - 0.16 && u < cut + 0.16) return 0;
+      }
+    }
+    var syl = Math.floor(u * 7.2), r = hash(st.seed || "host", syl);
+    if (r < 0.14) return 0;
+    return r < 0.45 ? 1 : r < 0.8 ? 2 : 3;
+  }
+
+  // blinks: short, at irregular moments 2.2 to 5.2 s apart (fixed by the seed), never while talking
+  function blinking(st, s) {
+    var t = 1.1 + 1.4 * hash(st.seed || "host", "b0");
+    for (var i = 1; i < 40 && t < s + 0.2; i++) {
+      if (s >= t && s < t + 0.16) return true;
+      t += 2.2 + 3.0 * hash(st.seed || "host", "b" + i);
+    }
+    return false;
+  }
+
+  function frames(spec, pose) { return isObj(spec.poses) && Array.isArray(spec.poses[pose]) ? spec.poses[pose].length : 0; }
+
+  function hostFrame(name, st, ctx) {
+    var spec = avatars()[name];
+    if (!spec || !Array.isArray(spec.size)) return null;
+    st = isObj(st) ? st : {};
+    var F = X(), rtl = !!(ctx && ctx.dir === "rtl"), light = !!st.light, s = Math.max(0, +st.s || 0), D = +st.dur > 0 ? +st.dur : 8;
+    var role = SIZE[st.role] ? st.role : "beat";
+    // the question's stages from the beat's seconds: ask (the narration), think (your turn), reveal (the answer)
+    var q = Array.isArray(st.quiz) && st.quiz.length === 3 ? st.quiz : null, stage = "", qp = 0, kq = 0;
+    if (q) {
+      if (s < q[0]) stage = "ask";
+      else if (s < q[0] + q[1]) { stage = "think"; qp = (s - q[0]) / q[1]; }
+      else { stage = "reveal"; qp = clamp((s - q[0] - q[1]) / q[2]); }
+      // the ring's room (film/effects/countdown_ring): in over [0, 0.1] of the thinking time, back over [0.92, 1]
+      if (stage === "think") kq = F.ease(clamp(qp / 0.1)) * (1 - F.easeInOut(clamp((qp - 0.92) / 0.08)));
+      if (light) kq = kq > 0.5 ? 1 : 0;
+    }
+    var H = SIZE[role], aw = +spec.size[0] || 200, ah = +spec.size[1] || 240, W = H * aw / ah;
+    if (stage === "think" || (stage === "reveal" && qp < 0.08)) { H = F.mix(SIZE[role], SIZE.turn, stage === "think" ? kq : 1 - qp / 0.08); W = H * aw / ah; }
+    // the pose and its frame
+    var pose = "idle", k = 0, m = light ? 0 : mouth(st, s), y = 0, rot = 0, sc = 1, op = 1, dx = 0;
+    var pointing = false;
+    (Array.isArray(st.point) ? st.point : []).forEach(function (w) { if (Array.isArray(w) && s >= w[0] && s < w[1]) pointing = true; });
+    var bye = !!st.last && s >= D - 2.0 && s < D - 0.5;
+    var cheer = (role === "recap" && s >= 0.25 && s < 1.75) || (stage === "reveal" && qp >= 0.3 && qp < 0.95);
+    if (!light) {
+      if (bye) { pose = frames(spec, "wave") ? "wave" : "cheer"; k = Math.floor((s - (D - 2.0)) * 4); }
+      else if (cheer) { pose = "cheer"; k = Math.floor(s * 6); }
+      else if (stage === "think" || pointing) { pose = "point"; k = m > 0 ? 1 : 0; }
+      else if (m > 0) { pose = "talk"; k = m - 1; }
+      else if (frames(spec, "blink") && blinking(st, s)) pose = "blink";
+      var nf = frames(spec, pose);
+      if (!nf) { pose = "idle"; nf = frames(spec, "idle"); }
+      if (pose === "talk") k = Math.min(nf - 1, Math.round(k * (nf - 1) / 2));
+      else k = ((k % nf) + nf) % nf;
+      if (pose === "point" && nf < 2) k = 0;
+      // motion: the entrance hop on the first beat, small hops while cheering, a lean toward the board when pointing,
+      // the goodbye hop out at the very end; otherwise still
+      if (st.first && s < 0.9) {
+        var e = F.settle(clamp(s / 0.9), 0.42, 0.5, 0.9);
+        y = (1 - e) * (H + 40);
+        rot = (1 - e) * -10;
+        op = clamp(s / 0.18);
+      }
+      if (cheer) {
+        // a cheer is the host's big moment: small hops, and it grows a little (still clear of the board's room)
+        var c0 = stage === "reveal" ? 0.3 : 0.25 / D, c1 = stage === "reveal" ? 0.95 : 1.75 / D, cu = stage === "reveal" ? qp : s / D;
+        var bump = F.smooth(clamp((cu - c0) / ((c1 - c0) * 0.2))) * (1 - F.smooth(clamp((cu - c1) / ((c1 - c0) * 0.2) + 1)));
+        y -= Math.abs(Math.sin(Math.PI * s * 2.2)) * 12;
+        sc = 1 + 0.14 * bump;
+      }
+      if (pointing || stage === "think") dx = 6;
+      if (st.last && s >= D - 0.5) {
+        var u = clamp((s - (D - 0.5)) / 0.5);
+        y += F.easeIn(u) * (H + 60);
+        op = 1 - u;
+      }
+    }
+    var lift = q ? LIFT * kq : 0;
+    // where it stands: the end of the reading line (left in Arabic), its feet on the stage's foot
+    var flip = (spec.faces === "left") === rtl; // the drawing must look toward the board
+    var x0 = EDGE + dx, bottom = FOOT + lift;
+    var cls = "fs-host-in fs-host-" + (rtl ? "l" : "r");
+    var style = (rtl ? "left:" : "right:") + n(x0, 1) + "px;bottom:" + n(bottom, 1) + "px;width:" + n(W, 1) + "px;height:" + n(H, 1) + "px";
+    var tf = [];
+    if (y) tf.push("translateY(" + n(y, 1) + "px)");
+    if (rot) tf.push("rotate(" + n(rtl ? -rot : rot, 2) + "deg)");
+    if (sc !== 1) tf.push("scale(" + n(sc, 3) + ")");
+    if (tf.length) style += ";transform:" + tf.join(" ");
+    if (op < 1) style += ";opacity:" + n(Math.max(0, op), 3);
+    var anc = Array.isArray(spec.anchor) ? spec.anchor : [0.5, 1];
+    // the shadow stays on the floor while the host hops (it shrinks as the feet leave it)
+    var shadow = light ? "" : "<i class=\"fs-host-sh\" style=\"left:" + n(+anc[0] * 100, 1) + "%;bottom:" + n((1 - (+anc[1])) * H - 7, 1) + "px" +
+      (y < 0 ? ";transform:translateY(" + n(-y / sc, 1) + "px) scale(" + n(1 - Math.min(0.4, -y / 60), 3) + ")" : "") + "\"></i>";
+    var art = "<i class=\"fs-host-art av-" + name + " av-" + name + "-" + pose + "-" + k + "\"" + (flip ? " style=\"transform:scaleX(-1)\"" : "") + "></i>";
+    var html = "<div class=\"" + cls + "\" style=\"" + style + "\" data-pose=\"" + pose + "\">" + shadow + art + "</div>";
+    // the room the board makes: it scales toward its reading-start top corner, so the column at the end is free
+    var need = (W + GAP + EDGE) / 1280, scale = Math.max(MIN_ROOM, 1 - need);
+    if (q) scale = F.mix(scale, 1, kq); // the ring's own room takes over while the child thinks
+    var bx = rtl ? x0 : 1280 - x0 - W;
+    return { html: html, room: { scale: +n(scale, 4), origin: rtl ? "100% 0" : "0 0" }, box: { x: +n(bx - W * (sc - 1) / 2, 1), y: +n(720 - bottom - H * sc, 1), w: +n(W * sc, 1), h: +n(H * sc, 1) }, pose: pose };
+  }
+
+  function hostApply(out, beat, lesson, ctx, t, opts) {
+    var h = opts && opts.host;
+    if (!isObj(h) || typeof h.name !== "string" || !avatars()[h.name] || !out) return out;
+    var hb = hostBeat(beat, lesson);
+    if (!hb.on) return out;
+    var base = +opts.base > 0 ? +opts.base : +opts.seconds > 0 ? +opts.seconds : 8;
+    var q = isObj(opts.quiz) && opts.quiz.type ? opts.quiz : null;
+    var D = base + (q ? (+q.think || 0) + (+q.reveal || 0) : 0), s = clamp(+t || 0) * D;
+    // a book picture: the host points at it while the part comes in
+    var point = [];
+    try {
+      var sp = SLK.film.split(beat, lesson, 0);
+      (sp.parts || []).forEach(function (p, i) { if (p.kind === "pic") point.push([sp.cuts[i] * base + 0.35, sp.cuts[i] * base + 2.3]); });
+    } catch (e) { point = []; }
+    var r = hostFrame(h.name, { role: hb.role, s: s, dur: D, first: !!h.first, last: !!h.last, talk: Array.isArray(h.talk) ? h.talk : null,
+      env: typeof h.env === "string" ? h.env : "", text: typeof h.text === "string" ? h.text : (beat && beat.text) || "", point: point,
+      quiz: q ? [base, +q.think || 0, +q.reveal || 0] : null, light: !!opts.light, seed: String((beat && beat.id) || "") + ":" + (opts.index || 0) }, ctx);
+    if (!r) return out;
+    // the back plane: when the camera pushes in (push_in), the host softens with the background
+    var bs = out.bg && typeof out.bg.style === "string" ? /filter:[^;]*/.exec(out.bg.style) : null;
+    out.host = { html: r.html, style: bs ? bs[0] : "", cls: "" };
+    if (r.room.scale < 1) {
+      out.board.html = "<div class=\"fs-host-room\" style=\"transform-origin:" + r.room.origin + ";transform:scale(" + r.room.scale + ")\">" + out.board.html + "</div>";
+    }
+    return out;
+  }
+
+  SLK.film.avatars = avatars;
+  SLK.film.hostPick = hostPick;
+  SLK.film.hostBeat = hostBeat;
+  SLK.film.hostFrame = hostFrame;
+  SLK.film.hostApply = hostApply;
+  SLK.film.HOST = { DEFAULT: DEFAULT, SIZE: SIZE, KEEP_FX: KEEP_FX, DENSE_TYPES: DENSE_TYPES, DENSE_WORDS: DENSE_WORDS };
+  SLK.film.hostCss = [
+    ".fs-host{pointer-events:none}",
+    ".fs-host-room{position:absolute;inset:0}",
+    ".fs-host-in{position:absolute;transform-origin:50% 100%}",
+    ".fs-host-art{position:absolute;inset:0;background-repeat:no-repeat;background-position:50% 100%;background-size:contain}",
+    ".fs-host-sh{position:absolute;width:62%;height:16px;margin-left:-31%;border-radius:50%;background:radial-gradient(closest-side,rgba(24,32,40,.26),rgba(24,32,40,0))}",
+    ".fs-light .fs-host-sh{display:none}"
+  ].join("\n");
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
 <script>/* app/core/filmsfx.js */
@@ -4743,11 +5022,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
  *          user/organisation site that holds nothing else (README "Publishing your copy").
  *
  * After changing them, run `python3 slk.py registry build` (the gallery's links use them).
+ *
+ *   filmHost  the films' host for this copy of the kit (film/avatars/<name>/, contract §8.18): "auto" (the kit's own
+ *          host, the finch, and none in maths), "none", or an avatar's name. A film's own "host" and the parent's
+ *          choice in the app (Settings) come first. `python3 slk.py` reads it too (tools/slk_avatars.py kit_default).
  */
 (function (root) {
   "use strict";
   var SLK = root.SLK = root.SLK || {};
-  SLK.config = { repo: "studyloopkit/study-loop-kit", pages: "https://studyloopkit.org/" };
+  SLK.config = { repo: "studyloopkit/study-loop-kit", pages: "https://studyloopkit.org/", filmHost: "auto" };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
 <script>/* app/components.js */
@@ -6082,11 +6365,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
  * Edit the files in film/ and run `python3 slk.py bundle` again (film/README.md).
  * Styles: chalkboard@1, clean@2, museum@1, notebook@1
  * Effects: answer_reveal@1, balance@1, boxed@1, chalk_write@1, countdown_ring@1, counter@1, heartbeat@1, kashida@1, ken_burns@1, page_turn@1, part_banner@1, parts_map@1, pause_card@1, push_in@1, spotlight@1, stamp@1, star_reward@1, timeline_train@1, typewriter@1, walk_trail@1, wipe@1, your_turn@1
+ * Avatars: finch@1
  */
 (function (root) {
   "use strict";
   var SLK = root.SLK = root.SLK || {};
-  SLK.filmkit = SLK.filmkit || { styles: {}, effects: {} };
+  SLK.filmkit = SLK.filmkit || { styles: {}, effects: {}, avatars: {} };
   SLK.filmStyles = SLK.filmStyles || {};
   SLK.filmfx = SLK.filmfx || {};
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -8426,6 +8710,67 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   var SLK = root.SLK, f = SLK.filmfx["your_turn"];
   if (typeof f === "function") { f.spec = SLK.filmkit.effects["your_turn"]; f.css = ".fx-your_turn{position:absolute;left:640px;bottom:30px;display:flex;align-items:center;gap:14px;white-space:nowrap;padding:6px 34px 12px;border-radius:999px;background:linear-gradient(180deg,#ff9a5a 0%,#ff8a4c 40%,#e9592a 100%);color:#fff;font-family:\"Baloo\",\"Readex\",system-ui,\"Geeza Pro\",sans-serif;font-weight:700;font-size:40px;line-height:1.25;box-shadow:0 16px 28px -12px rgba(120,40,0,.75),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.14);transform-origin:50% 100%}\n.fx-your_turn-i{font-size:36px;line-height:1}\n.fx-your_turn-t{text-shadow:0 2px 0 rgba(150,50,0,.35)}\n"; }
 })(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* ================================================================ avatar finch */
+/* film/avatars/finch/avatar.json + its pictures */
+(function (root) {
+  "use strict";
+  var SLK = root.SLK;
+  SLK.filmkit.avatars = SLK.filmkit.avatars || {};
+  SLK.filmAvatars = SLK.filmAvatars || {};
+  SLK.filmkit.avatars["finch"] = {
+    "name": "finch",
+    "version": 1,
+    "label": {
+      "ar": "عُصْفورُ الدَّرْس",
+      "fr": "Le pinson",
+      "en": "Finch"
+    },
+    "about": "The kit's own host: a small round blue finch with a cream belly and an orange beak, drawn in code (SVG).",
+    "about_ar": "مُضيفُ العُدَّة: عُصْفورٌ أَزْرَقُ صَغيرٌ مُسْتَديرٌ، بَطْنُهُ قِشْدِيٌّ وَمِنْقارُهُ بُرْتُقالِيّ، مَرْسومٌ بِالكود.",
+    "about_fr": "L’hôte du kit : un petit pinson rond et bleu, au ventre crème et au bec orange, dessiné en code (SVG).",
+    "licence": {
+      "name": "MIT",
+      "credit": "Study Loop Kit contributors"
+    },
+    "drawing": true,
+    "size": [
+      200,
+      240
+    ],
+    "anchor": [
+      0.5,
+      0.96
+    ],
+    "faces": "right",
+    "poses": {
+      "idle": [
+        "art/idle.svg"
+      ],
+      "blink": [
+        "art/blink.svg"
+      ],
+      "talk": [
+        "art/talk0.svg",
+        "art/talk1.svg",
+        "art/talk2.svg"
+      ],
+      "cheer": [
+        "art/cheer0.svg",
+        "art/cheer1.svg"
+      ],
+      "point": [
+        "art/point0.svg",
+        "art/point1.svg"
+      ],
+      "wave": [
+        "art/wave0.svg",
+        "art/wave1.svg"
+      ]
+    }
+  };
+  SLK.filmAvatars["finch"] = { spec: SLK.filmkit.avatars["finch"], css: ".av-finch-blink-0{background-image:url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjQwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI0MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiIiBjeD0iMzglIiBjeT0iMzAlIiByPSI3OCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhmZDBmMCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjNGQ5ZmQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmM2ZmEzIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InkiIGN4PSI0NSUiIGN5PSIzMiUiIHI9IjcwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmYWYwIi8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iI2ZmZTljNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2Y2Y5NCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ3IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmI2NzlhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2Q4Y2M0Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImsiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmI4NWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZTdkMmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48ZyBzdHJva2U9IiNlMDc4MmMiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNODYgMjEwIEw4NCAyMjggTTg0IDIyOCBMNzQgMjMyIE04NCAyMjggTDkwIDIzMyIvPjxwYXRoIGQ9Ik0xMTQgMjEwIEwxMTYgMjI4IE0xMTYgMjI4IEwxMDYgMjMzIE0xMTYgMjI4IEwxMjQgMjMyIi8+PC9nPjxnPjxwYXRoIGQ9Ik01MiAxNzAgQzM0IDE2MCAyMCAxNTAgMTAgMTM2IEMyNiAxNDAgMzggMTQyIDUwIDE0OCBDNDAgMTM2IDM0IDEyNCAzMiAxMTAgQzQ2IDEyNCA1OCAxMzggNjYgMTUwIFoiIGZpbGw9IiMyYzZmYTMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTkyIDY2IEM4OCA1MiA5MiA0MiAxMDAgMzYgQzEwMCA0NiAxMDQgNTQgMTA4IDYwIEMxMDggNDggMTE0IDQwIDEyMiAzOCBDMTE4IDQ4IDExOCA1OCAxMTYgNjYgWiIgZmlsbD0iIzRkOWZkMSIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTAwIDYyIEMxNDAgNjAgMTY0IDkyIDE2NCAxMzIgQzE2NCAxODIgMTM2IDIxNCAxMDAgMjE0IEM2MiAyMTQgNDAgMTg2IDQwIDE0NiBDNDAgOTYgNjIgNjQgMTAwIDYyIFoiIGZpbGw9InVybCgjYikiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzLjIiLz48cGF0aCBkPSJNMTAyIDEyOCBDMTMwIDEyMCAxNTQgMTQwIDE1NCAxNzAgQzE1NCAxOTYgMTMyIDIxMCAxMDggMjEwIEM4NCAyMTAgNzIgMTk0IDc0IDE3MiBDNzYgMTQ4IDg2IDEzMiAxMDIgMTI4IFoiIGZpbGw9InVybCgjeSkiLz48cGF0aCBkPSJNNjYgOTIgQzc4IDc2IDk2IDcwIDExMiA3MSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRmMGZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjciLz48ZWxsaXBzZSBjeD0iMTM2IiBjeT0iMTI2IiByeD0iMTAiIHJ5PSI2LjUiIGZpbGw9IiNmZjhmOGYiIG9wYWNpdHk9Ii40NSIvPjxwYXRoIGQ9Ik0xMTkgMTAzIFExMjggMTA5IDEzNyAxMDMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjQzMCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgwIDE1MCAxMjIpIj48cGF0aCBkPSJNMTQ3IDEyMCBDMTYwIDEyMCAxNzEgMTIyIDE3NyAxMjQgQzE2OSAxMzEgMTU4IDEzNCAxNDcgMTMxIFoiIGZpbGw9IiNlYzdhMmMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PHBhdGggZD0iTTE0NSAxMDMgQzE2MCAxMDQgMTc1IDExMSAxODUgMTIyIEMxNzQgMTI1IDE2MCAxMjUgMTQ1IDEyMyBaIiBmaWxsPSJ1cmwoI2spIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTE1MiAxMDggQzE2MSAxMDkgMTY5IDExMyAxNzQgMTE3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYzZDYiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkwIDEzNCkgcm90YXRlKDEwNCkgc2NhbGUoMC44NikiPjxwYXRoIGQ9Ik0wIC0xMyBDMjIgLTI1IDUyIC0yMiA3NiAtNSBDODAgLTIgODAgMyA3NSA1IEw2NiA2IEw3MCAxMSBDNjAgMTQgNDggMTMgNDAgMTIgTDQ0IDE3IEMzMCAxOSAxNCAxNyAwIDEzIFoiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTggMCBDMjggLTQgNTAgLTMgNzAgMCBNMTAgNyBDMjYgNiA0MCA4IDUyIDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhjYzhlYSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSIvPjwvZz48L2c+PC9zdmc+Cg==\")}\n.av-finch-cheer-0{background-image:url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjQwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI0MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiIiBjeD0iMzglIiBjeT0iMzAlIiByPSI3OCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhmZDBmMCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjNGQ5ZmQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmM2ZmEzIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InkiIGN4PSI0NSUiIGN5PSIzMiUiIHI9IjcwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmYWYwIi8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iI2ZmZTljNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2Y2Y5NCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ3IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmI2NzlhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2Q4Y2M0Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImsiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmI4NWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZTdkMmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48ZyBzdHJva2U9IiNlMDc4MmMiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNODYgMjEwIEw4NCAyMjggTTg0IDIyOCBMNzQgMjMyIE04NCAyMjggTDkwIDIzMyIvPjxwYXRoIGQ9Ik0xMTQgMjEwIEwxMTYgMjI4IE0xMTYgMjI4IEwxMDYgMjMzIE0xMTYgMjI4IEwxMjQgMjMyIi8+PC9nPjxnPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExOCAxMDIpIHJvdGF0ZSgtNTgpIHNjYWxlKDEuMDUpIj48cGF0aCBkPSJNMCAtMTMgQzIyIC0yNSA1MiAtMjIgNzYgLTUgQzgwIC0yIDgwIDMgNzUgNSBMNjYgNiBMNzAgMTEgQzYwIDE0IDQ4IDEzIDQwIDEyIEw0NCAxNyBDMzAgMTkgMTQgMTcgMCAxMyBaIiBmaWxsPSIjMjU1YTg3IiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDAgQzI4IC00IDUwIC0zIDcwIDAgTTEwIDcgQzI2IDYgNDAgOCA1MiA5IiBmaWxsPSJub25lIiBzdHJva2U9IiM4Y2M4ZWEiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNTUiLz48L2c+PHBhdGggZD0iTTUyIDE3MCBDMzQgMTYwIDIwIDE1MCAxMCAxMzYgQzI2IDE0MCAzOCAxNDIgNTAgMTQ4IEM0MCAxMzYgMzQgMTI0IDMyIDExMCBDNDYgMTI0IDU4IDEzOCA2NiAxNTAgWiIgZmlsbD0iIzJjNmZhMyIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNOTIgNjYgQzg4IDUyIDkyIDQyIDEwMCAzNiBDMTAwIDQ2IDEwNCA1NCAxMDggNjAgQzEwOCA0OCAxMTQgNDAgMTIyIDM4IEMxMTggNDggMTE4IDU4IDExNiA2NiBaIiBmaWxsPSIjNGQ5ZmQxIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMDAgNjIgQzE0MCA2MCAxNjQgOTIgMTY0IDEzMiBDMTY0IDE4MiAxMzYgMjE0IDEwMCAyMTQgQzYyIDIxNCA0MCAxODYgNDAgMTQ2IEM0MCA5NiA2MiA2NCAxMDAgNjIgWiIgZmlsbD0idXJsKCNiKSIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjMuMiIvPjxwYXRoIGQ9Ik0xMDIgMTI4IEMxMzAgMTIwIDE1NCAxNDAgMTU0IDE3MCBDMTU0IDE5NiAxMzIgMjEwIDEwOCAyMTAgQzg0IDIxMCA3MiAxOTQgNzQgMTcyIEM3NiAxNDggODYgMTMyIDEwMiAxMjggWiIgZmlsbD0idXJsKCN5KSIvPjxwYXRoIGQ9Ik02NiA5MiBDNzggNzYgOTYgNzAgMTEyIDcxIiBmaWxsPSJub25lIiBzdHJva2U9IiNkNGYwZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNyIvPjxlbGxpcHNlIGN4PSIxMzYiIGN5PSIxMjYiIHJ4PSIxMCIgcnk9IjYuNSIgZmlsbD0iI2ZmOGY4ZiIgb3BhY2l0eT0iLjQ1Ii8+PHBhdGggZD0iTTExOSAxMDUgUTEyOCA5NCAxMzcgMTA1IiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjI0MzAiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTQ3IDExNiBMMTgyIDEyMiBMMTc0LjcgMTMzLjAgTDE0NyAxMjggWiIgZmlsbD0iIzdkMjcyNCIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNTMgMTI1LjYgUTE2MyAxMjguOSAxNjUuNyAxMzAuMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjA3YzdjIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxnIHRyYW5zZm9ybT0icm90YXRlKDI0IDE1MCAxMjIpIj48cGF0aCBkPSJNMTQ3IDEyMCBDMTYwIDEyMCAxNzEgMTIyIDE3NyAxMjQgQzE2OSAxMzEgMTU4IDEzNCAxNDcgMTMxIFoiIGZpbGw9IiNlYzdhMmMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PHBhdGggZD0iTTE0NSAxMDMgQzE2MCAxMDQgMTc1IDExMSAxODUgMTIyIEMxNzQgMTI1IDE2MCAxMjUgMTQ1IDEyMyBaIiBmaWxsPSJ1cmwoI2spIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTE1MiAxMDggQzE2MSAxMDkgMTY5IDExMyAxNzQgMTE3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYzZDYiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkwIDEzNCkgcm90YXRlKC0xMzIpIHNjYWxlKDAuODYpIj48cGF0aCBkPSJNMCAtMTMgQzIyIC0yNSA1MiAtMjIgNzYgLTUgQzgwIC0yIDgwIDMgNzUgNSBMNjYgNiBMNzAgMTEgQzYwIDE0IDQ4IDEzIDQwIDEyIEw0NCAxNyBDMzAgMTkgMTQgMTcgMCAxMyBaIiBmaWxsPSJ1cmwoI3cpIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDAgQzI4IC00IDUwIC0zIDcwIDAgTTEwIDcgQzI2IDYgNDAgOCA1MiA5IiBmaWxsPSJub25lIiBzdHJva2U9IiM4Y2M4ZWEiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNTUiLz48L2c+PC9nPjwvc3ZnPgo=\")}\n.av-finch-cheer-1{background-image:url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjQwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI0MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiIiBjeD0iMzglIiBjeT0iMzAlIiByPSI3OCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhmZDBmMCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjNGQ5ZmQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmM2ZmEzIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InkiIGN4PSI0NSUiIGN5PSIzMiUiIHI9IjcwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmYWYwIi8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iI2ZmZTljNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2Y2Y5NCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ3IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmI2NzlhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2Q4Y2M0Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImsiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmI4NWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZTdkMmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIC04KSByb3RhdGUoMCAxMDAgMjE0KSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTE4IDEwMikgcm90YXRlKC0zNikgc2NhbGUoMS4wNSkiPjxwYXRoIGQ9Ik0wIC0xMyBDMjIgLTI1IDUyIC0yMiA3NiAtNSBDODAgLTIgODAgMyA3NSA1IEw2NiA2IEw3MCAxMSBDNjAgMTQgNDggMTMgNDAgMTIgTDQ0IDE3IEMzMCAxOSAxNCAxNyAwIDEzIFoiIGZpbGw9IiMyNTVhODciIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTggMCBDMjggLTQgNTAgLTMgNzAgMCBNMTAgNyBDMjYgNiA0MCA4IDUyIDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhjYzhlYSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSIvPjwvZz48cGF0aCBkPSJNNTIgMTcwIEMzNCAxNjAgMjAgMTUwIDEwIDEzNiBDMjYgMTQwIDM4IDE0MiA1MCAxNDggQzQwIDEzNiAzNCAxMjQgMzIgMTEwIEM0NiAxMjQgNTggMTM4IDY2IDE1MCBaIiBmaWxsPSIjMmM2ZmEzIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik05MiA2NiBDODggNTIgOTIgNDIgMTAwIDM2IEMxMDAgNDYgMTA0IDU0IDEwOCA2MCBDMTA4IDQ4IDExNCA0MCAxMjIgMzggQzExOCA0OCAxMTggNTggMTE2IDY2IFoiIGZpbGw9IiM0ZDlmZDEiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTEwMCA2MiBDMTQwIDYwIDE2NCA5MiAxNjQgMTMyIEMxNjQgMTgyIDEzNiAyMTQgMTAwIDIxNCBDNjIgMjE0IDQwIDE4NiA0MCAxNDYgQzQwIDk2IDYyIDY0IDEwMCA2MiBaIiBmaWxsPSJ1cmwoI2IpIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMy4yIi8+PHBhdGggZD0iTTEwMiAxMjggQzEzMCAxMjAgMTU0IDE0MCAxNTQgMTcwIEMxNTQgMTk2IDEzMiAyMTAgMTA4IDIxMCBDODQgMjEwIDcyIDE5NCA3NCAxNzIgQzc2IDE0OCA4NiAxMzIgMTAyIDEyOCBaIiBmaWxsPSJ1cmwoI3kpIi8+PHBhdGggZD0iTTY2IDkyIEM3OCA3NiA5NiA3MCAxMTIgNzEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Q0ZjBmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43Ii8+PGVsbGlwc2UgY3g9IjEzNiIgY3k9IjEyNiIgcng9IjEwIiByeT0iNi41IiBmaWxsPSIjZmY4ZjhmIiBvcGFjaXR5PSIuNDUiLz48cGF0aCBkPSJNMTE5IDEwNSBRMTI4IDk0IDEzNyAxMDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFiMjQzMCIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNDcgMTE2IEwxODIgMTIyIEwxNzMuMSAxMzUuOSBMMTQ3IDEyOCBaIiBmaWxsPSIjN2QyNzI0IiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTE1MyAxMjYuMSBRMTYzIDEzMC4yIDE2NC4xIDEzMi45IiBmaWxsPSJub25lIiBzdHJva2U9IiNmMDdjN2MiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGcgdHJhbnNmb3JtPSJyb3RhdGUoMzEgMTUwIDEyMikiPjxwYXRoIGQ9Ik0xNDcgMTIwIEMxNjAgMTIwIDE3MSAxMjIgMTc3IDEyNCBDMTY5IDEzMSAxNTggMTM0IDE0NyAxMzEgWiIgZmlsbD0iI2VjN2EyYyIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvZz48cGF0aCBkPSJNMTQ1IDEwMyBDMTYwIDEwNCAxNzUgMTExIDE4NSAxMjIgQzE3NCAxMjUgMTYwIDEyNSAxNDUgMTIzIFoiIGZpbGw9InVybCgjaykiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTUyIDEwOCBDMTYxIDEwOSAxNjkgMTEzIDE3NCAxMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjNkNiIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjc1Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTAgMTM0KSByb3RhdGUoLTE1Mikgc2NhbGUoMC44NikiPjxwYXRoIGQ9Ik0wIC0xMyBDMjIgLTI1IDUyIC0yMiA3NiAtNSBDODAgLTIgODAgMyA3NSA1IEw2NiA2IEw3MCAxMSBDNjAgMTQgNDggMTMgNDAgMTIgTDQ0IDE3IEMzMCAxOSAxNCAxNyAwIDEzIFoiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTggMCBDMjggLTQgNTAgLTMgNzAgMCBNMTAgNyBDMjYgNiA0MCA4IDUyIDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhjYzhlYSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSIvPjwvZz48ZyBzdHJva2U9IiNlMDc4MmMiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNODYgMjEwIEw4NCAyMjggTTg0IDIyOCBMNzQgMjMyIE04NCAyMjggTDkwIDIzMyIvPjxwYXRoIGQ9Ik0xMTQgMjEwIEwxMTYgMjI4IE0xMTYgMjI4IEwxMDYgMjMzIE0xMTYgMjI4IEwxMjQgMjMyIi8+PC9nPjwvZz48L3N2Zz4K\")}\n.av-finch-idle-0{background-image:url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjQwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI0MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiIiBjeD0iMzglIiBjeT0iMzAlIiByPSI3OCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhmZDBmMCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjNGQ5ZmQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmM2ZmEzIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InkiIGN4PSI0NSUiIGN5PSIzMiUiIHI9IjcwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmYWYwIi8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iI2ZmZTljNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2Y2Y5NCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ3IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmI2NzlhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2Q4Y2M0Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImsiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmI4NWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZTdkMmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48ZyBzdHJva2U9IiNlMDc4MmMiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNODYgMjEwIEw4NCAyMjggTTg0IDIyOCBMNzQgMjMyIE04NCAyMjggTDkwIDIzMyIvPjxwYXRoIGQ9Ik0xMTQgMjEwIEwxMTYgMjI4IE0xMTYgMjI4IEwxMDYgMjMzIE0xMTYgMjI4IEwxMjQgMjMyIi8+PC9nPjxnPjxwYXRoIGQ9Ik01MiAxNzAgQzM0IDE2MCAyMCAxNTAgMTAgMTM2IEMyNiAxNDAgMzggMTQyIDUwIDE0OCBDNDAgMTM2IDM0IDEyNCAzMiAxMTAgQzQ2IDEyNCA1OCAxMzggNjYgMTUwIFoiIGZpbGw9IiMyYzZmYTMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTkyIDY2IEM4OCA1MiA5MiA0MiAxMDAgMzYgQzEwMCA0NiAxMDQgNTQgMTA4IDYwIEMxMDggNDggMTE0IDQwIDEyMiAzOCBDMTE4IDQ4IDExOCA1OCAxMTYgNjYgWiIgZmlsbD0iIzRkOWZkMSIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTAwIDYyIEMxNDAgNjAgMTY0IDkyIDE2NCAxMzIgQzE2NCAxODIgMTM2IDIxNCAxMDAgMjE0IEM2MiAyMTQgNDAgMTg2IDQwIDE0NiBDNDAgOTYgNjIgNjQgMTAwIDYyIFoiIGZpbGw9InVybCgjYikiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzLjIiLz48cGF0aCBkPSJNMTAyIDEyOCBDMTMwIDEyMCAxNTQgMTQwIDE1NCAxNzAgQzE1NCAxOTYgMTMyIDIxMCAxMDggMjEwIEM4NCAyMTAgNzIgMTk0IDc0IDE3MiBDNzYgMTQ4IDg2IDEzMiAxMDIgMTI4IFoiIGZpbGw9InVybCgjeSkiLz48cGF0aCBkPSJNNjYgOTIgQzc4IDc2IDk2IDcwIDExMiA3MSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRmMGZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjciLz48ZWxsaXBzZSBjeD0iMTM2IiBjeT0iMTI2IiByeD0iMTAiIHJ5PSI2LjUiIGZpbGw9IiNmZjhmOGYiIG9wYWNpdHk9Ii40NSIvPjxlbGxpcHNlIGN4PSIxMjgiIGN5PSIxMDEiIHJ4PSI5LjUiIHJ5PSIxMS41IiBmaWxsPSIjMWIyNDMwIi8+PGNpcmNsZSBjeD0iMTMxLjUiIGN5PSI5Ni41IiByPSIzLjYiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIxMjUiIGN5PSIxMDYiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjgiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgwIDE1MCAxMjIpIj48cGF0aCBkPSJNMTQ3IDEyMCBDMTYwIDEyMCAxNzEgMTIyIDE3NyAxMjQgQzE2OSAxMzEgMTU4IDEzNCAxNDcgMTMxIFoiIGZpbGw9IiNlYzdhMmMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PHBhdGggZD0iTTE0NSAxMDMgQzE2MCAxMDQgMTc1IDExMSAxODUgMTIyIEMxNzQgMTI1IDE2MCAxMjUgMTQ1IDEyMyBaIiBmaWxsPSJ1cmwoI2spIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTE1MiAxMDggQzE2MSAxMDkgMTY5IDExMyAxNzQgMTE3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYzZDYiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkwIDEzNCkgcm90YXRlKDEwNCkgc2NhbGUoMC44NikiPjxwYXRoIGQ9Ik0wIC0xMyBDMjIgLTI1IDUyIC0yMiA3NiAtNSBDODAgLTIgODAgMyA3NSA1IEw2NiA2IEw3MCAxMSBDNjAgMTQgNDggMTMgNDAgMTIgTDQ0IDE3IEMzMCAxOSAxNCAxNyAwIDEzIFoiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTggMCBDMjggLTQgNTAgLTMgNzAgMCBNMTAgNyBDMjYgNiA0MCA4IDUyIDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhjYzhlYSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSIvPjwvZz48L2c+PC9zdmc+Cg==\")}\n.av-finch-point-0{background-image:url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjQwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI0MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiIiBjeD0iMzglIiBjeT0iMzAlIiByPSI3OCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhmZDBmMCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjNGQ5ZmQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmM2ZmEzIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InkiIGN4PSI0NSUiIGN5PSIzMiUiIHI9IjcwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmYWYwIi8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iI2ZmZTljNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2Y2Y5NCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ3IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmI2NzlhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2Q4Y2M0Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImsiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmI4NWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZTdkMmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48ZyBzdHJva2U9IiNlMDc4MmMiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNODYgMjEwIEw4NCAyMjggTTg0IDIyOCBMNzQgMjMyIE04NCAyMjggTDkwIDIzMyIvPjxwYXRoIGQ9Ik0xMTQgMjEwIEwxMTYgMjI4IE0xMTYgMjI4IEwxMDYgMjMzIE0xMTYgMjI4IEwxMjQgMjMyIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkgcm90YXRlKDMgMTAwIDIxNCkiPjxwYXRoIGQ9Ik01MiAxNzAgQzM0IDE2MCAyMCAxNTAgMTAgMTM2IEMyNiAxNDAgMzggMTQyIDUwIDE0OCBDNDAgMTM2IDM0IDEyNCAzMiAxMTAgQzQ2IDEyNCA1OCAxMzggNjYgMTUwIFoiIGZpbGw9IiMyYzZmYTMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTkyIDY2IEM4OCA1MiA5MiA0MiAxMDAgMzYgQzEwMCA0NiAxMDQgNTQgMTA4IDYwIEMxMDggNDggMTE0IDQwIDEyMiAzOCBDMTE4IDQ4IDExOCA1OCAxMTYgNjYgWiIgZmlsbD0iIzRkOWZkMSIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTAwIDYyIEMxNDAgNjAgMTY0IDkyIDE2NCAxMzIgQzE2NCAxODIgMTM2IDIxNCAxMDAgMjE0IEM2MiAyMTQgNDAgMTg2IDQwIDE0NiBDNDAgOTYgNjIgNjQgMTAwIDYyIFoiIGZpbGw9InVybCgjYikiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzLjIiLz48cGF0aCBkPSJNMTAyIDEyOCBDMTMwIDEyMCAxNTQgMTQwIDE1NCAxNzAgQzE1NCAxOTYgMTMyIDIxMCAxMDggMjEwIEM4NCAyMTAgNzIgMTk0IDc0IDE3MiBDNzYgMTQ4IDg2IDEzMiAxMDIgMTI4IFoiIGZpbGw9InVybCgjeSkiLz48cGF0aCBkPSJNNjYgOTIgQzc4IDc2IDk2IDcwIDExMiA3MSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRmMGZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjciLz48ZWxsaXBzZSBjeD0iMTM2IiBjeT0iMTI2IiByeD0iMTAiIHJ5PSI2LjUiIGZpbGw9IiNmZjhmOGYiIG9wYWNpdHk9Ii40NSIvPjxlbGxpcHNlIGN4PSIxMzAiIGN5PSIxMDIiIHJ4PSI5LjUiIHJ5PSIxMS41IiBmaWxsPSIjMWIyNDMwIi8+PGNpcmNsZSBjeD0iMTM0IiBjeT0iOTgiIHI9IjMuNiIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjEyNyIgY3k9IjEwNyIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuOCIvPjxnIHRyYW5zZm9ybT0icm90YXRlKDAgMTUwIDEyMikiPjxwYXRoIGQ9Ik0xNDcgMTIwIEMxNjAgMTIwIDE3MSAxMjIgMTc3IDEyNCBDMTY5IDEzMSAxNTggMTM0IDE0NyAxMzEgWiIgZmlsbD0iI2VjN2EyYyIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvZz48cGF0aCBkPSJNMTQ1IDEwMyBDMTYwIDEwNCAxNzUgMTExIDE4NSAxMjIgQzE3NCAxMjUgMTYwIDEyNSAxNDUgMTIzIFoiIGZpbGw9InVybCgjaykiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTUyIDEwOCBDMTYxIDEwOSAxNjkgMTEzIDE3NCAxMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjNkNiIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjc1Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTQgMTcwKSByb3RhdGUoLTkpIHNjYWxlKDEuMTgpIj48cGF0aCBkPSJNMCAtMTMgQzIyIC0yNSA1MiAtMjIgNzYgLTUgQzgwIC0yIDgwIDMgNzUgNSBMNjYgNiBMNzAgMTEgQzYwIDE0IDQ4IDEzIDQwIDEyIEw0NCAxNyBDMzAgMTkgMTQgMTcgMCAxMyBaIiBmaWxsPSJ1cmwoI3cpIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDAgQzI4IC00IDUwIC0zIDcwIDAgTTEwIDcgQzI2IDYgNDAgOCA1MiA5IiBmaWxsPSJub25lIiBzdHJva2U9IiM4Y2M4ZWEiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNTUiLz48L2c+PC9nPjwvc3ZnPgo=\")}\n.av-finch-point-1{background-image:url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjQwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI0MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiIiBjeD0iMzglIiBjeT0iMzAlIiByPSI3OCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhmZDBmMCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjNGQ5ZmQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmM2ZmEzIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InkiIGN4PSI0NSUiIGN5PSIzMiUiIHI9IjcwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmYWYwIi8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iI2ZmZTljNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2Y2Y5NCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ3IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmI2NzlhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2Q4Y2M0Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImsiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmI4NWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZTdkMmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48ZyBzdHJva2U9IiNlMDc4MmMiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNODYgMjEwIEw4NCAyMjggTTg0IDIyOCBMNzQgMjMyIE04NCAyMjggTDkwIDIzMyIvPjxwYXRoIGQ9Ik0xMTQgMjEwIEwxMTYgMjI4IE0xMTYgMjI4IEwxMDYgMjMzIE0xMTYgMjI4IEwxMjQgMjMyIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkgcm90YXRlKDMgMTAwIDIxNCkiPjxwYXRoIGQ9Ik01MiAxNzAgQzM0IDE2MCAyMCAxNTAgMTAgMTM2IEMyNiAxNDAgMzggMTQyIDUwIDE0OCBDNDAgMTM2IDM0IDEyNCAzMiAxMTAgQzQ2IDEyNCA1OCAxMzggNjYgMTUwIFoiIGZpbGw9IiMyYzZmYTMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTkyIDY2IEM4OCA1MiA5MiA0MiAxMDAgMzYgQzEwMCA0NiAxMDQgNTQgMTA4IDYwIEMxMDggNDggMTE0IDQwIDEyMiAzOCBDMTE4IDQ4IDExOCA1OCAxMTYgNjYgWiIgZmlsbD0iIzRkOWZkMSIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTAwIDYyIEMxNDAgNjAgMTY0IDkyIDE2NCAxMzIgQzE2NCAxODIgMTM2IDIxNCAxMDAgMjE0IEM2MiAyMTQgNDAgMTg2IDQwIDE0NiBDNDAgOTYgNjIgNjQgMTAwIDYyIFoiIGZpbGw9InVybCgjYikiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzLjIiLz48cGF0aCBkPSJNMTAyIDEyOCBDMTMwIDEyMCAxNTQgMTQwIDE1NCAxNzAgQzE1NCAxOTYgMTMyIDIxMCAxMDggMjEwIEM4NCAyMTAgNzIgMTk0IDc0IDE3MiBDNzYgMTQ4IDg2IDEzMiAxMDIgMTI4IFoiIGZpbGw9InVybCgjeSkiLz48cGF0aCBkPSJNNjYgOTIgQzc4IDc2IDk2IDcwIDExMiA3MSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRmMGZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjciLz48ZWxsaXBzZSBjeD0iMTM2IiBjeT0iMTI2IiByeD0iMTAiIHJ5PSI2LjUiIGZpbGw9IiNmZjhmOGYiIG9wYWNpdHk9Ii40NSIvPjxlbGxpcHNlIGN4PSIxMzAiIGN5PSIxMDIiIHJ4PSI5LjUiIHJ5PSIxMS41IiBmaWxsPSIjMWIyNDMwIi8+PGNpcmNsZSBjeD0iMTM0IiBjeT0iOTgiIHI9IjMuNiIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjEyNyIgY3k9IjEwNyIgcj0iMS42IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuOCIvPjxwYXRoIGQ9Ik0xNDcgMTE2IEwxODIgMTIyIEwxNzUuNCAxMzEuMiBMMTQ3IDEyOCBaIiBmaWxsPSIjN2QyNzI0IiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTE1MyAxMjUuNCBRMTYzIDEyOC4xIDE2Ni40IDEyOC4yIiBmaWxsPSJub25lIiBzdHJva2U9IiNmMDdjN2MiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGcgdHJhbnNmb3JtPSJyb3RhdGUoMjAgMTUwIDEyMikiPjxwYXRoIGQ9Ik0xNDcgMTIwIEMxNjAgMTIwIDE3MSAxMjIgMTc3IDEyNCBDMTY5IDEzMSAxNTggMTM0IDE0NyAxMzEgWiIgZmlsbD0iI2VjN2EyYyIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvZz48cGF0aCBkPSJNMTQ1IDEwMyBDMTYwIDEwNCAxNzUgMTExIDE4NSAxMjIgQzE3NCAxMjUgMTYwIDEyNSAxNDUgMTIzIFoiIGZpbGw9InVybCgjaykiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTUyIDEwOCBDMTYxIDEwOSAxNjkgMTEzIDE3NCAxMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjNkNiIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjc1Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTQgMTcwKSByb3RhdGUoLTkpIHNjYWxlKDEuMTgpIj48cGF0aCBkPSJNMCAtMTMgQzIyIC0yNSA1MiAtMjIgNzYgLTUgQzgwIC0yIDgwIDMgNzUgNSBMNjYgNiBMNzAgMTEgQzYwIDE0IDQ4IDEzIDQwIDEyIEw0NCAxNyBDMzAgMTkgMTQgMTcgMCAxMyBaIiBmaWxsPSJ1cmwoI3cpIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDAgQzI4IC00IDUwIC0zIDcwIDAgTTEwIDcgQzI2IDYgNDAgOCA1MiA5IiBmaWxsPSJub25lIiBzdHJva2U9IiM4Y2M4ZWEiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNTUiLz48L2c+PC9nPjwvc3ZnPgo=\")}\n.av-finch-talk-0{background-image:url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjQwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI0MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiIiBjeD0iMzglIiBjeT0iMzAlIiByPSI3OCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhmZDBmMCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjNGQ5ZmQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmM2ZmEzIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InkiIGN4PSI0NSUiIGN5PSIzMiUiIHI9IjcwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmYWYwIi8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iI2ZmZTljNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2Y2Y5NCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ3IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmI2NzlhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2Q4Y2M0Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImsiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmI4NWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZTdkMmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48ZyBzdHJva2U9IiNlMDc4MmMiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNODYgMjEwIEw4NCAyMjggTTg0IDIyOCBMNzQgMjMyIE04NCAyMjggTDkwIDIzMyIvPjxwYXRoIGQ9Ik0xMTQgMjEwIEwxMTYgMjI4IE0xMTYgMjI4IEwxMDYgMjMzIE0xMTYgMjI4IEwxMjQgMjMyIi8+PC9nPjxnPjxwYXRoIGQ9Ik01MiAxNzAgQzM0IDE2MCAyMCAxNTAgMTAgMTM2IEMyNiAxNDAgMzggMTQyIDUwIDE0OCBDNDAgMTM2IDM0IDEyNCAzMiAxMTAgQzQ2IDEyNCA1OCAxMzggNjYgMTUwIFoiIGZpbGw9IiMyYzZmYTMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTkyIDY2IEM4OCA1MiA5MiA0MiAxMDAgMzYgQzEwMCA0NiAxMDQgNTQgMTA4IDYwIEMxMDggNDggMTE0IDQwIDEyMiAzOCBDMTE4IDQ4IDExOCA1OCAxMTYgNjYgWiIgZmlsbD0iIzRkOWZkMSIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTAwIDYyIEMxNDAgNjAgMTY0IDkyIDE2NCAxMzIgQzE2NCAxODIgMTM2IDIxNCAxMDAgMjE0IEM2MiAyMTQgNDAgMTg2IDQwIDE0NiBDNDAgOTYgNjIgNjQgMTAwIDYyIFoiIGZpbGw9InVybCgjYikiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzLjIiLz48cGF0aCBkPSJNMTAyIDEyOCBDMTMwIDEyMCAxNTQgMTQwIDE1NCAxNzAgQzE1NCAxOTYgMTMyIDIxMCAxMDggMjEwIEM4NCAyMTAgNzIgMTk0IDc0IDE3MiBDNzYgMTQ4IDg2IDEzMiAxMDIgMTI4IFoiIGZpbGw9InVybCgjeSkiLz48cGF0aCBkPSJNNjYgOTIgQzc4IDc2IDk2IDcwIDExMiA3MSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRmMGZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjciLz48ZWxsaXBzZSBjeD0iMTM2IiBjeT0iMTI2IiByeD0iMTAiIHJ5PSI2LjUiIGZpbGw9IiNmZjhmOGYiIG9wYWNpdHk9Ii40NSIvPjxlbGxpcHNlIGN4PSIxMjgiIGN5PSIxMDEiIHJ4PSI5LjUiIHJ5PSIxMS41IiBmaWxsPSIjMWIyNDMwIi8+PGNpcmNsZSBjeD0iMTMxLjUiIGN5PSI5Ni41IiByPSIzLjYiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIxMjUiIGN5PSIxMDYiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjgiLz48cGF0aCBkPSJNMTQ3IDExNiBMMTgyIDEyMiBMMTc2LjQgMTI3LjYgTDE0NyAxMjggWiIgZmlsbD0iIzdkMjcyNCIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNTMgMTI0LjggUTE2MyAxMjYuNSAxNjcuNCAxMjQuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjA3YzdjIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxnIHRyYW5zZm9ybT0icm90YXRlKDEyIDE1MCAxMjIpIj48cGF0aCBkPSJNMTQ3IDEyMCBDMTYwIDEyMCAxNzEgMTIyIDE3NyAxMjQgQzE2OSAxMzEgMTU4IDEzNCAxNDcgMTMxIFoiIGZpbGw9IiNlYzdhMmMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PHBhdGggZD0iTTE0NSAxMDMgQzE2MCAxMDQgMTc1IDExMSAxODUgMTIyIEMxNzQgMTI1IDE2MCAxMjUgMTQ1IDEyMyBaIiBmaWxsPSJ1cmwoI2spIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTE1MiAxMDggQzE2MSAxMDkgMTY5IDExMyAxNzQgMTE3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYzZDYiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkwIDEzNCkgcm90YXRlKDEwNCkgc2NhbGUoMC44NikiPjxwYXRoIGQ9Ik0wIC0xMyBDMjIgLTI1IDUyIC0yMiA3NiAtNSBDODAgLTIgODAgMyA3NSA1IEw2NiA2IEw3MCAxMSBDNjAgMTQgNDggMTMgNDAgMTIgTDQ0IDE3IEMzMCAxOSAxNCAxNyAwIDEzIFoiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTggMCBDMjggLTQgNTAgLTMgNzAgMCBNMTAgNyBDMjYgNiA0MCA4IDUyIDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhjYzhlYSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSIvPjwvZz48L2c+PC9zdmc+Cg==\")}\n.av-finch-talk-1{background-image:url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjQwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI0MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiIiBjeD0iMzglIiBjeT0iMzAlIiByPSI3OCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhmZDBmMCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjNGQ5ZmQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmM2ZmEzIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InkiIGN4PSI0NSUiIGN5PSIzMiUiIHI9IjcwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmYWYwIi8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iI2ZmZTljNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2Y2Y5NCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ3IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmI2NzlhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2Q4Y2M0Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImsiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmI4NWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZTdkMmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48ZyBzdHJva2U9IiNlMDc4MmMiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNODYgMjEwIEw4NCAyMjggTTg0IDIyOCBMNzQgMjMyIE04NCAyMjggTDkwIDIzMyIvPjxwYXRoIGQ9Ik0xMTQgMjEwIEwxMTYgMjI4IE0xMTYgMjI4IEwxMDYgMjMzIE0xMTYgMjI4IEwxMjQgMjMyIi8+PC9nPjxnPjxwYXRoIGQ9Ik01MiAxNzAgQzM0IDE2MCAyMCAxNTAgMTAgMTM2IEMyNiAxNDAgMzggMTQyIDUwIDE0OCBDNDAgMTM2IDM0IDEyNCAzMiAxMTAgQzQ2IDEyNCA1OCAxMzggNjYgMTUwIFoiIGZpbGw9IiMyYzZmYTMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTkyIDY2IEM4OCA1MiA5MiA0MiAxMDAgMzYgQzEwMCA0NiAxMDQgNTQgMTA4IDYwIEMxMDggNDggMTE0IDQwIDEyMiAzOCBDMTE4IDQ4IDExOCA1OCAxMTYgNjYgWiIgZmlsbD0iIzRkOWZkMSIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTAwIDYyIEMxNDAgNjAgMTY0IDkyIDE2NCAxMzIgQzE2NCAxODIgMTM2IDIxNCAxMDAgMjE0IEM2MiAyMTQgNDAgMTg2IDQwIDE0NiBDNDAgOTYgNjIgNjQgMTAwIDYyIFoiIGZpbGw9InVybCgjYikiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzLjIiLz48cGF0aCBkPSJNMTAyIDEyOCBDMTMwIDEyMCAxNTQgMTQwIDE1NCAxNzAgQzE1NCAxOTYgMTMyIDIxMCAxMDggMjEwIEM4NCAyMTAgNzIgMTk0IDc0IDE3MiBDNzYgMTQ4IDg2IDEzMiAxMDIgMTI4IFoiIGZpbGw9InVybCgjeSkiLz48cGF0aCBkPSJNNjYgOTIgQzc4IDc2IDk2IDcwIDExMiA3MSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRmMGZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjciLz48ZWxsaXBzZSBjeD0iMTM2IiBjeT0iMTI2IiByeD0iMTAiIHJ5PSI2LjUiIGZpbGw9IiNmZjhmOGYiIG9wYWNpdHk9Ii40NSIvPjxlbGxpcHNlIGN4PSIxMjgiIGN5PSIxMDEiIHJ4PSI5LjUiIHJ5PSIxMS41IiBmaWxsPSIjMWIyNDMwIi8+PGNpcmNsZSBjeD0iMTMxLjUiIGN5PSI5Ni41IiByPSIzLjYiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIxMjUiIGN5PSIxMDYiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjgiLz48cGF0aCBkPSJNMTQ3IDExNiBMMTgyIDEyMiBMMTc1LjIgMTMxLjcgTDE0NyAxMjggWiIgZmlsbD0iIzdkMjcyNCIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNTMgMTI1LjQgUTE2MyAxMjguMyAxNjYuMiAxMjguNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjA3YzdjIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxnIHRyYW5zZm9ybT0icm90YXRlKDIxIDE1MCAxMjIpIj48cGF0aCBkPSJNMTQ3IDEyMCBDMTYwIDEyMCAxNzEgMTIyIDE3NyAxMjQgQzE2OSAxMzEgMTU4IDEzNCAxNDcgMTMxIFoiIGZpbGw9IiNlYzdhMmMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PHBhdGggZD0iTTE0NSAxMDMgQzE2MCAxMDQgMTc1IDExMSAxODUgMTIyIEMxNzQgMTI1IDE2MCAxMjUgMTQ1IDEyMyBaIiBmaWxsPSJ1cmwoI2spIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTE1MiAxMDggQzE2MSAxMDkgMTY5IDExMyAxNzQgMTE3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYzZDYiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkwIDEzNCkgcm90YXRlKDEwNCkgc2NhbGUoMC44NikiPjxwYXRoIGQ9Ik0wIC0xMyBDMjIgLTI1IDUyIC0yMiA3NiAtNSBDODAgLTIgODAgMyA3NSA1IEw2NiA2IEw3MCAxMSBDNjAgMTQgNDggMTMgNDAgMTIgTDQ0IDE3IEMzMCAxOSAxNCAxNyAwIDEzIFoiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTggMCBDMjggLTQgNTAgLTMgNzAgMCBNMTAgNyBDMjYgNiA0MCA4IDUyIDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhjYzhlYSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSIvPjwvZz48L2c+PC9zdmc+Cg==\")}\n.av-finch-talk-2{background-image:url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjQwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI0MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiIiBjeD0iMzglIiBjeT0iMzAlIiByPSI3OCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhmZDBmMCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjNGQ5ZmQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmM2ZmEzIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InkiIGN4PSI0NSUiIGN5PSIzMiUiIHI9IjcwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmYWYwIi8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iI2ZmZTljNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2Y2Y5NCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ3IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmI2NzlhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2Q4Y2M0Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImsiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmI4NWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZTdkMmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48ZyBzdHJva2U9IiNlMDc4MmMiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNODYgMjEwIEw4NCAyMjggTTg0IDIyOCBMNzQgMjMyIE04NCAyMjggTDkwIDIzMyIvPjxwYXRoIGQ9Ik0xMTQgMjEwIEwxMTYgMjI4IE0xMTYgMjI4IEwxMDYgMjMzIE0xMTYgMjI4IEwxMjQgMjMyIi8+PC9nPjxnPjxwYXRoIGQ9Ik01MiAxNzAgQzM0IDE2MCAyMCAxNTAgMTAgMTM2IEMyNiAxNDAgMzggMTQyIDUwIDE0OCBDNDAgMTM2IDM0IDEyNCAzMiAxMTAgQzQ2IDEyNCA1OCAxMzggNjYgMTUwIFoiIGZpbGw9IiMyYzZmYTMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTkyIDY2IEM4OCA1MiA5MiA0MiAxMDAgMzYgQzEwMCA0NiAxMDQgNTQgMTA4IDYwIEMxMDggNDggMTE0IDQwIDEyMiAzOCBDMTE4IDQ4IDExOCA1OCAxMTYgNjYgWiIgZmlsbD0iIzRkOWZkMSIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTAwIDYyIEMxNDAgNjAgMTY0IDkyIDE2NCAxMzIgQzE2NCAxODIgMTM2IDIxNCAxMDAgMjE0IEM2MiAyMTQgNDAgMTg2IDQwIDE0NiBDNDAgOTYgNjIgNjQgMTAwIDYyIFoiIGZpbGw9InVybCgjYikiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzLjIiLz48cGF0aCBkPSJNMTAyIDEyOCBDMTMwIDEyMCAxNTQgMTQwIDE1NCAxNzAgQzE1NCAxOTYgMTMyIDIxMCAxMDggMjEwIEM4NCAyMTAgNzIgMTk0IDc0IDE3MiBDNzYgMTQ4IDg2IDEzMiAxMDIgMTI4IFoiIGZpbGw9InVybCgjeSkiLz48cGF0aCBkPSJNNjYgOTIgQzc4IDc2IDk2IDcwIDExMiA3MSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRmMGZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjciLz48ZWxsaXBzZSBjeD0iMTM2IiBjeT0iMTI2IiByeD0iMTAiIHJ5PSI2LjUiIGZpbGw9IiNmZjhmOGYiIG9wYWNpdHk9Ii40NSIvPjxlbGxpcHNlIGN4PSIxMjgiIGN5PSIxMDEiIHJ4PSI5LjUiIHJ5PSIxMS41IiBmaWxsPSIjMWIyNDMwIi8+PGNpcmNsZSBjeD0iMTMxLjUiIGN5PSI5Ni41IiByPSIzLjYiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIxMjUiIGN5PSIxMDYiIHI9IjEuNiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjgiLz48cGF0aCBkPSJNMTQ3IDExNiBMMTgyIDEyMiBMMTczLjEgMTM1LjkgTDE0NyAxMjggWiIgZmlsbD0iIzdkMjcyNCIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNTMgMTI2LjEgUTE2MyAxMzAuMiAxNjQuMSAxMzIuOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjA3YzdjIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxnIHRyYW5zZm9ybT0icm90YXRlKDMxIDE1MCAxMjIpIj48cGF0aCBkPSJNMTQ3IDEyMCBDMTYwIDEyMCAxNzEgMTIyIDE3NyAxMjQgQzE2OSAxMzEgMTU4IDEzNCAxNDcgMTMxIFoiIGZpbGw9IiNlYzdhMmMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PHBhdGggZD0iTTE0NSAxMDMgQzE2MCAxMDQgMTc1IDExMSAxODUgMTIyIEMxNzQgMTI1IDE2MCAxMjUgMTQ1IDEyMyBaIiBmaWxsPSJ1cmwoI2spIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTE1MiAxMDggQzE2MSAxMDkgMTY5IDExMyAxNzQgMTE3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYzZDYiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkwIDEzNCkgcm90YXRlKDEwNCkgc2NhbGUoMC44NikiPjxwYXRoIGQ9Ik0wIC0xMyBDMjIgLTI1IDUyIC0yMiA3NiAtNSBDODAgLTIgODAgMyA3NSA1IEw2NiA2IEw3MCAxMSBDNjAgMTQgNDggMTMgNDAgMTIgTDQ0IDE3IEMzMCAxOSAxNCAxNyAwIDEzIFoiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTggMCBDMjggLTQgNTAgLTMgNzAgMCBNMTAgNyBDMjYgNiA0MCA4IDUyIDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhjYzhlYSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSIvPjwvZz48L2c+PC9zdmc+Cg==\")}\n.av-finch-wave-0{background-image:url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjQwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI0MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiIiBjeD0iMzglIiBjeT0iMzAlIiByPSI3OCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhmZDBmMCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjNGQ5ZmQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmM2ZmEzIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InkiIGN4PSI0NSUiIGN5PSIzMiUiIHI9IjcwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmYWYwIi8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iI2ZmZTljNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2Y2Y5NCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ3IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmI2NzlhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2Q4Y2M0Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImsiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmI4NWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZTdkMmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48ZyBzdHJva2U9IiNlMDc4MmMiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNODYgMjEwIEw4NCAyMjggTTg0IDIyOCBMNzQgMjMyIE04NCAyMjggTDkwIDIzMyIvPjxwYXRoIGQ9Ik0xMTQgMjEwIEwxMTYgMjI4IE0xMTYgMjI4IEwxMDYgMjMzIE0xMTYgMjI4IEwxMjQgMjMyIi8+PC9nPjxnPjxwYXRoIGQ9Ik01MiAxNzAgQzM0IDE2MCAyMCAxNTAgMTAgMTM2IEMyNiAxNDAgMzggMTQyIDUwIDE0OCBDNDAgMTM2IDM0IDEyNCAzMiAxMTAgQzQ2IDEyNCA1OCAxMzggNjYgMTUwIFoiIGZpbGw9IiMyYzZmYTMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTkyIDY2IEM4OCA1MiA5MiA0MiAxMDAgMzYgQzEwMCA0NiAxMDQgNTQgMTA4IDYwIEMxMDggNDggMTE0IDQwIDEyMiAzOCBDMTE4IDQ4IDExOCA1OCAxMTYgNjYgWiIgZmlsbD0iIzRkOWZkMSIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTAwIDYyIEMxNDAgNjAgMTY0IDkyIDE2NCAxMzIgQzE2NCAxODIgMTM2IDIxNCAxMDAgMjE0IEM2MiAyMTQgNDAgMTg2IDQwIDE0NiBDNDAgOTYgNjIgNjQgMTAwIDYyIFoiIGZpbGw9InVybCgjYikiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzLjIiLz48cGF0aCBkPSJNMTAyIDEyOCBDMTMwIDEyMCAxNTQgMTQwIDE1NCAxNzAgQzE1NCAxOTYgMTMyIDIxMCAxMDggMjEwIEM4NCAyMTAgNzIgMTk0IDc0IDE3MiBDNzYgMTQ4IDg2IDEzMiAxMDIgMTI4IFoiIGZpbGw9InVybCgjeSkiLz48cGF0aCBkPSJNNjYgOTIgQzc4IDc2IDk2IDcwIDExMiA3MSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRmMGZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjciLz48ZWxsaXBzZSBjeD0iMTM2IiBjeT0iMTI2IiByeD0iMTAiIHJ5PSI2LjUiIGZpbGw9IiNmZjhmOGYiIG9wYWNpdHk9Ii40NSIvPjxwYXRoIGQ9Ik0xMTkgMTA1IFExMjggOTQgMTM3IDEwNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNDMwIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE0NyAxMTYgTDE4MiAxMjIgTDE3Ni4wIDEyOS40IEwxNDcgMTI4IFoiIGZpbGw9IiM3ZDI3MjQiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTUzIDEyNS4xIFExNjMgMTI3LjMgMTY3LjAgMTI2LjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YwN2M3YyIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgxNiAxNTAgMTIyKSI+PHBhdGggZD0iTTE0NyAxMjAgQzE2MCAxMjAgMTcxIDEyMiAxNzcgMTI0IEMxNjkgMTMxIDE1OCAxMzQgMTQ3IDEzMSBaIiBmaWxsPSIjZWM3YTJjIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjxwYXRoIGQ9Ik0xNDUgMTAzIEMxNjAgMTA0IDE3NSAxMTEgMTg1IDEyMiBDMTc0IDEyNSAxNjAgMTI1IDE0NSAxMjMgWiIgZmlsbD0idXJsKCNrKSIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNTIgMTA4IEMxNjEgMTA5IDE2OSAxMTMgMTc0IDExNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmM2Q2IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNzUiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5MCAxMzQpIHJvdGF0ZSgtMTQwKSBzY2FsZSgwLjg2KSI+PHBhdGggZD0iTTAgLTEzIEMyMiAtMjUgNTIgLTIyIDc2IC01IEM4MCAtMiA4MCAzIDc1IDUgTDY2IDYgTDcwIDExIEM2MCAxNCA0OCAxMyA0MCAxMiBMNDQgMTcgQzMwIDE5IDE0IDE3IDAgMTMgWiIgZmlsbD0idXJsKCN3KSIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNOCAwIEMyOCAtNCA1MCAtMyA3MCAwIE0xMCA3IEMyNiA2IDQwIDggNTIgOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGNjOGVhIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjU1Ii8+PC9nPjwvZz48L3N2Zz4K\")}\n.av-finch-wave-1{background-image:url(\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjQwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI0MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiIiBjeD0iMzglIiBjeT0iMzAlIiByPSI3OCUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhmZDBmMCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjNGQ5ZmQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmM2ZmEzIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InkiIGN4PSI0NSUiIGN5PSIzMiUiIHI9IjcwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmYWYwIi8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iI2ZmZTljNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2Y2Y5NCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ3IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmI2NzlhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2Q4Y2M0Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImsiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmI4NWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZTdkMmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48ZyBzdHJva2U9IiNlMDc4MmMiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNODYgMjEwIEw4NCAyMjggTTg0IDIyOCBMNzQgMjMyIE04NCAyMjggTDkwIDIzMyIvPjxwYXRoIGQ9Ik0xMTQgMjEwIEwxMTYgMjI4IE0xMTYgMjI4IEwxMDYgMjMzIE0xMTYgMjI4IEwxMjQgMjMyIi8+PC9nPjxnPjxwYXRoIGQ9Ik01MiAxNzAgQzM0IDE2MCAyMCAxNTAgMTAgMTM2IEMyNiAxNDAgMzggMTQyIDUwIDE0OCBDNDAgMTM2IDM0IDEyNCAzMiAxMTAgQzQ2IDEyNCA1OCAxMzggNjYgMTUwIFoiIGZpbGw9IiMyYzZmYTMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTkyIDY2IEM4OCA1MiA5MiA0MiAxMDAgMzYgQzEwMCA0NiAxMDQgNTQgMTA4IDYwIEMxMDggNDggMTE0IDQwIDEyMiAzOCBDMTE4IDQ4IDExOCA1OCAxMTYgNjYgWiIgZmlsbD0iIzRkOWZkMSIgc3Ryb2tlPSIjMWY0YzcwIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTAwIDYyIEMxNDAgNjAgMTY0IDkyIDE2NCAxMzIgQzE2NCAxODIgMTM2IDIxNCAxMDAgMjE0IEM2MiAyMTQgNDAgMTg2IDQwIDE0NiBDNDAgOTYgNjIgNjQgMTAwIDYyIFoiIGZpbGw9InVybCgjYikiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIzLjIiLz48cGF0aCBkPSJNMTAyIDEyOCBDMTMwIDEyMCAxNTQgMTQwIDE1NCAxNzAgQzE1NCAxOTYgMTMyIDIxMCAxMDggMjEwIEM4NCAyMTAgNzIgMTk0IDc0IDE3MiBDNzYgMTQ4IDg2IDEzMiAxMDIgMTI4IFoiIGZpbGw9InVybCgjeSkiLz48cGF0aCBkPSJNNjYgOTIgQzc4IDc2IDk2IDcwIDExMiA3MSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRmMGZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjciLz48ZWxsaXBzZSBjeD0iMTM2IiBjeT0iMTI2IiByeD0iMTAiIHJ5PSI2LjUiIGZpbGw9IiNmZjhmOGYiIG9wYWNpdHk9Ii40NSIvPjxwYXRoIGQ9Ik0xMTkgMTA1IFExMjggOTQgMTM3IDEwNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWIyNDMwIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE0NyAxMTYgTDE4MiAxMjIgTDE3Ni43IDEyNS44IEwxNDcgMTI4IFoiIGZpbGw9IiM3ZDI3MjQiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTUzIDEyNC42IFExNjMgMTI1LjcgMTY3LjcgMTIyLjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YwN2M3YyIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSg4IDE1MCAxMjIpIj48cGF0aCBkPSJNMTQ3IDEyMCBDMTYwIDEyMCAxNzEgMTIyIDE3NyAxMjQgQzE2OSAxMzEgMTU4IDEzNCAxNDcgMTMxIFoiIGZpbGw9IiNlYzdhMmMiIHN0cm9rZT0iIzFmNGM3MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PHBhdGggZD0iTTE0NSAxMDMgQzE2MCAxMDQgMTc1IDExMSAxODUgMTIyIEMxNzQgMTI1IDE2MCAxMjUgMTQ1IDEyMyBaIiBmaWxsPSJ1cmwoI2spIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTE1MiAxMDggQzE2MSAxMDkgMTY5IDExMyAxNzQgMTE3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYzZDYiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkwIDEzNCkgcm90YXRlKC0xMDgpIHNjYWxlKDAuODYpIj48cGF0aCBkPSJNMCAtMTMgQzIyIC0yNSA1MiAtMjIgNzYgLTUgQzgwIC0yIDgwIDMgNzUgNSBMNjYgNiBMNzAgMTEgQzYwIDE0IDQ4IDEzIDQwIDEyIEw0NCAxNyBDMzAgMTkgMTQgMTcgMCAxMyBaIiBmaWxsPSJ1cmwoI3cpIiBzdHJva2U9IiMxZjRjNzAiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDAgQzI4IC00IDUwIC0zIDcwIDAgTTEwIDcgQzI2IDYgNDAgOCA1MiA5IiBmaWxsPSJub25lIiBzdHJva2U9IiM4Y2M4ZWEiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNTUiLz48L2c+PC9nPjwvc3ZnPgo=\")}\n" };
+})(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
 <script>/* app/ui/film.js */
 /* Study Loop Kit — the storyboard and the film, on screen (plan §9, §7.3; contract §8.7). DOM code over the pure
@@ -8488,7 +8833,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       problems: "في هذا النَّصِّ أَخْطاء. اِنْسَخوا طَلَبَ التَّصْحيحِ وَأَرْسِلوهُ إِلى مُساعِدِكُم.", copy_fix: "نَسْخُ طَلَبِ التَّصْحيح",
       film_added: "الفيلْمُ جاهِز. تَجِدونَهُ في «الدُّروس».",
       child_film: "فيلْمٌ خاصٌّ بِطِفْلِكُم", child_added: "الفيلْمُ الخاصُّ بِطِفْلِكُم جاهِز.",
-      ask_lesson_film: "اُطْلُبوا فيلْمَ الدَّرْس", film_asked: "الفيلْمُ مَطْلوب", film_asked_toast: "طُلِبَ الفيلْم ✓ أَرْسِلوا الطَّلَبَ مِنَ الرَّئيسِيَّة."
+      ask_lesson_film: "اُطْلُبوا فيلْمَ الدَّرْس", film_asked: "الفيلْمُ مَطْلوب", film_asked_toast: "طُلِبَ الفيلْم ✓ أَرْسِلوا الطَّلَبَ مِنَ الرَّئيسِيَّة.",
+      host_title: "مُضيفُ الأَفْلام", host_line: "شَخْصِيَّةٌ صَغيرَةٌ بِجانِبِ اللَّوْحَة، لا تُغَطّيها: تَتَكَلَّمُ مَعَ الصَّوْت، وَتَفْرَحُ بِالنُّجوم. «تِلْقائِيّ»: مُضيفُ العُدَّة، وَلا مُضيفَ في الرِّياضِيّات.",
+      host_auto: "تِلْقائِيّ", host_none: "بِلا مُضيف", host_saved: "حُفِظ ✓"
     },
     fr: {
       board: "Storyboard du film", board_line: "Avant d’écrire le texte : retirez ou rangez les scènes, puis approuvez.",
@@ -8506,7 +8853,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       problems: "Ce texte a des erreurs. Copiez la demande de correction pour votre assistant.", copy_fix: "Copier la demande de correction",
       film_added: "Le film est prêt. Il est dans « Leçons ».",
       child_film: "Un film pour votre enfant", child_added: "Le film pour votre enfant est prêt.",
-      ask_lesson_film: "Demander le film de la leçon", film_asked: "Film demandé", film_asked_toast: "Film demandé ✓ Envoyez la demande depuis l’accueil."
+      ask_lesson_film: "Demander le film de la leçon", film_asked: "Film demandé", film_asked_toast: "Film demandé ✓ Envoyez la demande depuis l’accueil.",
+      host_title: "L’hôte des films", host_line: "Un petit personnage à côté du tableau, jamais dessus : il parle avec la voix et se réjouit des étoiles. « Auto » : celui du kit, et aucun en maths.",
+      host_auto: "Auto", host_none: "Aucun", host_saved: "Enregistré ✓"
     },
     en: {
       board: "Film storyboard", board_line: "Before the film's words are written: remove or reorder the beats, then approve.",
@@ -8524,7 +8873,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       problems: "This text has mistakes. Copy the fix request for your assistant.", copy_fix: "Copy the fix request",
       film_added: "The film is ready. It is under Lessons.",
       child_film: "A film made for your child", child_added: "The film made for your child is ready.",
-      ask_lesson_film: "Ask for the lesson film", film_asked: "Film asked for", film_asked_toast: "Film asked for ✓ Send the request from Home."
+      ask_lesson_film: "Ask for the lesson film", film_asked: "Film asked for", film_asked_toast: "Film asked for ✓ Send the request from Home.",
+      host_title: "The films' host", host_line: "A small character beside the board, never on it: it talks with the voice and cheers on the stars. Auto: the kit's own, and none in maths.",
+      host_auto: "Auto", host_none: "None", host_saved: "Saved ✓"
     }
   };
 
@@ -8655,13 +9006,20 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     ".fu-top{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:#faf6ef;border-bottom:1px solid var(--fu-line)}",
     ".fu-top strong{font-size:1.05em}",
     ".fu-msg{max-width:640px;margin:24px auto;padding:0 16px}",
-    "body.slk-film-page{margin:0;background:#faf6ef}"
+    "body.slk-film-page{margin:0;background:#faf6ef}",
+    /* Settings → the films' host: each avatar's still beside its name */
+    ".fu-host-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}",
+    ".fu-host-pic{display:inline-block;width:30px;height:36px;flex:none;background-repeat:no-repeat;background-position:50% 100%;background-size:contain}"
   ].join("\n");
 
   function css() {
     var parts = [SLK.film.css, CHROME];
     // the film's looks and effects (app/filmkit.js, generated from film/): the layers, each look's and effect's css
     if (typeof SLK.film.stageCss === "string") parts.push(SLK.film.stageCss);
+    // the film's host (app/core/filmhost.js) and each avatar's pictures (film/avatars/<name>/, in app/filmkit.js)
+    if (typeof SLK.film.hostCss === "string") parts.push(SLK.film.hostCss);
+    var avs = SLK.filmAvatars || {};
+    Object.keys(avs).sort().forEach(function (n) { if (avs[n] && typeof avs[n].css === "string") parts.push(avs[n].css); });
     var looks = SLK.filmStyles || {}, fxs = SLK.filmfx || {};
     Object.keys(looks).sort().forEach(function (n) { if (looks[n] && typeof looks[n].css === "string") parts.push(looks[n].css); });
     Object.keys(fxs).sort().forEach(function (n) { if (fxs[n] && typeof fxs[n].css === "string") parts.push(fxs[n].css); });
@@ -8696,7 +9054,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   }
   // one frame in layers (SLK.film.compose): only a layer whose html, style or class changed is rewritten, so the
   // look's background is not parsed again on every frame
-  var LAYERS = ["bg", "board", "band", "over", "quiz", "mark"];
+  var LAYERS = ["bg", "host", "board", "band", "over", "quiz", "mark"];
   function paint(stage, c) {
     if (!SLK.film.compose) return;
     var L = stage._layers;
@@ -9027,6 +9385,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     var lessonLang = String(lesson.lang || "ar").slice(0, 2);
     var clips = isObj(data.clips) ? data.clips : {};
     var look = SLK.film.look ? SLK.film.look(data.style) : "clean";
+    // the film's host (contract §8.18): the parent's choice on this device (opts.host), the film's, the kit's
+    var hostName = F.hostPick ? F.hostPick({ device: opts.host, script: data.host, kit: SLK.config && SLK.config.filmHost, lesson: lesson }) : null;
     var wrap = el("div", "fu-root fu-player fs-" + look + "-page");
     wrap.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
     wrap.setAttribute("lang", lang);
@@ -9180,7 +9540,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         // the look and the beat's effect, in layers; the background follows the film's own clock; a question beat's
         // thinking time and answer (S.plans), the star counter on every beat of a film with questions
         paint(box._stage, F.compose(beats[i], lesson, ctx, t, { title: title, style: look, light: S.light, time: S.tl.starts[i] + Math.min(sec, d), index: i,
-          quiz: S.plans[i] || null, base: S.base[i], seconds: S.base[i], stars: S.stars[i] || 0, hud: S.hud }));
+          quiz: S.plans[i] || null, base: S.base[i], seconds: S.base[i], stars: S.stars[i] || 0, hud: S.hud, host: hostOf(i) }));
         if (SLK.creativeUi) SLK.creativeUi.sync(box._stage, t);
       } else {
         var html = F.frame(beats[i], lesson, ctx, t, title);
@@ -9194,6 +9554,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       prevB.disabled = i === 0;
       nextB.disabled = i === beats.length - 1;
       voiceLine.textContent = T(lang, S.modes[i] === "clip" ? "v_clip" : S.modes[i] === "device" ? "v_device" : "v_read");
+    }
+    // the host on beat i: its mouth moves while the voice speaks (a recorded clip: its own levels; the device voice:
+    // the narration's time; captions only: never)
+    function hostOf(i) {
+      if (!hostName) return null;
+      var c = clips[beats[i].id], mode = S.modes[i], talk = null;
+      if (mode === "clip" && c) talk = [0.3, 0.3 + c.dur];
+      else if (mode === "device") talk = [0.25, Math.max(0.5, S.base[i] - 0.5)];
+      return { name: hostName, first: i === 0, last: i === beats.length - 1, talk: talk, env: mode === "clip" && c && typeof c.env === "string" ? c.env : "", text: beats[i].text };
     }
     // the end of a beat's first part (t = 1 for a beat of one part): what a still of the beat shows
     function restT(i) {
@@ -9390,6 +9759,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     var F = SLK.film, K = SLK.kit, lesson = P.lesson || {}, pics = isObj(P.pictures) ? P.pictures : {};
     var ctx = F.ctx(lesson, null, function (p) { return Object.prototype.hasOwnProperty.call(pics, p) ? pics[p] : null; });
     var look = F.look ? F.look(P.outline && P.outline.style) : "clean", title = P.title || lesson.title || "";
+    var hostName = F.hostPick ? F.hostPick({ device: P.hostQuery, script: P.outline && P.outline.host, kit: SLK.config && SLK.config.filmHost, lesson: lesson }) : null;
     var grid = el("div", "fu-sheet fs-" + look + "-page");
     grid.setAttribute("dir", "ltr");
     beats.forEach(function (b, i) {
@@ -9400,7 +9770,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
         var cell = el("figure", "fu-cell"), box = el("div", "fu-cellbox"), stage = el("div", "slk-stage");
         box.appendChild(stage);
         cell.appendChild(box);
-        var c = F.compose ? F.compose(b, lesson, ctx, t, { title: title, style: look, light: false, time: 0, index: i }) : null;
+        var c = F.compose ? F.compose(b, lesson, ctx, t, { title: title, style: look, light: false, time: 0, index: i,
+          host: hostName ? { name: hostName, first: i === 0, last: false } : null }) : null;
         if (c) paint(stage, c); else stage.innerHTML = F.frame(b, lesson, ctx, t, title);
         var cap = el("figcaption", null, (i + 1) + ". " + b.id + (n > 1 ? " (" + (k + 1) + "/" + n + ")" : "") + " — " + K.digits(F.captions(b.text)[0] || "", ctx));
         cap.setAttribute("dir", "auto");
@@ -9448,11 +9819,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
       SLK.filmUi.board = storyboard(mount, { outline: P.outline, lesson: P.lesson, title: P.title }, { lang: lang });
     } else {
       var beats = SLK.film.film(P.outline, P.narration);
-      if (/[?&]sheet=1\b/.test(q)) { SLK.filmUi.sheet = contactSheet(mount, beats, P); return; }
+      // ?host=none (or an avatar's name the page carries) chooses the film's host on this page
+      var hm = /[?&]host=([a-z][a-z0-9_]*)\b/.exec(q);
+      if (/[?&]sheet=1\b/.test(q)) { SLK.filmUi.sheet = contactSheet(mount, beats, Object.assign({}, P, { hostQuery: hm ? hm[1] : null })); return; }
       var gm = /[?&]g=(f|m)\b/.exec(q);
       SLK.filmUi.film = player(mount, { beats: beats, lesson: P.lesson, title: P.title, clips: P.clips || {}, style: P.outline && P.outline.style,
-        mode: P.outline && P.outline.mode, pictures: P.pictures || null, quiz: !(P.outline && P.outline.quiz === false) },
-        { lang: lang, autoplay: /[?&]play=1\b/.test(q), gender: gm ? gm[1] : null });
+        mode: P.outline && P.outline.mode, pictures: P.pictures || null, quiz: !(P.outline && P.outline.quiz === false), host: P.outline && P.outline.host },
+        { lang: lang, autoplay: /[?&]play=1\b/.test(q), gender: gm ? gm[1] : null, host: hm ? hm[1] : null });
     }
   }
 
@@ -9502,6 +9875,36 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   function appGender() {
     try { var g = SLK.app.store().settings.get().child.gender; return g === "f" || g === "m" ? g : null; } catch (e) { return null; }
   }
+  // the films' host the parent chose on this device (Settings): "auto" | "none" | an avatar's name (not child data)
+  var HOST_KEY = "slk-film-host";
+  function appHost() { var v = store(HOST_KEY); return typeof v === "string" ? v : null; }
+  // Settings → the films' host: Auto, each avatar (its picture), None
+  function hostRow() {
+    try { injectCss(); } catch (e) { /* the avatars' pictures come with the player's styles */ }
+    var lang = appLang(), av = SLK.film.avatars ? SLK.film.avatars() : {}, cur = appHost() || "auto";
+    var sec = el("section", "card set fu-host-set");
+    sec.id = "set-film-host";
+    sec.appendChild(el("h2", "sec-title", T(lang, "host_title")));
+    sec.appendChild(el("p", "muted", T(lang, "host_line")));
+    var seg = el("div", "seg");
+    var list = [["auto", T(lang, "host_auto")]].concat(Object.keys(av).sort().map(function (n) { return [n, (av[n].label && (av[n].label[lang] || av[n].label.en)) || n]; }), [["none", T(lang, "host_none")]]);
+    list.forEach(function (it) {
+      var b = el("button", "seg-btn fu-host-btn");
+      b.type = "button";
+      b.setAttribute("data-value", it[0]);
+      b.setAttribute("aria-pressed", it[0] === cur ? "true" : "false");
+      if (av[it[0]]) { var pic = el("i", "fu-host-pic av-" + it[0] + "-idle-0"); pic.setAttribute("aria-hidden", "true"); b.appendChild(pic); }
+      b.appendChild(el("span", null, it[1]));
+      b.addEventListener("click", function () {
+        store(HOST_KEY, it[0]);
+        Array.prototype.forEach.call(seg.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        if (SLK.app && SLK.app.toast) SLK.app.toast(T(lang, "host_saved"));
+      });
+      seg.appendChild(b);
+    });
+    sec.appendChild(seg);
+    return sec;
+  }
   function appCopy(text) { return SLK.native && typeof SLK.native.copyText === "function" ? SLK.native.copyText(text) : copyText(text); }
 
   // a clip the app keeps for this spoken text (Settings → Voice, or a lesson file's clips): {url, dur} or null
@@ -9541,8 +9944,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     var ov = overlay(T(lang, "film"), lang, o && o.back);
     var beats = SLK.film.film(entry.outline, entry.narration);
     ov.set(player(ov.body, { beats: beats, lesson: lesson, title: entry.outline.title, style: entry.outline.style, mode: entry.outline.mode,
-      quiz: entry.outline.quiz !== false },
-      { lang: lang, clip: appClip, gender: appGender(), scenes: scenesFor(entry.outline.beats, entry), onScenes: function (yes) { keepScenes(lessonId, yes); },
+      quiz: entry.outline.quiz !== false, host: entry.outline.host },
+      { lang: lang, clip: appClip, gender: appGender(), host: appHost(), scenes: scenesFor(entry.outline.beats, entry), onScenes: function (yes) { keepScenes(lessonId, yes); },
         assetUrl: SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(lesson) : null }));
   }
 
@@ -9724,8 +10127,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     var ov = overlay(T(lang, "child_film"), lang, o && o.back);
     var beats = SLK.film.film(f.outline, f.narration);
     // never a creative film here (refused when kept): its scenes are not run
-    ov.set(player(ov.body, { beats: beats, lesson: lesson, title: f.outline.title, style: f.outline.style, quiz: f.outline.quiz !== false },
-      { lang: lang, clip: appClip, scenes: "ask", gender: appGender(), assetUrl: SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(lesson) : null }));
+    ov.set(player(ov.body, { beats: beats, lesson: lesson, title: f.outline.title, style: f.outline.style, quiz: f.outline.quiz !== false, host: f.outline.host },
+      { lang: lang, clip: appClip, scenes: "ask", gender: appGender(), host: appHost(), assetUrl: SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(lesson) : null }));
     return true;
   }
 
@@ -9739,7 +10142,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 
   SLK.filmUi = { storyboard: storyboard, player: player, css: css, paint: paint, still: still, words: WORDS, take: take, lessonButton: lessonButton,
     films: films, openFilm: openFilm, openBoard: openBoard, keepFilms: keepFilms, childFilms: childFilms, openChildFilm: openChildFilm,
-    childButton: childButton, childLimits: childLimits, skillsOf: skillsOf };
+    childButton: childButton, childLimits: childLimits, skillsOf: skillsOf, hostRow: hostRow, appHost: appHost };
 
   if (!doc) return;
   if (root.SLK_FILM_PAGE) {
@@ -9747,6 +10150,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
   } else if (SLK.screens) {
     if (Array.isArray(SLK.screens.take)) SLK.screens.take.push(take); else SLK.screens.take = [take];
     if (Array.isArray(SLK.screens.lessonButtons)) SLK.screens.lessonButtons.push(lessonButton, childButton); else SLK.screens.lessonButtons = [lessonButton, childButton];
+    if (Array.isArray(SLK.screens.settings)) SLK.screens.settings.push(hostRow); else SLK.screens.settings = [hostRow];
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script>
@@ -9791,6 +10195,17 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     } else pv.on = true;
     return box;
   }
+  // an avatar's preview: two beats in a loop, the host's moments: the entrance, pointing at a book picture, talking,
+  // your turn beside the ring and a cheer on the star; then the recap's cheer, the goodbye wave and the exit
+  function hostDemo(pv, now) {
+    var L = lessons[sampleLang], q = SLK.film.quizPlan([{ id: "hq", items: ["c1"] }], L, {})[0];
+    var A = 7 + (q ? q.think + q.reveal : 0), B = 6.5, u = ((now / 1000) + pv.offset * (A + B)) % (A + B);
+    var pic = { image: "gallery-picture.svg", size: [1200, 800], alt: G.pictureAlt[sampleLang] || "" };
+    if (still) return { beat: { id: "hq", items: ["c1"], media: pic }, t: 0.3, opts: { base: 7, host: { name: pv.name } } };
+    if (u < A) return { beat: { id: "hq", items: ["c1"], media: pic }, t: u / A, opts: { quiz: q, base: 7, hud: true, stars: 0,
+      host: { name: pv.name, first: true, talk: [2.3, 6.4], text: "" } } };
+    return { beat: { id: "hr", items: [], recap: true }, t: (u - A) / B, opts: { base: B, hud: true, stars: 1, host: { name: pv.name, last: true, talk: [1.8, 4.2] } } };
+  }
   function beatOf(pv) {
     var L = lessons[sampleLang];
     if (pv.kind === "look") return { beat: { id: "look", items: G.lookItems }, style: pv.name };
@@ -9801,10 +10216,16 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     return { beat: beat, style: d.style && fxLook === "clean" ? d.style : fxLook };
   }
   function draw(pv, now) {
-    var L = lessons[sampleLang], ctx = SLK.film.ctx(L, null, function (p) { return p === "gallery-picture.svg" ? G.picture : null; }), b = beatOf(pv);
-    var cyc = 7, u = ((now / 1000) / cyc + pv.offset) % 1, t = still ? 1 : Math.min(1, u * cyc / 6);
+    var L = lessons[sampleLang], ctx = SLK.film.ctx(L, null, function (p) { return p === "gallery-picture.svg" ? G.picture : null; });
     var w = pv.box.clientWidth || 360;
     if (pv.w !== w) { pv.stage.style.transform = "scale(" + (w / 1280) + ")"; pv.w = w; }
+    if (pv.kind === "avatar") {
+      var hd = hostDemo(pv, now);
+      SLK.filmUi.paint(pv.stage, SLK.film.compose(hd.beat, L, ctx, hd.t, Object.assign({ title: L.title, style: fxLook, time: now / 1000, light: false }, hd.opts)));
+      return;
+    }
+    var b = beatOf(pv);
+    var cyc = 7, u = ((now / 1000) / cyc + pv.offset) % 1, t = still ? 1 : Math.min(1, u * cyc / 6);
     SLK.filmUi.paint(pv.stage, SLK.film.compose(b.beat, L, ctx, t, { title: L.title, style: b.style, time: now / 1000, light: false }));
   }
   function tick(now) {
@@ -9820,7 +10241,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     c.appendChild(h);
     var line = el("p", "fg-line");
     line.appendChild(el("span", "fg-small", T("name") + " "));
-    line.appendChild(chip(kind === "look" ? "\"style\": \"" + name + "\"" : "\"effect\": \"" + name + "\""));
+    line.appendChild(chip(kind === "look" ? "\"style\": \"" + name + "\"" : kind === "avatar" ? "\"host\": \"" + name + "\"" : "\"effect\": \"" + name + "\""));
     c.appendChild(line);
     // what it does, in the page's language (about_ar / about_fr; the English line is the model's, in `card effects`)
     var aw = ui === "ar" && spec.about_ar ? ["ar", "rtl", spec.about_ar] : ui === "fr" && spec.about_fr ? ["fr", "ltr", spec.about_fr] : ["en", "ltr", spec.about];
@@ -9828,6 +10249,27 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     about.setAttribute("dir", aw[1]);
     about.setAttribute("lang", aw[0]);
     c.appendChild(about);
+    if (kind === "avatar") {
+      // every pose, frame by frame, as the film draws it
+      var strip = el("div", "fg-poses");
+      Object.keys(spec.poses).sort().forEach(function (p) {
+        spec.poses[p].forEach(function (f, k) {
+          var tile = el("figure", "fg-pose"), pic = el("i", "fs-host-art av-" + name + "-" + p + "-" + k);
+          pic.setAttribute("aria-hidden", "true");
+          tile.appendChild(pic);
+          var cap = el("figcaption", null, p + (spec.poses[p].length > 1 ? " " + (k + 1) : ""));
+          cap.setAttribute("dir", "ltr");
+          tile.appendChild(cap);
+          strip.appendChild(tile);
+        });
+      });
+      c.appendChild(strip);
+      var lic = el("p", "fg-params");
+      lic.appendChild(el("span", "fg-small", T("licence") + " "));
+      lic.appendChild(chip(spec.licence.name));
+      lic.appendChild(el("span", "fg-small", " " + spec.licence.credit));
+      c.appendChild(lic);
+    }
     if (kind === "effect") {
       var props = (spec.params && spec.params.properties) || {}, keys = Object.keys(props);
       if (keys.length) {
@@ -9961,9 +10403,20 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
     Object.keys(SLK.filmkit.effects).sort().forEach(function (n) { g2.appendChild(card("effect", n, SLK.filmkit.effects[n])); });
     s2.appendChild(g2);
     main.appendChild(s2);
+    var avs = SLK.filmkit.avatars || {};
+    if (Object.keys(avs).length) {
+      var s4 = el("section", "fg-sec");
+      s4.appendChild(el("h2", null, T("hosts")));
+      s4.appendChild(el("p", "fg-hint", T("hosts_line")));
+      var g4 = el("div", "fg-grid fg-hosts");
+      Object.keys(avs).sort().forEach(function (n) { g4.appendChild(card("avatar", n, avs[n])); });
+      s4.appendChild(g4);
+      main.appendChild(s4);
+    }
     var s3 = el("section", "fg-sec fg-add");
     s3.appendChild(el("h2", null, T("add")));
     s3.appendChild(el("p", null, T("add_line")));
+    s3.appendChild(el("p", null, T("add_host")));
     var a = el("a", "fg-btn fg-link", T("add_link"));
     a.href = "../film/README.md";
     s3.appendChild(a);

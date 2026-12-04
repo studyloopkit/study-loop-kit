@@ -58,7 +58,9 @@
       problems: "في هذا النَّصِّ أَخْطاء. اِنْسَخوا طَلَبَ التَّصْحيحِ وَأَرْسِلوهُ إِلى مُساعِدِكُم.", copy_fix: "نَسْخُ طَلَبِ التَّصْحيح",
       film_added: "الفيلْمُ جاهِز. تَجِدونَهُ في «الدُّروس».",
       child_film: "فيلْمٌ خاصٌّ بِطِفْلِكُم", child_added: "الفيلْمُ الخاصُّ بِطِفْلِكُم جاهِز.",
-      ask_lesson_film: "اُطْلُبوا فيلْمَ الدَّرْس", film_asked: "الفيلْمُ مَطْلوب", film_asked_toast: "طُلِبَ الفيلْم ✓ أَرْسِلوا الطَّلَبَ مِنَ الرَّئيسِيَّة."
+      ask_lesson_film: "اُطْلُبوا فيلْمَ الدَّرْس", film_asked: "الفيلْمُ مَطْلوب", film_asked_toast: "طُلِبَ الفيلْم ✓ أَرْسِلوا الطَّلَبَ مِنَ الرَّئيسِيَّة.",
+      host_title: "مُضيفُ الأَفْلام", host_line: "شَخْصِيَّةٌ صَغيرَةٌ بِجانِبِ اللَّوْحَة، لا تُغَطّيها: تَتَكَلَّمُ مَعَ الصَّوْت، وَتَفْرَحُ بِالنُّجوم. «تِلْقائِيّ»: مُضيفُ العُدَّة، وَلا مُضيفَ في الرِّياضِيّات.",
+      host_auto: "تِلْقائِيّ", host_none: "بِلا مُضيف", host_saved: "حُفِظ ✓"
     },
     fr: {
       board: "Storyboard du film", board_line: "Avant d’écrire le texte : retirez ou rangez les scènes, puis approuvez.",
@@ -76,7 +78,9 @@
       problems: "Ce texte a des erreurs. Copiez la demande de correction pour votre assistant.", copy_fix: "Copier la demande de correction",
       film_added: "Le film est prêt. Il est dans « Leçons ».",
       child_film: "Un film pour votre enfant", child_added: "Le film pour votre enfant est prêt.",
-      ask_lesson_film: "Demander le film de la leçon", film_asked: "Film demandé", film_asked_toast: "Film demandé ✓ Envoyez la demande depuis l’accueil."
+      ask_lesson_film: "Demander le film de la leçon", film_asked: "Film demandé", film_asked_toast: "Film demandé ✓ Envoyez la demande depuis l’accueil.",
+      host_title: "L’hôte des films", host_line: "Un petit personnage à côté du tableau, jamais dessus : il parle avec la voix et se réjouit des étoiles. « Auto » : celui du kit, et aucun en maths.",
+      host_auto: "Auto", host_none: "Aucun", host_saved: "Enregistré ✓"
     },
     en: {
       board: "Film storyboard", board_line: "Before the film's words are written: remove or reorder the beats, then approve.",
@@ -94,7 +98,9 @@
       problems: "This text has mistakes. Copy the fix request for your assistant.", copy_fix: "Copy the fix request",
       film_added: "The film is ready. It is under Lessons.",
       child_film: "A film made for your child", child_added: "The film made for your child is ready.",
-      ask_lesson_film: "Ask for the lesson film", film_asked: "Film asked for", film_asked_toast: "Film asked for ✓ Send the request from Home."
+      ask_lesson_film: "Ask for the lesson film", film_asked: "Film asked for", film_asked_toast: "Film asked for ✓ Send the request from Home.",
+      host_title: "The films' host", host_line: "A small character beside the board, never on it: it talks with the voice and cheers on the stars. Auto: the kit's own, and none in maths.",
+      host_auto: "Auto", host_none: "None", host_saved: "Saved ✓"
     }
   };
 
@@ -225,13 +231,20 @@
     ".fu-top{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:#faf6ef;border-bottom:1px solid var(--fu-line)}",
     ".fu-top strong{font-size:1.05em}",
     ".fu-msg{max-width:640px;margin:24px auto;padding:0 16px}",
-    "body.slk-film-page{margin:0;background:#faf6ef}"
+    "body.slk-film-page{margin:0;background:#faf6ef}",
+    /* Settings → the films' host: each avatar's still beside its name */
+    ".fu-host-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}",
+    ".fu-host-pic{display:inline-block;width:30px;height:36px;flex:none;background-repeat:no-repeat;background-position:50% 100%;background-size:contain}"
   ].join("\n");
 
   function css() {
     var parts = [SLK.film.css, CHROME];
     // the film's looks and effects (app/filmkit.js, generated from film/): the layers, each look's and effect's css
     if (typeof SLK.film.stageCss === "string") parts.push(SLK.film.stageCss);
+    // the film's host (app/core/filmhost.js) and each avatar's pictures (film/avatars/<name>/, in app/filmkit.js)
+    if (typeof SLK.film.hostCss === "string") parts.push(SLK.film.hostCss);
+    var avs = SLK.filmAvatars || {};
+    Object.keys(avs).sort().forEach(function (n) { if (avs[n] && typeof avs[n].css === "string") parts.push(avs[n].css); });
     var looks = SLK.filmStyles || {}, fxs = SLK.filmfx || {};
     Object.keys(looks).sort().forEach(function (n) { if (looks[n] && typeof looks[n].css === "string") parts.push(looks[n].css); });
     Object.keys(fxs).sort().forEach(function (n) { if (fxs[n] && typeof fxs[n].css === "string") parts.push(fxs[n].css); });
@@ -266,7 +279,7 @@
   }
   // one frame in layers (SLK.film.compose): only a layer whose html, style or class changed is rewritten, so the
   // look's background is not parsed again on every frame
-  var LAYERS = ["bg", "board", "band", "over", "quiz", "mark"];
+  var LAYERS = ["bg", "host", "board", "band", "over", "quiz", "mark"];
   function paint(stage, c) {
     if (!SLK.film.compose) return;
     var L = stage._layers;
@@ -597,6 +610,8 @@
     var lessonLang = String(lesson.lang || "ar").slice(0, 2);
     var clips = isObj(data.clips) ? data.clips : {};
     var look = SLK.film.look ? SLK.film.look(data.style) : "clean";
+    // the film's host (contract §8.18): the parent's choice on this device (opts.host), the film's, the kit's
+    var hostName = F.hostPick ? F.hostPick({ device: opts.host, script: data.host, kit: SLK.config && SLK.config.filmHost, lesson: lesson }) : null;
     var wrap = el("div", "fu-root fu-player fs-" + look + "-page");
     wrap.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
     wrap.setAttribute("lang", lang);
@@ -750,7 +765,7 @@
         // the look and the beat's effect, in layers; the background follows the film's own clock; a question beat's
         // thinking time and answer (S.plans), the star counter on every beat of a film with questions
         paint(box._stage, F.compose(beats[i], lesson, ctx, t, { title: title, style: look, light: S.light, time: S.tl.starts[i] + Math.min(sec, d), index: i,
-          quiz: S.plans[i] || null, base: S.base[i], seconds: S.base[i], stars: S.stars[i] || 0, hud: S.hud }));
+          quiz: S.plans[i] || null, base: S.base[i], seconds: S.base[i], stars: S.stars[i] || 0, hud: S.hud, host: hostOf(i) }));
         if (SLK.creativeUi) SLK.creativeUi.sync(box._stage, t);
       } else {
         var html = F.frame(beats[i], lesson, ctx, t, title);
@@ -764,6 +779,15 @@
       prevB.disabled = i === 0;
       nextB.disabled = i === beats.length - 1;
       voiceLine.textContent = T(lang, S.modes[i] === "clip" ? "v_clip" : S.modes[i] === "device" ? "v_device" : "v_read");
+    }
+    // the host on beat i: its mouth moves while the voice speaks (a recorded clip: its own levels; the device voice:
+    // the narration's time; captions only: never)
+    function hostOf(i) {
+      if (!hostName) return null;
+      var c = clips[beats[i].id], mode = S.modes[i], talk = null;
+      if (mode === "clip" && c) talk = [0.3, 0.3 + c.dur];
+      else if (mode === "device") talk = [0.25, Math.max(0.5, S.base[i] - 0.5)];
+      return { name: hostName, first: i === 0, last: i === beats.length - 1, talk: talk, env: mode === "clip" && c && typeof c.env === "string" ? c.env : "", text: beats[i].text };
     }
     // the end of a beat's first part (t = 1 for a beat of one part): what a still of the beat shows
     function restT(i) {
@@ -960,6 +984,7 @@
     var F = SLK.film, K = SLK.kit, lesson = P.lesson || {}, pics = isObj(P.pictures) ? P.pictures : {};
     var ctx = F.ctx(lesson, null, function (p) { return Object.prototype.hasOwnProperty.call(pics, p) ? pics[p] : null; });
     var look = F.look ? F.look(P.outline && P.outline.style) : "clean", title = P.title || lesson.title || "";
+    var hostName = F.hostPick ? F.hostPick({ device: P.hostQuery, script: P.outline && P.outline.host, kit: SLK.config && SLK.config.filmHost, lesson: lesson }) : null;
     var grid = el("div", "fu-sheet fs-" + look + "-page");
     grid.setAttribute("dir", "ltr");
     beats.forEach(function (b, i) {
@@ -970,7 +995,8 @@
         var cell = el("figure", "fu-cell"), box = el("div", "fu-cellbox"), stage = el("div", "slk-stage");
         box.appendChild(stage);
         cell.appendChild(box);
-        var c = F.compose ? F.compose(b, lesson, ctx, t, { title: title, style: look, light: false, time: 0, index: i }) : null;
+        var c = F.compose ? F.compose(b, lesson, ctx, t, { title: title, style: look, light: false, time: 0, index: i,
+          host: hostName ? { name: hostName, first: i === 0, last: false } : null }) : null;
         if (c) paint(stage, c); else stage.innerHTML = F.frame(b, lesson, ctx, t, title);
         var cap = el("figcaption", null, (i + 1) + ". " + b.id + (n > 1 ? " (" + (k + 1) + "/" + n + ")" : "") + " — " + K.digits(F.captions(b.text)[0] || "", ctx));
         cap.setAttribute("dir", "auto");
@@ -1018,11 +1044,13 @@
       SLK.filmUi.board = storyboard(mount, { outline: P.outline, lesson: P.lesson, title: P.title }, { lang: lang });
     } else {
       var beats = SLK.film.film(P.outline, P.narration);
-      if (/[?&]sheet=1\b/.test(q)) { SLK.filmUi.sheet = contactSheet(mount, beats, P); return; }
+      // ?host=none (or an avatar's name the page carries) chooses the film's host on this page
+      var hm = /[?&]host=([a-z][a-z0-9_]*)\b/.exec(q);
+      if (/[?&]sheet=1\b/.test(q)) { SLK.filmUi.sheet = contactSheet(mount, beats, Object.assign({}, P, { hostQuery: hm ? hm[1] : null })); return; }
       var gm = /[?&]g=(f|m)\b/.exec(q);
       SLK.filmUi.film = player(mount, { beats: beats, lesson: P.lesson, title: P.title, clips: P.clips || {}, style: P.outline && P.outline.style,
-        mode: P.outline && P.outline.mode, pictures: P.pictures || null, quiz: !(P.outline && P.outline.quiz === false) },
-        { lang: lang, autoplay: /[?&]play=1\b/.test(q), gender: gm ? gm[1] : null });
+        mode: P.outline && P.outline.mode, pictures: P.pictures || null, quiz: !(P.outline && P.outline.quiz === false), host: P.outline && P.outline.host },
+        { lang: lang, autoplay: /[?&]play=1\b/.test(q), gender: gm ? gm[1] : null, host: hm ? hm[1] : null });
     }
   }
 
@@ -1072,6 +1100,36 @@
   function appGender() {
     try { var g = SLK.app.store().settings.get().child.gender; return g === "f" || g === "m" ? g : null; } catch (e) { return null; }
   }
+  // the films' host the parent chose on this device (Settings): "auto" | "none" | an avatar's name (not child data)
+  var HOST_KEY = "slk-film-host";
+  function appHost() { var v = store(HOST_KEY); return typeof v === "string" ? v : null; }
+  // Settings → the films' host: Auto, each avatar (its picture), None
+  function hostRow() {
+    try { injectCss(); } catch (e) { /* the avatars' pictures come with the player's styles */ }
+    var lang = appLang(), av = SLK.film.avatars ? SLK.film.avatars() : {}, cur = appHost() || "auto";
+    var sec = el("section", "card set fu-host-set");
+    sec.id = "set-film-host";
+    sec.appendChild(el("h2", "sec-title", T(lang, "host_title")));
+    sec.appendChild(el("p", "muted", T(lang, "host_line")));
+    var seg = el("div", "seg");
+    var list = [["auto", T(lang, "host_auto")]].concat(Object.keys(av).sort().map(function (n) { return [n, (av[n].label && (av[n].label[lang] || av[n].label.en)) || n]; }), [["none", T(lang, "host_none")]]);
+    list.forEach(function (it) {
+      var b = el("button", "seg-btn fu-host-btn");
+      b.type = "button";
+      b.setAttribute("data-value", it[0]);
+      b.setAttribute("aria-pressed", it[0] === cur ? "true" : "false");
+      if (av[it[0]]) { var pic = el("i", "fu-host-pic av-" + it[0] + "-idle-0"); pic.setAttribute("aria-hidden", "true"); b.appendChild(pic); }
+      b.appendChild(el("span", null, it[1]));
+      b.addEventListener("click", function () {
+        store(HOST_KEY, it[0]);
+        Array.prototype.forEach.call(seg.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        if (SLK.app && SLK.app.toast) SLK.app.toast(T(lang, "host_saved"));
+      });
+      seg.appendChild(b);
+    });
+    sec.appendChild(seg);
+    return sec;
+  }
   function appCopy(text) { return SLK.native && typeof SLK.native.copyText === "function" ? SLK.native.copyText(text) : copyText(text); }
 
   // a clip the app keeps for this spoken text (Settings → Voice, or a lesson file's clips): {url, dur} or null
@@ -1111,8 +1169,8 @@
     var ov = overlay(T(lang, "film"), lang, o && o.back);
     var beats = SLK.film.film(entry.outline, entry.narration);
     ov.set(player(ov.body, { beats: beats, lesson: lesson, title: entry.outline.title, style: entry.outline.style, mode: entry.outline.mode,
-      quiz: entry.outline.quiz !== false },
-      { lang: lang, clip: appClip, gender: appGender(), scenes: scenesFor(entry.outline.beats, entry), onScenes: function (yes) { keepScenes(lessonId, yes); },
+      quiz: entry.outline.quiz !== false, host: entry.outline.host },
+      { lang: lang, clip: appClip, gender: appGender(), host: appHost(), scenes: scenesFor(entry.outline.beats, entry), onScenes: function (yes) { keepScenes(lessonId, yes); },
         assetUrl: SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(lesson) : null }));
   }
 
@@ -1294,8 +1352,8 @@
     var ov = overlay(T(lang, "child_film"), lang, o && o.back);
     var beats = SLK.film.film(f.outline, f.narration);
     // never a creative film here (refused when kept): its scenes are not run
-    ov.set(player(ov.body, { beats: beats, lesson: lesson, title: f.outline.title, style: f.outline.style, quiz: f.outline.quiz !== false },
-      { lang: lang, clip: appClip, scenes: "ask", gender: appGender(), assetUrl: SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(lesson) : null }));
+    ov.set(player(ov.body, { beats: beats, lesson: lesson, title: f.outline.title, style: f.outline.style, quiz: f.outline.quiz !== false, host: f.outline.host },
+      { lang: lang, clip: appClip, scenes: "ask", gender: appGender(), host: appHost(), assetUrl: SLK.app && typeof SLK.app.assetUrlFor === "function" ? SLK.app.assetUrlFor(lesson) : null }));
     return true;
   }
 
@@ -1309,7 +1367,7 @@
 
   SLK.filmUi = { storyboard: storyboard, player: player, css: css, paint: paint, still: still, words: WORDS, take: take, lessonButton: lessonButton,
     films: films, openFilm: openFilm, openBoard: openBoard, keepFilms: keepFilms, childFilms: childFilms, openChildFilm: openChildFilm,
-    childButton: childButton, childLimits: childLimits, skillsOf: skillsOf };
+    childButton: childButton, childLimits: childLimits, skillsOf: skillsOf, hostRow: hostRow, appHost: appHost };
 
   if (!doc) return;
   if (root.SLK_FILM_PAGE) {
@@ -1317,5 +1375,6 @@
   } else if (SLK.screens) {
     if (Array.isArray(SLK.screens.take)) SLK.screens.take.push(take); else SLK.screens.take = [take];
     if (Array.isArray(SLK.screens.lessonButtons)) SLK.screens.lessonButtons.push(lessonButton, childButton); else SLK.screens.lessonButtons = [lessonButton, childButton];
+    if (Array.isArray(SLK.screens.settings)) SLK.screens.settings.push(hostRow); else SLK.screens.settings = [hostRow];
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);

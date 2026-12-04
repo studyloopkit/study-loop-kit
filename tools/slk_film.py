@@ -33,7 +33,7 @@ import slk_voice as V  # noqa: E402
 
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,24}$")
 MAX_BEATS, MAX_ITEMS, INTENT_MAX, TEXT_MAX, TITLE_MAX, ITEM_WORDS_MAX = 40, 4, 200, 700, 160, 60
-OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "beats"]
+OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "host", "beats"]
 BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media"]
 MAX_MEDIA = 3
 SAFE_PATH = re.compile(r"^(?![\\/])(?!.*(^|[\\/])\.\.([\\/]|$))(?!.*:)[^\x00]+$")
@@ -137,7 +137,9 @@ def effects_card() -> str:
                  "board. An unknown name is dropped with a warning. Gallery: python3 slk.py film-gallery (site/film.html). "
                  "Question beats (a choice, true/false or cloze item last in the beat) get the auto effects by themselves "
                  "(thinking time, the answer, a star; never counted in the half-the-beats rule); \"quiz\": false in the "
-                 "script or outline turns them off. Sounds (whoosh, click, chime, shimmer) come with the film, quiet and sparse.")
+                 "script or outline turns them off. Sounds (whoosh, click, chime, shimmer) come with the film, quiet and sparse. "
+                 "The film's host (a small character beside the board, never an effect): \"host\": \"<avatar>\" | \"none\" "
+                 "at film level; python3 slk.py card avatars.")
     return "\n".join(lines)
 
 
@@ -256,8 +258,9 @@ def _kit_of(kit: Any) -> Dict[str, Dict[str, Any]]:
     if not isinstance(kit, dict):
         import slk_filmkit as FK
         kit = FK.registry()
-    st, ef = kit.get("styles"), kit.get("effects")
-    return {"styles": st if isinstance(st, dict) else {}, "effects": ef if isinstance(ef, dict) else {}}
+    st, ef, av = kit.get("styles"), kit.get("effects"), kit.get("avatars")
+    return {"styles": st if isinstance(st, dict) else {}, "effects": ef if isinstance(ef, dict) else {},
+            "avatars": av if isinstance(av, dict) else {}}
 
 
 def _names_of(o: Dict[str, Any]) -> str:
@@ -408,6 +411,14 @@ def outline(inp: Any, lesson: Any = None, registry: Any = None, kit: Any = None)
         elif v["quiz"] is not True:
             res["warnings"].append({"path": "quiz", "note": "quiz %s dropped: write false to turn the question effects "
                                     "off (on by default)" % _got(v["quiz"])})
+    # the film's host (contract section 8.18): an avatar's name, "none", or "auto" (the kit's choice, as when left out)
+    if "host" in v and v["host"] is not None and v["host"] != "":
+        hn = L.trim(v["host"]).lower() if isinstance(v["host"], str) else None
+        if hn and (hn in ("none", "auto") or hn in kits["avatars"]):
+            out["host"] = hn
+        else:
+            res["warnings"].append({"path": "host", "note": "unknown host %s dropped: the kit's choice is used (write none, "
+                                    "auto or an avatar: %s)" % (_got(v["host"]), _names_of(kits["avatars"]))})
     _unknown(v, OUTLINE_KEYS, "", res)
 
     beats_in = v.get("beats")
@@ -834,7 +845,7 @@ def minutes(sec: float) -> str:
 # number words, every component (their slide.js, or their paper view as the fallback) and the film's DOM code;
 # app/config.js gives the site's address for the brand mark in the corner of every frame (SLK.kit.brand)
 PAGE_SCRIPTS = ["app/core/slk.js", "app/core/schema.js", "app/core/lesson.js", "app/core/compare.js", "app/core/kit.js",
-                "app/core/voice.js", "app/core/film.js", "app/core/filmstage.js", "app/core/filmsfx.js", "app/config.js", "app/components.js",
+                "app/core/voice.js", "app/core/film.js", "app/core/filmstage.js", "app/core/filmhost.js", "app/core/filmsfx.js", "app/config.js", "app/components.js",
                 "app/filmkit.js", "app/ui/film.js"]
 # Readex is a variable font (one file covers 300-700); the titles' Baloo is left out to keep the page light
 FONTS = [("Readex", "300 700", "readex-arabic-400.woff2", ""),
@@ -949,13 +960,22 @@ def page(kind: str, data: Dict[str, Any], title: str, lang: str, direction: str)
         # the question effects a question beat gets by itself (effect.json "auto"), unless the film turns them off
         if o.get("quiz") is not False:
             fxs = sorted(set(fxs) | set(k for k, v in reg["effects"].items() if isinstance(v, dict) and v.get("auto")))
+    # the film's host (contract section 8.18): the avatar the page's player will choose, its pictures inlined
+    hosts: List[str] = []
+    if kind == "video":
+        import slk_avatars as AV
+        if data.get("kit") == "all":
+            hosts = sorted(reg.get("avatars") or {})
+        else:
+            one = AV.pick(script=o.get("host"), kit=AV.kit_default(), lesson=data.get("lesson"), names=sorted(reg.get("avatars") or {}))
+            hosts = [one] if one else []
     families = sorted(set(f for s in looks for f in FK.fonts_of(s)))
 
     def source(rel: str) -> str:
         if rel == "app/components.js":
             return components_js(used)
         if rel == "app/filmkit.js":
-            return FK.kit_js(looks, fxs)
+            return FK.kit_js(looks, fxs, hosts)
         return _read(rel)
     rels = list(PAGE_SCRIPTS)
     if o.get("mode") == "creative":

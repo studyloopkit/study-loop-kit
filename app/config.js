@@ -11,9 +11,13 @@
  *          user/organisation site that holds nothing else (README "Publishing your copy").
  *
  * After changing them, run `python3 slk.py registry build` (the gallery's links use them).
+ *
+ *   filmHost  the films' host for this copy of the kit (film/avatars/<name>/, contract §8.18): "auto" (the kit's own
+ *          host, the finch, and none in maths), "none", or an avatar's name. A film's own "host" and the parent's
+ *          choice in the app (Settings) come first. `python3 slk.py` reads it too (tools/slk_avatars.py kit_default).
  */
 (function (root) {
   "use strict";
   var SLK = root.SLK = root.SLK || {};
-  SLK.config = { repo: "studyloopkit/study-loop-kit", pages: "https://studyloopkit.org/" };
+  SLK.config = { repo: "studyloopkit/study-loop-kit", pages: "https://studyloopkit.org/", filmHost: "auto" };
 })(typeof globalThis !== "undefined" ? globalThis : this);

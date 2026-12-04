@@ -1,0 +1,124 @@
+{
+ "about": "who hosts a film: SLK.film.hostPick (app/core/filmhost.js) and slk_avatars.pick (tools/slk_avatars.py) give these answers",
+ "cases": [
+  {
+   "about": "nothing chosen anywhere: auto = the kit's own host",
+   "lesson": {
+    "id": "dz/3ap/history/t1-d1"
+   },
+   "expect": "finch"
+  },
+  {
+   "about": "auto in maths: no host (characters everywhere were too much there)",
+   "lesson": {
+    "id": "dz/3ap/math/u2"
+   },
+   "expect": null
+  },
+  {
+   "about": "the subject field says maths (Arabic)",
+   "lesson": {
+    "id": "x/y",
+    "subject": "رياضيات"
+   },
+   "expect": null
+  },
+  {
+   "about": "the film names its host: kept even in maths",
+   "script": "finch",
+   "lesson": {
+    "id": "dz/3ap/math/u2"
+   },
+   "expect": "finch"
+  },
+  {
+   "about": "the parent's choice on the device comes first",
+   "device": "none",
+   "script": "finch",
+   "lesson": {
+    "id": "dz/3ap/history/t1-d1"
+   },
+   "expect": null
+  },
+  {
+   "about": "device auto asks the film",
+   "device": "auto",
+   "script": "none",
+   "lesson": {
+    "id": "dz/3ap/history/t1-d1"
+   },
+   "expect": null
+  },
+  {
+   "about": "the kit's config: none",
+   "kit": "none",
+   "lesson": {
+    "id": "dz/3ap/history/t1-d1"
+   },
+   "expect": null
+  },
+  {
+   "about": "the film's host beats the kit's config",
+   "script": "finch",
+   "kit": "none",
+   "lesson": {
+    "id": "dz/3ap/history/t1-d1"
+   },
+   "expect": "finch"
+  },
+  {
+   "about": "an unknown name asks the next one",
+   "device": "hoopoe",
+   "script": "Finch ",
+   "lesson": {
+    "id": "dz/3ap/history/t1-d1"
+   },
+   "expect": "finch"
+  },
+  {
+   "about": "an unknown name everywhere: auto",
+   "device": "hoopoe",
+   "script": "owl",
+   "kit": "robot",
+   "lesson": {
+    "id": "dz/3ap/history/t1-d1"
+   },
+   "expect": "finch"
+  },
+  {
+   "about": "no avatar in the kit at all: none",
+   "lesson": {
+    "id": "dz/3ap/history/t1-d1"
+   },
+   "names": [],
+   "expect": null
+  },
+  {
+   "about": "another avatar named by the kit's config",
+   "kit": "owl_pen",
+   "names": [
+    "finch",
+    "owl_pen"
+   ],
+   "lesson": {
+    "id": "dz/3ap/history/t1-d1"
+   },
+   "expect": "owl_pen"
+  },
+  {
+   "about": "not a text: ignored",
+   "device": 7,
+   "script": [
+    "finch"
+   ],
+   "lesson": {
+    "id": "dz/3ap/history/t1-d1"
+   },
+   "expect": "finch"
+  },
+  {
+   "about": "no lesson: auto",
+   "expect": "finch"
+  }
+ ]
+}

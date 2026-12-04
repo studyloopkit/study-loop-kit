@@ -5,7 +5,8 @@ stdlib only. No model, no network.
     python3 slk.py film-gallery --check    exit 1 when site/film.html is stale (nothing written)
     python3 slk.py film-gallery -o FILE    write somewhere else
 
-One static page: every look (film/styles/<name>/) and every effect (film/effects/<name>/) playing in a loop on a
+One static page: every look (film/styles/<name>/), every effect (film/effects/<name>/) and every host (film/avatars/<name>/:
+its poses frame by frame, and the host's moments on two sample beats) playing in a loop on a
 sample beat (film/gallery/sample-ar.lesson.json, sample-fr.lesson.json), with the name to write in a film outline,
 its options, and how to add your own (film/README.md). The app's own scripts and fonts are inlined: it works from
 file://, on GitHub Pages and copied anywhere, with no other file and no network.
@@ -122,6 +123,17 @@ BOOT = r"""
     } else pv.on = true;
     return box;
   }
+  // an avatar's preview: two beats in a loop, the host's moments: the entrance, pointing at a book picture, talking,
+  // your turn beside the ring and a cheer on the star; then the recap's cheer, the goodbye wave and the exit
+  function hostDemo(pv, now) {
+    var L = lessons[sampleLang], q = SLK.film.quizPlan([{ id: "hq", items: ["c1"] }], L, {})[0];
+    var A = 7 + (q ? q.think + q.reveal : 0), B = 6.5, u = ((now / 1000) + pv.offset * (A + B)) % (A + B);
+    var pic = { image: "gallery-picture.svg", size: [1200, 800], alt: G.pictureAlt[sampleLang] || "" };
+    if (still) return { beat: { id: "hq", items: ["c1"], media: pic }, t: 0.3, opts: { base: 7, host: { name: pv.name } } };
+    if (u < A) return { beat: { id: "hq", items: ["c1"], media: pic }, t: u / A, opts: { quiz: q, base: 7, hud: true, stars: 0,
+      host: { name: pv.name, first: true, talk: [2.3, 6.4], text: "" } } };
+    return { beat: { id: "hr", items: [], recap: true }, t: (u - A) / B, opts: { base: B, hud: true, stars: 1, host: { name: pv.name, last: true, talk: [1.8, 4.2] } } };
+  }
   function beatOf(pv) {
     var L = lessons[sampleLang];
     if (pv.kind === "look") return { beat: { id: "look", items: G.lookItems }, style: pv.name };
@@ -132,10 +144,16 @@ BOOT = r"""
     return { beat: beat, style: d.style && fxLook === "clean" ? d.style : fxLook };
   }
   function draw(pv, now) {
-    var L = lessons[sampleLang], ctx = SLK.film.ctx(L, null, function (p) { return p === "gallery-picture.svg" ? G.picture : null; }), b = beatOf(pv);
-    var cyc = 7, u = ((now / 1000) / cyc + pv.offset) % 1, t = still ? 1 : Math.min(1, u * cyc / 6);
+    var L = lessons[sampleLang], ctx = SLK.film.ctx(L, null, function (p) { return p === "gallery-picture.svg" ? G.picture : null; });
     var w = pv.box.clientWidth || 360;
     if (pv.w !== w) { pv.stage.style.transform = "scale(" + (w / 1280) + ")"; pv.w = w; }
+    if (pv.kind === "avatar") {
+      var hd = hostDemo(pv, now);
+      SLK.filmUi.paint(pv.stage, SLK.film.compose(hd.beat, L, ctx, hd.t, Object.assign({ title: L.title, style: fxLook, time: now / 1000, light: false }, hd.opts)));
+      return;
+    }
+    var b = beatOf(pv);
+    var cyc = 7, u = ((now / 1000) / cyc + pv.offset) % 1, t = still ? 1 : Math.min(1, u * cyc / 6);
     SLK.filmUi.paint(pv.stage, SLK.film.compose(b.beat, L, ctx, t, { title: L.title, style: b.style, time: now / 1000, light: false }));
   }
   function tick(now) {
@@ -151,7 +169,7 @@ BOOT = r"""
     c.appendChild(h);
     var line = el("p", "fg-line");
     line.appendChild(el("span", "fg-small", T("name") + " "));
-    line.appendChild(chip(kind === "look" ? "\"style\": \"" + name + "\"" : "\"effect\": \"" + name + "\""));
+    line.appendChild(chip(kind === "look" ? "\"style\": \"" + name + "\"" : kind === "avatar" ? "\"host\": \"" + name + "\"" : "\"effect\": \"" + name + "\""));
     c.appendChild(line);
     // what it does, in the page's language (about_ar / about_fr; the English line is the model's, in `card effects`)
     var aw = ui === "ar" && spec.about_ar ? ["ar", "rtl", spec.about_ar] : ui === "fr" && spec.about_fr ? ["fr", "ltr", spec.about_fr] : ["en", "ltr", spec.about];
@@ -159,6 +177,27 @@ BOOT = r"""
     about.setAttribute("dir", aw[1]);
     about.setAttribute("lang", aw[0]);
     c.appendChild(about);
+    if (kind === "avatar") {
+      // every pose, frame by frame, as the film draws it
+      var strip = el("div", "fg-poses");
+      Object.keys(spec.poses).sort().forEach(function (p) {
+        spec.poses[p].forEach(function (f, k) {
+          var tile = el("figure", "fg-pose"), pic = el("i", "fs-host-art av-" + name + "-" + p + "-" + k);
+          pic.setAttribute("aria-hidden", "true");
+          tile.appendChild(pic);
+          var cap = el("figcaption", null, p + (spec.poses[p].length > 1 ? " " + (k + 1) : ""));
+          cap.setAttribute("dir", "ltr");
+          tile.appendChild(cap);
+          strip.appendChild(tile);
+        });
+      });
+      c.appendChild(strip);
+      var lic = el("p", "fg-params");
+      lic.appendChild(el("span", "fg-small", T("licence") + " "));
+      lic.appendChild(chip(spec.licence.name));
+      lic.appendChild(el("span", "fg-small", " " + spec.licence.credit));
+      c.appendChild(lic);
+    }
     if (kind === "effect") {
       var props = (spec.params && spec.params.properties) || {}, keys = Object.keys(props);
       if (keys.length) {
@@ -292,9 +331,20 @@ BOOT = r"""
     Object.keys(SLK.filmkit.effects).sort().forEach(function (n) { g2.appendChild(card("effect", n, SLK.filmkit.effects[n])); });
     s2.appendChild(g2);
     main.appendChild(s2);
+    var avs = SLK.filmkit.avatars || {};
+    if (Object.keys(avs).length) {
+      var s4 = el("section", "fg-sec");
+      s4.appendChild(el("h2", null, T("hosts")));
+      s4.appendChild(el("p", "fg-hint", T("hosts_line")));
+      var g4 = el("div", "fg-grid fg-hosts");
+      Object.keys(avs).sort().forEach(function (n) { g4.appendChild(card("avatar", n, avs[n])); });
+      s4.appendChild(g4);
+      main.appendChild(s4);
+    }
     var s3 = el("section", "fg-sec fg-add");
     s3.appendChild(el("h2", null, T("add")));
     s3.appendChild(el("p", null, T("add_line")));
+    s3.appendChild(el("p", null, T("add_host")));
     var a = el("a", "fg-btn fg-link", T("add_link"));
     a.href = "../film/README.md";
     s3.appendChild(a);
@@ -366,6 +416,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 .fg-about{color:var(--muted);font-size:14px;text-align:start}
 .fg-small{color:var(--muted);font-size:14px}
 .fg-name{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--code);color:var(--ink);border-radius:6px;padding:2px 6px;display:inline-block;unicode-bidi:isolate}
+.fg-grid.fg-hosts{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}
+.fg-poses{display:flex;flex-wrap:wrap;gap:6px;margin:4px 6px}
+.fg-pose{margin:0;width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#faf6ef;border:1px solid var(--line);border-radius:10px;padding:4px 2px}
+.fg-pose .fs-host-art{position:relative;display:block;width:50px;height:60px;background-repeat:no-repeat;background-position:50% 100%;background-size:contain}
+.fg-pose figcaption{font-size:11px;color:#59625d;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
 .fg-add{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:22px 24px;margin-bottom:56px}
 .fg-add p{color:var(--muted)}
 .fg-link{margin-top:6px}
@@ -389,9 +444,12 @@ WORDS = {
            "looks": "أَشْكالُ الفيلْم", "looks_line": "شَكْلٌ واحِدٌ لِلْفيلْمِ كُلِّه.",
            "effects": "حَرَكاتُ المَشاهِد", "effects_line": "حَرَكَةٌ واحِدَةٌ لِمَشْهَد، في نِصْفِ المَشاهِدِ عَلى الأَكْثَر.",
            "name": "الاِسْمُ في خُطَّةِ الفيلْم:", "params": "خِيارات:", "sample": "المِثال:", "s_ar": "بِالعَرَبِيَّة", "s_fr": "بِالفَرَنْسِيَّة",
-           "on_look": "عَلى شَكْل:", "add": "أُضيفُ شَكْلًا أَوْ حَرَكَةً مِنْ عِنْدي",
+           "on_look": "عَلى شَكْل:", "add": "أُضيفُ شَكْلًا أَوْ حَرَكَةً أَوْ مُضيفًا مِنْ عِنْدي",
            "add_line": "مُجَلَّدٌ واحِد: film/styles/<الاسم> أَوْ film/effects/<الاسم>، ثُمَّ python3 slk.py bundle وَ python3 slk.py film-gallery. تَظْهَرُ هُنا وَحْدَها.",
-           "add_link": "طَريقَةُ الإِضافَة (film/README.md)"},
+           "add_link": "طَريقَةُ الإِضافَة (film/README.md)",
+           "hosts": "مُضيفو الأَفْلام", "hosts_line": "شَخْصِيَّةٌ صَغيرَةٌ بِجانِبِ اللَّوْحَة، لا تُغَطّيها: تَدْخُلُ في البِدايَة، تَتَكَلَّمُ مَعَ الصَّوْت، تُشيرُ إِلى صورَةِ الكِتاب، تَنْتَظِرُ دَوْرَ الطِّفْل، تَفْرَحُ بِالنَّجْمَة، وَتُوَدِّعُ في النِّهايَة. وَلا مُضيفَ في الرِّياضِيّات إِلّا إِذا اخْتَرْتُموه.",
+           "licence": "الرُّخْصَة:",
+           "add_host": "مُضيفٌ مِنْ عِنْدي: python3 slk.py avatar new <الاسم> يَكْتُبُ مُجَلَّدًا يَعْمَلُ في film/avatars/<الاسم>، ثُمَّ أَضَعُ رُسوماتي مَكانَ رُسوماتِه (خَلْفِيَّةٌ شَفّافَة، رَسْمٌ لا صورَةُ طِفْلٍ حَقيقِيّ، رُخْصَةٌ تَسْمَحُ بِالمُشارَكَة)."},
     "fr": {
            "brand": "Study Loop", "brand2": "حلقة المراجعة", "menu": "Pages du projet", "lang": "Langue",
            "theme": "Basculer entre mode clair et mode sombre", "chip": "Galerie des films",
@@ -404,9 +462,12 @@ WORDS = {
            "looks": "Styles du film", "looks_line": "Un style pour tout le film.",
            "effects": "Effets des scènes", "effects_line": "Un effet par scène, dans la moitié des scènes au plus.",
            "name": "Le nom dans le plan du film :", "params": "Options :", "sample": "Exemple :", "s_ar": "en arabe", "s_fr": "en français",
-           "on_look": "Sur le style :", "add": "Ajouter mon style ou mon effet",
+           "on_look": "Sur le style :", "add": "Ajouter mon style, mon effet ou mon hôte",
            "add_line": "Un seul dossier : film/styles/<nom> ou film/effects/<nom>, puis python3 slk.py bundle et python3 slk.py film-gallery. Il apparaît ici tout seul.",
-           "add_link": "Comment en ajouter un (film/README.md)"},
+           "add_link": "Comment en ajouter un (film/README.md)",
+           "hosts": "Les hôtes des films", "hosts_line": "Un petit personnage à côté du tableau, jamais dessus : il entre au début, parle avec la voix, montre l’image du livre, attend le tour de l’enfant, se réjouit de l’étoile et dit au revoir à la fin. Aucun en maths, sauf si vous le choisissez.",
+           "licence": "Licence :",
+           "add_host": "Mon propre hôte : python3 slk.py avatar new <nom> écrit un dossier qui marche dans film/avatars/<nom> ; je remplace ses dessins par les miens (fond transparent, un dessin et jamais la photo d’un vrai enfant, une licence qui permet le partage)."},
     "en": {
            "brand": "Study Loop", "brand2": "حلقة المراجعة", "menu": "Project pages", "lang": "Language",
            "theme": "Switch between light and dark mode", "chip": "Film gallery",
@@ -419,9 +480,12 @@ WORDS = {
            "looks": "Film looks", "looks_line": "One look for the whole film.",
            "effects": "Beat effects", "effects_line": "One effect per beat, in half the beats at most.",
            "name": "The name in the film plan:", "params": "Options:", "sample": "Example:", "s_ar": "in Arabic", "s_fr": "in French",
-           "on_look": "On the look:", "add": "Add your own look or effect",
+           "on_look": "On the look:", "add": "Add your own look, effect or host",
            "add_line": "One folder: film/styles/<name> or film/effects/<name>, then python3 slk.py bundle and python3 slk.py film-gallery. It shows up here by itself.",
-           "add_link": "How to add one (film/README.md)"},
+           "add_link": "How to add one (film/README.md)",
+           "hosts": "Film hosts", "hosts_line": "A small character beside the board, never on it: it enters at the start, talks with the voice, points at the book's picture, waits for the child's turn, cheers on the star and waves goodbye at the end. None in maths unless you choose one.",
+           "licence": "Licence:",
+           "add_host": "Your own host: python3 slk.py avatar new <name> writes a working folder in film/avatars/<name>; replace its drawings with yours (a transparent background, a drawing and never a photo of a real child, a licence that allows sharing)."},
 }
 
 
@@ -485,7 +549,7 @@ def page_text() -> str:
         if rel == "app/components.js":
             src = F.components_js(sorted(x for x in used if isinstance(x, str)))
         elif rel == "app/filmkit.js":
-            src = FK.kit_js(sorted(reg["styles"]), sorted(reg["effects"]))
+            src = FK.kit_js(sorted(reg["styles"]), sorted(reg["effects"]), sorted(reg.get("avatars") or {}))
         else:
             src = F._read(rel)
         texts.append((rel, src))
@@ -555,8 +619,8 @@ def run(args: argparse.Namespace) -> int:
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
     reg = FK.registry()
-    print("Wrote %s (%d KB): %d looks, %d effects, each playing on a sample beat." % (
-        rel, len(text.encode("utf-8")) // 1024, len(reg["styles"]), len(reg["effects"])))
+    print("Wrote %s (%d KB): %d looks, %d effects and %d hosts, each playing on a sample beat." % (
+        rel, len(text.encode("utf-8")) // 1024, len(reg["styles"]), len(reg["effects"]), len(reg.get("avatars") or {})))
     return 0
 
 

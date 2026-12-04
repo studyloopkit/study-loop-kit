@@ -1,0 +1,51 @@
+{
+  "name": "finch",
+  "version": 1,
+  "label": {
+    "ar": "عُصْفورُ الدَّرْس",
+    "fr": "Le pinson",
+    "en": "Finch"
+  },
+  "about": "The kit's own host: a small round blue finch with a cream belly and an orange beak, drawn in code (SVG).",
+  "about_ar": "مُضيفُ العُدَّة: عُصْفورٌ أَزْرَقُ صَغيرٌ مُسْتَديرٌ، بَطْنُهُ قِشْدِيٌّ وَمِنْقارُهُ بُرْتُقالِيّ، مَرْسومٌ بِالكود.",
+  "about_fr": "L’hôte du kit : un petit pinson rond et bleu, au ventre crème et au bec orange, dessiné en code (SVG).",
+  "licence": {
+    "name": "MIT",
+    "credit": "Study Loop Kit contributors"
+  },
+  "drawing": true,
+  "size": [
+    200,
+    240
+  ],
+  "anchor": [
+    0.5,
+    0.96
+  ],
+  "faces": "right",
+  "poses": {
+    "idle": [
+      "art/idle.svg"
+    ],
+    "blink": [
+      "art/blink.svg"
+    ],
+    "talk": [
+      "art/talk0.svg",
+      "art/talk1.svg",
+      "art/talk2.svg"
+    ],
+    "cheer": [
+      "art/cheer0.svg",
+      "art/cheer1.svg"
+    ],
+    "point": [
+      "art/point0.svg",
+      "art/point1.svg"
+    ],
+    "wave": [
+      "art/wave0.svg",
+      "art/wave1.svg"
+    ]
+  }
+}

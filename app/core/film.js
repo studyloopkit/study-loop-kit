@@ -54,7 +54,7 @@
 
   var ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
   var MAX_BEATS = 40, MAX_ITEMS = 4, INTENT_MAX = 200, TEXT_MAX = 700, TITLE_MAX = 160, ITEM_WORDS_MAX = 60;
-  var OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "beats"];
+  var OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "host", "beats"];
   var BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media"];
   var MAX_MEDIA = 3;
   var NARRATION_KEYS = ["slk", "kind", "outline", "lang", "beats"];
@@ -157,7 +157,8 @@
   var CUSTOM = "custom";
   function kitOf(opts) {
     var k = opts && isObj(opts.kit) ? opts.kit : SLK.filmkit;
-    return { styles: isObj(k) && isObj(k.styles) ? k.styles : {}, effects: isObj(k) && isObj(k.effects) ? k.effects : {} };
+    return { styles: isObj(k) && isObj(k.styles) ? k.styles : {}, effects: isObj(k) && isObj(k.effects) ? k.effects : {},
+      avatars: isObj(k) && isObj(k.avatars) ? k.avatars : {} };
   }
   function namesOf(o) { var a = Object.keys(o).sort(); return a.length ? a.join(", ") : "none"; }
   function cloneJson(v) { return JSON.parse(JSON.stringify(v)); }
@@ -313,6 +314,12 @@
     if (has(v, "quiz") && v.quiz !== null) {
       if (v.quiz === false) out.quiz = false;
       else if (v.quiz !== true) res.warnings.push({ path: "quiz", note: "quiz " + got(v.quiz) + " dropped: write false to turn the question effects off (on by default)" });
+    }
+    // the film's host (contract §8.18): an avatar's name, "none", or "auto" (the kit's choice, as when left out)
+    if (has(v, "host") && v.host !== null && v.host !== "") {
+      var hn = typeof v.host === "string" ? trim(v.host).toLowerCase() : null;
+      if (hn && (hn === "none" || hn === "auto" || has(kit.avatars, hn))) out.host = hn;
+      else res.warnings.push({ path: "host", note: "unknown host " + got(v.host) + " dropped: the kit's choice is used (write none, auto or an avatar: " + namesOf(kit.avatars) + ")" });
     }
     unknownKeys(v, OUTLINE_KEYS, "", res);
 

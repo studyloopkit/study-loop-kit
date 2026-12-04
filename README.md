@@ -209,6 +209,7 @@ python3 slk.py install --check
 | `python3 slk.py check <lesson>` | checks a lesson, with the app's own checks when Node is installed; `--fix-request` prints the text for the assistant |
 | `python3 slk.py storyboard <outline>` / `video <outline> <narration>` | only when the parent asks for a storyboard first: its page to approve, then the film page (no rendering) |
 | `python3 slk.py film-gallery` | `site/film.html`: every film look and effect, moving, with the name to write in an outline |
+| `python3 slk.py avatar new <name>` | a film host of your own in `film/avatars/<name>/` (your drawings; `card avatars`) |
 | `python3 slk.py scene-check <outline> [--frames DIR]` | a creative film's hand-made scenes run as the app runs them (a Chrome on the computer), with frames to look at |
 | `python3 slk.py summary <lesson> [-o file.html]` (or `pdf`) | the lesson summary + a practice sheet + its key as one page that prints to PDF from any browser |
 | `python3 slk.py summary --subject <s>` · `exam <s>` · `writing <lesson>` (each `--pdf`) | the subject's one-page summary; a mock exam in the real exam's format with its key; the tracing and writing sheet |

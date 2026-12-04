@@ -1,0 +1,34 @@
+{
+ "about": "an unknown host (a name the kit lacks) is dropped with one warning; the film then uses the kit's choice",
+ "kind": "outline",
+ "lesson": "packs/dz/3ap/history/t1-d1/lesson.json",
+ "input": {
+  "slk": 1,
+  "kind": "outline",
+  "lesson": "dz/3ap/history/t1-d1",
+  "title": "t",
+  "host": "hoopoe",
+  "beats": [
+   {
+    "id": "b1",
+    "intent": "title",
+    "items": []
+   },
+   {
+    "id": "b2",
+    "intent": "a fact",
+    "items": [
+     "a3"
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "ok": true,
+  "accepted": [
+   "b1",
+   "b2"
+  ],
+  "warnings": 1
+ }
+}
