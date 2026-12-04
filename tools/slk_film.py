@@ -32,9 +32,9 @@ import slk_schema as S  # noqa: E402
 import slk_voice as V  # noqa: E402
 
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,24}$")
-MAX_BEATS, MAX_ITEMS, INTENT_MAX, TEXT_MAX, TITLE_MAX, ITEM_WORDS_MAX = 40, 4, 200, 700, 160, 60
+MAX_BEATS, MAX_ITEMS, INTENT_MAX, TEXT_MAX, TITLE_MAX, ITEM_WORDS_MAX = 60, 4, 200, 700, 160, 60
 OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "host", "beats"]
-BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media"]
+BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media", "quiz"]
 MAX_MEDIA = 3
 SAFE_PATH = re.compile(r"^(?![\\/])(?!.*(^|[\\/])\.\.([\\/]|$))(?!.*:)[^\x00]+$")
 CUSTOM = "custom"  # an effect name kept for beats made by hand later (creative mode): passes through untouched
@@ -326,6 +326,14 @@ def _beat_look(b: Dict[str, Any], path: str, kit: Dict[str, Any], res: Dict[str,
             look["custom"] = json.loads(json.dumps(b["custom"]))
         else:
             res["warnings"].append({"path": _join_key(path, "custom"), "note": "custom dropped: write it as an object"})
+    # a beat's own question flow (a review film, contract section 8.20): false = none on this beat; "ask" = a mock
+    # exam's question (the item as on paper, the thinking time, no answer)
+    if "quiz" in b and b["quiz"] is not None:
+        if b["quiz"] is False or b["quiz"] == "ask":
+            look["quiz"] = b["quiz"]
+        else:
+            res["warnings"].append({"path": _join_key(path, "quiz"), "note": "quiz %s dropped: write false (no question "
+                                    "flow on this beat) or \"ask\" (a mock exam's question)" % _got(b["quiz"])})
 
 
 def _new(key: str) -> Dict[str, Any]:
@@ -546,7 +554,7 @@ def outline(inp: Any, lesson: Any = None, registry: Any = None, kit: Any = None)
         beat: Dict[str, Any] = {"id": bid, "intent": intent, "items": lst}
         if comp:
             beat["component"] = comp
-        for k in ("effect", "params", "custom"):
+        for k in ("effect", "params", "custom", "quiz"):
             if k in look:
                 beat[k] = look[k]
         if med:
@@ -706,7 +714,7 @@ def film(o: Any, n: Any) -> List[Dict[str, Any]]:
         x: Dict[str, Any] = {"id": b["id"], "intent": b["intent"], "items": list(b.get("items") or [])}
         if b.get("component"):
             x["component"] = b["component"]
-        for k in ("effect", "params", "custom", "media"):
+        for k in ("effect", "params", "custom", "media", "quiz"):
             if k in b:
                 x[k] = json.loads(json.dumps(b[k]))
         x["text"] = nb["text"]
@@ -743,7 +751,7 @@ def plan(o: Any, lesson: Any) -> Dict[str, Any]:
         x: Dict[str, Any] = {"id": b["id"], "intent": b["intent"], "items": list(b.get("items") or [])}
         if b.get("component"):
             x["component"] = b["component"]
-        for k in ("effect", "params", "custom", "media"):
+        for k in ("effect", "params", "custom", "media", "quiz"):
             if k in b:
                 x[k] = json.loads(json.dumps(b[k]))
         x["seconds"] = s
@@ -826,16 +834,22 @@ QUIZ_REVEAL = {"choice": 2.4, "truefalse": 2.2, "cloze": 2.8}
 
 def quiz_plan(beats: List[Dict[str, Any]], lesson: Any, on: bool = True,
               reg: Optional[Dict[str, Any]] = None) -> List[Optional[Dict[str, Any]]]:
-    """[None | {k, n, item, type, think, reveal}] per beat (the JS plan also holds "ask", the slide's pause point)."""
+    """[None | {k, n, item, type, think, reveal}] per beat (the JS plan also holds "ask", the slide's pause point).
+    A beat's "quiz": false has none; "quiz": "ask" (a mock exam's question, any item kind) has the thinking time only
+    (reveal 0, mode "ask")."""
     items = lesson_items(lesson)
     out: List[Optional[Dict[str, Any]]] = []
     for b in beats:
-        if not on or not isinstance(b, dict) or b.get("effect") in ("custom", "pause_card"):
+        if not on or not isinstance(b, dict) or b.get("effect") in ("custom", "pause_card") or b.get("quiz") is False:
             out.append(None)
             continue
         ps = beat_parts(b, items, reg)
         last = ps[-1] if ps else None
         it = items.get(last["id"]) if last and last["kind"] == "item" else None
+        if b.get("quiz") == "ask":
+            out.append({"k": len(ps) - 1, "n": len(ps), "item": it["id"], "type": it.get("type"), "think": QUIZ_THINK,
+                        "reveal": 0, "mode": "ask"} if isinstance(it, dict) else None)
+            continue
         if not isinstance(it, dict) or it.get("type") not in QUIZ_REVEAL:
             out.append(None)
             continue

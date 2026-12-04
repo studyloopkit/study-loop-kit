@@ -79,7 +79,7 @@
       if (q) {
         group++;
         for (var c = 0; c < Math.round(q.think); c++) cand.push({ t: start + base + c, sound: "click", gain: 0, pri: 2, beat: b.id, group: group });
-        cand.push({ t: start + base + q.think + q.reveal * 0.3 + 0.05, sound: "chime", gain: 0, pri: 1, beat: b.id });
+        if (+q.reveal > 0) cand.push({ t: start + base + q.think + q.reveal * 0.3 + 0.05, sound: "chime", gain: 0, pri: 1, beat: b.id });
       }
       if (hushed(b, lesson)) cand = cand.filter(function (c) { return c.beat !== b.id; });
       start += d;

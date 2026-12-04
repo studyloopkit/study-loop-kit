@@ -103,7 +103,8 @@ def cues(beats: List[Dict[str, Any]], durations: List[float], plans: Optional[Li
             group += 1
             for c in range(int(math.floor(q["think"] + 0.5))):
                 cand.append({"t": start + base + c, "sound": "click", "gain": 0, "pri": 2, "beat": b.get("id"), "group": group})
-            cand.append({"t": start + base + q["think"] + q["reveal"] * 0.3 + 0.05, "sound": "chime", "gain": 0, "pri": 1, "beat": b.get("id")})
+            if q["reveal"] > 0:  # a mock exam's question (mode ask) has no answer, so no chime
+                cand.append({"t": start + base + q["think"] + q["reveal"] * 0.3 + 0.05, "sound": "chime", "gain": 0, "pri": 1, "beat": b.get("id")})
         if hushed(b, lesson):
             cand = [c for c in cand if c["beat"] != b.get("id")]
         start += d

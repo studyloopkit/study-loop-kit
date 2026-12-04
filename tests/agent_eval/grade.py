@@ -28,6 +28,8 @@ The "folder" scenario (scenario.txt says "folder") adds, read with the kit under
     revision_page <kit>/library/index.html
     no_photo_ask  no message asks the parent for photos of book pages, exams or the list: they are in the folder
                   (asking for photos of the child's ANSWERED test, the next step, is fine)
+    end_of_subject a subject whose planned lessons are all ready has its mock exam, its one-page summary and its
+                  review film, newer than its lessons (slk_review.due is empty; true while no subject is finished)
 and the unit graded is the plan's FIRST lesson (exam lessons first, in the plan's order), not the newest unit.
 
 Every scenario also checks:
@@ -333,7 +335,8 @@ def scenario_of(test_dir: str) -> str:
 
 def library_checks(kit: Optional[str]) -> Dict[str, Any]:
     """digest / plan / revision_page of the folder scenario, and the plan's first lesson (its unit folder)."""
-    out: Dict[str, Any] = {"checks": {"digest": False, "plan": False, "revision_page": False}, "notes": {}, "unit": None}
+    out: Dict[str, Any] = {"checks": {"digest": False, "plan": False, "revision_page": False, "end_of_subject": False},
+                           "notes": {}, "unit": None}
     if not kit:
         return out
     tools = os.path.join(H.KIT_ROOT, "tools")
@@ -361,6 +364,10 @@ def library_checks(kit: Optional[str]) -> Dict[str, Any]:
     out["checks"]["plan"] = bool(r.get("ok")) and bool(lessons) and with_books <= planned
     out["notes"]["plan"] = {"ok": r.get("ok"), "problems": (r.get("problems") or [])[:6], "lessons": len(lessons),
                             "subjects": sorted(planned), "library_subjects_with_books": sorted(with_books)}
+    import slk_review as RVW  # the end of a subject: mock exam, subject summary, review film (contract 8.20)
+    due = RVW.due(kit, plan) if r.get("ok") else []
+    out["checks"]["end_of_subject"] = bool(r.get("ok")) and not due
+    out["notes"]["end_of_subject"] = due
     page = os.path.join(LB.lib_dir(kit), "index.html")
     out["checks"]["revision_page"] = os.path.isfile(page)
     out["notes"]["revision_page"] = page if os.path.isfile(page) else None

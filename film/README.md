@@ -94,6 +94,8 @@ springs that settle, presence (enter/exit windows), seeded noise, two-plane came
   the beats; `compose(…, {quiz, base, stars, hud})` draws them in the `.fs-quiz` layer. It is not a beat effect, so it
   never counts toward "effects on half the beats". `"quiz": false` in the script or outline (or `?quiz=0` on a film
   page) turns it off. A beat with `pause_card` (a mock exam's questions on paper) stops the player at its end.
+  A beat's own `"quiz": false` has no question flow; `"quiz": "ask"` is a mock exam's question (the item as on paper,
+  the thinking time, no answer): `slk.py review <subject>` uses both for its exam and its key (contract §8.20).
 - **Sounds.** `app/core/filmsfx.js` (twin `tools/slk_sfx.py`) synthesises five quiet sounds and places them: a soft
   whoosh when a beat starts, a shimmer on the opening title, a click each second of a countdown, a chime when a star
   pops, and what an effect's `sfx` lists. Sparse (at most 0.35 cues a second in any 10 s, 1.2 s apart; a countdown

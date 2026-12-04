@@ -82,12 +82,21 @@ def run(args: argparse.Namespace) -> int:
     step = RV.plan_step(rows, plan)
     nxt = step["next"]
     ready = sum(1 for x in rows if x["status"] == "ready")
+    # the end of a subject (every planned lesson of it ready): its mock exam + key, its one-page summary, its review
+    # film, in this order, with no question (contract section 8.20); before the next lesson
+    import slk_review as RVW
+    due = RVW.due(ROOT, plan)
     if args.json:
         print(json.dumps({"next": dict({k: v for k, v in nxt.items() if k != "mtime"},
                                        aims=LB.lesson_aims(plan, nxt["subject"], nxt["unit"])) if nxt else None,
                           "ask": step["ask"], "left": len(step["rest"]), "done": nxt is None and not step["ask"],
-                          "ready": ready, "total": len(rows)}, ensure_ascii=False, indent=1))
+                          "ready": ready, "total": len(rows), "end_of_subject": due}, ensure_ascii=False, indent=1))
         return 0
+    for line in RVW.due_lines(ROOT, plan):
+        print(line)
+    if due:
+        print("  do these now, one command per call, in this order, with no question to the parent (allow each 10 "
+              "minutes; LOOK at subjects/<s>/review/frames/sheet.png), then the line below")
     if step["ask"]:
         subs = []
         for x in step["rest"]:

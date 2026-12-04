@@ -174,7 +174,9 @@ class ListFirstTest(Case):
         self.unit("history", "t1-line", "pack")
         code, out = self.plan_cmd("next")
         self.assertEqual(code, 0)
-        self.assertTrue(out.startswith("ASK the teacher's list is ready (2/3 lessons ready)"), out)
+        # history is finished: its end-of-subject steps come first (contract 8.20), then the one question
+        self.assertTrue(out.startswith("END OF SUBJECT history (exam): python3 "), out)
+        self.assertIn("\nASK the teacher's list is ready (2/3 lessons ready)", out)
         self.assertIn("the other 1 lesson(s) (arabic)", out)
         self.assertIn('"scope"', out)
         self.assertIn("Never ask when they already said", out)

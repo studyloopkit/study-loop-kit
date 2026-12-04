@@ -39,7 +39,7 @@ WORDS: Dict[str, Dict[str, str]] = {
                   "الورقة إلى مساعدكم.",
            "app": "افتح التطبيق", "app_sub": "كلّ الدروس الجاهزة للتدرّب",
            "app_dead": "إن لم ينفتح: قولوا لمساعدكم «افتح حلقة المراجعة».", "html": "(صفحة تُطبع)",
-           "requirement": "مطلوب", "writing": "ورقة الكتابة", "mock": "اختبار تجريبي", "mock_key": "حلّ الاختبار التجريبي",
+           "requirement": "مطلوب", "writing": "ورقة الكتابة", "mock": "اختبار تجريبي", "mock_key": "حلّ الاختبار التجريبي", "review": "فيلم المراجعة",
            "subject_summary": "ملخّص المادّة (صفحة واحدة)", "status": "الحالة", "then": "ثمّ: %s", "more": "دروس أخرى لم تبدأ بعد: %d",
            "ask": "دروس قائمة المعلّم جاهزة. سيسألكم مساعدكم هل يُكمل الدروس الأخرى (%d).",
            "done_list": "كلّ دروس قائمة المعلّم جاهزة.",
@@ -55,7 +55,7 @@ WORDS: Dict[str, Dict[str, str]] = {
                   "L'enfant répond seul, puis envoyez les photos de la feuille à votre assistant.",
            "app": "Ouvrir l'application", "app_sub": "toutes les leçons prêtes, pour s'entraîner",
            "app_dead": "Si elle ne s'ouvre pas : dites à votre assistant « ouvre Study Loop ».",
-           "html": "(page à imprimer)", "requirement": "demandé", "writing": "Fiche d'écriture", "mock": "Examen blanc",
+           "html": "(page à imprimer)", "requirement": "demandé", "writing": "Fiche d'écriture", "mock": "Examen blanc", "review": "Film de révision",
            "mock_key": "Corrigé de l'examen blanc", "subject_summary": "Résumé de la matière (une page)", "status": "état", "then": "Ensuite : %s",
            "more": "%d autres leçons à faire",
            "ask": "Les leçons de la liste de l'enseignant sont prêtes. Votre assistant vous demande s'il continue avec les %d autres.",
@@ -71,7 +71,7 @@ WORDS: Dict[str, Dict[str, str]] = {
                   "answers alone, then send photos of the sheet to your assistant.",
            "app": "Open the app", "app_sub": "every ready lesson, to practise",
            "app_dead": "If it does not open, tell your assistant: \"open Study Loop\".", "html": "(page to print)",
-           "requirement": "asked", "writing": "Writing sheet", "mock": "Mock exam", "mock_key": "Mock exam answers",
+           "requirement": "asked", "writing": "Writing sheet", "mock": "Mock exam", "mock_key": "Mock exam answers", "review": "Review film",
            "subject_summary": "Subject summary (one page)", "status": "status", "then": "Then: %s", "more": "%d more lessons to do",
            "ask": "The lessons on the teacher's list are ready. Your assistant asks you whether to go on with the other %d.",
            "done_list": "Every lesson on the teacher's list is ready.",
@@ -298,11 +298,11 @@ def page_html(plan: Dict[str, Any], rows: List[Dict[str, Any]], man: Optional[Di
                     ('<nav class="links">%s</nav>' % " ".join(links)) if links else ""))
         more = ('<details><summary>%s</summary><ol>%s</ol></details>' % (e(w["more"] % len(folded)), "".join(folded))
                 if folded else "")
-        # the subject's papers (slk.py exam, summary --subject: tools/slk_papers.py): the mock exam, its key, the summary
+        # the subject's review film (slk.py review) and papers (slk.py exam, summary --subject: tools/slk_papers.py)
         import slk_papers as PP
         sf = PP.subject_files(sid, kit)
-        papers = " ".join('<a href="%s">%s</a>' % (e(sf[k]), e(w[label])) for k, label in (
-            ("exam", "mock"), ("exam_key", "mock_key"), ("subject_summary", "subject_summary")) if sf.get(k))
+        papers = " ".join('<a href="%s">%s</a>' % (e(sf[k]), e(("🎬 " if k == "review" else "") + w[label])) for k, label in (
+            ("review", "review"), ("exam", "mock"), ("exam_key", "mock_key"), ("subject_summary", "subject_summary")) if sf.get(k))
         out.append('<section class="subject"><h2><span dir="auto">%s</span> <small><bdi dir="ltr">%d/%d</bdi></small></h2>%s<ol>%s</ol>%s</section>' % (
             e(_subject_name(sid, lang, man)), done, len(mine),
             ('<nav class="links papers">%s</nav>' % papers) if papers else "", "".join(items), more))

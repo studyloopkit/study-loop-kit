@@ -53,9 +53,9 @@
   var SLK = root.SLK = root.SLK || {};
 
   var ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
-  var MAX_BEATS = 40, MAX_ITEMS = 4, INTENT_MAX = 200, TEXT_MAX = 700, TITLE_MAX = 160, ITEM_WORDS_MAX = 60;
+  var MAX_BEATS = 60, MAX_ITEMS = 4, INTENT_MAX = 200, TEXT_MAX = 700, TITLE_MAX = 160, ITEM_WORDS_MAX = 60;
   var OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "host", "beats"];
-  var BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media"];
+  var BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media", "quiz"];
   var MAX_MEDIA = 3;
   var NARRATION_KEYS = ["slk", "kind", "outline", "lang", "beats"];
   var NBEAT_KEYS = ["id", "text"];
@@ -194,6 +194,12 @@
     if (has(b, "custom") && b.custom !== null) {
       if (isObj(b.custom)) look.custom = cloneJson(b.custom);
       else res.warnings.push({ path: joinKey(path, "custom"), note: "custom dropped: write it as an object" });
+    }
+    // a beat's own question flow (a review film, contract §8.20): false = none on this beat (its slide shows the
+    // answer by itself); "ask" = a mock exam's question: the item as on paper (no key), the thinking time, no answer
+    if (has(b, "quiz") && b.quiz !== null) {
+      if (b.quiz === false || b.quiz === "ask") look.quiz = b.quiz;
+      else res.warnings.push({ path: joinKey(path, "quiz"), note: "quiz " + got(b.quiz) + " dropped: write false (no question flow on this beat) or \"ask\" (a mock exam's question)" });
     }
   }
 
@@ -411,7 +417,7 @@
       taken[id] = true;
       var beat = { id: id, intent: intent, items: list };
       if (comp) beat.component = comp;
-      ["effect", "params", "custom"].forEach(function (k) { if (has(look, k)) beat[k] = look[k]; });
+      ["effect", "params", "custom", "quiz"].forEach(function (k) { if (has(look, k)) beat[k] = look[k]; });
       if (med.length) beat.media = med;
       beats.push(beat);
       res.accepted.push(id);
@@ -512,7 +518,7 @@
       if (!b) return;
       var x = { id: b.id, intent: b.intent, items: (b.items || []).slice() };
       if (b.component) x.component = b.component;
-      ["effect", "params", "custom", "media"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
+      ["effect", "params", "custom", "media", "quiz"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
       x.text = nb.text;
       out.push(x);
     });
@@ -554,7 +560,7 @@
     (isObj(o) && Array.isArray(o.beats) ? o.beats : []).forEach(function (b) {
       var s = beatSeconds(b, lesson), x = { id: b.id, intent: b.intent, items: (b.items || []).slice() };
       if (b.component) x.component = b.component;
-      ["effect", "params", "custom", "media"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
+      ["effect", "params", "custom", "media", "quiz"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
       x.seconds = s;
       total += s;
       beats.push(x);
@@ -750,13 +756,16 @@
 
   var KEY_WORD = { ar: "الحَلّ", fr: "Réponse", en: "Answer" };
 
-  function paperSlide(v, ctx, t) {
+  // noKey: a mock exam's question (beat.quiz "ask"): the item as the exam sheet prints it, never its answer
+  function paperSlide(v, ctx, t, noKey) {
     var comp = SLK.components && SLK.components[v.type], K = SLK.kit, body = "", key = "";
     try { body = comp && comp.paper ? comp.paper.render(v, ctx) : ""; } catch (e) { body = ""; }
-    try { key = comp && comp.paper && typeof comp.paper.key === "function" ? comp.paper.key(v, ctx) : ""; } catch (e2) { key = ""; }
+    try { key = !noKey && comp && comp.paper && typeof comp.paper.key === "function" ? comp.paper.key(v, ctx) : ""; } catch (e2) { key = ""; }
     if (!body) body = "<p>" + K.show(SLK.voice.lines(v, false).join(" · "), ctx) + "</p>";
     var p1 = ease(phase(t, 0, 0.2)), p2 = ease(phase(t, 0.65, 0.8));
-    return "<div class=\"sl sl-paper\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
+    // a mock exam's question fills the board: the fewer its words, the larger it is printed
+    var w = noKey ? itemWords(v) : 0, big = !noKey ? "" : w <= 25 ? " sl-paper-xl" : w <= 45 ? " sl-paper-l" : "";
+    return "<div class=\"sl sl-paper" + (noKey ? " sl-paper-ask" + big : "") + "\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
       "<div class=\"sl-paper-in\"" + enter(p1, 12) + ">" + body + "</div>" +
       (key ? "<div class=\"sl-paper-key\"" + enter(p2, 12) + "><b>" + K.esc(pick(ctx, KEY_WORD)) + "</b>" + key + "</div>" : "") +
       "</div>";
@@ -854,14 +863,14 @@
   // first fact or its own summary), never the opening title card again
   function recapSlide(lesson, ctx, t, title) {
     var K = SLK.kit, L = isObj(lesson) ? lesson : {}, items = Array.isArray(L.items) ? L.items : [];
-    var rows = (Array.isArray(L.skills) ? L.skills : []).filter(function (s) { return isObj(s) && typeof s.name === "string" && s.name; }).slice(0, 5).map(function (s) {
+    var rows = (Array.isArray(L.skills) ? L.skills : []).filter(function (s) { return isObj(s) && typeof s.name === "string" && s.name; }).slice(0, 8).map(function (s) {
       var fact = items.filter(function (it) { return isObj(it) && it.skill === s.id && it.type === "fact" && typeof it.back === "string" && it.back; })[0];
       var line = typeof s.summary === "string" && s.summary ? s.summary : fact ? fact.front + " " + fact.back : "";
       return { name: s.name, line: headWords(String(line).replace(WS_RUN, " "), 110) };
     });
     if (!rows.length) return null;
     var p = steps(t, rows.length + 1, 0.05, 0.85);
-    return "<div class=\"sl sl-recap\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
+    return "<div class=\"sl sl-recap" + (rows.length > 5 ? " sl-recap-many" : "") + "\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
       "<div class=\"sl-head\"" + enter(p[0], 16) + ">" + K.show(pick(ctx, RECAP_WORD), ctx) + "</div><ol class=\"sl-recap-list\">" +
       rows.map(function (r, i) {
         return "<li class=\"sl-card\"" + enter(p[i + 1], 14) + "><b>" + K.show(r.name, ctx) + "</b>" + (r.line ? "<span>" + K.show(r.line, ctx) + "</span>" : "") + "</li>";
@@ -883,6 +892,7 @@
     var n = sp.n, k = sp.k, local = sp.local;
     var html, part = sp.parts[k];
     if (part.kind === "pic") html = picSlide(part.media, ctx, local);
+    else if (beat && beat.quiz === "ask") html = paperSlide(variantOf(map[list[k]], lesson), ctx, local, true);
     else {
       try { html = slide(variantOf(map[list[k]], lesson), ctx, local); } catch (e) { html = paperSlide(variantOf(map[list[k]], lesson), ctx, local); }
     }
@@ -915,9 +925,12 @@
     ".sl-title-sub{font-size:34px;color:#6b6257;max-width:1000px}",
     ".sl-recap-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:rc}",
     ".sl-recap-list li{display:flex;flex-direction:column;gap:2px;font-size:30px;line-height:1.35;counter-increment:rc}",
+    ".sl-recap-many .sl-recap-list{gap:6px}.sl-recap-many .sl-recap-list li{font-size:21px;line-height:1.25}.sl-recap-many .sl-recap-list b{font-size:23px}",
     ".sl-recap-list b{color:#0b6e60;font-size:32px}.sl-recap-list b::before{content:counter(rc) \". \";color:#8fbfb5}",
     ".sl-paper{padding:30px 60px}",
     ".sl-paper-in{zoom:1.45;flex:1;min-height:0;overflow:hidden}",
+    ".sl-paper-ask{justify-content:center}.sl-paper-ask .sl-paper-in{flex:none;background:#fff;border-radius:14px;padding:14px 18px;box-shadow:0 10px 30px -16px rgba(43,38,32,.45)}",
+    ".sl-paper-l .sl-paper-in{zoom:1.7}.sl-paper-xl .sl-paper-in{zoom:2}",
     ".sl-paper-key{zoom:1.3;background:#e3f4e8;border:2px solid #17703c;border-radius:16px;padding:8px 16px}",
     ".sl-paper-key b{display:block;color:#17703c}",
     ".sl-pic{align-items:center;justify-content:center;gap:14px;padding:30px 60px 40px}",
