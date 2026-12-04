@@ -5,7 +5,7 @@
     python3 slk.py card --all                 every card
     python3 slk.py card --index               one line per component (name: purpose), for choosing
     python3 slk.py card --lesson              the lesson format (the short form of contract section 3)
-    python3 slk.py card outline | narration | effects   the film's cards (tools/slk_film.py)
+    python3 slk.py card outline | narration | effects | layouts   the film's cards (tools/slk_film.py)
     python3 slk.py card avatars                         the films' hosts and how to add one (tools/slk_avatars.py)
     python3 slk.py card film_reply            films inside a reply to the app (the same text the paste text carries
                                               for a film / focus_film request: tools/slk_exchange.py FILM_REPLY)
@@ -342,7 +342,7 @@ def run(args: argparse.Namespace) -> int:
             elif r is None and n.strip().lower() in ("avatars", "avatar", "host"):  # the films' hosts (tools/slk_avatars.py)
                 import slk_avatars
                 extra.append(slk_avatars.card())
-            elif r is None and n.strip().lower() in ("outline", "narration", "effects", "script"):
+            elif r is None and n.strip().lower() in ("outline", "narration", "effects", "script", "layouts"):
                 import slk_film
                 extra.append(slk_film.CARDS[n.strip().lower()])
             elif r is None:

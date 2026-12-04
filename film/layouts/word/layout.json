@@ -1,0 +1,12 @@
+{
+  "name": "word",
+  "version": 1,
+  "label": { "ar": "كَلِمَةٌ كَبيرَة", "fr": "Un mot en grand", "en": "One big word" },
+  "about": "One key word large: the title's words pop in as the voice says them, or the rule's key word stands large above its card.",
+  "about_ar": "كَلِمَةٌ مِفْتاحِيَّةٌ كَبيرَة: كَلِماتُ العُنْوانِ تَظْهَرُ مَعَ الصَّوْت، أَوْ كَلِمَةُ القاعِدَةِ كَبيرَةً فَوْقَ بِطاقَتِها.",
+  "about_fr": "Un mot-clé en grand : les mots du titre arrivent avec la voix, ou le mot-clé de la règle en grand au-dessus de sa carte.",
+  "when": "The title beat, and a beat that shows one rule card alone (no picture): the word to keep, large.",
+  "fits": ["title", "rule"],
+  "rank": 1,
+  "host": "explain"
+}

@@ -1,4 +1,4 @@
-"""slk.py film-gallery - the page of the film's looks and effects (contract section 8.10, film/README.md). Python 3.9
+"""slk.py film-gallery - the page of the film's looks, effects and layouts (contract sections 8.10, 8.21, film/README.md). Python 3.9
 stdlib only. No model, no network.
 
     python3 slk.py film-gallery            write site/film.html
@@ -79,6 +79,23 @@ PICTURE = ("<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='800' vi
 PICTURE_URL = "data:image/svg+xml;charset=utf-8," + PICTURE.replace("#", "%23").replace("<", "%3C").replace(">", "%3E")
 PICTURE_ALT = {"ar": "رَسْمٌ مِنَ الكِتاب: قَرْيَةٌ وَشَجَرَةٌ تَحْتَ الشَّمْس", "fr": "Image du livre : un village et un arbre au soleil"}
 LOOK_DEMO = ["f1"]
+# the sample beat each layout plays on (film/layouts/<name>/, contract section 8.21): items of the sample lessons, the
+# picture above (with a crop on its tree where a layout needs one), a narration so the parts come on its words
+LAYOUT_DEMO: Dict[str, Dict[str, Any]] = {
+    "word": {"items": [], "text": {"ar": "الحَدَثُ وَالمَكانُ وَالزَّمان: ثَلاثُ كَلِمات.", "fr": "Les repères du temps : trois mots."}},
+    "bleed": {"items": ["k1", "k2"], "media": [30, 18, 26, 62],
+              "text": {"ar": "أَنْظُرُ إِلى الشَّجَرَةِ في الرَّسْم. أَتَذَكَّرُ: الزَّمانُ يَمْتَدُّ مِنَ الماضي إِلى الحاضِر. حِيلَتي: أَقْرَأُ مِنَ اليَمين.",
+                       "fr": "Regarde l’arbre du dessin. À retenir : le temps va du passé au présent. Le truc : je lis de gauche à droite."}},
+    "side": {"items": ["k1", "f1"], "media": [10, 30, 40, 60],
+             "text": {"ar": "هذا رَسْمٌ مِنَ الكِتاب. أَتَذَكَّرُ: الزَّمانُ يَمْتَدُّ مِنَ الماضي إِلى الحاضِر. ما هُوَ الزَّمان؟",
+                      "fr": "Voici une image du livre. À retenir : le temps va du passé au présent. Qu’est-ce que le temps ?"}},
+    "zoom": {"items": ["k1"], "media": [12, 30, 30, 50],
+             "text": {"ar": "أَبْحَثُ عَنِ الشَّجَرَةِ في الصَّفْحَة. أَتَذَكَّرُ: الزَّمانُ يَمْتَدُّ مِنَ الماضي إِلى الحاضِر.",
+                      "fr": "Je cherche l’arbre dans la page. À retenir : le temps va du passé au présent."}},
+    "compare": {"items": ["k1", "f1"], "text": {"ar": "أَتَذَكَّرُ: الزَّمانُ يَمْتَدُّ. ما هُوَ الزَّمان؟", "fr": "À retenir : le temps va du passé au présent. Qu’est-ce que le temps ?"}},
+    "desk": {"items": ["c1"]},
+    "card": {"items": ["f1"]},
+}
 
 PAGE_SCRIPTS = [s for s in F.PAGE_SCRIPTS if s != "app/ui/film.js"] + ["app/ui/film.js"]
 
@@ -137,6 +154,13 @@ BOOT = r"""
   function beatOf(pv) {
     var L = lessons[sampleLang];
     if (pv.kind === "look") return { beat: { id: "look", items: G.lookItems }, style: pv.name };
+    if (pv.kind === "layout") {
+      var ld = G.layoutDemo[pv.name] || { items: [] }, lb = { id: "ly-" + pv.name, layout: pv.name, text: (ld.text && ld.text[sampleLang]) || "",
+        items: ld.items.filter(function (id) { return L.items.some(function (it) { return it.id === id; }); }) };
+      if (ld.media) lb.media = { image: "gallery-picture.svg", size: [1200, 800], crop: ld.media, alt: G.pictureAlt[sampleLang] || "" };
+      lb.say = SLK.film.sayBeat ? SLK.film.sayBeat(lb, { base: 7 }) : null;
+      return { beat: lb, style: fxLook };
+    }
     var d = G.demo[pv.name] || { items: [], params: {} };
     var params = (d.params && d.params[sampleLang]) || {};
     var beat = { id: "fx-" + pv.name, items: d.items.filter(function (id) { return L.items.some(function (it) { return it.id === id; }); }), effect: pv.name, params: params };
@@ -169,7 +193,7 @@ BOOT = r"""
     c.appendChild(h);
     var line = el("p", "fg-line");
     line.appendChild(el("span", "fg-small", T("name") + " "));
-    line.appendChild(chip(kind === "look" ? "\"style\": \"" + name + "\"" : kind === "avatar" ? "\"host\": \"" + name + "\"" : "\"effect\": \"" + name + "\""));
+    line.appendChild(chip(kind === "look" ? "\"style\": \"" + name + "\"" : kind === "avatar" ? "\"host\": \"" + name + "\"" : kind === "layout" ? "\"layout\": \"" + name + "\"" : "\"effect\": \"" + name + "\""));
     c.appendChild(line);
     // what it does, in the page's language (about_ar / about_fr; the English line is the model's, in `card effects`)
     var aw = ui === "ar" && spec.about_ar ? ["ar", "rtl", spec.about_ar] : ui === "fr" && spec.about_fr ? ["fr", "ltr", spec.about_fr] : ["en", "ltr", spec.about];
@@ -331,6 +355,16 @@ BOOT = r"""
     Object.keys(SLK.filmkit.effects).sort().forEach(function (n) { g2.appendChild(card("effect", n, SLK.filmkit.effects[n])); });
     s2.appendChild(g2);
     main.appendChild(s2);
+    var lays = SLK.filmkit.layouts || {};
+    if (Object.keys(lays).length) {
+      var s5 = el("section", "fg-sec");
+      s5.appendChild(el("h2", null, T("layouts")));
+      s5.appendChild(el("p", "fg-hint", T("layouts_line")));
+      var g5 = el("div", "fg-grid");
+      Object.keys(lays).sort(function (a, b) { return (lays[a].rank - lays[b].rank) || (a < b ? -1 : 1); }).forEach(function (n) { g5.appendChild(card("layout", n, lays[n])); });
+      s5.appendChild(g5);
+      main.appendChild(s5);
+    }
     var avs = SLK.filmkit.avatars || {};
     if (Object.keys(avs).length) {
       var s4 = el("section", "fg-sec");
@@ -447,6 +481,7 @@ WORDS = {
            "on_look": "عَلى شَكْل:", "add": "أُضيفُ شَكْلًا أَوْ حَرَكَةً أَوْ مُضيفًا مِنْ عِنْدي",
            "add_line": "مُجَلَّدٌ واحِد: film/styles/<الاسم> أَوْ film/effects/<الاسم>، ثُمَّ python3 slk.py bundle وَ python3 slk.py film-gallery. تَظْهَرُ هُنا وَحْدَها.",
            "add_link": "طَريقَةُ الإِضافَة (film/README.md)",
+           "layouts": "تَرْتيبُ المَشاهِد", "layouts_line": "يَخْتارُ make لِكُلِّ مَشْهَدٍ تَرْتيبًا بِنَفْسِه، فَلا يَتَشابَهُ مَشْهَدانِ مُتَتالِيان: كُلُّ جُزْءٍ يَظْهَرُ حينَ يَذْكُرُهُ الصَّوْت، وَتُضاءُ كَلِماتُ القاعِدَةِ وَهِيَ تُقال.",
            "hosts": "مُضيفو الأَفْلام", "hosts_line": "شَخْصِيَّةٌ صَغيرَةٌ بِجانِبِ اللَّوْحَة، لا تُغَطّيها: تَدْخُلُ في البِدايَة، تَتَكَلَّمُ مَعَ الصَّوْت، تُشيرُ إِلى صورَةِ الكِتاب، تَنْتَظِرُ دَوْرَ الطِّفْل، تَفْرَحُ بِالنَّجْمَة، وَتُوَدِّعُ في النِّهايَة. وَلا مُضيفَ في الرِّياضِيّات إِلّا إِذا اخْتَرْتُموه.",
            "licence": "الرُّخْصَة:",
            "add_host": "مُضيفٌ مِنْ عِنْدي: python3 slk.py avatar new <الاسم> يَكْتُبُ مُجَلَّدًا يَعْمَلُ في film/avatars/<الاسم>، ثُمَّ أَضَعُ رُسوماتي مَكانَ رُسوماتِه (خَلْفِيَّةٌ شَفّافَة، رَسْمٌ لا صورَةُ طِفْلٍ حَقيقِيّ، رُخْصَةٌ تَسْمَحُ بِالمُشارَكَة)."},
@@ -465,6 +500,7 @@ WORDS = {
            "on_look": "Sur le style :", "add": "Ajouter mon style, mon effet ou mon hôte",
            "add_line": "Un seul dossier : film/styles/<nom> ou film/effects/<nom>, puis python3 slk.py bundle et python3 slk.py film-gallery. Il apparaît ici tout seul.",
            "add_link": "Comment en ajouter un (film/README.md)",
+           "layouts": "Mises en scène", "layouts_line": "make choisit seul une mise en scène par scène, jamais la même deux fois de suite : chaque partie arrive quand la voix la nomme, les mots de la règle s’allument quand ils sont dits.",
            "hosts": "Les hôtes des films", "hosts_line": "Un petit personnage à côté du tableau, jamais dessus : il entre au début, parle avec la voix, montre l’image du livre, attend le tour de l’enfant, se réjouit de l’étoile et dit au revoir à la fin. Aucun en maths, sauf si vous le choisissez.",
            "licence": "Licence :",
            "add_host": "Mon propre hôte : python3 slk.py avatar new <nom> écrit un dossier qui marche dans film/avatars/<nom> ; je remplace ses dessins par les miens (fond transparent, un dessin et jamais la photo d’un vrai enfant, une licence qui permet le partage)."},
@@ -483,6 +519,7 @@ WORDS = {
            "on_look": "On the look:", "add": "Add your own look, effect or host",
            "add_line": "One folder: film/styles/<name> or film/effects/<name>, then python3 slk.py bundle and python3 slk.py film-gallery. It shows up here by itself.",
            "add_link": "How to add one (film/README.md)",
+           "layouts": "Beat layouts", "layouts_line": "make picks a layout for every beat by itself, never the same twice in a row: each part comes when the voice names it, the rule's words light up as they are said.",
            "hosts": "Film hosts", "hosts_line": "A small character beside the board, never on it: it enters at the start, talks with the voice, points at the book's picture, waits for the child's turn, cheers on the star and waves goodbye at the end. None in maths unless you choose one.",
            "licence": "Licence:",
            "add_host": "Your own host: python3 slk.py avatar new <name> writes a working folder in film/avatars/<name>; replace its drawings with yours (a transparent background, a drawing and never a photo of a real child, a licence that allows sharing)."},
@@ -555,7 +592,7 @@ def page_text() -> str:
         texts.append((rel, src))
     words = _words()
     repo = _repo()
-    data = {"lessons": lessons, "words": words, "demo": DEMO, "lookItems": LOOK_DEMO, "brandSvg": R.BRAND_SVG,
+    data = {"lessons": lessons, "words": words, "demo": DEMO, "layoutDemo": LAYOUT_DEMO, "lookItems": LOOK_DEMO, "brandSvg": R.BRAND_SVG,
             "picture": PICTURE_URL, "pictureAlt": PICTURE_ALT,
             "themeSvg": R.THEME_SVG,
             "menu": {lang: [list(m) for m in R.site_menu(lang)] for lang in ("ar", "fr", "en")},
@@ -619,8 +656,8 @@ def run(args: argparse.Namespace) -> int:
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
     reg = FK.registry()
-    print("Wrote %s (%d KB): %d looks, %d effects and %d hosts, each playing on a sample beat." % (
-        rel, len(text.encode("utf-8")) // 1024, len(reg["styles"]), len(reg["effects"]), len(reg.get("avatars") or {})))
+    print("Wrote %s (%d KB): %d looks, %d effects, %d layouts and %d hosts, each playing on a sample beat." % (
+        rel, len(text.encode("utf-8")) // 1024, len(reg["styles"]), len(reg["effects"]), len(reg.get("layouts") or {}), len(reg.get("avatars") or {})))
     return 0
 
 

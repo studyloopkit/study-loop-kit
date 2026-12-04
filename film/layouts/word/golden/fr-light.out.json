@@ -1,0 +1,16 @@
+{
+ "t": [
+  0,
+  0.15,
+  0.4,
+  0.7,
+  1
+ ],
+ "out": [
+  "<div class=\"fl fl-word fl-lite\" dir=\"ltr\" lang=\"fr\"><div class=\"fl-word-cam\"><div class=\"fl-word-glow\"></div><div class=\"fl-word-title\" style=\"font-size:104px\"><span class=\"fl-word-w\" style=\"opacity:0;transform:translateY(34px) scale(0.72)\">Les</span> <span class=\"fl-word-w\" style=\"opacity:0;transform:translateY(34px) scale(0.72)\">repères</span> <span class=\"fl-word-w\" style=\"opacity:0;transform:translateY(34px) scale(0.72)\">du</span> <span class=\"fl-word-w\" style=\"opacity:0;transform:translateY(34px) scale(0.72)\">temps</span></div><div class=\"fl-word-rule\" style=\"width:420px\"></div></div></div>",
+  "<div class=\"fl fl-word fl-lite\" dir=\"ltr\" lang=\"fr\"><div class=\"fl-word-cam\"><div class=\"fl-word-glow\"></div><div class=\"fl-word-title\" style=\"font-size:104px\"><span class=\"fl-word-w\">Les</span> <span class=\"fl-word-w\">repères</span> <span class=\"fl-word-w\" style=\"opacity:0;transform:translateY(34px) scale(0.72)\">du</span> <span class=\"fl-word-w\" style=\"opacity:0;transform:translateY(34px) scale(0.72)\">temps</span></div><div class=\"fl-word-rule\" style=\"width:420px\"></div></div></div>",
+  "<div class=\"fl fl-word fl-lite\" dir=\"ltr\" lang=\"fr\"><div class=\"fl-word-cam\"><div class=\"fl-word-glow\"></div><div class=\"fl-word-title\" style=\"font-size:104px\"><span class=\"fl-word-w\">Les</span> <span class=\"fl-word-w\">repères</span> <span class=\"fl-word-w\">du</span> <span class=\"fl-word-w\">temps</span></div><div class=\"fl-word-rule\" style=\"width:420px\"></div></div></div>",
+  "<div class=\"fl fl-word fl-lite\" dir=\"ltr\" lang=\"fr\"><div class=\"fl-word-cam\"><div class=\"fl-word-glow\"></div><div class=\"fl-word-title\" style=\"font-size:104px\"><span class=\"fl-word-w\">Les</span> <span class=\"fl-word-w\">repères</span> <span class=\"fl-word-w\">du</span> <span class=\"fl-word-w\">temps</span></div><div class=\"fl-word-rule\" style=\"width:420px\"></div></div></div>",
+  "<div class=\"fl fl-word fl-lite\" dir=\"ltr\" lang=\"fr\"><div class=\"fl-word-cam\"><div class=\"fl-word-glow\"></div><div class=\"fl-word-title\" style=\"font-size:104px\"><span class=\"fl-word-w\">Les</span> <span class=\"fl-word-w\">repères</span> <span class=\"fl-word-w\">du</span> <span class=\"fl-word-w\">temps</span></div><div class=\"fl-word-rule\" style=\"width:420px\"></div></div></div>"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "desk",
+  "version": 1,
+  "label": { "ar": "وَرَقَةٌ عَلى المَكْتَب", "fr": "Une feuille sur le bureau", "en": "A sheet on the desk" },
+  "about": "Each part slides in on a sheet of paper lying on the desk, tilted, and settles flat while the voice says it; the camera leans in.",
+  "about_ar": "يَنْزَلِقُ كُلُّ جُزْءٍ عَلى وَرَقَةٍ فَوْقَ المَكْتَب، مائِلَةً، ثُمَّ تَسْتَقِرُّ وَالصَّوْتُ يَقْرَؤُها؛ وَالكاميرا تَقْتَرِب.",
+  "about_fr": "Chaque partie arrive sur une feuille posée sur le bureau, inclinée, qui se pose à plat pendant que la voix la lit.",
+  "when": "A question, a single item or the recap between two card beats, so two such beats in a row never look the same.",
+  "fits": ["question", "rule", "two", "recap", "any"],
+  "rank": 8,
+  "host": "explain"
+}

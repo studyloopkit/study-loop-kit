@@ -1,0 +1,20 @@
+{
+ "about": "the word layout, ar-rule",
+ "lesson": "film/gallery/sample-ar.lesson.json",
+ "beat": {
+  "id": "b",
+  "layout": "word",
+  "items": [
+   "k1"
+  ],
+  "text": "أَتَذَكَّرُ: الزَّمانُ يَمْتَدُّ مِنَ الماضي إِلى الحاضِر."
+ },
+ "base": 8,
+ "t": [
+  0,
+  0.15,
+  0.4,
+  0.7,
+  1
+ ]
+}

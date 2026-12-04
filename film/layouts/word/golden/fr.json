@@ -1,0 +1,18 @@
+{
+ "about": "the word layout, fr",
+ "lesson": "film/gallery/sample-fr.lesson.json",
+ "beat": {
+  "id": "b",
+  "layout": "word",
+  "items": [],
+  "text": "Les repères du temps : trois mots à retenir."
+ },
+ "base": 8,
+ "t": [
+  0,
+  0.15,
+  0.4,
+  0.7,
+  1
+ ]
+}

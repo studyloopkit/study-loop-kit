@@ -34,7 +34,7 @@ import slk_voice as V  # noqa: E402
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,24}$")
 MAX_BEATS, MAX_ITEMS, INTENT_MAX, TEXT_MAX, TITLE_MAX, ITEM_WORDS_MAX = 60, 4, 200, 700, 160, 60
 OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "host", "beats"]
-BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media", "quiz"]
+BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media", "quiz", "layout"]
 MAX_MEDIA = 3
 SAFE_PATH = re.compile(r"^(?![\\/])(?!.*(^|[\\/])\.\.([\\/]|$))(?!.*:)[^\x00]+$")
 CUSTOM = "custom"  # an effect name kept for beats made by hand later (creative mode): passes through untouched
@@ -97,8 +97,9 @@ remember); THEN 1-2 practice beats (its questions). Missing callouts: add them t
   most in a beat. The screen changes part at each sentence. Digits are fine (the voice says them; film-check warns
   on one it cannot say: write that one in words). No child's name. Speak in the first person (أَتَذَكَّرُ); a word
   said TO the child: {girl|boy|unknown}, e.g. {أَحْسَنْتِ|أَحْسَنْتَ|مُمْتاز}: make picks the child's.
-- Look and effects: make picks them (the subject's look; part banners, a map of the parts, zooms on pictures, a
-  stamp on the recap…). Name a style / effect + params only to change that (card effects)."""
+- Look, effects and layouts: make picks them (the subject's look; part banners, zooms on pictures, a stamp on the
+  recap; a layout per beat, each part shown when the voice names it). Name one only to change that (card effects,
+  card layouts)."""
 
 
 def _with_kit(card: str) -> str:
@@ -158,8 +159,26 @@ def effects_card() -> str:
     return "\n".join(lines)
 
 
+def layouts_card() -> str:
+    """`card layouts`: one line per layout (film/layouts/<name>/layout.json): what it draws, the beats it fits, when."""
+    try:
+        import slk_filmkit as FK
+        reg = FK.registry().get("layouts") or {}
+    except Exception:
+        reg = {}
+    lines = ["## layouts (how a beat's parts sit on the board; make picks one per beat, never the same twice in a row)"]
+    for k, v in sorted(reg.items(), key=lambda kv: (kv[1].get("rank", 9), kv[0])):
+        lines.append("- %s [fits: %s%s]: %s When: %s" % (k, ", ".join(v.get("fits") or []), "; needs a crop" if "crop" in
+                                                     (v.get("needs") or []) else "", v.get("about", ""), v.get("when", "")))
+    lines.append("Every part appears when the narration names it (one sentence per part, in order) and stays; the rule's "
+                 "key words light up as the voice says them. A beat may name one: \"layout\": \"<name>\" (never needed; "
+                 "an unknown name is dropped with a warning). Add one: film/layouts/<name>/ (film/README.md).")
+    return "\n".join(lines)
+
+
 OUTLINE_CARD = _with_kit(OUTLINE_CARD)
-CARDS = {"outline": OUTLINE_CARD, "narration": NARRATION_CARD, "effects": effects_card(), "script": SCRIPT_CARD}
+CARDS = {"outline": OUTLINE_CARD, "narration": NARRATION_CARD, "effects": effects_card(), "script": SCRIPT_CARD,
+         "layouts": layouts_card()}
 
 
 def _is_obj(v: Any) -> bool:
@@ -273,9 +292,9 @@ def _kit_of(kit: Any) -> Dict[str, Dict[str, Any]]:
     if not isinstance(kit, dict):
         import slk_filmkit as FK
         kit = FK.registry()
-    st, ef, av = kit.get("styles"), kit.get("effects"), kit.get("avatars")
+    st, ef, av, lo = kit.get("styles"), kit.get("effects"), kit.get("avatars"), kit.get("layouts")
     return {"styles": st if isinstance(st, dict) else {}, "effects": ef if isinstance(ef, dict) else {},
-            "avatars": av if isinstance(av, dict) else {}}
+            "avatars": av if isinstance(av, dict) else {}, "layouts": lo if isinstance(lo, dict) else {}}
 
 
 def _names_of(o: Dict[str, Any]) -> str:
@@ -326,6 +345,14 @@ def _beat_look(b: Dict[str, Any], path: str, kit: Dict[str, Any], res: Dict[str,
             look["custom"] = json.loads(json.dumps(b["custom"]))
         else:
             res["warnings"].append({"path": _join_key(path, "custom"), "note": "custom dropped: write it as an object"})
+    # a beat's layout (film/layouts/<name>/, contract section 8.21): make picks one by itself; a script may name one
+    if "layout" in b and b["layout"] is not None and b["layout"] != "":
+        ln = L.trim(b["layout"]).lower() if isinstance(b["layout"], str) else None
+        if ln and ln in kit["layouts"]:
+            look["layout"] = ln
+        else:
+            res["warnings"].append({"path": _join_key(path, "layout"), "note": "unknown layout %s dropped: make picks one "
+                                    "(layouts: %s)" % (_got(b["layout"]), _names_of(kit["layouts"]))})
     # a beat's own question flow (a review film, contract section 8.20): false = none on this beat; "ask" = a mock
     # exam's question (the item as on paper, the thinking time, no answer)
     if "quiz" in b and b["quiz"] is not None:
@@ -554,7 +581,7 @@ def outline(inp: Any, lesson: Any = None, registry: Any = None, kit: Any = None)
         beat: Dict[str, Any] = {"id": bid, "intent": intent, "items": lst}
         if comp:
             beat["component"] = comp
-        for k in ("effect", "params", "custom", "quiz"):
+        for k in ("effect", "params", "custom", "quiz", "layout"):
             if k in look:
                 beat[k] = look[k]
         if med:
@@ -714,7 +741,7 @@ def film(o: Any, n: Any) -> List[Dict[str, Any]]:
         x: Dict[str, Any] = {"id": b["id"], "intent": b["intent"], "items": list(b.get("items") or [])}
         if b.get("component"):
             x["component"] = b["component"]
-        for k in ("effect", "params", "custom", "media", "quiz"):
+        for k in ("effect", "params", "custom", "media", "quiz", "layout"):
             if k in b:
                 x[k] = json.loads(json.dumps(b[k]))
         x["text"] = nb["text"]
@@ -751,7 +778,7 @@ def plan(o: Any, lesson: Any) -> Dict[str, Any]:
         x: Dict[str, Any] = {"id": b["id"], "intent": b["intent"], "items": list(b.get("items") or [])}
         if b.get("component"):
             x["component"] = b["component"]
-        for k in ("effect", "params", "custom", "media", "quiz"):
+        for k in ("effect", "params", "custom", "media", "quiz", "layout"):
             if k in b:
                 x[k] = json.loads(json.dumps(b[k]))
         x["seconds"] = s
@@ -895,7 +922,7 @@ def minutes(sec: float) -> str:
 # number words, every component (their slide.js, or their paper view as the fallback) and the film's DOM code;
 # app/config.js gives the site's address for the brand mark in the corner of every frame (SLK.kit.brand)
 PAGE_SCRIPTS = ["app/core/slk.js", "app/core/schema.js", "app/core/lesson.js", "app/core/compare.js", "app/core/kit.js",
-                "app/core/voice.js", "app/core/film.js", "app/core/filmstage.js", "app/core/filmhost.js", "app/core/filmsfx.js", "app/config.js", "app/components.js",
+                "app/core/voice.js", "app/core/film.js", "app/core/filmsay.js", "app/core/filmstage.js", "app/core/filmhost.js", "app/core/filmsfx.js", "app/config.js", "app/components.js",
                 "app/filmkit.js", "app/ui/film.js"]
 # Readex is a variable font (one file covers 300-700); the titles' Baloo is left out to keep the page light
 FONTS = [("Readex", "300 700", "readex-arabic-400.woff2", ""),
@@ -1004,7 +1031,13 @@ def page(kind: str, data: Dict[str, Any], title: str, lang: str, direction: str)
     reg = FK.registry()
     if data.get("kit") == "all":
         looks, fxs = sorted(reg["styles"]), sorted(reg["effects"])
+        lays: Optional[List[str]] = None
     else:
+        # the beats' layouts (contract section 8.21), with the card (every layout's fallback) and the side layout's
+        # print and cards (the zoom layout lands on them)
+        lays = sorted(set(b["layout"] for b in (o.get("beats") or []) if isinstance(b, dict) and isinstance(b.get("layout"), str)))
+        if lays:
+            lays = sorted(set(lays) | {"card"} | ({"side"} if "zoom" in lays else set()))
         looks = sorted(set(["clean"] + ([o["style"]] if isinstance(o.get("style"), str) else [])))
         fxs = sorted(set(b["effect"] for b in (o.get("beats") or []) if isinstance(b, dict) and isinstance(b.get("effect"), str)))
         # the question effects a question beat gets by itself (effect.json "auto"), unless the film turns them off
@@ -1025,7 +1058,7 @@ def page(kind: str, data: Dict[str, Any], title: str, lang: str, direction: str)
         if rel == "app/components.js":
             return components_js(used)
         if rel == "app/filmkit.js":
-            return FK.kit_js(looks, fxs, hosts)
+            return FK.kit_js(looks, fxs, hosts, layouts=lays)
         return _read(rel)
     rels = list(PAGE_SCRIPTS)
     if o.get("mode") == "creative":

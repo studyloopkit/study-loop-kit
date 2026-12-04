@@ -55,7 +55,7 @@
   var ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
   var MAX_BEATS = 60, MAX_ITEMS = 4, INTENT_MAX = 200, TEXT_MAX = 700, TITLE_MAX = 160, ITEM_WORDS_MAX = 60;
   var OUTLINE_KEYS = ["slk", "kind", "lesson", "id", "title", "style", "mode", "quiz", "host", "beats"];
-  var BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media", "quiz"];
+  var BEAT_KEYS = ["id", "intent", "items", "component", "effect", "params", "custom", "media", "quiz", "layout"];
   var MAX_MEDIA = 3;
   var NARRATION_KEYS = ["slk", "kind", "outline", "lang", "beats"];
   var NBEAT_KEYS = ["id", "text"];
@@ -158,7 +158,7 @@
   function kitOf(opts) {
     var k = opts && isObj(opts.kit) ? opts.kit : SLK.filmkit;
     return { styles: isObj(k) && isObj(k.styles) ? k.styles : {}, effects: isObj(k) && isObj(k.effects) ? k.effects : {},
-      avatars: isObj(k) && isObj(k.avatars) ? k.avatars : {} };
+      avatars: isObj(k) && isObj(k.avatars) ? k.avatars : {}, layouts: isObj(k) && isObj(k.layouts) ? k.layouts : {} };
   }
   function namesOf(o) { var a = Object.keys(o).sort(); return a.length ? a.join(", ") : "none"; }
   function cloneJson(v) { return JSON.parse(JSON.stringify(v)); }
@@ -194,6 +194,12 @@
     if (has(b, "custom") && b.custom !== null) {
       if (isObj(b.custom)) look.custom = cloneJson(b.custom);
       else res.warnings.push({ path: joinKey(path, "custom"), note: "custom dropped: write it as an object" });
+    }
+    // a beat's layout (film/layouts/<name>/, contract §8.21): make picks one by itself; a script may name one
+    if (has(b, "layout") && b.layout !== null && b.layout !== "") {
+      var ln = typeof b.layout === "string" ? trim(b.layout).toLowerCase() : null;
+      if (ln && has(kit.layouts, ln)) look.layout = ln;
+      else res.warnings.push({ path: joinKey(path, "layout"), note: "unknown layout " + got(b.layout) + " dropped: make picks one (layouts: " + namesOf(kit.layouts) + ")" });
     }
     // a beat's own question flow (a review film, contract §8.20): false = none on this beat (its slide shows the
     // answer by itself); "ask" = a mock exam's question: the item as on paper (no key), the thinking time, no answer
@@ -417,7 +423,7 @@
       taken[id] = true;
       var beat = { id: id, intent: intent, items: list };
       if (comp) beat.component = comp;
-      ["effect", "params", "custom", "quiz"].forEach(function (k) { if (has(look, k)) beat[k] = look[k]; });
+      ["effect", "params", "custom", "quiz", "layout"].forEach(function (k) { if (has(look, k)) beat[k] = look[k]; });
       if (med.length) beat.media = med;
       beats.push(beat);
       res.accepted.push(id);
@@ -518,7 +524,7 @@
       if (!b) return;
       var x = { id: b.id, intent: b.intent, items: (b.items || []).slice() };
       if (b.component) x.component = b.component;
-      ["effect", "params", "custom", "media", "quiz"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
+      ["effect", "params", "custom", "media", "quiz", "layout"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
       x.text = nb.text;
       out.push(x);
     });
@@ -560,7 +566,7 @@
     (isObj(o) && Array.isArray(o.beats) ? o.beats : []).forEach(function (b) {
       var s = beatSeconds(b, lesson), x = { id: b.id, intent: b.intent, items: (b.items || []).slice() };
       if (b.component) x.component = b.component;
-      ["effect", "params", "custom", "media", "quiz"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
+      ["effect", "params", "custom", "media", "quiz", "layout"].forEach(function (k) { if (has(b, k)) x[k] = cloneJson(b[k]); });
       x.seconds = s;
       total += s;
       beats.push(x);
@@ -825,6 +831,9 @@
   // long answer stays on screen longer than a short one -> {k: the part shown at t, local: its own 0..1, n, cuts:
   // [start of each], list: [item id, or null for a picture], parts, synced: true when cut at the sentences}
   function split(beat, lesson, t) {
+    // a word-timed beat (a layout chosen by make, or the voice's own word times: app/core/filmsay.js, contract §8.21):
+    // each part starts when the narration names it
+    if (beat && (beat.layout || beat.say) && typeof SLK.film.cueSplit === "function") return SLK.film.cueSplit(beat, lesson, t);
     var map = lessonItems(lesson), ps = parts(beat, lesson), n = ps.length;
     var list = ps.map(function (x) { return x.kind === "item" ? x.id : null; });
     t = clamp01(+t || 0);

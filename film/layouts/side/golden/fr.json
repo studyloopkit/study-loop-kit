@@ -1,0 +1,35 @@
+{
+ "about": "the side layout, fr",
+ "lesson": "film/gallery/sample-fr.lesson.json",
+ "beat": {
+  "id": "b",
+  "layout": "side",
+  "items": [
+   "k1",
+   "f1"
+  ],
+  "media": {
+   "image": "sources/p1.jpg",
+   "size": [
+    1200,
+    1600
+   ],
+   "crop": [
+    10,
+    20,
+    40,
+    25
+   ],
+   "alt": "Un arbre dans le dessin"
+  },
+  "text": "Voici une image du livre. À retenir : le temps va du passé au présent. Le truc : je lis la frise de gauche à droite."
+ },
+ "base": 8,
+ "t": [
+  0,
+  0.15,
+  0.4,
+  0.7,
+  1
+ ]
+}

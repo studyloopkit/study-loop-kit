@@ -251,6 +251,9 @@
     var looks = SLK.filmStyles || {}, fxs = SLK.filmfx || {};
     Object.keys(looks).sort().forEach(function (n) { if (looks[n] && typeof looks[n].css === "string") parts.push(looks[n].css); });
     Object.keys(fxs).sort().forEach(function (n) { if (fxs[n] && typeof fxs[n].css === "string") parts.push(fxs[n].css); });
+    // the beats' layouts (film/layouts/<name>/, contract §8.21)
+    var lays = SLK.filmLayouts || {};
+    Object.keys(lays).sort().forEach(function (n) { if (lays[n] && typeof lays[n].css === "string") parts.push(lays[n].css); });
     var comps = SLK.components || {};
     Object.keys(comps).sort().forEach(function (n) {
       var c = comps[n];
@@ -663,7 +666,7 @@
       var gateEl = SLK.creativeUi.gate(nums, lang, function (yes) {
         if (gateEl.parentNode) gateEl.parentNode.removeChild(gateEl);
         if (typeof opts.onScenes === "function") { try { opts.onScenes(yes); } catch (e) { /* the choice is only kept */ } }
-        if (yes) { prepBeats(true); S.html = ""; if (S.ready) draw(); }
+        if (yes) { prepBeats(true); S.html = ""; if (S.ready) { attachSay(); draw(); } }
       });
       gateEl.classList.add("fu-gate");
       wrap.appendChild(gateEl);
@@ -716,6 +719,7 @@
       // a question beat: its narration (base), then its thinking time and its answer (twin: slk_cmd_video.beat_seconds)
       S.plans = F.quizPlan ? F.quizPlan(beats, lesson, { on: quizOn }) : beats.map(function () { return null; });
       S.base = beats.map(function (b, i) { return durOf(i, S.modes[i]); });
+      attachSay();
       S.durs = S.base.map(function (d, i) { return d + (F.quizSeconds ? F.quizSeconds(S.plans[i]) : 0); });
       var n = 0;
       // a mock exam's question (mode ask) earns no star: its answer comes in the key
@@ -730,6 +734,26 @@
       });
       root.__sfx = S.cues;
       chapterMarks();
+    }
+    // when each word is said (app/core/filmsay.js, contract §8.21): a recorded clip's own map, else the estimate; the
+    // device voice's word boundaries move it while it speaks. Each part of a beat appears when the voice names it.
+    function attachSay() {
+      if (!F.sayBeat || !S.base.length) return;
+      S.est = beats.map(function (b, i) {
+        var c = S.modes[i] === "clip" ? clips[b.id] : null;
+        return F.sayBeat(b, { clip: c, mode: S.modes[i], base: S.base[i] });
+      });
+      S.heard = beats.map(function () { return []; });
+      beats.forEach(function (b, i) { if (b) b.say = S.est[i]; });
+    }
+    function heard(i, charIndex) {
+      if (!F.sayLive || !S.est || !S.est[i] || !beats[i]) return;
+      var sp = spokenOf[i] || "", k = F.sayTokens(sp.slice(0, Math.max(0, charIndex))).length;
+      var nd = F.sayTokens(beats[i].text).length, ns = F.sayTokens(sp).length;
+      var kd = ns === nd ? k : Math.round(k * nd / Math.max(1, ns));
+      if (kd < 0 || kd >= nd) return;
+      S.heard[i].push([kd, Math.min(1, S.sec / Math.max(0.5, S.base[i]))]);
+      beats[i].say = F.sayLive(S.est[i], S.heard[i]);
     }
     // a review film's chapters (data.chapters: [{beat, title}], contract §8.20): a mark on the progress bar where each
     // one starts, its title on hover
@@ -797,7 +821,9 @@
       // the caption follows the narration (a question beat's thinking time keeps its last words)
       // a recitation (a quran beat with its recording) shows its credit, never the narration under the verses
       var cr = clips[beats[i].id] && S.modes[i] === "clip" && typeof clips[beats[i].id].credit === "string" ? clips[beats[i].id].credit : "";
-      var c = cr ? "🎧 " + cr : K.digits(F.captionAt(chunks[i], S.plans[i] ? Math.min(1, t * d / Math.max(0.5, S.base[i])) : t), ctx);
+      var cu = S.plans[i] ? Math.min(1, t * d / Math.max(0.5, S.base[i])) : t;
+      // the caption follows the voice's own words when the beat has their moments (contract §8.21)
+      var c = cr ? "🎧 " + cr : K.digits((F.captionSay && F.captionSay(chunks[i], beats[i].say, cu)) || F.captionAt(chunks[i], cu), ctx);
       if (c !== S.cap) { cap.textContent = c; S.cap = c; }
       fill.style.width = (((S.tl.starts[i] + Math.min(S.sec, d)) / S.tl.total) * 100).toFixed(2) + "%";
       pos.textContent = num((i + 1) + " / " + beats.length);
@@ -856,6 +882,8 @@
         u.lang = v.lang; u.voice = v; u.rate = 0.92;
         S.speaking = true;
         u.onend = u.onerror = function () { if (my === S.token) S.speaking = false; };
+        // the device voice says where it is: its word boundaries time the reveals (some voices send none: the estimate)
+        u.onboundary = function (ev) { if (my === S.token && ev && (!ev.name || ev.name === "word")) heard(i, +ev.charIndex || 0); };
         root.speechSynthesis.cancel();
         root.speechSynthesis.speak(u);
       } catch (e) { S.speaking = false; S.modes[i] = "read"; }
@@ -1094,6 +1122,12 @@
     var hostName = F.hostPick ? F.hostPick({ device: P.hostQuery, script: P.outline && P.outline.host, kit: SLK.config && SLK.config.filmHost, lesson: lesson }) : null;
     var grid = el("div", "fu-sheet fs-" + look + "-page");
     grid.setAttribute("dir", "ltr");
+    // the words' moments as the player has them (a recorded clip's map, else the estimate): parts at rest as they play
+    var clipsP = isObj(P.clips) ? P.clips : {};
+    if (F.sayBeat) beats.forEach(function (b) {
+      var c = clipsP[b.id] && +clipsP[b.id].dur > 0 ? clipsP[b.id] : null;
+      b.say = F.sayBeat(b, { clip: c, mode: c ? "clip" : "read", base: c ? c.dur + 0.9 : F.readSeconds(b.text) });
+    });
     beats.forEach(function (b, i) {
       var sp = F.split(b, lesson, 1), n = Math.max(1, sp.n);
       for (var k = 0; k < n; k++) {

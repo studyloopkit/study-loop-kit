@@ -38,6 +38,7 @@
   SLK.film = SLK.film || {};
   SLK.filmfx = SLK.filmfx || {};
   SLK.filmStyles = SLK.filmStyles || {};
+  SLK.filmLayouts = SLK.filmLayouts || {};
 
   function isObj(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
   function clamp(x, a, b) { a = a === undefined ? 0 : a; b = b === undefined ? 1 : b; return x < a ? a : x > b ? b : x; }
@@ -158,7 +159,8 @@
 
   function kit() {
     var k = SLK.filmkit;
-    return { styles: isObj(k) && isObj(k.styles) ? k.styles : {}, effects: isObj(k) && isObj(k.effects) ? k.effects : {} };
+    return { styles: isObj(k) && isObj(k.styles) ? k.styles : {}, effects: isObj(k) && isObj(k.effects) ? k.effects : {},
+      layouts: isObj(k) && isObj(k.layouts) ? k.layouts : {} };
   }
   function look(name) {
     var st = kit().styles;
@@ -390,7 +392,7 @@
     // creative mode (later): a beat made by hand ("effect": "custom") is drawn by SLK.film.custom when it exists;
     // anything it does not give (or a throw) leaves the plain frame
     if (name === "custom" && typeof F.custom === "function") {
-      out.board.html = F.frame(beat, lesson, ctx, t, opts.title);
+      out.board.html = boardHtml(beat, lesson, ctx, t, opts);
       out.effect = "custom";
       try {
         var cu = F.custom(beat, lesson, ctx, t, { title: opts.title, style: style, light: light, time: +opts.time || 0, index: opts.index || 0 });
@@ -408,7 +410,7 @@
     // the closing recap (no items, beat.recap): drawn like a slide with a heading, never as the title card
     var recap = !hasItems && !!(beat && beat.recap) && /class="sl sl-recap"/.test(F.frame(beat, lesson, ctx, 1, opts.title));
     if (!spec || typeof SLK.filmfx[name] !== "function") {
-      out.board.html = F.frame(beat, lesson, ctx, t, opts.title);
+      out.board.html = boardHtml(beat, lesson, ctx, t, opts);
       return out;
     }
     out.effect = name;
@@ -439,7 +441,7 @@
           return out;
         }
         var rb = fxRun(name, p, params, fxCtx(ctx, Object.assign({ text: given, role: "band" }, base)));
-        out.board.html = F.frame(beat, lesson, ctx, t, opts.title);
+        out.board.html = boardHtml(beat, lesson, ctx, t, opts);
         out.board.cls = "fs-banded";
         if (rb) out.band = { html: "<div class=\"fs-band-in fs-fxtext" + (rb.cls ? " " + rb.cls : "") + "\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\"" +
           (rb.style ? " style=\"" + rb.style + "\"" : "") + ">" + rb.html + "</div>", style: "", cls: "" };
@@ -447,7 +449,7 @@
       }
       // the slide's own heading: each item gets the effect in its own share of the beat (SLK.film.split: by the words it shows)
       var sp = F.split ? F.split(beat, lesson, t) : { k: 0, local: t, list: [] }, list = sp.list, k = sp.k, local = sp.local;
-      var html = F.frame(beat, lesson, ctx, t, opts.title), m = HEAD_RE.exec(html), tag = "div", cls0, txt;
+      var html = boardHtml(beat, lesson, ctx, t, opts), m = HEAD_RE.exec(html), tag = "div", cls0, txt;
       if (m) { cls0 = m[1]; txt = m[2]; } else if ((m = PLAIN_RE.exec(html))) { tag = m[1]; cls0 = m[2] || ""; txt = m[3]; }
       if (m) {
         var lp = F.phase(local, +w[0] || 0, +w[1] || 1);
@@ -476,7 +478,7 @@
 
     // a stage effect: the board's style, an overlay, the background's style
     var rs = fxRun(name, p, params, fxCtx(ctx, Object.assign({ text: "", role: "stage" }, base)));
-    out.board.html = F.frame(beat, lesson, ctx, t, opts.title);
+    out.board.html = boardHtml(beat, lesson, ctx, t, opts);
     if (rs) {
       out.board.style = rs.style;
       out.board.cls = rs.cls;
@@ -484,6 +486,122 @@
       if (rs.html) out.over = { html: rs.html, style: "" };
     }
     return out;
+  }
+
+  // ------------------------------------------------------------------ layouts (film/layouts/<name>/, contract §8.21)
+  // A beat's "layout" (make picks one per beat: tools/slk_filmauto.py auto_layout) arranges its parts on the board:
+  // every part appears when the voice names it (SLK.film.cues) and stays; the layout module draws the scene:
+  //   SLK.filmLayouts.<name>(parts, lc) -> {html, cls?}   pure of lc.t
+  //   parts: [{kind: pic | item, id, type, ckind (a callout's kind), media, at, end (0..1 of the narration), on (its
+  //          entrance 0..1, 0.7 s), local (0..1 between its moment and the next part's), shown, cur (being said)}]
+  //   lc: {lang, dir, rtl, light, cam (false when the beat's own effect moves the camera, or in light mode), t, base
+  //        (the narration's seconds), k (the part being said), n, index (the beat's number), seed, title, sub, recap,
+  //        fx (the effects' helpers), esc, slide(i, local?) -> part i drawn by its component (its steps on the
+  //        voice's words, the rule's key words lit), pic(media, box) -> the cropped picture, region(media, [w, h],
+  //        {grow, aim, maxh}) -> {html, ring: {x, y, w, h}} (the photo around the crop, the crop's place in px), slot(html,
+  //        [x, y, w, h], zoom, style, cls) -> a small stage for a slide, said(word), keys(j), mark(html, j), items, ctx}
+  // A layout that throws, or a missing one, leaves the plain frame (SLK.film.frame, itself word-timed).
+  var CAM_FX = { push_in: 1, ken_burns: 1 };
+  var ENTER = 0.7;
+  function layoutOf(beat) {
+    var nm = beat && typeof beat.layout === "string" ? beat.layout : "";
+    return nm && typeof SLK.filmLayouts[nm] === "function" ? nm : "";
+  }
+  function boardHtml(beat, lesson, ctx, t, opts) {
+    var F = SLK.film, nm = layoutOf(beat);
+    if (nm && typeof F.cues === "function") {
+      try {
+        var h = runLayout(nm, beat, lesson, ctx, t, opts || {});
+        if (h) return h;
+      } catch (e) { /* the plain frame below */ }
+    }
+    return F.frame(beat, lesson, ctx, t, opts && opts.title);
+  }
+  // the photo around a crop, with the box's proportions, inside the page's inner 93 % (its margins hold page numbers
+  // and a site's mark): o = {grow (the region is at least grow times the crop), aim: [x, y] (where the crop's centre
+  // sits in the box, 0..1), maxh (the crop's height at most this share of the box)} -> {html, ring: the crop's place
+  // in the box (px)}
+  function region(m, url, box, o) {
+    var K = SLK.kit, z = Array.isArray(m.size) && m.size[0] > 0 && m.size[1] > 0 ? m.size : null;
+    var c = Array.isArray(m.crop) && m.crop.length === 4 ? m.crop : [0, 0, 100, 100];
+    o = isObj(o) ? o : { grow: +o || 1.8 };
+    if (!z) return { html: K.picture(m, url, { box: box, cls: "fl-region" }), ring: null };
+    var W = z[0], H = z[1], ar = box[0] / box[1], aim = Array.isArray(o.aim) ? o.aim : [0.5, 0.5];
+    var cx = (c[0] + c[2] / 2) / 100 * W, cy = (c[1] + c[3] / 2) / 100 * H, cw = c[2] / 100 * W, ch = c[3] / 100 * H;
+    var g = o.grow > 1 ? o.grow : 1.8, rw = Math.max(cw * g, ch * g * ar, o.maxh > 0 ? ch * ar / o.maxh : 0), rh = rw / ar;
+    var lim = { x0: 0.035 * W, y0: 0.035 * H, x1: 0.965 * W, y1: 0.965 * H };
+    if (rw > lim.x1 - lim.x0) { rw = lim.x1 - lim.x0; rh = rw / ar; }
+    if (rh > lim.y1 - lim.y0) { rh = lim.y1 - lim.y0; rw = rh * ar; }
+    var x = Math.min(Math.max(cx - aim[0] * rw, lim.x0), lim.x1 - rw), y = Math.min(Math.max(cy - aim[1] * rh, lim.y0), lim.y1 - rh);
+    var crop = [x / W * 100, y / H * 100, rw / W * 100, rh / H * 100].map(function (v) { return Math.round(v * 100) / 100; });
+    var k = box[0] / rw;
+    return { html: K.picture({ image: m.image, crop: crop, size: z, alt: m.alt }, url, { box: box, cls: "fl-region" }),
+      ring: { x: +n((c[0] / 100 * W - x) * k, 1), y: +n((c[1] / 100 * H - y) * k, 1), w: +n(cw * k, 1), h: +n(ch * k, 1) } };
+  }
+  function runLayout(nm, beat, lesson, ctx, t, opts) {
+    var F = SLK.film, K = SLK.kit, c = F.cues(beat, lesson), base = c.say.base, light = !!opts.light, map = lessonItems(lesson);
+    var fxn = beat && typeof beat.effect === "string" ? beat.effect : "", spec = fxn ? kit().effects[fxn] : null;
+    var cam = !light && !(spec && spec.target === "stage" && (spec.kind === "camera" || CAM_FX[fxn]));
+    var k = 0;
+    for (var i = 1; i < c.n; i++) if (t >= c.at[i]) k = i;
+    var parts = c.parts.map(function (p, j) {
+      var it = p.kind === "item" ? map[p.id] : null, a = c.at[j], e = c.end[j];
+      return { kind: p.kind, id: p.kind === "item" ? p.id : null, type: it ? it.type : null,
+        ckind: it && it.type === "callout" ? (typeof it.kind === "string" ? it.kind : "remember") : null,
+        media: p.kind === "pic" ? p.media : null, at: a, end: e, shown: t >= a, cur: j === k,
+        on: t < a ? 0 : light ? 1 : clamp((t - a) * base / ENTER),
+        local: j === c.n - 1 && t >= 1 ? 1 : e > a ? clamp((t - a) / (e - a)) : (t >= a ? 1 : 0) };
+    });
+    var urlOf = function (m) { return m && ctx && typeof ctx.assetUrl === "function" ? ctx.assetUrl(m.image) : null; };
+    var tp = titleParts(beat, lesson, opts.title);
+    var lc = { lang: ctx.lang, dir: ctx.dir, rtl: ctx.dir === "rtl", light: light, cam: cam, t: t, base: base, k: k, n: c.n,
+      index: opts.index || 0, seed: String((beat && beat.id) || "") + ":" + (opts.index || 0), title: K.digits(tp.main, ctx), sub: K.digits(tp.sub, ctx),
+      recap: !!(beat && beat.recap), fx: FX, esc: esc, w: 1280, h: 720, ease: ease, settle: settle, ctx: ctx,
+      words: c.say.w, text: beat && typeof beat.text === "string" ? beat.text : "", items: map,
+      // part j drawn by its own component at its local time (default: its share of the beat), key words lit
+      slide: function (j, local) {
+        var p = c.parts[j], u = local === undefined ? parts[j].local : clamp(+local || 0), html;
+        if (!p) return "";
+        if (p.kind === "pic") return F.picSlide(p.media, ctx, u);
+        var it = map[p.id], v = F.variant(it, lesson), comp = SLK.components && SLK.components[it.type];
+        if (beat && beat.quiz === "ask") return F.paperSlide(v, ctx, u, true);
+        if (comp && comp.slide && typeof comp.slide.steps === "function") {
+          try { u = F.stepWarp(u, F.stepsOf(beat, lesson, j, comp.slide.steps(v, ctx))); } catch (e1) { /* its own time */ }
+        }
+        try { html = F.slide(v, ctx, u); } catch (e2) { html = F.paperSlide(v, ctx, u); }
+        return F.markWords(html, c.keys[j], t, { base: base, light: light, dir: ctx.dir, ctx: ctx });
+      },
+      keys: function (j) { return c.keys[j] || []; },
+      mark: function (html, j) { return F.markWords(html, c.keys[j], t, { base: base, light: light, dir: ctx.dir, ctx: ctx }); },
+      url: urlOf,
+      pic: function (m, box, cls) { var u2 = urlOf(m); return u2 ? K.picture(m, u2, { box: box, cls: cls || "fl-pic" }) : ""; },
+      region: function (m, box, o) { var u3 = urlOf(m); return u3 ? region(m, u3, box, o) : null; },
+      // a word of the narration said by now (0..1 of its sweep), for a layout that writes the narration's own words
+      said: function (word) {
+        var f = F.foldWord(word, ctx.lang), ws = F.sayTokens(beat && beat.text);
+        for (var q = 0; q < ws.length; q++) {
+          if (F.foldWord(ws[q], ctx.lang) === f) return t < c.say.w[q][0] - 0.12 / base ? -1 : light ? 1 : clamp((t - c.say.w[q][0] + 0.12 / base) * base / 0.45);
+        }
+        return null;
+      },
+      frame: function (u) { return F.frame(beat, lesson, ctx, u === undefined ? t : u, opts.title); },
+      // a small stage for a slide: the box [x, y, w, h] on the board, the slide drawn at `z` of its size (a scale, so
+      // its own layout sees a w / z × h / z stage); style: extra rules for the box (a transform, an opacity)
+      slot: function (html, b, z, style, cls) {
+        z = z > 0 ? z : 1;
+        return "<div class=\"fl-slot" + (cls ? " " + cls : "") + "\" style=\"left:" + n(b[0], 1) + "px;top:" + n(b[1], 1) + "px;width:" + n(b[2], 1) + "px;height:" + n(b[3], 1) + "px" +
+          (style ? ";" + style : "") + "\"><div class=\"fl-slot-in\" style=\"width:" + n(b[2] / z, 1) + "px;height:" + n(b[3] / z, 1) + "px;transform:scale(" + n(z, 4) + ")\">" + html + "</div></div>";
+      }
+    };
+    var r = SLK.filmLayouts[nm](parts, lc);
+    if (!isObj(r) || typeof r.html !== "string" || !r.html) return null;
+    var cls = (typeof r.cls === "string" && CLS_RE.test(r.cls) && r.cls ? " " + r.cls : "") + (light ? " fl-lite" : "");
+    var dots = "";
+    if (c.n > 1 && r.dots !== false) {
+      for (var d = 0; d < c.n; d++) dots += "<i class=\"" + (d === k ? "on" : d < k ? "done" : "") + "\"></i>";
+      dots = "<div class=\"sl-dots\" dir=\"" + esc(ctx.dir) + "\" aria-hidden=\"true\">" + dots + "</div>";
+    }
+    return "<div class=\"fl fl-" + nm + cls + "\" dir=\"" + esc(ctx.dir) + "\" lang=\"" + esc(ctx.lang) + "\">" + r.html + dots + "</div>";
   }
 
   // a beat of a film that has questions (opts.hud): the star counter stays in its corner (star_reward without a star)
@@ -519,8 +637,16 @@
     ".fs-mark-in{position:absolute;bottom:3px;font-family:\"Readex\",system-ui,sans-serif;font-weight:600;font-size:14px;line-height:1;letter-spacing:.04em;white-space:nowrap;color:var(--fs-muted,#6b6257);opacity:.66}",
     ".fs-mark-l{left:24px}.fs-mark-r{right:24px}",
     ".fs-fade{position:absolute;inset:0}",
-    ".fs-fxtext{position:relative}"
-  ].join("\n");
+    ".fs-fxtext{position:relative}",
+    /* layouts (film/layouts/<name>/): the scene fills the board; a part's slide sits in a slot that is its own small stage */
+    ".fl{position:absolute;inset:0;overflow:hidden}",
+    ".fl-slot{position:absolute;overflow:visible}",
+    ".fl-slot-in{position:absolute;left:0;top:0;transform-origin:0 0}",
+    ".fl-slot-in>.sl{position:absolute;inset:0}",
+    ".fl-slot-in>.sl>*{max-width:100%}",
+    ".fl .sl-dots{z-index:5}",
+    ".fl .slk-pic img{transform:none}"
+  ].join("\n") + "\n" + (SLK.film.kwCss || "");
 
   var FX = { clamp: clamp, mix: mix, ease: ease, easeIn: easeIn, easeInOut: easeInOut, smooth: smooth, spring: spring, settle: settle,
     n: n, clusters: clusters, words: words, isArabic: isArabic, kashida: kashida, stretchable: stretchable, longest: longest,
@@ -536,6 +662,9 @@
   SLK.film.stageHtml = stageHtml;
   SLK.film.fxRun = fxRun;
   SLK.film.fxParams = fxParams;
+  SLK.film.boardHtml = boardHtml;
+  SLK.film.layoutHtml = function (nm, beat, lesson, ctx, t, opts) { return runLayout(nm, beat, lesson, ctx, clamp(+t || 0), opts || {}); };
+  SLK.film.layoutOf = layoutOf;
   SLK.film.fx = FX;
   SLK.film.stageCss = CSS;
 })(typeof globalThis !== "undefined" ? globalThis : this);

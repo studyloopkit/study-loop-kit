@@ -1,0 +1,12 @@
+{
+  "name": "side",
+  "version": 1,
+  "label": { "ar": "الصّورَةُ بِجانِبِ القاعِدَة", "fr": "L’image et la règle côte à côte", "en": "Picture beside the rule" },
+  "about": "The book picture on the reading-start side with a slow push; the rule builds on the other side, card by card as the voice names them.",
+  "about_ar": "صورَةُ الكِتابِ في جِهَةِ بِدايَةِ القِراءَة، وَالقاعِدَةُ تُبْنى في الجِهَةِ الأُخْرى بِطاقَةً بِطاقَةً كُلَّما ذَكَرَها الصَّوْت.",
+  "about_fr": "L’image du livre du côté où la lecture commence ; la règle se construit de l’autre côté, carte après carte, quand la voix la nomme.",
+  "when": "A beat with a book picture and up to three light items (rule, trick, fact, a short question): the picture stays while the rule builds.",
+  "fits": ["picture", "picture_rule"],
+  "rank": 2,
+  "host": "explain"
+}

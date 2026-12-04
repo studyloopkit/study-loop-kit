@@ -321,11 +321,11 @@ def film_kit(args: argparse.Namespace) -> int:
         if current != text:
             sys.stderr.write("%s is stale: run `python3 slk.py bundle`.\n" % rel)
             return 1
-        print("%s is up to date (%d looks, %d effects)." % (rel, len(FK.find("styles")), len(FK.find("effects"))))
+        print("%s is up to date (%d looks, %d effects, %d layouts)." % (rel, len(FK.find("styles")), len(FK.find("effects")), len(FK.find("layouts"))))
         return 0
     with open(FK.OUT_DEFAULT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
-    print("wrote %s (%d looks, %d effects, %d bytes)" % (rel, len(FK.find("styles")), len(FK.find("effects")), len(text.encode("utf-8"))))
+    print("wrote %s (%d looks, %d effects, %d layouts, %d bytes)" % (rel, len(FK.find("styles")), len(FK.find("effects")), len(FK.find("layouts")), len(text.encode("utf-8"))))
     return 0
 
 

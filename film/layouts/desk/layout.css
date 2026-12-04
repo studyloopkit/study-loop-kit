@@ -1,0 +1,8 @@
+.fl-desk .fl-desk-table{position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(rgba(150,110,60,0),rgba(150,110,60,.13))}
+.fl-desk .fl-desk-shadow{position:absolute;left:150px;right:150px;bottom:34px;height:46px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,28,12,.22),rgba(40,28,12,0))}
+.fl-desk .fl-desk-sheet{position:absolute;left:92px;top:46px;width:1096px;height:616px;border-radius:18px;background:var(--fs-sheet,#fbf8f2);box-shadow:0 2px 0 rgba(60,40,10,.06),0 22px 44px -18px rgba(60,40,10,.42);transform-origin:50% 100%}
+.fl-desk .fl-desk-sheet::before{content:"";position:absolute;top:-10px;left:50%;width:120px;height:26px;margin-left:-60px;border-radius:4px;background:rgba(255,226,150,.72);transform:rotate(-2deg)}
+.fl-desk .fl-desk-under{filter:brightness(.97)}
+.fl-desk .fl-desk-sheet .sl{color:#2b2620}
+.fl-desk.fl-lite .fl-desk-sheet{box-shadow:none;border:2px solid #e4dccd}
+.fl-desk.fl-lite .fl-desk-table{background:none}
