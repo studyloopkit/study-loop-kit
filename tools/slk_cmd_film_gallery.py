@@ -5,7 +5,9 @@ stdlib only. No model, no network.
     python3 slk.py film-gallery --check    exit 1 when site/film.html is stale (nothing written)
     python3 slk.py film-gallery -o FILE    write somewhere else
 
-One static page: every look (film/styles/<name>/), every effect (film/effects/<name>/) and every host (film/avatars/<name>/:
+One static page: every look (film/styles/<name>/), every effect (film/effects/<name>/), every component's slide
+(components/<name>/slide.js: its choreography, SLK.act, played in a loop or scrubbed with a slider, on a golden item
+of the sample's language) and every host (film/avatars/<name>/:
 its poses frame by frame, and the host's moments on two sample beats) playing in a loop on a
 sample beat (film/gallery/sample-ar.lesson.json, sample-fr.lesson.json), with the name to write in a film outline,
 its options, and how to add your own (film/README.md). The app's own scripts and fonts are inlined: it works from
@@ -21,6 +23,7 @@ in the chosen language.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from typing import Any, Dict, List
@@ -79,6 +82,40 @@ PICTURE = ("<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='800' vi
 PICTURE_URL = "data:image/svg+xml;charset=utf-8," + PICTURE.replace("#", "%23").replace("<", "%3C").replace(">", "%3E")
 PICTURE_ALT = {"ar": "رَسْمٌ مِنَ الكِتاب: قَرْيَةٌ وَشَجَرَةٌ تَحْتَ الشَّمْس", "fr": "Image du livre : un village et un arbre au soleil"}
 LOOK_DEMO = ["f1"]
+# the golden item each component's slide plays on, per sample language (else the first golden of that language that
+# the app accepts, else the component's example in its own language)
+COMP_PICK = {"sequence": {"ar": "ar-timeline-eastern", "fr": "fr-timeline"}, "diagram": {"ar": "ar-map", "fr": "fr-map-six"},
+             "callout": {"ar": "ar-remember", "fr": "fr-careful"}, "classify": {"ar": "ar-events", "fr": "fr-three-groups"}}
+
+
+def component_demos() -> Dict[str, Any]:
+    """{component: {"ar": {"item", "lang"}, "fr": {...}}} from components/<name>/golden/*.json (the case files)."""
+    out: Dict[str, Any] = {}
+    cdir = os.path.join(ROOT, "components")
+    for name in sorted(os.listdir(cdir)):
+        folder = os.path.join(cdir, name)
+        if not os.path.isfile(os.path.join(folder, "component.json")) or not os.path.isfile(os.path.join(folder, "slide.js")):
+            continue
+        with open(os.path.join(folder, "component.json"), encoding="utf-8") as fh:
+            spec = json.load(fh)
+        gdir, cases = os.path.join(folder, "golden"), {}
+        if os.path.isdir(gdir):
+            for f in sorted(os.listdir(gdir)):
+                if f.endswith(".json") and not f.endswith(".variant.json"):
+                    with open(os.path.join(gdir, f), encoding="utf-8") as fh:
+                        c = json.load(fh)
+                    if not c.get("refused") and isinstance(c.get("item"), dict):
+                        cases[f[:-5]] = c
+        ex = {"item": spec.get("example"), "lang": "ar"}
+        demo = {}
+        for lang in ("ar", "fr"):
+            want = COMP_PICK.get(name, {}).get(lang)
+            pick = cases.get(want) if want else None
+            if pick is None:
+                pick = next((c for k, c in sorted(cases.items()) if (c.get("lang") or "ar") == lang), None)
+            demo[lang] = {"item": pick["item"], "lang": pick.get("lang") or lang} if pick else ex
+        out[name] = demo
+    return out
 
 PAGE_SCRIPTS = [s for s in F.PAGE_SCRIPTS if s != "app/ui/film.js"] + ["app/ui/film.js"]
 
@@ -143,7 +180,21 @@ BOOT = r"""
     if (d.media) beat.media = { image: "gallery-picture.svg", size: [1200, 800], alt: G.pictureAlt[sampleLang] || "" };
     return { beat: beat, style: d.style && fxLook === "clean" ? d.style : fxLook };
   }
+  // a component's slide alone on the stage (SLK.film.slide): in a loop, or held where its slider was put
+  function drawComp(pv, now) {
+    var d = G.comps[pv.name][sampleLang], lang = d.lang || sampleLang;
+    var ctx = SLK.film.ctx({ lang: lang, dir: lang === "ar" ? "rtl" : "ltr" }, lang, function () { return G.picture; });
+    var w = pv.box.clientWidth || 360;
+    if (pv.w !== w) { pv.stage.style.transform = "scale(" + (w / 1280) + ")"; pv.w = w; }
+    var t = pv.hold !== null && pv.hold !== undefined ? pv.hold : still ? 1 : Math.min(1, (((now / 1000) / 7 + pv.offset) % 1) * 7 / 6);
+    if (pv.range && pv.hold === null) pv.range.value = String(Math.round(t * 1000));
+    if (!pv.v || pv.vl !== sampleLang) { pv.v = SLK.film.variant(d.item); pv.vl = sampleLang; }
+    var html;
+    try { html = SLK.film.slide(pv.v, ctx, t); } catch (e) { html = ""; }
+    if (pv.last !== html) { pv.stage.innerHTML = html; pv.last = html; }
+  }
   function draw(pv, now) {
+    if (pv.kind === "comp") return drawComp(pv, now);
     var L = lessons[sampleLang], ctx = SLK.film.ctx(L, null, function (p) { return p === "gallery-picture.svg" ? G.picture : null; });
     var w = pv.box.clientWidth || 360;
     if (pv.w !== w) { pv.stage.style.transform = "scale(" + (w / 1280) + ")"; pv.w = w; }
@@ -161,6 +212,33 @@ BOOT = r"""
     if (!still) root.requestAnimationFrame(tick);
   }
 
+  // a component's card: its slide, a play / pause button and a slider through its progress (0 -> 1)
+  function compCard(name) {
+    var c = el("article", "fg-card"), box = preview("comp", name, {}), pv = previews[previews.length - 1];
+    pv.hold = null;
+    c.appendChild(box);
+    c.appendChild(el("h3", null, name.replace(/_/g, " ")));
+    var row = el("div", "fg-scrub"), btn = el("button", "fg-btn fg-play", T("pause")), range = el("input", "fg-range");
+    btn.type = "button";
+    range.type = "range"; range.min = "0"; range.max = "1000"; range.step = "1"; range.value = "0";
+    range.setAttribute("aria-label", T("progress") + " — " + name);
+    range.setAttribute("dir", "ltr");
+    pv.range = range;
+    btn.addEventListener("click", function () {
+      pv.hold = pv.hold === null ? (+range.value || 0) / 1000 : null;
+      btn.textContent = T(pv.hold === null ? "pause" : "play");
+      pv.first = true; if (still) tick(0);
+    });
+    range.addEventListener("input", function () { pv.hold = (+range.value || 0) / 1000; btn.textContent = T("play"); pv.first = true; draw(pv, 0); });
+    row.appendChild(btn);
+    row.appendChild(range);
+    c.appendChild(row);
+    var line = el("p", "fg-line");
+    line.appendChild(el("span", "fg-small", T("comp_name") + " "));
+    line.appendChild(chip("\"type\": \"" + name + "\""));
+    c.appendChild(line);
+    return c;
+  }
   function chip(text) { var c = el("code", "fg-name", text); c.setAttribute("dir", "ltr"); return c; }
   function card(kind, name, spec) {
     var c = el("article", "fg-card");
@@ -331,6 +409,13 @@ BOOT = r"""
     Object.keys(SLK.filmkit.effects).sort().forEach(function (n) { g2.appendChild(card("effect", n, SLK.filmkit.effects[n])); });
     s2.appendChild(g2);
     main.appendChild(s2);
+    var s5 = el("section", "fg-sec");
+    s5.appendChild(el("h2", null, T("comps")));
+    s5.appendChild(el("p", "fg-hint", T("comps_line")));
+    var g5 = el("div", "fg-grid");
+    Object.keys(G.comps).sort().forEach(function (n) { if (SLK.components[n] && SLK.components[n].slide) g5.appendChild(compCard(n)); });
+    s5.appendChild(g5);
+    main.appendChild(s5);
     var avs = SLK.filmkit.avatars || {};
     if (Object.keys(avs).length) {
       var s4 = el("section", "fg-sec");
@@ -416,6 +501,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offs
 .fg-about{color:var(--muted);font-size:14px;text-align:start}
 .fg-small{color:var(--muted);font-size:14px}
 .fg-name{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--code);color:var(--ink);border-radius:6px;padding:2px 6px;display:inline-block;unicode-bidi:isolate}
+.fg-scrub{display:flex;align-items:center;gap:10px;margin:0 6px}
+.fg-scrub .fg-play{min-width:84px}
+.fg-range{flex:1;min-width:0;height:44px;accent-color:var(--brand)}
 .fg-grid.fg-hosts{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}
 .fg-poses{display:flex;flex-wrap:wrap;gap:6px;margin:4px 6px}
 .fg-pose{margin:0;width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#faf6ef;border:1px solid var(--line);border-radius:10px;padding:4px 2px}
@@ -449,6 +537,8 @@ WORDS = {
            "add_link": "طَريقَةُ الإِضافَة (film/README.md)",
            "hosts": "مُضيفو الأَفْلام", "hosts_line": "شَخْصِيَّةٌ صَغيرَةٌ بِجانِبِ اللَّوْحَة، لا تُغَطّيها: تَدْخُلُ في البِدايَة، تَتَكَلَّمُ مَعَ الصَّوْت، تُشيرُ إِلى صورَةِ الكِتاب، تَنْتَظِرُ دَوْرَ الطِّفْل، تَفْرَحُ بِالنَّجْمَة، وَتُوَدِّعُ في النِّهايَة. وَلا مُضيفَ في الرِّياضِيّات إِلّا إِذا اخْتَرْتُموه.",
            "licence": "الرُّخْصَة:",
+           "comps": "الوَحَداتُ عَلى اللَّوْحَة", "comps_line": "كُلُّ وَحْدَةٍ تَتَحَرَّكُ بِطَريقَتِها: البِطاقاتُ تَطيرُ إِلى أَعْمِدَتِها، الخُطوطُ تُرْسَمُ، الأَجْوِبَةُ تَنْزِلُ في أَماكِنِها. حَرِّكوا الشَّريطَ لِتَرَوْا كُلَّ لَحْظَة.",
+           "play": "تَشْغيل", "pause": "إيقاف", "progress": "التَّقَدُّم", "comp_name": "نَوْعُ البَنْد:",
            "add_host": "مُضيفٌ مِنْ عِنْدي: python3 slk.py avatar new <الاسم> يَكْتُبُ مُجَلَّدًا يَعْمَلُ في film/avatars/<الاسم>، ثُمَّ أَضَعُ رُسوماتي مَكانَ رُسوماتِه (خَلْفِيَّةٌ شَفّافَة، رَسْمٌ لا صورَةُ طِفْلٍ حَقيقِيّ، رُخْصَةٌ تَسْمَحُ بِالمُشارَكَة)."},
     "fr": {
            "brand": "Study Loop", "brand2": "حلقة المراجعة", "menu": "Pages du projet", "lang": "Langue",
@@ -467,6 +557,8 @@ WORDS = {
            "add_link": "Comment en ajouter un (film/README.md)",
            "hosts": "Les hôtes des films", "hosts_line": "Un petit personnage à côté du tableau, jamais dessus : il entre au début, parle avec la voix, montre l’image du livre, attend le tour de l’enfant, se réjouit de l’étoile et dit au revoir à la fin. Aucun en maths, sauf si vous le choisissez.",
            "licence": "Licence :",
+           "comps": "Les modules au tableau", "comps_line": "Chaque module bouge à sa façon : les cartes volent vers leur colonne, les traits se tracent, les réponses glissent à leur place. Faites glisser la barre pour voir chaque instant.",
+           "play": "Lecture", "pause": "Pause", "progress": "Avancement", "comp_name": "Le type de l’item :",
            "add_host": "Mon propre hôte : python3 slk.py avatar new <nom> écrit un dossier qui marche dans film/avatars/<nom> ; je remplace ses dessins par les miens (fond transparent, un dessin et jamais la photo d’un vrai enfant, une licence qui permet le partage)."},
     "en": {
            "brand": "Study Loop", "brand2": "حلقة المراجعة", "menu": "Project pages", "lang": "Language",
@@ -485,6 +577,8 @@ WORDS = {
            "add_link": "How to add one (film/README.md)",
            "hosts": "Film hosts", "hosts_line": "A small character beside the board, never on it: it enters at the start, talks with the voice, points at the book's picture, waits for the child's turn, cheers on the star and waves goodbye at the end. None in maths unless you choose one.",
            "licence": "Licence:",
+           "comps": "Modules on the board", "comps_line": "Each module moves its own way: cards fly to their column, lines draw themselves, answers slide into place. Drag the bar to see any moment.",
+           "play": "Play", "pause": "Pause", "progress": "Progress", "comp_name": "The item type:",
            "add_host": "Your own host: python3 slk.py avatar new <name> writes a working folder in film/avatars/<name>; replace its drawings with yours (a transparent background, a drawing and never a photo of a real child, a licence that allows sharing)."},
 }
 
@@ -544,10 +638,11 @@ def page_text() -> str:
         lessons[lang] = r["lesson"]
         used.update(it.get("type") for it in r["lesson"]["items"] if isinstance(it, dict))
     families = sorted(set(f for s in reg["styles"] for f in FK.fonts_of(s)))
+    comps = component_demos()
     texts = []
     for rel in PAGE_SCRIPTS:
         if rel == "app/components.js":
-            src = F.components_js(sorted(x for x in used if isinstance(x, str)))
+            src = F.components_js(sorted(set(x for x in used if isinstance(x, str)) | set(comps)))
         elif rel == "app/filmkit.js":
             src = FK.kit_js(sorted(reg["styles"]), sorted(reg["effects"]), sorted(reg.get("avatars") or {}))
         else:
@@ -555,7 +650,7 @@ def page_text() -> str:
         texts.append((rel, src))
     words = _words()
     repo = _repo()
-    data = {"lessons": lessons, "words": words, "demo": DEMO, "lookItems": LOOK_DEMO, "brandSvg": R.BRAND_SVG,
+    data = {"lessons": lessons, "words": words, "demo": DEMO, "lookItems": LOOK_DEMO, "comps": comps, "brandSvg": R.BRAND_SVG,
             "picture": PICTURE_URL, "pictureAlt": PICTURE_ALT,
             "themeSvg": R.THEME_SVG,
             "menu": {lang: [list(m) for m in R.site_menu(lang)] for lang in ("ar", "fr", "en")},

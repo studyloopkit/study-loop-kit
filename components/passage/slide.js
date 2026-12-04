@@ -35,7 +35,8 @@
       ".sps-qs{display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0;overflow:hidden}",
       ".sps-q{line-height:1.35}",
       ".sps-a{display:block;margin-top:6px;font-weight:700;color:#17703c}",
-      ".sps-a.sl-tag{display:inline-block}"
+      ".sps-a.sl-tag{display:inline-block}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -57,9 +58,9 @@
       var qfs = F.size(n, [[2, 30], [4, 25], [6, 21]], 19);
       var list = qs.map(function (q, i) {
         var a = ps[2 * i], b = ps[2 * i + 1], ans;
-        if (q.kind === "tf") ans = "<span class=\"sps-a sl-tag " + (q.answer ? "ok" : "bad") + "\"" + F.enter(b, 0) + ">" + K.esc(q.answer ? w.yes : w.no) + "</span>";
-        else ans = "<span class=\"sps-a\"" + F.enter(b, 8) + ">" + K.show(answerOf(q), ctx) + "</span>";
-        return "<div class=\"sl-card sps-q\"" + F.enter(a, 14) + ">" + K.show(q.ask, ctx) + ans + "</div>";
+        if (q.kind === "tf") ans = "<span class=\"sps-a sl-tag " + (q.answer ? "ok" : "bad") + "\"" + SLK.act.stamp(b) + ">" + K.esc(q.answer ? w.yes : w.no) + "</span>";
+        else ans = "<span class=\"sps-a\"" + SLK.act.rise(b, 14) + ">" + K.show(answerOf(q), ctx) + "</span>";
+        return "<div class=\"sl-card sps-q\"" + SLK.act.slide(a, ctx, 50) + ">" + K.show(q.ask, ctx) + ans + "</div>";
       }).join("");
       return "<div class=\"sl sl-passage\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sps-grid\"><div class=\"sps-text\" style=\"font-size:" + fs + "px\"><div" + F.enter(textIn, 10) + ">" +

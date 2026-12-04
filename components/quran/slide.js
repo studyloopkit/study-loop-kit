@@ -19,7 +19,8 @@
       ".sqr-v{font-family:\"Scheherazade\",\"Geeza Pro\",serif;color:#2b2620;margin:0;text-align:right}",
       ".sqr-n{display:inline-block;min-width:1.4em;padding:0 .15em;border:2px solid #0b6e60;border-radius:999px;font-family:\"Readex\",sans-serif;font-size:.45em;text-align:center;color:#0b6e60;vertical-align:.4em}",
       ".sqr-gap{display:inline-block;border-bottom:3px dotted #8c8271;min-width:3em}",
-      ".sqr-fill{color:#0b6e60;font-weight:700}"
+      ".sqr-fill{color:#0b6e60;font-weight:700}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -36,7 +37,7 @@
             : "<span class=\"sqr-gap\">" + (fill > 0 ? "<span class=\"sqr-fill\" style=\"opacity:" + n3(fill) + "\">" + K.esc(wd.w) + "</span>" : "") + "</span>";
         }).join(" ");
         var p = ps[i];
-        return "<p class=\"sqr-v\"" + (p >= 1 ? "" : " style=\"opacity:" + n3(Math.max(0, p)) + "\"") + ">" + line + " <span class=\"sqr-n\" dir=\"ltr\">" +
+        return "<p class=\"sqr-v\"" + (p >= 1 ? "" : " style=\"opacity:" + n3(Math.max(0, p)) + "\"") + ">" + line + " <span class=\"sqr-n\" dir=\"ltr\"" + (p > 0 ? SLK.act.pop(SLK.act.win(p, 0.45, 1), 0.5) : "") + ">" +
           K.esc(K.digits(String(x.n), ctx)) + "</span></p>";
       }).join("");
       return "<div class=\"sl sl-quran\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +

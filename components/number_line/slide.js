@@ -70,7 +70,8 @@
       ".snl-n{color:#6b6257;font-size:.75em}",
       ".snl-a{color:#0b6e60;display:inline-block;min-width:1.2em;text-align:center}",
       ".snl-sign{display:inline-block;min-width:1.3em;text-align:center;color:#0b6e60;border:3px dashed #d8cdb9;border-radius:999px;line-height:1.2}",
-      ".snl-sign.done{border-style:solid;border-color:#0b6e60}"
+      ".snl-sign.done{border-style:solid;border-color:#0b6e60}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -93,7 +94,7 @@
         row = qs.map(function (q, i) {
           var ps = F.ease(F.phase(P[i], 0.6, 0.9));
           return "<span class=\"sl-card\" dir=\"ltr\"" + F.enter(lineIn, 10) + ">" + K.show(String(q.a), ctx) +
-            " <span class=\"snl-sign" + (ps >= 1 ? " done" : "") + "\"><span" + F.enter(ps, -10) + ">" + K.esc(q.sign) + "</span></span> " +
+            " <span class=\"snl-sign" + (ps >= 1 ? " done" : "") + "\"><span" + SLK.act.land(ps, 20) + ">" + K.esc(q.sign) + "</span></span> " +
             K.show(String(q.b), ctx) + "</span>";
         }).join("");
       } else if (v.task === "add" || v.task === "sub") {
@@ -113,7 +114,7 @@
         row = qs.map(function (q, i) {
           var ps = F.ease(F.phase(P[i], 0.7, 0.95));
           return "<span class=\"sl-card\"" + F.enter(lineIn, 10) + ">" + num(i) + " <span dir=\"ltr\">" + K.show(q.from + " " + q.op + " " + q.d, ctx) +
-            " = <span class=\"snl-a\"><span" + F.enter(ps, -10) + ">" + K.show(String(q.x), ctx) + "</span></span></span></span>";
+            " = <span class=\"snl-a\"><span" + SLK.act.land(ps, 20) + ">" + K.show(String(q.x), ctx) + "</span></span></span></span>";
         }).join("");
       } else if (v.task === "place") {
         var xs = qs.map(function (q) { return X(v, q.k); }), rr2 = rows(xs, qs.map(function (q) { return q.x; }));
@@ -135,7 +136,7 @@
         });
         row = qs.map(function (q, i) {
           var ps = F.ease(F.phase(P[i], 0.4, 0.9));
-          return "<span class=\"sl-card\"" + F.enter(lineIn, 10) + ">" + num(i) + " = <span class=\"snl-a\" dir=\"ltr\"><span" + F.enter(ps, -10) + ">" +
+          return "<span class=\"sl-card\"" + F.enter(lineIn, 10) + ">" + num(i) + " = <span class=\"snl-a\" dir=\"ltr\"><span" + SLK.act.land(ps, 20) + ">" +
             K.show(String(q.x), ctx) + "</span></span></span>";
         }).join("");
       }

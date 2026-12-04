@@ -253,7 +253,8 @@ test("transform, compare, number_line, label_image slides: their steps come in o
   assert.match(tr(1), /transform-origin:100% 50%/, "the arrow grows the reading way (RTL)");
   const cv = S.film.variant(S.specs.compare.example), cr = (t) => S.components.compare.slide.render(cv, ctxOf("ar"), t);
   const cells = firstSeen(cr, /<td class="[^"]*"><span([^>]*)>/g, 4);
-  assert.ok(cells[0] < cells[1] && cells[1] < cells[2] && cells[2] < cells[3], String(cells));
+  // the first thing's column builds top to bottom, then the second's (rows r0c0 r0c1 r1c0 r1c1 in the HTML)
+  assert.ok(cells[0] < cells[2] && cells[2] < cells[1] && cells[1] < cells[3], String(cells));
   const nv = { id: "n#f", item: "n", type: "number_line", task: "add", min: 0, max: 100, step: 10, m: 10, labels: [0, 5, 10],
     qs: [{ from: 20, op: "+", d: 30, k: 5, x: 50 }] };
   const nr = (t) => S.components.number_line.slide.render(nv, ctxOf("fr"), t);

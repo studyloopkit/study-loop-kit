@@ -21,13 +21,13 @@
     ps.forEach(function (p, j) { if (p > 0 && p < 1) cur = j; });
     var row = pieces.map(function (p, j) {
       var svg = typeof C.piece === "function" ? C.svgHtml(C.piece(p, v, ctx)) : K.show(String(p.v), ctx);
-      var style = task === "make" ? F.enter(ps[j], -26) : "";
+      var style = task === "make" ? SLK.act.drop(ps[j], 52) : "";
       return "<span class=\"smo-p" + (j === cur ? " lit" : task === "count" && ps[j] <= 0 && P > 0 ? " wait" : "") + "\"" + style + ">" + svg + "</span>";
     }).join("");
     var sum = pieces.map(function (p, j) {
       return "<span" + F.enter(ps[j], 8) + ">" + (j ? "+ " : "") + K.show(String(p.v), ctx) + " </span>";
     }).join("");
-    var total = "<span class=\"smo-tot\"" + F.enter(pt, 8) + ">= <bdi dir=\"" + (ctx.dir === "rtl" ? "rtl" : "ltr") + "\">" + K.show(C.amount(q.total, v, ctx), ctx) + "</bdi></span>";
+    var total = "<span class=\"smo-tot\"" + SLK.act.pop(pt, 0.6) + ">= <bdi dir=\"" + (ctx.dir === "rtl" ? "rtl" : "ltr") + "\">" + K.show(C.amount(q.total, v, ctx), ctx) + "</bdi></span>";
     var ask = task === "make" ? "<div class=\"smo-ask\">" + K.show(C.amount(q.total, v, ctx), ctx) + "</div>" : "";
     return "<b class=\"smo-no\">" + K.show(String(i + 1), ctx) + "</b><div class=\"smo-body\">" + ask +
       "<div class=\"smo-row\" dir=\"ltr\">" + row + "</div><div class=\"smo-sum\" dir=\"ltr\">" + sum + total + "</div></div>";
@@ -47,7 +47,8 @@
       ".smo-p.wait{opacity:.55}",
       ".smo-sum{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;line-height:1.3;display:flex;flex-wrap:wrap;gap:0 .1em;min-height:1.3em}",
       ".smo-sum span{display:inline-block;white-space:pre}",
-      ".smo-tot{color:#0b6e60}"
+      ".smo-tot{color:#0b6e60}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {

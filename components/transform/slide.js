@@ -18,7 +18,8 @@
       ".stf2-arrow{height:7px;border-radius:4px;background:var(--fs-accent,#0b6e60);position:relative;margin:0 8px}",
       ".stf2-arrow i{position:absolute;top:-9px;width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent}",
       "[dir=ltr] .stf2-arrow i{right:-6px;border-left:18px solid var(--fs-accent,#0b6e60)}",
-      "[dir=rtl] .stf2-arrow i{left:-6px;border-right:18px solid var(--fs-accent,#0b6e60)}"
+      "[dir=rtl] .stf2-arrow i{left:-6px;border-right:18px solid var(--fs-accent,#0b6e60)}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -34,7 +35,7 @@
         var res = (typeof C.distinct === "function" ? C.distinct(r.alts || [], w) : (r.alts || [])).map(function (x) { return K.show(x, ctx); }).join(" / ");
         return "<div class=\"sl-card\" dir=\"auto\"" + F.enter(a, 14) + ">" + K.show(r.base, ctx) + "</div>" +
           "<div class=\"stf2-arrow\" style=\"transform:scaleX(" + F.n3(b) + ");transform-origin:" + origin + (a > 0 ? "" : ";opacity:0") + "\"><i></i></div>" +
-          "<div class=\"sl-card stf2-res\" dir=\"auto\"" + F.enter(c, 14) + ">" + res + "</div>";
+          "<div class=\"sl-card stf2-res\" dir=\"auto\"" + SLK.act.slide(c, ctx, 50) + ">" + res + "</div>";
       }).join("");
       return "<div class=\"sl sl-transform\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(C.prompt(w, ctx), ctx) + "</div>" +

@@ -51,7 +51,8 @@
     if (task === "set") {
       var s = q.start || { h: 12, m: 0 }, sH = (s.h % 12) * 30 + s.m * 0.5, sM = s.m * 6;
       var dH = ((hA - sH) % 360 + 360) % 360, dM = ((mA - sM) % 360 + 360) % 360; // always clockwise
-      hh = sH + dH * pH; mh = sM + dM * pM;
+      // the hands turn and settle with a small spring, like a clock set by hand (SLK.act)
+      hh = sH + dH * SLK.act.settle(F.phase(P, 0.05, 0.42)); mh = sM + dM * SLK.act.settle(F.phase(P, 0.5, 0.88));
     } else { hh = hA; mh = mA; }
     var svg = "<svg class=\"sck-svg\" viewBox=\"0 0 200 200\" role=\"img\" aria-hidden=\"true\">" + d[0] +
       hand(hh, 46, 9, "sck-hour" + (litH ? " lit" : "")) + hand(mh, 72, 5.5, "sck-min" + (litM ? " lit" : "")) + d[1] +
@@ -79,7 +80,8 @@
       ".sck-hour.lit,.sck-min.lit{filter:drop-shadow(0 0 4px rgba(183,121,31,.95))}",
       ".sck-time{padding:2px 22px;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;min-height:1.3em;line-height:1.3;white-space:nowrap}",
       ".sck-time span{display:inline-block;white-space:pre}",
-      ".sck-h{color:#c2410c}.sck-m{color:#0b6e60}"
+      ".sck-h{color:#c2410c}.sck-m{color:#0b6e60}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {

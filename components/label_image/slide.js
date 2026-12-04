@@ -26,7 +26,8 @@
       ".slb-mk.given{background:#6b6257}",
       ".slb-lab{position:absolute;transform:translateX(-50%);white-space:nowrap;padding:4px 16px;font-size:30px;font-weight:600;line-height:1.3;z-index:2}",
       ".slb-lab.asked{border-color:#0b6e60}",
-      ".slb-lab.fly{box-shadow:0 12px 24px rgba(60,40,10,.25)}"
+      ".slb-lab.fly{box-shadow:0 12px 24px rgba(60,40,10,.25)}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -41,8 +42,12 @@
       var url = typeof C.url === "function" ? C.url(w, ctx) : null;
       var pic = url ? "<img src=\"" + K.esc(url) + "\" alt=\"" + K.show(w.alt || "", ctx) + "\">" :
         "<div class=\"slb-blank\" dir=\"auto\">" + K.show(w.alt || tx.picture || "", ctx) + "</div>";
+      // SLK.act: a label flies from the word box in an arc and settles on its spot, whose number answers with a bump
+      var A = SLK.act, kk = 0;
       var marks = spots.map(function (s) {
-        return "<span class=\"slb-mk" + (s.ask ? "" : " given") + "\" style=\"left:" + n3(num(s.x)) + "%;top:" + n3(num(s.y)) + "%\">" +
+        var b = s.ask ? A.bump(A.win(ps[kk++], 0.72, 1)) : 0;
+        return "<span class=\"slb-mk" + (s.ask ? "" : " given") + "\" style=\"left:" + n3(num(s.x)) + "%;top:" + n3(num(s.y)) + "%" +
+          (b > 0 ? ";transform:translate(-50%,-50%) scale(" + n3(1 + 0.4 * b) + ")" : "") + "\">" +
           K.esc(K.digits(String(s.n), ctx)) + "</span>";
       }).join("");
       var k = 0;
@@ -55,11 +60,11 @@
         var p = ps[k++], j = slot[s.text] === undefined ? 0 : slot[s.text];
         var sx = (j + 0.5) / Math.max(1, tiles.length) * 100;
         if (!bank) { // no word box: the label appears at its spot
-          style = "left:" + n3(x) + "%;top:calc(" + n3(y) + "% + 26px)" + (p >= 1 ? "" : ";opacity:" + n3(p));
+          style = "left:" + n3(x) + "%;top:calc(" + n3(y) + "% + 26px)" + (p >= 1 ? "" : ";opacity:" + n3(p) + ";transform:translateX(-50%) scale(" + n3(0.4 + 0.6 * A.back(p)) + ")");
         } else if (p >= 1) {
           style = "left:" + n3(x) + "%;top:calc(" + n3(y) + "% + 26px)";
         } else {
-          var lx = sx + (x - sx) * p, ly = 100 * (1 - p) + y * p, px = 30 * (1 - p) + 26 * p;
+          var e = A.settle(p, 0.2), lx = sx + (x - sx) * e, ly = 100 * (1 - e) + y * e - 14 * Math.sin(Math.PI * p), px = 30 * (1 - e) + 26 * e;
           style = "left:" + n3(lx) + "%;top:calc(" + n3(ly) + "% + " + n3(px) + "px)" + (posed >= 1 ? "" : ";opacity:" + n3(posed));
           if (p > 0) cls += " fly";
         }

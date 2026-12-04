@@ -41,7 +41,7 @@
       var d = i < len ? String(q.digits[i]) : "";
       head += "<th><span class=\"spv-h\" style=\"background:" + HUE[i % 5] + "\">" + K.esc(tx.places[i] || "") + "</span></th>";
       row += "<td class=\"" + (i === lit ? "spv-lit" : "") + "\" style=\"border-top-color:" + HUE[i % 5] + "\"><span" +
-        (d === "" ? "" : F.enter(i < len ? ps[i] : 0, -22)) + ">" + K.show(d, ctx) + "</span></td>";
+        (d === "" ? "" : SLK.act.land(i < len ? ps[i] : 0, 44)) + ">" + K.show(d, ctx) + "</span></td>";
     }
     return "<div class=\"spv-src\">" + src + "</div><div class=\"spv-eq\">=</div>" +
       "<table class=\"spv-t\" dir=\"ltr\"><tr>" + head + "</tr><tr>" + row + "</tr></table>";
@@ -66,7 +66,8 @@
       "border:2px solid #d8cdb9;border-top-width:.12em;border-radius:.16em;color:#0b6e60}",
       ".spv-t td span{display:inline-block}",
       ".spv-lit{background:rgba(183,121,31,.2)}",
-      ".spv-how{font-size:27px;font-weight:600;color:var(--fs-muted,#6b6257);margin-top:-10px}"
+      ".spv-how{font-size:27px;font-weight:600;color:var(--fs-muted,#6b6257);margin-top:-10px}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {

@@ -77,6 +77,166 @@
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
+/* app/core/filmact.js */
+/* Study Loop Kit — SLK.act: the motion of a component's film slide (contract §4, §8.7). Pure: no DOM, no clock, no
+ * storage; every value a function of the slide's progress, so a frame is the same however it is reached (seek-safe,
+ * the MP4 export draws the full motion). `python3 slk.py bundle` puts this file in app/components.js (after the
+ * conventions), so every page that draws slides has it; it also loads alone.
+ *
+ * The content ACTS instead of fading in: a card flies from the pool into its column, a line draws itself to its
+ * partner, a chip drops onto the time line, a verdict is stamped, a word slides into its gap. Each slide.js keeps its
+ * teaching order and its timing (SLK.film.steps / phase); SLK.act only shapes how a part arrives.
+ *
+ * Rules every helper keeps:
+ *   - at p >= 1 it returns "" (no style, no class, no element): t = 1 is exactly the slide at rest, as before;
+ *   - at p <= 0 it returns ` style="opacity:0"` (the part is not there yet: the tests' teaching-order check reads it);
+ *   - in between, the style carries `--a:1`, so light mode (`.slk-light`, reduced motion) drops the movement and
+ *     keeps only the fade (SLK.act.css: transform none, lines drawn whole, no clip): the end state or a simple fade,
+ *     never a blank frame.
+ *
+ * Numbers
+ *   SLK.act.clamp(x) · n(x) (a short number, 3 decimals, no "-0") · ease(x) (cubic out) · smooth(x) · inOut(x)
+ *   SLK.act.spring(u, response, damping)   the unit step response of a spring at u seconds
+ *   SLK.act.settle(p, k?)                   0 -> 1 with a small overshoot, exactly 1 at p = 1 (k: 0 soft .. 1 bouncy)
+ *   SLK.act.back(p, s?)                     ease-out-back: overshoots by s (default 1.6) then rests at 1
+ *   SLK.act.bump(p)                         0 -> 1 -> 0 (a pulse inside a window), 0 outside
+ *   SLK.act.pulse(t, a, b, k?)              k soft bumps between a and b (0 at both ends and outside)
+ *   SLK.act.count(p, from, to)              the whole number reached at p (a counter that runs)
+ *   SLK.act.lerp(a, b, u)
+ *   SLK.act.side(ctx)                       +1 when the reading starts on the left (ltr), -1 on the right (rtl)
+ * Timing
+ *   SLK.act.stagger(t, n, from?, to?, len?) -> [raw 0..1 per part]: the parts one after the other between from and to
+ *        (default 0.12 .. 0.9), each over `len` of the slide (default min(85 % of its slot, 0.18)); the same slots as
+ *        SLK.film.steps, NOT eased (each act shapes its own curve)
+ *   SLK.act.win(t, a, b)                    the raw 0..1 of t between a and b
+ * Styles (an attribute string to put in a tag: "" at rest, ` style="opacity:0"` before)
+ *   SLK.act.move(p, o)   the general act: o = {x, y (px the part starts away from its place), s (its start scale),
+ *        r (its start rotation, deg), rx (its start tilt back, deg, in perspective), lift (px of an arc over the way), fade (share of p for the fade, default .35),
+ *        curve: "settle" | "back" | "ease" (default settle), origin (transform-origin), extra (more css)}
+ *   SLK.act.drop(p, dy?)     falls dy px (default 36) onto its place and settles (a digit, a chip, an answer)
+ *   SLK.act.land(p, dy?)     a written answer (a digit, a word in a gap) falls dy px (default 30) a little large and
+ *                            settles in its box: inline text, so it is an inline-block while it moves
+ *   SLK.act.flip(p)          turns down like a card flipped onto the board (rotateX -75° -> 0)
+ *   SLK.act.rise(p, dy?)     comes up dy px (default 22) and settles (a statement, an option, a row)
+ *   SLK.act.slide(p, ctx, dx?) comes in from the reading start side (dx px, default 46) and settles
+ *   SLK.act.pop(p, s0?)      grows from s0 (default .4) with an overshoot (a label, a badge, a box)
+ *   SLK.act.stamp(p)         slams down from 1.7× with a twist and settles (a verdict, a tick)
+ *   SLK.act.unfold(p, origin?) opens from a thin strip (scaleY .06 -> 1, origin default "50% 0")
+ *   SLK.act.grow(p, ctx|origin) scaleX 0 -> 1 from the reading start (a bar, an arrow)
+ *   SLK.act.wipe(p, ctx)     uncovers from the reading start (clip-path), for a line of text
+ *   SLK.act.fade(p)          opacity only
+ *   SLK.act.drawAttr(p)      for an SVG path or line: ` pathLength="1" style="stroke-dasharray:1 1;stroke-dashoffset:…"`
+ *                            (drawn from its start), "" at rest, ` style="opacity:0"` before
+ *   SLK.act.css              the light-mode rule (each choreographed slide's css ends with it)
+ */
+(function (root) {
+  "use strict";
+  var SLK = root.SLK = root.SLK || {};
+
+  function clamp(x) { x = +x; return !(x > 0) ? 0 : x > 1 ? 1 : x; }
+  function n(x) { var v = Math.round((+x || 0) * 1000) / 1000; return String(v === 0 ? 0 : v); }
+  function ease(x) { x = clamp(x); return 1 - Math.pow(1 - x, 3); }
+  function smooth(x) { x = clamp(x); return x * x * (3 - 2 * x); }
+  function inOut(x) { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function spring(u, response, damping) {
+    if (u <= 0) return 0;
+    var w = 2 * Math.PI / (response || 0.4), z = damping === undefined ? 0.8 : damping;
+    if (z >= 1) return 1 - Math.exp(-w * u) * (1 + w * u);
+    var wd = w * Math.sqrt(1 - z * z);
+    return 1 - Math.exp(-z * w * u) * (Math.cos(wd * u) + (z * w / wd) * Math.sin(wd * u));
+  }
+  // a spring over p (the part's own window, about half a second) that rests exactly at 1 when p = 1
+  function settle(p, k) {
+    if (p >= 1) return 1;
+    if (p <= 0) return 0;
+    var b = k === undefined ? 0.5 : clamp(k), damp = 0.78 - 0.3 * b;
+    var s = spring(p * 0.95, 0.42, damp), tail = smooth((p - 0.8) / 0.2);
+    return s + (1 - s) * tail;
+  }
+  function back(p, s) {
+    if (p >= 1) return 1;
+    if (p <= 0) return 0;
+    var c = s === undefined ? 1.6 : s, u = p - 1;
+    return 1 + (c + 1) * u * u * u + c * u * u;
+  }
+  function bump(p) { return p <= 0 || p >= 1 ? 0 : Math.sin(Math.PI * p); }
+  function pulse(t, a, b, k) {
+    if (!(t > a && t < b)) return 0;
+    var u = (t - a) / (b - a) * (k || 2), s = Math.sin(Math.PI * u);
+    return s * s;
+  }
+  function count(p, from, to) { return Math.round(lerp(+from || 0, +to || 0, clamp(p))); }
+  function side(ctx) { return ctx && ctx.dir === "rtl" ? -1 : 1; }
+  function win(t, a, b) { return b <= a ? (t >= b ? 1 : 0) : clamp((t - a) / (b - a)); }
+  function stagger(t, count, from, to, len) {
+    var a = from === undefined ? 0.12 : from, b = to === undefined ? 0.9 : to, out = [];
+    if (!(count > 0)) return out;
+    var slot = (b - a) / count, L = len === undefined ? Math.min(slot * 0.85, 0.18) : len;
+    for (var i = 0; i < count; i++) out.push(win(t, a + slot * i, a + slot * i + L));
+    return out;
+  }
+
+  var HIDE = " style=\"opacity:0\"";
+  function curveOf(name, p) { return name === "back" ? back(p) : name === "ease" ? ease(p) : settle(p, name === "soft" ? 0.1 : 0.5); }
+  // the general act: from an offset (x, y px), a scale and a rotation to the part's own place, with a quick fade
+  function move(p, o) {
+    if (p >= 1) return "";
+    if (!(p > 0)) return HIDE;
+    o = o || {};
+    var k = curveOf(o.curve, p), rest = 1 - k, op = clamp(p / (o.fade || 0.35)), tr = [];
+    var x = (+o.x || 0) * rest, y = (+o.y || 0) * rest - (+o.lift || 0) * Math.sin(Math.PI * clamp(p));
+    if (x || y) tr.push("translate(" + n(x) + "px," + n(y) + "px)");
+    if (o.s !== undefined && +o.s !== 1) tr.push("scale(" + n(lerp(+o.s, 1, k)) + ")");
+    if (o.sy !== undefined) tr.push("scaleY(" + n(Math.max(0, lerp(+o.sy, 1, k))) + ")");
+    if (o.r) tr.push("rotate(" + n(+o.r * rest) + "deg)");
+    if (o.rx) tr.unshift("perspective(900px) rotateX(" + n(+o.rx * rest) + "deg)");
+    var st = (op < 1 ? "opacity:" + n(op) + ";" : "") + (tr.length ? "transform:" + tr.join(" ") + ";" : "") +
+      (tr.length && o.origin ? "transform-origin:" + o.origin + ";" : "") + (o.extra || "") + "--a:1";
+    return " style=\"" + st + "\"";
+  }
+  function drop(p, dy) { return move(p, { y: -(dy === undefined ? 36 : dy), fade: 0.3 }); }
+  function land(p, dy) { return move(p, { y: -(dy === undefined ? 30 : dy), s: 1.35, fade: 0.3, extra: "display:inline-block;" }); }
+  function flip(p) { return move(p, { rx: -75, y: -10, fade: 0.3, curve: "soft", origin: "50% 0" }); }
+  function rise(p, dy) { return move(p, { y: dy === undefined ? 22 : dy, curve: "soft" }); }
+  function slideIn(p, ctx, dx) { return move(p, { x: -side(ctx) * (dx === undefined ? 46 : dx), curve: "soft" }); }
+  function pop(p, s0) { return move(p, { s: s0 === undefined ? 0.4 : s0, curve: "back", fade: 0.25 }); }
+  function stamp(p) { return move(p, { s: 1.7, r: -12, curve: "settle", fade: 0.2 }); }
+  function unfold(p, origin) { return move(p, { sy: 0.06, origin: origin || "50% 0", fade: 0.3, curve: "soft" }); }
+  function grow(p, how) {
+    if (p >= 1) return "";
+    if (!(p > 0)) return HIDE;
+    var origin = typeof how === "string" ? how : side(how) < 0 ? "100% 50%" : "0 50%";
+    return " style=\"transform:scaleX(" + n(inOut(p)) + ");transform-origin:" + origin + ";--a:1\"";
+  }
+  function wipe(p, ctx) {
+    if (p >= 1) return "";
+    if (!(p > 0)) return HIDE;
+    var c = n((1 - ease(p)) * 100);
+    return " style=\"clip-path:inset(0 " + (side(ctx) < 0 ? "0 0 " + c + "%" : c + "% 0 0") + ");--a:1\"";
+  }
+  function fade(p) {
+    if (p >= 1) return "";
+    if (!(p > 0)) return HIDE;
+    return " style=\"opacity:" + n(p) + "\"";
+  }
+  function drawAttr(p) {
+    if (p >= 1) return "";
+    if (!(p > 0)) return HIDE;
+    var d = inOut(p);
+    return " pathLength=\"1\" style=\"stroke-dasharray:1 1;stroke-dashoffset:" + n(1 - d) + (p < 0.15 ? ";opacity:" + n(p / 0.15) : "") + ";--a:1\"";
+  }
+
+  SLK.act = {
+    clamp: clamp, n: n, ease: ease, smooth: smooth, inOut: inOut, lerp: lerp, spring: spring, settle: settle, back: back,
+    bump: bump, pulse: pulse, count: count, side: side, win: win, stagger: stagger,
+    move: move, drop: drop, land: land, flip: flip, rise: rise, slide: slideIn, pop: pop, stamp: stamp, unfold: unfold, grow: grow, wipe: wipe,
+    fade: fade, drawAttr: drawAttr,
+    // light mode (reduced motion): the part stands in its place and only fades; a line is drawn whole
+    css: ".slk-light .sl [style*=\"--a:\"]{transform:none!important;clip-path:none!important;stroke-dashoffset:0!important}"
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
 /* ================================================================ callout */
 /* components/callout/component.json + style.css + summary.css */
 (function (root) {
@@ -198,8 +358,9 @@
 
 /* components/callout/slide.js */
 /* callout — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the same
- * t, every lesson text escaped. The box (draw.js, block layout) on the board, large: the icon and the heading come
- * first, then the text. At t = 1 all is shown. The item's media is the film's own picture slide just before
+ * t, every lesson text escaped. The box (draw.js, block layout) on the board, large: the card unfolds, the icon pops,
+ * the heading is uncovered in the reading direction, then the text comes word by word, its key words marked as they
+ * appear (SLK.act). At t = 1 all is shown, as the box is drawn everywhere, nothing moving. The item's media is the film's own picture slide just before
  * (SLK.film.parts), so it is not drawn here. The slide's css starts from summary.css (the same box everywhere).
  */
 (function (root) {
@@ -214,20 +375,67 @@
       ".sl-callout .c-callout{width:1080px;max-width:100%;padding:30px 40px;gap:28px;border-width:3px;border-inline-start-width:16px;border-radius:26px;box-shadow:0 10px 28px rgba(60,40,10,.12)}",
       ".sl-callout .co-ic{width:72px;height:72px;margin-top:4px}",
       ".sl-callout .co-head{font-size:40px;line-height:1.3;margin:0 0 10px}",
-      ".sl-callout .co-text{line-height:1.45;color:#2b2620}"
+      ".sl-callout .co-text{line-height:1.45;color:#2b2620}",
+      ".sl-callout .slc-key{background-repeat:no-repeat;border-radius:.2em}",
+      ".sl-callout .co-ic{transform-origin:50% 50%}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
-      var F = SLK.film, K = SLK.kit, text = typeof v.text === "string" ? v.text : "";
-      var p1 = F.ease(F.phase(t, 0, 0.16)), p2 = F.ease(F.phase(t, 0.2, 0.42));
+      var F = SLK.film, K = SLK.kit, A = SLK.act, text = typeof v.text === "string" ? v.text : "";
       var fs = F.size(text.length, [[60, 46], [120, 40], [200, 35]], 31);
       var box = C.box(v, ctx, { block: true });
-      // the text rises in after the heading (one attribute on the existing <p>, no second drawing)
-      box = box.replace("<p class=\"co-text\" dir=\"auto\">", "<p class=\"co-text\" dir=\"auto\"" + (F.enter(p2, 14) || "") + ">");
+      if (t < 1) box = act(box, v, ctx, t);
       return "<div class=\"sl sl-callout\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"slc-in\" style=\"font-size:" + fs + "px\"><div" + F.enter(p1, 18) + ">" + box + "</div></div></div>";
+        "<div class=\"slc-in\" style=\"font-size:" + fs + "px\"><div" + A.unfold(A.win(t, 0, 0.16), ctx.dir === "rtl" ? "100% 0" : "0 0") + ">" + box + "</div></div></div>";
     }
   };
+
+  // The choreography (SLK.act), on the box's own drawing (no second drawing: attributes on its tags): the card unfolds,
+  // the icon pops, the heading is uncovered in the reading direction, then the text comes word by word (a list: line
+  // by line) and its key words get a marker stroke as they appear, which fades as the slide comes to rest.
+  function act(box, v, ctx, t) {
+    var K = SLK.kit, A = SLK.act, lines = C.lines(v);
+    box = box.replace("<svg class=\"co-ic\"", "<svg class=\"co-ic\"" + A.move(A.win(t, 0.08, 0.26), { s: 0.2, r: -40, curve: "back", fade: 0.2 }));
+    box = box.replace("<p class=\"co-head\" dir=\"auto\">", "<p class=\"co-head\" dir=\"auto\"" + A.wipe(A.win(t, 0.12, 0.28), ctx) + ">");
+    if (lines.length > 1) {
+      var ls = A.stagger(t, lines.length, 0.24, 0.8, 0.14), k = 0;
+      return box.replace(/<li dir="auto">/g, function () { return "<li dir=\"auto\"" + A.slide(ls[k++] || 0, ctx, 40) + ">"; });
+    }
+    var text = lines.join(" "), from = "<p class=\"co-text\" dir=\"auto\">" + K.show(text, ctx) + "</p>";
+    if (box.indexOf(from) < 0) return box;
+    var parts = text.split(/(\s+)/), words = parts.filter(function (x, i) { return i % 2 === 0 && x; }).length;
+    var key = keys(parts, C.head(v, ctx)), ws = A.stagger(t, Math.max(1, words), 0.24, 0.8, 0.1), fadeKey = 1 - A.smooth(A.win(t, 0.86, 1)), w = 0;
+    var html = parts.map(function (x, i) {
+      if (i % 2 || !x) return K.show(x, ctx);
+      var p = ws[w++], shown = p >= 1 ? "" : "opacity:" + A.n(A.ease(p)) + ";";
+      if (!key[i] || p <= 0) return shown ? "<span style=\"" + shown + "\">" + K.show(x, ctx) + "</span>" : K.show(x, ctx);
+      var sw = A.n(100 * A.ease(A.win(p, 0.2, 1))), al = A.n(0.62 * fadeKey);
+      return "<span class=\"slc-key\" style=\"" + shown + "background-size:" + sw + "% 100%;background-image:linear-gradient(rgba(253,214,90," + al +
+        "),rgba(253,214,90," + al + "));background-position:" + (ctx.dir === "rtl" ? "100%" : "0") + " 0\">" + K.show(x, ctx) + "</span>";
+    }).join("");
+    return box.replace(from, "<p class=\"co-text\" dir=\"auto\">" + html + "</p>");
+  }
+  // the key words: the heading's words found in the text (a definition's term), else what stands before the first
+  // "is" / ":" / "," (the thing the rule is about, up to 4 words), else the longest word
+  var COPULA = /^(هي|هو|هما|هم|est|sont|is|are|means|signifie|veut)$/;
+  function bare(x) { return String(x).replace(/^[a-zA-Z][’']/, "").replace(/[\u064b-\u0652\u0670\u0640]/g, "").replace(/[.,;:!?؟،؛«»"()\[\]’']/g, "").toLowerCase(); }
+  function keys(parts, head) {
+    var out = {}, hw = {}, found = false, idx = [];
+    var norm = function (x) { return bare(x).replace(/^ال/, ""); };
+    String(head || "").split(/\s+/).forEach(function (h) { h = norm(h); if (h.length >= 3) hw[h] = true; });
+    parts.forEach(function (x, i) { if (i % 2 === 0 && x) idx.push(i); });
+    idx.forEach(function (i) { if (hw[norm(parts[i])]) { out[i] = true; found = true; } });
+    if (found) return out;
+    for (var k = 0; k < idx.length && k <= 4; k++) {
+      var raw = parts[idx[k]], stop = COPULA.test(bare(raw)) ? k : /[:،,]$/.test(raw) ? k + 1 : -1;
+      if (stop > 0) { for (var j = 0; j < stop; j++) out[idx[j]] = true; return out; }
+    }
+    var best = -1, len = 0;
+    idx.forEach(function (i) { var L = bare(parts[i]).length; if (L > len) { len = L; best = i; } });
+    if (best >= 0) out[best] = true;
+    return out;
+  }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* components/callout/draw.js */
@@ -1311,8 +1519,8 @@
 
 /* components/choice/slide.js */
 /* choice — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the same
- * t, every lesson text escaped. The question, the options one by one, a short pause, then the right option(s) light
- * up with ✓ and the others fade. At t = 1 the answer is shown. A picture option shows its picture only through
+ * t, every lesson text escaped. The question, the options rising in one by one, a short pause, then the right
+ * option(s) light up with a stamped ✓ and the others fade (SLK.act). At t = 1 the answer is shown. A picture option shows its picture only through
  * ctx.assetUrl (else its text).
  */
 (function (root) {
@@ -1327,23 +1535,26 @@
       ".sch-opts{flex:1;min-height:0;display:grid;gap:16px 22px;align-content:center}",
       ".sch-opt{display:flex;align-items:center;gap:14px;line-height:1.3}",
       ".sch-opt img{max-height:150px;max-width:220px;border-radius:12px}",
-      ".sch-mark{margin-inline-start:auto;font-weight:700;color:#17703c}"
+      ".sch-mark{margin-inline-start:auto;font-weight:700;color:#17703c;display:inline-block}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit;
       var w = typeof C.view === "function" ? C.view(v) : v;
       var opts = Array.isArray(w.options) ? w.options : [], n = opts.length;
-      var ps = F.steps(t, n, 0.16, 0.62), head = F.ease(F.phase(t, 0, 0.12)), reveal = F.ease(F.phase(t, 0.7, 0.84));
+      // the options rise in one after the other; at the answer (0.7, after the question flow asks at 0.66) the right
+      // one's tick is stamped (the flow's answer_reveal hides that tick and rings the card itself: no double motion)
+      var A = SLK.act, ps = A.stagger(t, n, 0.16, 0.62), head = F.ease(F.phase(t, 0, 0.12)), rv = A.win(t, 0.7, 0.84), reveal = F.ease(rv);
       var short = typeof C.short === "function" ? C.short(w) : false;
       var cols = short && n > 2 ? 2 : 1, fs = F.size(n, [[2, 38], [4, 34], [6, 28]], 24);
       var items = opts.map(function (o, i) {
         var url = typeof C.imageUrl === "function" ? C.imageUrl(o, ctx) : null;
         var cls = "sl-card sch-opt" + (reveal >= 0.5 ? o.right ? " sl-ok" : " sl-dim" : "");
-        return "<div class=\"" + cls + "\"" + F.enter(ps[i], 16) + ">" +
+        return "<div class=\"" + cls + "\"" + A.move(ps[i], { y: 30, s: 0.9, curve: "soft" }) + ">" +
           (url ? "<img src=\"" + K.esc(url) + "\" alt=\"" + K.esc(o.alt || o.text) + "\">" : "") +
           "<span>" + K.show(o.text, ctx) + "</span>" +
-          (o.right ? "<span class=\"sch-mark\"" + F.enter(reveal, 0) + ">✓</span>" : "") + "</div>";
+          (o.right ? "<span class=\"sch-mark\"" + A.stamp(rv) + ">✓</span>" : "") + "</div>";
       }).join("");
       return "<div class=\"sl sl-choice\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head sch-q\"" + F.enter(head, 12) + ">" + K.show(w.question, ctx) + "</div>" +
@@ -1719,8 +1930,9 @@
 /* components/classify/slide.js */
 /* classify — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure: an HTML string for the 16:9
  * stage (1280 × 720), the same for the same t, every lesson text through SLK.kit.show. Step by step: the instruction,
- * the group columns, then each card drops into its group, in the order the child would meet them. At t = 1 every card
- * is in its column (the answer).
+ * the group columns and the cards in a pool at the foot of the board, then each card flies from the pool into its
+ * group and settles, in the order the child would meet them (SLK.act). At t = 1 every card is in its column (the
+ * answer), nothing moving.
  */
 (function (root) {
   "use strict";
@@ -1740,20 +1952,25 @@
       ".scl-g0{border-color:#0b6e60;background:#e5f3ef}.scl-g0 .scl-name{color:#0b6e60}",
       ".scl-g1{border-color:#b7791f;background:#fbf0dc}.scl-g1 .scl-name{color:#8a5a12}",
       ".scl-g2{border-color:#7a3e8c;background:#f3e8f6}.scl-g2 .scl-name{color:#6a2f7c}",
-      ".scl-g3{border-color:#2563a6;background:#e5eef8}.scl-g3 .scl-name{color:#1f528a}"
+      ".scl-g3{border-color:#2563a6;background:#e5eef8}.scl-g3 .scl-name{color:#1f528a}",
+      ".slk-light .scl-tray{display:none}",
+      ".scl-tray{position:absolute;left:52px;right:52px;z-index:0;border:3px dashed rgba(128,118,100,.55);border-radius:22px;background:rgba(255,253,248,.92)}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
-      var F = SLK.film, K = SLK.kit;
+      var F = SLK.film, K = SLK.kit, A = SLK.act;
       var groups = C.groupNames(v), cards = C.cards(v);
-      var ps = F.steps(t, cards.length, 0.2, 0.92), colIn = F.ease(F.phase(t, 0.05, 0.18));
+      var colIn = F.ease(F.phase(t, 0.03, 0.12)); // in place before the pool fills (a column that still moves would hide it)
       var perCol = groups.map(function (g) { return cards.filter(function (m) { return C.groupsOf(v, m).indexOf(g) >= 0; }).length; });
       var most = perCol.reduce(function (a, b) { return Math.max(a, b); }, 0);
       var fs = F.size(most, [[3, 36], [5, 32], [7, 27], [9, 23]], 20);
+      var fly = flights(t, groups, cards, fs, ctx, most);
       var cols = groups.map(function (g, gi) {
+        var row = 0;
         var list = cards.map(function (m, k) {
           if (C.groupsOf(v, m).indexOf(g) < 0) return "";
-          return "<div class=\"sl-card scl-card\"" + F.enter(ps[k], -26) + ">" + K.show(m, ctx) + "</div>";
+          return "<div class=\"sl-card scl-card\"" + fly(k, gi, row++) + ">" + K.show(m, ctx) + "</div>";
         }).join("");
         return "<div class=\"scl-col scl-g" + (gi % 4) + "\"" + F.enter(colIn, 14) + ">" +
           "<div class=\"scl-name\">" + K.show(g, ctx) + "</div>" +
@@ -1762,9 +1979,46 @@
       return "<div class=\"sl sl-classify\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(F.ease(F.phase(t, 0, 0.1)), 12) + ">" + K.show(v.prompt || F.pick(ctx, PROMPT), ctx) + "</div>" +
         "<div class=\"scl-cols\" style=\"grid-template-columns:repeat(" + Math.max(1, groups.length) + ",minmax(0,1fr))\">" + cols + "</div>" +
-        "</div>";
+        fly.tray + "</div>";
     }
   };
+
+  // The choreography (SLK.act): the cards wait in a pool at the foot of the board (smaller, in one or two rows), then
+  // one by one, in teaching order, each flies in an arc into its column and settles there. The places are estimated
+  // from the stage's layout (1280 × 720, the columns' grid); the flight ends with no transform, so the card rests
+  // exactly where the column puts it whatever the font. When the columns are too full for a pool under them, each
+  // card drops from its column's name instead (never over a card already sorted).
+  function flights(t, groups, cards, fs, ctx, most) {
+    var A = SLK.act, n = cards.length, G = Math.max(1, groups.length), rtl = ctx.dir === "rtl";
+    var ps = A.stagger(t, n, 0.2, 0.92), pin = A.stagger(t, n, 0.12, 0.2, 0.05);
+    var colW = (1160 - 22 * (G - 1)) / G, cardW = colW - 34, h = fs * 1.3 + 24;
+    var listTop = 114 + 3 + 14 + 43 + 10, bottom = 668;
+    var per = n <= 3 ? Math.max(1, n) : Math.ceil(n / 2), rows = Math.ceil(n / per);
+    var sc = Math.max(0.42, Math.min(0.8, (1160 / per - 14) / cardW)), ph = h * sc + 10, poolTop = bottom - rows * ph;
+    var pool = listTop + most * (h + 10) <= poolTop + 4;
+    var cx = function (gi) { var x = 60 + gi * (colW + 22) + colW / 2; return rtl ? 1280 - x : x; };
+    // the pool's tray: under the waiting cards until the last one has left (never at rest)
+    var last = ps.length ? ps[ps.length - 1] : 1, trayIn = A.ease(A.win(t, 0.1, 0.15)), trayOut = A.ease(A.win(last, 0, 0.6));
+    var trayOp = pool && n ? trayIn * (1 - trayOut) : 0;
+    var fn = function (k, gi, row) {
+      var p = ps[k], x = cx(gi), y = listTop + row * (h + 10) + h / 2;
+      if (p >= 1) return "";
+      if (!pool) return p > 0 ? A.move(p, { y: -Math.min(160, 70 + row * (h + 10)), s: 0.85, fade: 0.25 }) : " style=\"opacity:0\"";
+      var r = Math.floor(k / per), inRow = Math.min(per, n - r * per), j = k - r * per;
+      var slotW = 1160 / per, px = 640 + (j - (inRow - 1) / 2) * slotW * (rtl ? -1 : 1), py = poolTop + r * ph + ph / 2;
+      var dx = px - x, dy = py - y;
+      if (p <= 0) {
+        var q = pin[k];
+        if (q <= 0) return " style=\"opacity:0\"";
+        return " style=\"" + (q < 1 ? "opacity:" + A.n(A.ease(q)) + ";" : "") + "transform:translate(" + A.n(dx) + "px," + A.n(dy + 18 * (1 - A.ease(q))) +
+          "px) scale(" + A.n(sc) + ");position:relative;z-index:1;--a:1\"";
+      }
+      return A.move(p, { x: dx, y: dy, s: sc, curve: "soft", fade: 0.01, extra: "position:relative;z-index:2;box-shadow:0 14px 26px rgba(60,40,10,.22);" });
+    };
+    fn.tray = trayOp > 0 ? "<div class=\"scl-tray\" aria-hidden=\"true\" style=\"top:" + A.n(poolTop - 6) + "px;height:" + A.n(rows * ph + 4) +
+      "px;opacity:" + A.n(trayOp) + "\"></div>" : "";
+    return fn;
+  }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* components/classify/summary.js */
@@ -2267,7 +2521,8 @@
     if (task === "set") {
       var s = q.start || { h: 12, m: 0 }, sH = (s.h % 12) * 30 + s.m * 0.5, sM = s.m * 6;
       var dH = ((hA - sH) % 360 + 360) % 360, dM = ((mA - sM) % 360 + 360) % 360; // always clockwise
-      hh = sH + dH * pH; mh = sM + dM * pM;
+      // the hands turn and settle with a small spring, like a clock set by hand (SLK.act)
+      hh = sH + dH * SLK.act.settle(F.phase(P, 0.05, 0.42)); mh = sM + dM * SLK.act.settle(F.phase(P, 0.5, 0.88));
     } else { hh = hA; mh = mA; }
     var svg = "<svg class=\"sck-svg\" viewBox=\"0 0 200 200\" role=\"img\" aria-hidden=\"true\">" + d[0] +
       hand(hh, 46, 9, "sck-hour" + (litH ? " lit" : "")) + hand(mh, 72, 5.5, "sck-min" + (litM ? " lit" : "")) + d[1] +
@@ -2295,7 +2550,8 @@
       ".sck-hour.lit,.sck-min.lit{filter:drop-shadow(0 0 4px rgba(183,121,31,.95))}",
       ".sck-time{padding:2px 22px;font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;min-height:1.3em;line-height:1.3;white-space:nowrap}",
       ".sck-time span{display:inline-block;white-space:pre}",
-      ".sck-h{color:#c2410c}.sck-m{color:#0b6e60}"
+      ".sck-h{color:#c2410c}.sck-m{color:#0b6e60}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -2944,8 +3200,8 @@
 
 /* components/cloze/slide.js */
 /* cloze — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the same t,
- * every lesson text escaped. The text with its gaps as dotted boxes; the gaps fill in one after the other with the
- * answer (the first one written). Gaps the variant shows filled are filled from the start. At t = 1 every gap is
+ * every lesson text escaped. The text with its gaps as dotted boxes that glow softly twice; then the answers (the
+ * first one written) slide down into their gaps one after the other and settle (SLK.act). Gaps the variant shows filled are filled from the start. At t = 1 every gap is
  * filled (the answer).
  */
 (function (root) {
@@ -2963,7 +3219,8 @@
       ".scz-gap{display:inline-block;min-width:2.6em;padding:0 .3em;margin:0 .1em;border-bottom:4px dotted #b7791f;line-height:1.3;text-align:center}",
       ".scz-gap.done{border-bottom:4px solid #17703c;background:#e3f4e8;border-radius:10px 10px 0 0}",
       ".scz-gap.given{border-bottom:4px solid #ddd3c3;color:#6b6257}",
-      ".scz-ans{font-weight:700;color:#17703c}.scz-gap.given .scz-ans{color:#6b6257;font-weight:400}"
+      ".scz-ans{font-weight:700;color:#17703c}.scz-gap.given .scz-ans{color:#6b6257;font-weight:400}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -2971,7 +3228,9 @@
       var w = typeof C.view === "function" ? C.view(v) : v;
       var parts = Array.isArray(w.parts) ? w.parts : [];
       var hidden = parts.filter(function (p) { return p && p.blank && p.hide; }).length;
-      var ps = F.steps(t, hidden, 0.24, 0.92), head = F.ease(F.phase(t, 0, 0.1)), body = F.ease(F.phase(t, 0.06, 0.2));
+      // the answers slide into their gaps one by one (from 0.24: the question flow asks at 0.235, filmstage askPoint);
+      // before that the empty gaps glow softly twice, still again when the question is asked (SLK.act)
+      var A = SLK.act, ps = A.stagger(t, hidden, 0.24, 0.92), glow = A.pulse(t, 0.12, 0.232, 2), head = F.ease(F.phase(t, 0, 0.1)), body = F.ease(F.phase(t, 0.06, 0.2));
       var len = parts.reduce(function (n, p) { return n + String(p.text || (p.blank && p.blank[0]) || "").length; }, 0);
       var fs = F.size(len, [[110, 46], [220, 38], [380, 31], [520, 27]], 23), k = 0;
       var html = parts.map(function (p) {
@@ -2979,8 +3238,9 @@
         if (!p.blank) return K.show(p.text, ctx);
         var ans = K.show(p.blank[0] || "", ctx);
         if (!p.hide) return "<span class=\"scz-gap given\"><span class=\"scz-ans\">" + ans + "</span></span>";
-        var q = ps[k++];
-        return "<span class=\"scz-gap" + (q >= 1 ? " done" : "") + "\"><span class=\"scz-ans\"" + F.enter(q, -10) + ">" + ans + "</span></span>";
+        var q = ps[k++], gl = q <= 0 && glow > 0.01 ? " style=\"background:rgba(183,121,31," + A.n(0.2 * glow) + ")\"" : "";
+        return "<span class=\"scz-gap" + (q >= 1 ? " done" : "") + "\"" + gl + "><span class=\"scz-ans\"" +
+          (q > 0 && q < 1 ? A.move(q, { y: -46, s: 1.25, fade: 0.25, extra: "display:inline-block;position:relative;z-index:1;" }) : q <= 0 ? " style=\"opacity:0\"" : "") + ">" + ans + "</span></span>";
       }).join("");
       return "<div class=\"sl sl-cloze\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.prompt || F.pick(ctx, PROMPT), ctx) + "</div>" +
@@ -3858,7 +4118,7 @@
   function cell(txt, p, cls, lit, ctx) {
     var F = SLK.film, K = SLK.kit;
     var c = "sca-c" + (cls ? " " + cls : "") + (lit ? " sca-lit" : "");
-    return "<td class=\"" + c + "\"><span" + (txt === "" ? "" : F.enter(p, -14)) + ">" + K.show(txt, ctx) + "</span></td>";
+    return "<td class=\"" + c + "\"><span" + (txt === "" ? "" : SLK.act.land(p, 28)) + ">" + K.show(txt, ctx) + "</span></td>";
   }
 
   // one sum as a table (dir ltr); P = its progress 0..1
@@ -3875,7 +4135,7 @@
       for (var j = w - 1; j >= 0; j--) qrow += cell(at(qs, j), pOf("q", j), "sca-box", false, ctx);
       var rem = q.withRem ?
         "<div class=\"sca-rem\"><span class=\"sca-remw\">" + K.esc(C.text(ctx).rem) + "</span> <span class=\"sca-c sca-box sca-one\"><span" +
-          F.enter(pOf("rem", 0), -14) + ">" + K.show(String(q.rem), ctx) + "</span></span></div>" : "";
+          SLK.act.land(pOf("rem", 0), 28) + ">" + K.show(String(q.rem), ctx) + "</span></span></div>" : "";
       return "<div class=\"sca-div\" dir=\"ltr\"><div class=\"sca-dd\">" + K.show(String(q.a), ctx) + "</div>" +
         "<div class=\"sca-dv\"><div class=\"sca-dvn\">" + K.show(String(q.b), ctx) + "</div>" +
         "<table class=\"sca-t\"><tr>" + qrow + "</tr></table></div></div>" + rem;
@@ -3935,7 +4195,8 @@
       ".sca-dv .sca-c{color:#0b6e60}",
       ".sca-rem{margin-top:.25em;font-size:.62em;display:flex;align-items:center;gap:.3em;justify-content:center;font-weight:700}",
       ".sca-remw{color:#6b6257}",
-      ".sca-rem .sca-c{display:inline-flex;align-items:center;justify-content:center;font-size:1.4em;color:#0b6e60;border:.05em dashed currentColor}"
+      ".sca-rem .sca-c{display:inline-flex;align-items:center;justify-content:center;font-size:1.4em;color:#0b6e60;border:.05em dashed currentColor}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -4461,8 +4722,9 @@
 /* components/compare/slide.js */
 /* compare — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the same
  * t, every lesson text escaped. The table stands with its two things as heads and its rows (the word box above it
- * when the cells are words to place). Row after row, the row lights and its two cells fill, the first thing then the
- * second; a word of the box fades once it is in the table. At t = 1 the table is full.
+ * when the cells are words to place). The first thing's column builds top to bottom, then the second's, rows aligned:
+ * the row being filled lights and its cell's words drop in and settle (SLK.act); a word of the box fades once it is
+ * in the table. At t = 1 the table is full, nothing moving.
  */
 (function (root) {
   "use strict";
@@ -4482,7 +4744,8 @@
       ".scm-t td{border:2px dashed rgba(128,118,100,.5)}",
       ".scm-t td.done{border-style:solid;border-color:#0b6e60;background:#fffdf8;color:#2b2620}",
       ".scm-t td span{display:inline-block;font-weight:600}",
-      ".scm-t tr.lit th,.scm-t tr.lit td{background:rgba(183,121,31,.18)}"
+      ".scm-t tr.lit th,.scm-t tr.lit td{background:rgba(183,121,31,.18)}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -4490,15 +4753,16 @@
       var w = typeof C.view === "function" ? C.view(v) : v, rows = Array.isArray(w.table) ? w.table : [];
       if (w.problem || !rows.length) return F.paperSlide(v, ctx, t);
       var th = C.things(w), n = rows.length, head = F.ease(F.phase(t, 0, 0.1)), posed = F.ease(F.phase(t, 0.05, 0.16));
-      var ps = F.steps(t, n * 2, 0.2, 0.95), fs = F.size(n, [[3, 40], [4, 36], [6, 30], [8, 26]], 23);
+      // the first thing's column builds top to bottom, then the second's, rows aligned (SLK.act)
+      var A = SLK.act, ps = A.stagger(t, n * 2, 0.2, 0.95), fs = F.size(n, [[3, 40], [4, 36], [6, 30], [8, 26]], 23);
       var first = function (c) { return (typeof C.distinct === "function" ? C.distinct(c || []) : (c || []))[0] || ""; };
       var placed = Object.create(null);
       var body = rows.map(function (r, i) {
-        var lit = (ps[2 * i] > 0 && ps[2 * i + 1] < 1) ? " class=\"lit\"" : "";
+        var busy = function (p) { return p > 0 && p < 1; }, lit = busy(ps[i]) || busy(ps[n + i]) ? " class=\"lit\"" : "";
         return "<tr" + lit + "><th scope=\"row\">" + K.show(r.attr, ctx) + "</th>" + (r.cells || []).slice(0, 2).map(function (c, j) {
-          var p = ps[2 * i + j], all = (typeof C.distinct === "function" ? C.distinct(c || []) : (c || [])).map(function (x) { return K.show(x, ctx); }).join(" / ");
+          var p = ps[j * n + i], all = (typeof C.distinct === "function" ? C.distinct(c || []) : (c || [])).map(function (x) { return K.show(x, ctx); }).join(" / ");
           if (p >= 0.5) placed[first(c)] = (placed[first(c)] || 0) + 1;
-          return "<td class=\"" + (p >= 1 ? "done" : "") + "\"><span" + F.enter(p, -14) + ">" + all + "</span></td>";
+          return "<td class=\"" + (p >= 1 ? "done" : "") + "\"><span" + A.drop(p, 34) + ">" + all + "</span></td>";
         }).join("") + "</tr>";
       }).join("");
       var bank = "";
@@ -5489,9 +5753,11 @@
 /* components/diagram/slide.js */
 /* diagram — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the same
  * t, every lesson text escaped. The same drawing as the summary and the app (draw.js), large on the board, revealed
- * in reading order: a map's centre, then each branch with its line; a flow's steps one by one, each with the arrow
- * that leads to it (a cycle's way back last); a picture's labels one by one beside it (every dot shown at once, the
- * labels keep their places; the film shows no plain picture before it: "own_media"). At t = 1 everything is shown, nothing moves. The slide's css starts from summary.css.
+ * in reading order with its lines drawing themselves (SLK.act): a map's centre pops, then each branch's curved line
+ * draws from the centre and its box pops at the end; a flow's steps one by one, the arrow that leads to each drawing
+ * itself first (a cycle's way back last); a picture's labels one by one: the dot, its leader line drawing out, the
+ * label popping at its end (the labels keep their places; the film shows no plain picture before it: "own_media").
+ * At t = 1 everything is shown, nothing moves. The slide's css starts from summary.css.
  */
 (function (root) {
   "use strict";
@@ -5513,28 +5779,40 @@
       ".sl-diagram .dg-link{margin:0 10px}.sl-diagram .dg-link small{font-size:22px}",
       ".sl-diagram .dg-arw{width:64px;height:26px}",
       ".sl-diagram .dg-pic{font-size:36px}",
-      ".sl-diagram .dg-labels{font-size:32px}"
+      ".sl-diagram .dg-labels{font-size:32px}",
+      ".sl-diagram .dg-step{transform-origin:50% 50%}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, w = C.view(v);
       if (w.problem) return F.paperSlide(v, ctx, t);
       var head = F.ease(F.phase(t, 0, 0.12)), html;
+      // SLK.act: a map's centre pops, then each branch's line draws itself and its box pops at its end; a flow's arrows
+      // draw themselves, each step popping at the head; a picture's dots show, their leader lines draw and the labels pop
+      var A = SLK.act;
       if (w.kind === "map") {
-        var p = [F.ease(F.phase(t, 0.06, 0.2))].concat(F.steps(t, w.branches.length, 0.22, 0.9));
-        html = C.map({ centre: w.centre, branches: w.branches }, ctx, { p: p });
+        var p = [A.win(t, 0.06, 0.2)].concat(A.stagger(t, w.branches.length, 0.22, 0.9));
+        html = C.map({ centre: w.centre, branches: w.branches }, ctx, { p: p, act: true });
       } else if (w.kind === "flow") {
-        html = C.flow(w, ctx, { p: F.steps(t, w.steps.length + (w.cycle ? 1 : 0), 0.1, 0.9) });
+        var fp = A.stagger(t, w.steps.length + (w.cycle ? 1 : 0), 0.1, 0.9);
+        fp[0] = A.win(fp[0], 0, 0.6); // the first step has no arrow before it: it pops straight away
+        html = C.flow(w, ctx, { p: fp, act: true });
       } else {
-        var shown = 0;
-        F.steps(t, w.spots.length, 0.22, 0.9).forEach(function (x) { if (x > 0.5) shown++; });
-        html = C.picture(w, ctx, { maxH: "520px", width: "58%", color: "#0b6e60", shown: shown }) || C.labels(w, ctx);
+        var rs = A.stagger(t, w.spots.length, 0.22, 0.9);
+        html = C.picture(w, ctx, { maxH: "520px", width: "58%", color: "#0b6e60", reveal: rs }) || labelList(w, ctx, rs);
       }
       return "<div class=\"sl sl-diagram\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         (w.title ? "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(w.title, ctx) + "</div>" : "") +
         "<div class=\"sld-fig\">" + html + "</div></div>";
     }
   };
+
+  // no picture on this device: the labels as their numbered list, each line popping in turn
+  function labelList(w, ctx, rs) {
+    var k = 0, html = C.labels(w, ctx);
+    return html.replace(/<li dir="auto">/g, function () { return "<li dir=\"auto\"" + SLK.act.slide(rs[k++] || 0, ctx, 30) + ">"; });
+  }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 /* components/diagram/draw.js */
@@ -5549,13 +5827,16 @@
  *   side first, top to bottom), joined to the centre by curved lines (an SVG under the boxes, in % of the figure, so
  *   it needs no measuring). A CSS grid of equal rows keeps every box centred on its line's end at any width; under
  *   560 px the boxes stack (the centre first) and the lines hide. o = {p: [0..1 for the centre, then each branch]}
- *   (the film's reveal; absent = all shown), cls (extra classes on the root).
+ *   (the film's reveal; absent = all shown), act (the film's choreography: o.p raw, each branch's line draws itself
+ *   then its box pops), cls (extra classes on the root).
  * SLK.components.diagram.flow(f, ctx, o) -> html   an ARROW FLOW: f = {steps, arrow?, cycle?}: numbered boxes with an
  *   arrow (and its word) between them in the reading direction, wrapping on small screens; a cycle ends with an arrow
- *   back to the first step. o.p = [each step] (the arrow before a step comes with it).
+ *   back to the first step. o.p = [each step] (the arrow before a step comes with it; with o.act it draws itself, then
+ *   the step pops).
  * SLK.components.diagram.picture(w, ctx, o) -> html  CALLOUTS ON A BOOK PICTURE: SLK.kit.callouts (the shared
  *   drawing: dots, leader lines, labels beside the picture) on the item's media; o = {maxH, width, color, shown: n
- *   labels written so far (the film)}; "" when the picture is not on this device.
+ *   labels written so far (the film), reveal: [0..1 per spot] (the film: dot, leader line drawing, label popping,
+ *   SLK.kit.callouts p)}; "" when the picture is not on this device.
  * SLK.components.diagram.pictureScreen(w, ctx, o)    the same for a screen that may be a phone: the labels beside the
  *   picture, and (shown under 560 px) numbers beside it with the labels in a numbered list under it
  * SLK.components.diagram.labels(w, ctx) -> html     the picture's labels as a numbered list (no picture on the device)
@@ -5576,13 +5857,24 @@
   function isObj(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
   function n3(x) { var v = Math.round(x * 100) / 100; return String(v === 0 ? 0 : v); }
   function clamp(x) { x = +x; return isFinite(x) ? Math.max(0, Math.min(100, x)) : 0; }
-  // the film's reveal of one part: "" once shown (so t = 1 is plain HTML)
+  // the film's reveal of one part: "" once shown (so t = 1 is plain HTML). With o.act (the film's choreography,
+  // SLK.act) o.p holds each part's raw progress: its line (or arrow) draws first, then its box pops at the line's end
+  function act(o, k) { return !!(o && o.act && SLK.act && Array.isArray(o.p) && typeof o.p[k] === "number"); }
   function enter(o, k, dy) {
+    if (act(o, k)) return SLK.act.pop(SLK.act.win(o.p[k], k ? 0.38 : 0, 1), 0.35);
     if (!o || !Array.isArray(o.p) || typeof o.p[k] !== "number" || o.p[k] >= 1) return "";
     var p = Math.max(0, o.p[k]);
     return p <= 0 ? " style=\"opacity:0\"" : " style=\"opacity:" + n3(p) + ";transform:translateY(" + n3((dy || 12) * (1 - p)) + "px)\"";
   }
+  // the first u (0..1) of the cubic curve p0 p1 p2 p3, as a path ("M…C…"), written as the whole curve at u = 1
+  function part(p0, p1, p2, p3, u) {
+    var L = function (a, b) { return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+    var a = L(p0, p1), b = L(p1, p2), c = L(p2, p3), d = L(a, b), e = L(b, c), f = L(d, e);
+    if (u >= 1) { a = p1; d = p2; f = p3; }
+    return "M" + n3(p0[0]) + " " + n3(p0[1]) + "C" + n3(a[0]) + " " + n3(a[1]) + " " + n3(d[0]) + " " + n3(d[1]) + " " + n3(f[0]) + " " + n3(f[1]);
+  }
   function alpha(o, k) {
+    if (act(o, k)) return SLK.act.drawAttr(SLK.act.win(o.p[k], 0, 0.55));
     if (!o || !Array.isArray(o.p) || typeof o.p[k] !== "number" || o.p[k] >= 1) return "";
     return " opacity=\"" + n3(Math.max(0, o.p[k])) + "\"";
   }
@@ -5621,7 +5913,11 @@
       var start = i < s, j = start ? i : i - s;
       var a = start || e === s ? 2 * j + 1 : 2 * j + 2; // the half-row it starts on (1-based): odd end columns sit between
       var x = (start ? !rtl : rtl) ? 17 : 83, y = a / H * 100, mx = (50 + x) / 2;
-      lines.push("<path d=\"M50 50C" + n3(mx) + " 50 " + n3(mx) + " " + n3(y) + " " + n3(x) + " " + n3(y) + "\"" + alpha(o, i + 1) + "/>");
+      if (act(o, i + 1)) { // the film: the curve drawn from the centre up to where its line has reached (no dashes: the
+        // stroke does not scale, so a dash length would not follow the curve), exact geometry by de Casteljau
+        var u = SLK.act.inOut(SLK.act.win(o.p[i + 1], 0, 0.55));
+        if (u > 0) lines.push("<path d=\"" + part([50, 50], [mx, 50], [mx, y], [x, y], u) + "\"/>");
+      } else lines.push("<path d=\"M50 50C" + n3(mx) + " 50 " + n3(mx) + " " + n3(y) + " " + n3(x) + " " + n3(y) + "\"" + alpha(o, i + 1) + "/>");
       var det = (b.details || []).filter(Boolean);
       boxes.push("<div class=\"dg-br " + (start ? "dg-cs" : "dg-ce") + " dg-a" + a + (b.cls ? " " + K.esc(b.cls) : "") + "\"" + enter(o, i + 1) + ">" +
         (b.n ? "<span class=\"dg-n\">" + K.show(String(b.n), ctx) + "</span>" : "") +
@@ -5644,14 +5940,19 @@
     o = o || {};
     var K = SLK.kit, steps = (f.steps || []).slice(0, MAX_STEPS), num = function (k) { return K.show(String(k), ctx); };
     if (!steps.length) return "";
-    var arrow = function () {
-      return "<span class=\"dg-link\" aria-hidden=\"true\">" + (f.arrow ? "<small dir=\"auto\">" + K.show(f.arrow, ctx) + "</small>" : "") + ARROW + "</span>";
+    // with o.act: the pair is there at once, its arrow draws itself, then its step pops at the arrow's head
+    var arrow = function (k) {
+      var svg = !act(o, k) ? ARROW : ARROW.replace("<path ", "<path" + SLK.act.drawAttr(SLK.act.win(o.p[k], 0, 0.5)) + " ");
+      return "<span class=\"dg-link\" aria-hidden=\"true\">" + (f.arrow ? "<small dir=\"auto\"" + (act(o, k) ? SLK.act.fade(SLK.act.win(o.p[k], 0.2, 0.5)) : "") + ">" +
+        K.show(f.arrow, ctx) + "</small>" : "") + svg + "</span>";
     };
+    var pair = function (k) { return act(o, k) ? SLK.act.fade(Math.min(1, o.p[k] * 8)) : enter(o, k); };
+    var step = function (k) { return act(o, k) ? enter(o, k) : ""; };
     var out = steps.map(function (s, k) {
-      return "<span class=\"dg-pair\"" + enter(o, k) + ">" + (k ? arrow() : "") + "<span class=\"dg-step\"><b class=\"dg-sn\">" + num(k + 1) + "</b>" +
+      return "<span class=\"dg-pair\"" + pair(k) + ">" + (k ? arrow(k) : "") + "<span class=\"dg-step\"" + step(k) + "><b class=\"dg-sn\">" + num(k + 1) + "</b>" +
         "<span dir=\"auto\">" + K.show(s, ctx) + "</span></span></span>";
     });
-    if (f.cycle) out.push("<span class=\"dg-pair\"" + enter(o, steps.length) + ">" + arrow() + "<span class=\"dg-step dg-back\">" + LOOP +
+    if (f.cycle) out.push("<span class=\"dg-pair\"" + pair(steps.length) + ">" + arrow(steps.length) + "<span class=\"dg-step dg-back\"" + step(steps.length) + ">" + LOOP +
       "<b class=\"dg-sn\">" + num(1) + "</b><span dir=\"auto\">" + K.show(steps[0], ctx) + "</span></span></span>");
     return "<div class=\"dg dg-flow" + (f.cycle ? " dg-cycle" : "") + (o.cls ? " " + K.esc(o.cls) : "") + "\" dir=\"" + (ctx.dir === "rtl" ? "rtl" : "ltr") + "\">" +
       "<div class=\"dg-row\">" + out.join("") + "</div></div>";
@@ -5666,7 +5967,7 @@
     var shown = typeof o.shown === "number" ? o.shown : w.spots.length;
     // labels not written yet keep their place (a blank), so nothing moves when they come
     var spots = w.spots.map(function (s, k) { return { x: s.x, y: s.y, text: k < shown ? s.text : " " }; });
-    return SLK.kit.callouts(w.media, url, spots, { ctx: ctx, width: o.width || "52%", maxH: o.maxH || "62mm", color: o.color, cls: "dg-pic" });
+    return SLK.kit.callouts(w.media, url, spots, { ctx: ctx, width: o.width || "52%", maxH: o.maxH || "62mm", color: o.color, cls: "dg-pic", p: o.reveal });
   };
 
   // on a screen that may be a phone: the picture with its labels beside it (.dg-wide), and the same picture with
@@ -6897,7 +7198,7 @@
     var fs = F.size(n, [[4, 38], [6, 34], [8, 30], [10, 26]], 24);
     return "<div class=\"sdv-steps\" style=\"font-size:" + fs + "px\">" + steps.map(function (s) {
       var p = ps[s.n - 1] === undefined ? 1 : ps[s.n - 1];
-      return "<div class=\"sdv-step\"><span class=\"sdv-box" + (p >= 1 ? " done" : "") + "\"><span" + F.enter(p, -12) + ">" +
+      return "<div class=\"sdv-step\"><span class=\"sdv-box" + (p >= 1 ? " done" : "") + "\"><span" + SLK.act.land(p, 24) + ">" +
         K.esc(K.digits(String(s.n), ctx)) + "</span></span><span class=\"sl-card\" dir=\"auto\">" + K.show(s.t, ctx) + "</span></div>";
     }).join("") + "</div>";
   }
@@ -6935,7 +7236,8 @@
       ".sdv-step .sl-card{flex:1;line-height:1.3}",
       ".sdv-box{flex:none;width:1.6em;height:1.6em;border:3px dashed rgba(128,118,100,.5);border-radius:.3em;display:flex;align-items:center;justify-content:center;",
       "font-weight:700;color:var(--fs-accent,#0b6e60)}",
-      ".sdv-box.done{border-style:solid;border-color:var(--fs-accent,#0b6e60)}"
+      ".sdv-box.done{border-style:solid;border-color:var(--fs-accent,#0b6e60)}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -7201,19 +7503,21 @@
       ".sft-front{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;color:#0b6e60;line-height:1.3;max-width:1100px;overflow-wrap:anywhere}",
       ".sft-back{max-width:1060px;border-width:3px;border-color:#0b6e60;padding:22px 34px;line-height:1.45}",
       ".sft-ex{max-width:1000px;color:#6b6257;line-height:1.45}",
-      ".sft-ex b{display:inline-block;background:#fbf0dc;color:#8a5a12;border-radius:999px;padding:0 14px;margin-inline-end:10px;font-size:.8em}"
+      ".sft-ex b{display:inline-block;background:#fbf0dc;color:#8a5a12;border-radius:999px;padding:0 14px;margin-inline-end:10px;font-size:.8em}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, w = F.pick(ctx, W);
       var front = String(v.front || ""), back = String(v.back || ""), ex = typeof v.example === "string" ? v.example : "";
-      var p1 = F.ease(F.phase(t, 0, 0.14)), p2 = F.ease(F.phase(t, ex ? 0.32 : 0.4, ex ? 0.46 : 0.56)), p3 = F.ease(F.phase(t, 0.66, 0.8));
+      // SLK.act: the cue pops in, a pause to think, the fact flips down onto the board, the example slides in
+      var A = SLK.act, p1 = A.win(t, 0, 0.14), p2 = A.win(t, ex ? 0.32 : 0.4, ex ? 0.48 : 0.58), p3 = A.win(t, 0.66, 0.8);
       var ff = F.size(front.length, [[30, 60], [60, 50], [100, 42]], 36);
       var bf = F.size(back.length, [[60, 44], [120, 38], [180, 33]], 29);
       return "<div class=\"sl sl-fact\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
-        "<div class=\"sft-front\" style=\"font-size:" + ff + "px\"><span" + F.enter(p1, 16) + ">" + K.show(front, ctx) + "</span></div>" +
-        "<div style=\"font-size:" + bf + "px\"><div class=\"sl-card sft-back\"" + F.enter(p2, 16) + ">" + K.show(back, ctx) + "</div></div>" +
-        (ex ? "<div class=\"sft-ex\" style=\"font-size:30px\"><span" + F.enter(p3, 12) + "><b>" + K.esc(w.ex) + "</b>" + K.show(ex, ctx) + "</span></div>" : "") +
+        "<div class=\"sft-front\" style=\"font-size:" + ff + "px\"><span" + A.move(p1, { s: 0.6, curve: "back", fade: 0.3, extra: "display:inline-block;" }) + ">" + K.show(front, ctx) + "</span></div>" +
+        "<div style=\"font-size:" + bf + "px\"><div class=\"sl-card sft-back\"" + A.flip(p2) + ">" + K.show(back, ctx) + "</div></div>" +
+        (ex ? "<div class=\"sft-ex\" style=\"font-size:30px\"><span" + A.slide(p3, ctx, 40) + "><b>" + K.esc(w.ex) + "</b>" + K.show(ex, ctx) + "</span></div>" : "") +
         "</div>";
     }
   };
@@ -7820,7 +8124,8 @@
       ".slb-mk.given{background:#6b6257}",
       ".slb-lab{position:absolute;transform:translateX(-50%);white-space:nowrap;padding:4px 16px;font-size:30px;font-weight:600;line-height:1.3;z-index:2}",
       ".slb-lab.asked{border-color:#0b6e60}",
-      ".slb-lab.fly{box-shadow:0 12px 24px rgba(60,40,10,.25)}"
+      ".slb-lab.fly{box-shadow:0 12px 24px rgba(60,40,10,.25)}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -7835,8 +8140,12 @@
       var url = typeof C.url === "function" ? C.url(w, ctx) : null;
       var pic = url ? "<img src=\"" + K.esc(url) + "\" alt=\"" + K.show(w.alt || "", ctx) + "\">" :
         "<div class=\"slb-blank\" dir=\"auto\">" + K.show(w.alt || tx.picture || "", ctx) + "</div>";
+      // SLK.act: a label flies from the word box in an arc and settles on its spot, whose number answers with a bump
+      var A = SLK.act, kk = 0;
       var marks = spots.map(function (s) {
-        return "<span class=\"slb-mk" + (s.ask ? "" : " given") + "\" style=\"left:" + n3(num(s.x)) + "%;top:" + n3(num(s.y)) + "%\">" +
+        var b = s.ask ? A.bump(A.win(ps[kk++], 0.72, 1)) : 0;
+        return "<span class=\"slb-mk" + (s.ask ? "" : " given") + "\" style=\"left:" + n3(num(s.x)) + "%;top:" + n3(num(s.y)) + "%" +
+          (b > 0 ? ";transform:translate(-50%,-50%) scale(" + n3(1 + 0.4 * b) + ")" : "") + "\">" +
           K.esc(K.digits(String(s.n), ctx)) + "</span>";
       }).join("");
       var k = 0;
@@ -7849,11 +8158,11 @@
         var p = ps[k++], j = slot[s.text] === undefined ? 0 : slot[s.text];
         var sx = (j + 0.5) / Math.max(1, tiles.length) * 100;
         if (!bank) { // no word box: the label appears at its spot
-          style = "left:" + n3(x) + "%;top:calc(" + n3(y) + "% + 26px)" + (p >= 1 ? "" : ";opacity:" + n3(p));
+          style = "left:" + n3(x) + "%;top:calc(" + n3(y) + "% + 26px)" + (p >= 1 ? "" : ";opacity:" + n3(p) + ";transform:translateX(-50%) scale(" + n3(0.4 + 0.6 * A.back(p)) + ")");
         } else if (p >= 1) {
           style = "left:" + n3(x) + "%;top:calc(" + n3(y) + "% + 26px)";
         } else {
-          var lx = sx + (x - sx) * p, ly = 100 * (1 - p) + y * p, px = 30 * (1 - p) + 26 * p;
+          var e = A.settle(p, 0.2), lx = sx + (x - sx) * e, ly = 100 * (1 - e) + y * e - 14 * Math.sin(Math.PI * p), px = 30 * (1 - e) + 26 * e;
           style = "left:" + n3(lx) + "%;top:calc(" + n3(ly) + "% + " + n3(px) + "px)" + (posed >= 1 ? "" : ";opacity:" + n3(posed));
           if (p > 0) cls += " fly";
         }
@@ -8341,8 +8650,9 @@
 
 /* components/match/slide.js */
 /* match — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the same t,
- * every lesson text escaped. Pair by pair: the first text, an arrow that draws itself towards its partner, then the
- * partner. At t = 1 every pair is joined (the answer).
+ * every lesson text escaped. The first column comes in from the reading start, the second from the other side, then
+ * pair by pair the joining line draws itself to its partner, which answers with a small nudge (SLK.act). At t = 1
+ * every pair is joined (the answer), nothing moving.
  */
 (function (root) {
   "use strict";
@@ -8361,20 +8671,27 @@
       ".smt-arrow{height:6px;border-radius:3px;background:#0b6e60;position:relative}",
       ".smt-arrow i{position:absolute;top:-9px;width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent}",
       "[dir=ltr] .smt-arrow i{right:-4px;border-left:18px solid #0b6e60}",
-      "[dir=rtl] .smt-arrow i{left:-4px;border-right:18px solid #0b6e60}"
+      "[dir=rtl] .smt-arrow i{left:-4px;border-right:18px solid #0b6e60}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
-      var F = SLK.film, K = SLK.kit;
+      var F = SLK.film, K = SLK.kit, A = SLK.act;
       var pairs = typeof C.pairs === "function" ? C.pairs(v) : (v.pairs || []), n = pairs.length;
-      var ps = F.steps(t, n * 2, 0.14, 0.94), head = F.ease(F.phase(t, 0, 0.1));
+      var head = F.ease(F.phase(t, 0, 0.1));
+      // the left column comes in, then the right one, then the lines draw themselves one by one (SLK.act)
+      var pa = A.stagger(t, n, 0.08, 0.3, 0.12), pb = A.stagger(t, n, 0.24, 0.44, 0.12), pl = A.stagger(t, n, 0.46, 0.95);
       var heads = typeof C.heads === "function" ? C.heads(v) : null;
-      var fs = F.size(n, [[4, 32], [6, 28], [8, 24]], 20), origin = ctx.dir === "rtl" ? "100% 50%" : "0 50%";
+      var fs = F.size(n, [[4, 32], [6, 28], [8, 24]], 20), origin = ctx.dir === "rtl" ? "100% 50%" : "0 50%", sd = A.side(ctx);
       var rows = pairs.map(function (p, i) {
-        var a = ps[2 * i], b = ps[2 * i + 1];
-        return "<div class=\"sl-card\"" + F.enter(a, 14) + ">" + K.show(p[0], ctx) + "</div>" +
-          "<div class=\"smt-arrow\" style=\"transform:scaleX(" + F.n3(b) + ");transform-origin:" + origin + (a > 0 ? "" : ";opacity:0") + "\"><i></i></div>" +
-          "<div class=\"sl-card smt-b\"" + F.enter(b, 14) + ">" + K.show(p[1], ctx) + "</div>";
+        var a = pa[i], b = pb[i], l = pl[i];
+        // the line grows from the first item; its head lands on the partner, which answers with a small nudge
+        var line = l >= 1 ? ";transform:scaleX(1);transform-origin:" + origin : l <= 0 ? ";transform:scaleX(0);transform-origin:" + origin + ";opacity:0" :
+          ";transform:scaleX(" + A.n(A.inOut(Math.min(1, l / 0.7))) + ");transform-origin:" + origin + ";--a:1";
+        var tip = A.win(l, 0.62, 1), nudge = l > 0.6 && l < 1 ? " style=\"transform:translateX(" + A.n(sd * 10 * A.bump(tip)) + "px) scale(" + A.n(1 + 0.05 * A.bump(tip)) + ");--a:1\"" : "";
+        return "<div class=\"sl-card\"" + A.slide(a, ctx, 40) + ">" + K.show(p[0], ctx) + "</div>" +
+          "<div class=\"smt-arrow\"" + (line ? " style=\"" + line.slice(1) + "\"" : "") + "><i></i></div>" +
+          "<div class=\"sl-card smt-b\"" + (b < 1 ? A.move(b, { x: sd * 40, curve: "soft" }) : nudge) + ">" + K.show(p[1], ctx) + "</div>";
       }).join("");
       var top = heads ? "<div class=\"smt-head\">" + K.show(heads[0], ctx) + "</div><div></div><div class=\"smt-head\">" + K.show(heads[1], ctx) + "</div>" : "";
       return "<div class=\"sl sl-match\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
@@ -8891,7 +9208,7 @@
     var pr = F.ease(F.phase(P, 0.05, 0.35));
     var blanks = (q.ask || []).map(function (u, j) {
       var p = F.ease(F.phase(P, from + (1 - from) * j / k, from + (1 - from) * (j + 0.85) / k));
-      return "<span class=\"sms-gap" + (p >= 1 ? " done" : "") + "\"><span" + F.enter(p, -12) + ">" + K.show(String(q.answer[j]), ctx) + "</span></span> " +
+      return "<span class=\"sms-gap" + (p >= 1 ? " done" : "") + "\"><span" + SLK.act.land(p, 24) + ">" + K.show(String(q.answer[j]), ctx) + "</span></span> " +
         K.esc(C.unit(u, ctx));
     }).join(" ");
     var line = conv ? "<div class=\"sms-line\" dir=\"ltr\">" + K.show(C.given(q, ctx), ctx) + " = " + blanks + "</div>" :
@@ -8914,7 +9231,8 @@
       ".sms-gap{display:inline-block;min-width:1.6em;text-align:center;border-bottom:.08em dashed #cbbfa9;color:#0b6e60}",
       ".sms-gap.done{border-bottom-style:solid;border-bottom-color:#0b6e60}",
       ".sms-gap span{display:inline-block}",
-      ".sms-rule{font-size:.66em;font-weight:700;color:#b45309;border:2px solid currentColor;border-radius:999px;padding:0 .7em}"
+      ".sms-rule{font-size:.66em;font-weight:700;color:#b45309;border:2px solid currentColor;border-radius:999px;padding:0 .7em}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -9426,13 +9744,13 @@
     ps.forEach(function (p, j) { if (p > 0 && p < 1) cur = j; });
     var row = pieces.map(function (p, j) {
       var svg = typeof C.piece === "function" ? C.svgHtml(C.piece(p, v, ctx)) : K.show(String(p.v), ctx);
-      var style = task === "make" ? F.enter(ps[j], -26) : "";
+      var style = task === "make" ? SLK.act.drop(ps[j], 52) : "";
       return "<span class=\"smo-p" + (j === cur ? " lit" : task === "count" && ps[j] <= 0 && P > 0 ? " wait" : "") + "\"" + style + ">" + svg + "</span>";
     }).join("");
     var sum = pieces.map(function (p, j) {
       return "<span" + F.enter(ps[j], 8) + ">" + (j ? "+ " : "") + K.show(String(p.v), ctx) + " </span>";
     }).join("");
-    var total = "<span class=\"smo-tot\"" + F.enter(pt, 8) + ">= <bdi dir=\"" + (ctx.dir === "rtl" ? "rtl" : "ltr") + "\">" + K.show(C.amount(q.total, v, ctx), ctx) + "</bdi></span>";
+    var total = "<span class=\"smo-tot\"" + SLK.act.pop(pt, 0.6) + ">= <bdi dir=\"" + (ctx.dir === "rtl" ? "rtl" : "ltr") + "\">" + K.show(C.amount(q.total, v, ctx), ctx) + "</bdi></span>";
     var ask = task === "make" ? "<div class=\"smo-ask\">" + K.show(C.amount(q.total, v, ctx), ctx) + "</div>" : "";
     return "<b class=\"smo-no\">" + K.show(String(i + 1), ctx) + "</b><div class=\"smo-body\">" + ask +
       "<div class=\"smo-row\" dir=\"ltr\">" + row + "</div><div class=\"smo-sum\" dir=\"ltr\">" + sum + total + "</div></div>";
@@ -9452,7 +9770,8 @@
       ".smo-p.wait{opacity:.55}",
       ".smo-sum{font-family:\"Baloo\",\"Readex\",system-ui,sans-serif;font-weight:700;line-height:1.3;display:flex;flex-wrap:wrap;gap:0 .1em;min-height:1.3em}",
       ".smo-sum span{display:inline-block;white-space:pre}",
-      ".smo-tot{color:#0b6e60}"
+      ".smo-tot{color:#0b6e60}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -10052,7 +10371,8 @@
       ".snl-n{color:#6b6257;font-size:.75em}",
       ".snl-a{color:#0b6e60;display:inline-block;min-width:1.2em;text-align:center}",
       ".snl-sign{display:inline-block;min-width:1.3em;text-align:center;color:#0b6e60;border:3px dashed #d8cdb9;border-radius:999px;line-height:1.2}",
-      ".snl-sign.done{border-style:solid;border-color:#0b6e60}"
+      ".snl-sign.done{border-style:solid;border-color:#0b6e60}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -10075,7 +10395,7 @@
         row = qs.map(function (q, i) {
           var ps = F.ease(F.phase(P[i], 0.6, 0.9));
           return "<span class=\"sl-card\" dir=\"ltr\"" + F.enter(lineIn, 10) + ">" + K.show(String(q.a), ctx) +
-            " <span class=\"snl-sign" + (ps >= 1 ? " done" : "") + "\"><span" + F.enter(ps, -10) + ">" + K.esc(q.sign) + "</span></span> " +
+            " <span class=\"snl-sign" + (ps >= 1 ? " done" : "") + "\"><span" + SLK.act.land(ps, 20) + ">" + K.esc(q.sign) + "</span></span> " +
             K.show(String(q.b), ctx) + "</span>";
         }).join("");
       } else if (v.task === "add" || v.task === "sub") {
@@ -10095,7 +10415,7 @@
         row = qs.map(function (q, i) {
           var ps = F.ease(F.phase(P[i], 0.7, 0.95));
           return "<span class=\"sl-card\"" + F.enter(lineIn, 10) + ">" + num(i) + " <span dir=\"ltr\">" + K.show(q.from + " " + q.op + " " + q.d, ctx) +
-            " = <span class=\"snl-a\"><span" + F.enter(ps, -10) + ">" + K.show(String(q.x), ctx) + "</span></span></span></span>";
+            " = <span class=\"snl-a\"><span" + SLK.act.land(ps, 20) + ">" + K.show(String(q.x), ctx) + "</span></span></span></span>";
         }).join("");
       } else if (v.task === "place") {
         var xs = qs.map(function (q) { return X(v, q.k); }), rr2 = rows(xs, qs.map(function (q) { return q.x; }));
@@ -10117,7 +10437,7 @@
         });
         row = qs.map(function (q, i) {
           var ps = F.ease(F.phase(P[i], 0.4, 0.9));
-          return "<span class=\"sl-card\"" + F.enter(lineIn, 10) + ">" + num(i) + " = <span class=\"snl-a\" dir=\"ltr\"><span" + F.enter(ps, -10) + ">" +
+          return "<span class=\"sl-card\"" + F.enter(lineIn, 10) + ">" + num(i) + " = <span class=\"snl-a\" dir=\"ltr\"><span" + SLK.act.land(ps, 20) + ">" +
             K.show(String(q.x), ctx) + "</span></span></span>";
         }).join("");
       }
@@ -11368,7 +11688,8 @@
       ".sps-qs{display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0;overflow:hidden}",
       ".sps-q{line-height:1.35}",
       ".sps-a{display:block;margin-top:6px;font-weight:700;color:#17703c}",
-      ".sps-a.sl-tag{display:inline-block}"
+      ".sps-a.sl-tag{display:inline-block}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -11390,9 +11711,9 @@
       var qfs = F.size(n, [[2, 30], [4, 25], [6, 21]], 19);
       var list = qs.map(function (q, i) {
         var a = ps[2 * i], b = ps[2 * i + 1], ans;
-        if (q.kind === "tf") ans = "<span class=\"sps-a sl-tag " + (q.answer ? "ok" : "bad") + "\"" + F.enter(b, 0) + ">" + K.esc(q.answer ? w.yes : w.no) + "</span>";
-        else ans = "<span class=\"sps-a\"" + F.enter(b, 8) + ">" + K.show(answerOf(q), ctx) + "</span>";
-        return "<div class=\"sl-card sps-q\"" + F.enter(a, 14) + ">" + K.show(q.ask, ctx) + ans + "</div>";
+        if (q.kind === "tf") ans = "<span class=\"sps-a sl-tag " + (q.answer ? "ok" : "bad") + "\"" + SLK.act.stamp(b) + ">" + K.esc(q.answer ? w.yes : w.no) + "</span>";
+        else ans = "<span class=\"sps-a\"" + SLK.act.rise(b, 14) + ">" + K.show(answerOf(q), ctx) + "</span>";
+        return "<div class=\"sl-card sps-q\"" + SLK.act.slide(a, ctx, 50) + ">" + K.show(q.ask, ctx) + ans + "</div>";
       }).join("");
       return "<div class=\"sl sl-passage\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sps-grid\"><div class=\"sps-text\" style=\"font-size:" + fs + "px\"><div" + F.enter(textIn, 10) + ">" +
@@ -11923,7 +12244,7 @@
       var d = i < len ? String(q.digits[i]) : "";
       head += "<th><span class=\"spv-h\" style=\"background:" + HUE[i % 5] + "\">" + K.esc(tx.places[i] || "") + "</span></th>";
       row += "<td class=\"" + (i === lit ? "spv-lit" : "") + "\" style=\"border-top-color:" + HUE[i % 5] + "\"><span" +
-        (d === "" ? "" : F.enter(i < len ? ps[i] : 0, -22)) + ">" + K.show(d, ctx) + "</span></td>";
+        (d === "" ? "" : SLK.act.land(i < len ? ps[i] : 0, 44)) + ">" + K.show(d, ctx) + "</span></td>";
     }
     return "<div class=\"spv-src\">" + src + "</div><div class=\"spv-eq\">=</div>" +
       "<table class=\"spv-t\" dir=\"ltr\"><tr>" + head + "</tr><tr>" + row + "</tr></table>";
@@ -11948,7 +12269,8 @@
       "border:2px solid #d8cdb9;border-top-width:.12em;border-radius:.16em;color:#0b6e60}",
       ".spv-t td span{display:inline-block}",
       ".spv-lit{background:rgba(183,121,31,.2)}",
-      ".spv-how{font-size:27px;font-weight:600;color:var(--fs-muted,#6b6257);margin-top:-10px}"
+      ".spv-how{font-size:27px;font-weight:600;color:var(--fs-muted,#6b6257);margin-top:-10px}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -12484,7 +12806,8 @@
       ".sqr-v{font-family:\"Scheherazade\",\"Geeza Pro\",serif;color:#2b2620;margin:0;text-align:right}",
       ".sqr-n{display:inline-block;min-width:1.4em;padding:0 .15em;border:2px solid #0b6e60;border-radius:999px;font-family:\"Readex\",sans-serif;font-size:.45em;text-align:center;color:#0b6e60;vertical-align:.4em}",
       ".sqr-gap{display:inline-block;border-bottom:3px dotted #8c8271;min-width:3em}",
-      ".sqr-fill{color:#0b6e60;font-weight:700}"
+      ".sqr-fill{color:#0b6e60;font-weight:700}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -12501,7 +12824,7 @@
             : "<span class=\"sqr-gap\">" + (fill > 0 ? "<span class=\"sqr-fill\" style=\"opacity:" + n3(fill) + "\">" + K.esc(wd.w) + "</span>" : "") + "</span>";
         }).join(" ");
         var p = ps[i];
-        return "<p class=\"sqr-v\"" + (p >= 1 ? "" : " style=\"opacity:" + n3(Math.max(0, p)) + "\"") + ">" + line + " <span class=\"sqr-n\" dir=\"ltr\">" +
+        return "<p class=\"sqr-v\"" + (p >= 1 ? "" : " style=\"opacity:" + n3(Math.max(0, p)) + "\"") + ">" + line + " <span class=\"sqr-n\" dir=\"ltr\"" + (p > 0 ? SLK.act.pop(SLK.act.win(p, 0.45, 1), 0.5) : "") + ">" +
           K.esc(K.digits(String(x.n), ctx)) + "</span></p>";
       }).join("");
       return "<div class=\"sl sl-quran\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
@@ -13630,8 +13953,9 @@
 /* components/sequence/slide.js */
 /* sequence — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the same
  * t, every lesson text escaped. The steps arrive in the right order, numbered: on a time line (timeline: true, oldest
- * at the start side, so on the right in Arabic) with a line that grows, else as a numbered list. At t = 1 the whole
- * order is shown (the answer).
+ * at the start side, so on the right in Arabic: the country's way) the line draws itself first, then each dated chip
+ * drops onto it with a ripple where it lands; else as a numbered list, each number popping and its card sliding in
+ * from the reading start (SLK.act). At t = 1 the whole order is shown (the answer), nothing moving.
  */
 (function (root) {
   "use strict";
@@ -13653,35 +13977,49 @@
       ".ssq-ends{display:flex;justify-content:space-between;font-size:26px;font-weight:700;color:#6b6257;margin:0 18px}",
       ".ssq-list{flex:1;min-height:0;display:grid;gap:12px 28px;align-content:center}",
       ".ssq-item{display:flex;align-items:center;gap:16px}",
-      ".ssq-item .sl-card{flex:1;line-height:1.3}"
+      ".ssq-item .sl-card{flex:1;line-height:1.3}",
+      ".ssq-rip{position:absolute;top:50%;width:46px;height:46px;border-radius:50%;border:5px solid #0b6e60;box-sizing:border-box}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
-      var F = SLK.film, K = SLK.kit;
+      var F = SLK.film, K = SLK.kit, A = SLK.act;
       var steps = typeof C.steps === "function" ? C.steps(v) : (v.steps || []), n = steps.length;
-      var ps = F.steps(t, n, 0.16, 0.92), head = F.ease(F.phase(t, 0, 0.1));
+      var head = F.ease(F.phase(t, 0, 0.1));
       var ends = typeof C.ends === "function" ? C.ends(v, ctx) : null;
       var num = function (i) { return K.show(String(i + 1), ctx); };
       var body;
       if (v.timeline) {
+        // the arrow draws itself in the country's direction, then the dated chips drop onto it in order (SLK.act)
         var tdir = SLK.conventions ? SLK.conventions.timelineDir(ctx) : ctx.dir; // the country's way (SLK.conventions)
-        var grow = F.ease(F.phase(t, 0.1, 0.92)), origin = tdir === "rtl" ? "100% 50%" : "0 50%";
-        var fs = F.size(n, [[4, 30], [6, 26], [8, 22]], 19);
+        var grow = A.win(t, 0.08, 0.34), origin = tdir === "rtl" ? "100% 50%" : "0 50%";
+        var ps = A.stagger(t, n, 0.36, 0.94), fs = F.size(n, [[4, 30], [6, 26], [8, 22]], 19);
+        var bar = grow >= 1 ? "transform:scaleX(1);transform-origin:" + origin : "transform:scaleX(" + A.n(A.inOut(grow)) + ");transform-origin:" + origin + ";--a:1";
+        var rips = steps.map(function (s, i) {
+          var r = A.win(ps[i], 0.55, 1);
+          if (r <= 0 || r >= 1) return "";
+          var f = (i + 0.5) / n, x = ((tdir === "rtl" ? 1 - f : f) * 1160 - 30) / 1100 * 100;
+          return "<span class=\"ssq-rip\" aria-hidden=\"true\" style=\"left:" + A.n(x) + "%;transform:translate(-50%,-50%) scale(" + A.n(0.4 + 1.4 * A.ease(r)) +
+            ");opacity:" + A.n(1 - r) + "\"></span>";
+        }).join("");
         body = "<div class=\"ssq-tl\"" + (tdir !== ctx.dir ? " dir=\"" + K.esc(tdir) + "\"" : "") + ">" +
-          (ends ? "<div class=\"ssq-ends\"" + F.enter(head, 8) + "><span>" + K.show(ends.first, ctx) + "</span><span>" + K.show(ends.last, ctx) + "</span></div>" : "") +
-          "<div class=\"ssq-track\"><div class=\"ssq-bar\" style=\"transform:scaleX(" + F.n3(grow) + ");transform-origin:" + origin + "\"></div></div>" +
+          (ends ? "<div class=\"ssq-ends\"" + F.enter(F.ease(F.phase(t, 0.04, 0.2)), 8) + "><span>" + K.show(ends.first, ctx) + "</span><span>" + K.show(ends.last, ctx) + "</span></div>" : "") +
+          "<div class=\"ssq-track\"><div class=\"ssq-bar\" style=\"" + bar + "\"></div>" + rips + "</div>" +
           "<div class=\"ssq-row\" style=\"grid-template-columns:repeat(" + Math.max(1, n) + ",minmax(0,1fr));font-size:" + fs + "px\">" +
           steps.map(function (s, i) {
-            return "<div class=\"ssq-step\"" + F.enter(ps[i], 20) + "><span class=\"sl-badge\">" + num(i) + "</span>" +
+            return "<div class=\"ssq-step\"" + A.move(ps[i], { y: -64, s: 0.7, fade: 0.25 }) + "><span class=\"sl-badge\"" + (ps[i] > 0 ? A.pop(A.win(ps[i], 0.35, 1), 0.3) : "") + ">" + num(i) + "</span>" +
               "<div class=\"sl-card\">" + K.show(s, ctx) + "</div></div>";
           }).join("") + "</div></div>";
       } else {
+        // the steps come one after the other: the number pops, the card slides in from the reading start
+        var pl = A.stagger(t, n, 0.16, 0.92);
         var rows = n > 5 ? Math.ceil(n / 2) : n, fs2 = F.size(n, [[4, 36], [5, 32], [8, 28], [10, 24]], 21);
         body = "<div class=\"ssq-list\" style=\"grid-template-rows:repeat(" + Math.max(1, rows) + ",auto);grid-auto-flow:column;" +
           "grid-template-columns:repeat(" + (n > 5 ? 2 : 1) + ",minmax(0,1fr));font-size:" + fs2 + "px\">" +
           steps.map(function (s, i) {
-            return "<div class=\"ssq-item\"" + F.enter(ps[i], 16) + "><span class=\"sl-badge\">" + num(i) + "</span>" +
-              "<div class=\"sl-card\">" + K.show(s, ctx) + "</div></div>";
+            var p = pl[i];
+            return "<div class=\"ssq-item\"" + A.fade(Math.min(1, p * 4)) + "><span class=\"sl-badge\"" + (p > 0 ? A.pop(A.win(p, 0, 0.6), 0.2) : "") + ">" + num(i) + "</span>" +
+              "<div class=\"sl-card\"" + (p > 0 ? A.slide(A.win(p, 0.15, 1), ctx, 60) : "") + ">" + K.show(s, ctx) + "</div></div>";
           }).join("") + "</div>";
       }
       return "<div class=\"sl sl-sequence\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
@@ -14525,7 +14863,8 @@
       ".stt-grid th,.stt-grid td{border:2px solid rgba(128,118,100,.5);padding:0 .3em;min-width:2.1em;height:1.3em;line-height:1.2}",
       ".stt-grid th{color:var(--fs-muted,#6b6257)}",
       ".stt-grid td.hole{color:var(--fs-accent,#0b6e60);border-style:dashed}",
-      ".stt-grid td.given{opacity:.8}"
+      ".stt-grid td.given{opacity:.8}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -14547,7 +14886,7 @@
           rows += "<tr><th class=\"" + (lit && lit.b === b ? "stt-lit" : "") + "\">" + K.show(String(b), ctx) + "</th>" + v.cols.map(function (a) {
             var hi = holes[a + "x" + b], on = lit && (lit.a === a || lit.b === b);
             if (hi === undefined) return "<td class=\"given" + (on ? " stt-lit" : "") + "\">" + K.show(String(a * b), ctx) + "</td>";
-            return "<td class=\"hole" + (hi === cur ? " stt-lit" : "") + "\"><span" + F.enter(ps[hi], -14) + ">" + K.show(String(a * b), ctx) + "</span></td>";
+            return "<td class=\"hole" + (hi === cur ? " stt-lit" : "") + "\"><span" + SLK.act.land(ps[hi], 28) + ">" + K.show(String(a * b), ctx) + "</span></td>";
           }).join("") + "</tr>";
         }
         var gfs = upto <= 5 ? 52 : upto <= 8 ? 44 : 35;
@@ -14557,7 +14896,7 @@
         var fs = n <= 4 ? 60 : n <= 8 ? 50 : n <= 15 ? 40 : 34;
         var facts = qs.map(function (q, i) {
           var ans = String(q.hide === "b" ? q.b : q.p);
-          var gap = "<span class=\"stt-gap" + (ps[i] >= 1 ? " done" : "") + "\"><span" + F.enter(ps[i], -14) + ">" + K.show(ans, ctx) + "</span></span>";
+          var gap = "<span class=\"stt-gap" + (ps[i] >= 1 ? " done" : "") + "\"><span" + SLK.act.land(ps[i], 28) + ">" + K.show(ans, ctx) + "</span></span>";
           var bb = q.hide === "b" ? gap : K.show(String(q.b), ctx), pp = q.hide === "b" ? K.show(String(q.p), ctx) : gap;
           return "<div class=\"sl-card stt-fact" + (i === cur ? " stt-lit" : "") + "\" dir=\"ltr\"" + F.enter(posed, 10) + ">" +
             K.show(String(q.a), ctx) + " <span>×</span> " + bb + " <span>=</span> " + pp + "</div>";
@@ -15323,7 +15662,8 @@
       ".stf2-arrow{height:7px;border-radius:4px;background:var(--fs-accent,#0b6e60);position:relative;margin:0 8px}",
       ".stf2-arrow i{position:absolute;top:-9px;width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent}",
       "[dir=ltr] .stf2-arrow i{right:-6px;border-left:18px solid var(--fs-accent,#0b6e60)}",
-      "[dir=rtl] .stf2-arrow i{left:-6px;border-right:18px solid var(--fs-accent,#0b6e60)}"
+      "[dir=rtl] .stf2-arrow i{left:-6px;border-right:18px solid var(--fs-accent,#0b6e60)}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
@@ -15339,7 +15679,7 @@
         var res = (typeof C.distinct === "function" ? C.distinct(r.alts || [], w) : (r.alts || [])).map(function (x) { return K.show(x, ctx); }).join(" / ");
         return "<div class=\"sl-card\" dir=\"auto\"" + F.enter(a, 14) + ">" + K.show(r.base, ctx) + "</div>" +
           "<div class=\"stf2-arrow\" style=\"transform:scaleX(" + F.n3(b) + ");transform-origin:" + origin + (a > 0 ? "" : ";opacity:0") + "\"><i></i></div>" +
-          "<div class=\"sl-card stf2-res\" dir=\"auto\"" + F.enter(c, 14) + ">" + res + "</div>";
+          "<div class=\"sl-card stf2-res\" dir=\"auto\"" + SLK.act.slide(c, ctx, 50) + ">" + res + "</div>";
       }).join("");
       return "<div class=\"sl sl-transform\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(C.prompt(w, ctx), ctx) + "</div>" +
@@ -15775,8 +16115,8 @@
 
 /* components/truefalse/slide.js */
 /* truefalse — slide.render(variant, ctx, t) for the film page (contract §4, §8.7). Pure HTML string, same for the same
- * t, every lesson text escaped. Sentence by sentence: the sentence, then its verdict (true / false) and, for a false
- * one that carries it, the right sentence under it. At t = 1 every verdict is shown (the answer).
+ * t, every lesson text escaped. Sentence by sentence: the sentence slides in from the reading start, then its verdict
+ * (true / false) is stamped beside it and, for a false one that carries it, the right sentence rises under it (SLK.act). At t = 1 every verdict is shown (the answer).
  */
 (function (root) {
   "use strict";
@@ -15796,21 +16136,24 @@
       ".stf-row{display:flex;align-items:center;gap:18px}",
       ".stf-row .sl-card{flex:1;line-height:1.3}",
       ".stf-fix{display:block;font-size:.78em;margin-top:4px;color:#17703c;font-weight:600}",
-      ".stf-row .sl-tag{min-width:5.2em;text-align:center}"
+      ".stf-row .sl-tag{min-width:5.2em;text-align:center}",
+      SLK.act ? SLK.act.css : ""
     ].join("\n"),
 
     render: function (v, ctx, t) {
       var F = SLK.film, K = SLK.kit, w = F.pick(ctx, W);
       var list = typeof C.list === "function" ? C.list(v) : (v.statements || []), n = list.length;
-      var ps = F.steps(t, n * 2, 0.14, 0.94), head = F.ease(F.phase(t, 0, 0.1));
+      // the same windows as before (the question flow asks just before the last verdict, filmstage askPoint): each
+      // sentence slides in from the reading start, then its verdict is stamped (SLK.act)
+      var A = SLK.act, ps = A.stagger(t, n * 2, 0.14, 0.94), head = F.ease(F.phase(t, 0, 0.1));
       var fs = F.size(n, [[3, 34], [4, 30], [6, 26], [8, 22]], 19);
       var rows = list.map(function (s, i) {
-        var a = ps[2 * i], b = ps[2 * i + 1], judged = b >= 0.5;
+        var a = ps[2 * i], b = ps[2 * i + 1], judged = b >= 0.2;
         var cls = "sl-card" + (judged ? s.answer ? " sl-ok" : " sl-bad" : "");
         var fix = !s.answer && typeof s.fix === "string" && s.fix ?
-          "<span class=\"stf-fix\"" + F.enter(b, 6) + ">" + K.esc(w.fix) + " " + K.show(s.fix, ctx) + "</span>" : "";
-        return "<div class=\"stf-row\"" + F.enter(a, 14) + "><div class=\"" + cls + "\">" + K.show(s.text, ctx) + fix + "</div>" +
-          "<span class=\"sl-tag " + (s.answer ? "ok" : "bad") + "\"" + F.enter(b, 0) + ">" + K.esc(s.answer ? w.yes : w.no) + "</span></div>";
+          "<span class=\"stf-fix\"" + A.rise(A.win(b, 0.25, 1), 10) + ">" + K.esc(w.fix) + " " + K.show(s.fix, ctx) + "</span>" : "";
+        return "<div class=\"stf-row\"" + A.slide(a, ctx, 50) + "><div class=\"" + cls + "\">" + K.show(s.text, ctx) + fix + "</div>" +
+          "<span class=\"sl-tag " + (s.answer ? "ok" : "bad") + "\"" + A.stamp(b) + ">" + K.esc(s.answer ? w.yes : w.no) + "</span></div>";
       }).join("");
       return "<div class=\"sl sl-truefalse\" dir=\"" + K.esc(ctx.dir) + "\" lang=\"" + K.esc(ctx.lang) + "\">" +
         "<div class=\"sl-head\"" + F.enter(head, 12) + ">" + K.show(v.prompt || w.prompt, ctx) + "</div>" +
