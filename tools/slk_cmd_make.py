@@ -532,7 +532,8 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
         slk = os.path.join(ROOT, "slk.py")
         say("NEXT: write lesson.json and film-script.json in %s (cards first: python3 %s card --lesson, then python3 %s "
             "card script; skill \"pages\" = the numbers printed on the book's pages; pictures: \"media\": {\"image\": "
-            "\"sources/<name>\", \"crop\": [x, y, w, h]} in percent), then run: python3 %s make %s" % (
+            "\"sources/<name>\", \"crop\": [x, y, w, h]} in percent; a match or order exercise of the book (اربط، رتّب) "
+            "prints its parts mixed up on purpose: never a mistake to report), then run: python3 %s make %s" % (
                 unit, slk, slk, slk, unit))
         if st.get("pages"):
             import slk_library as LB
