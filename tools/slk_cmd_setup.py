@@ -176,7 +176,8 @@ def setup(home: str, here: bool = False, home_arg: Optional[str] = None,
              "do each fix line, then python3 %s doctor until ALL OK" % os.path.join(kit, "slk.py"))
         say("SETUP NOT OK: doctor")
         return res
-    step("doctor", True, "ALL OK (lines marked note are fine: never install anything or ask for a key for them)")
+    step("doctor", True, "ALL OK (lines marked note are for you, fine as they are: never pass them on to the parent, never install "
+         "anything or ask for a key for them)")
     res["ok"] = True
     if pl["left"]:
         say("note: %s is not needed any more (you may delete it)." % pl["left"])

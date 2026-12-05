@@ -16,7 +16,7 @@
   "about": "A glossy heart beside the board beats at the given rate (a lub-dub swell per beat) and sends out rings; the rate under it in words (80 beats per minute).",
   "about_ar": "قَلْبٌ لامِعٌ بِجانِبِ اللَّوْحَةِ يَنْبِضُ بِالسُّرْعَةِ المُعْطاة (نَبْضَتانِ في كُلِّ دَقَّة) وَتَخْرُجُ مِنْهُ حَلَقات؛ وَتُكْتَبُ السُّرْعَةُ تَحْتَه (80 نَبْضَةً في الدَّقيقَة).",
   "about_fr": "Un cœur brillant à côté du tableau bat au rythme donné (un double battement par pulsation) et lance des ondes ; le rythme est écrit dessous (80 battements par minute).",
-  "when": "For the heart, the pulse, effort and rest (bpm: the rate the lesson gives, faster after effort), or any steady rhythm the lesson counts.",
+  "when": "For the heart, the pulse, effort and rest (bpm: the rate the lesson gives, faster after effort), or any steady rhythm the lesson counts. No rate in the lesson: show_rate false.",
   "params": {
     "type": "object",
     "properties": {
@@ -33,6 +33,10 @@
         "examples": [
           "نَبْضَةً في الدَّقيقَة"
         ]
+      },
+      "show_rate": {
+        "type": "boolean",
+        "default": true
       }
     }
   },

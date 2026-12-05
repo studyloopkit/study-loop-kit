@@ -808,6 +808,9 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
         say("READY printables (pages that print): %s, %s" % (show(ws["html"]), show(sh["html"])))
     if app_url:
         say("READY app: %s" % app_url)
+        import slk_voicekey as VK
+        if not VK.has_key(ROOT):
+            say("READY voice page (no voice key yet; the link to give with the voice note): %s" % VK.voice_url(app_url))
     if rv:
         say("READY revision page: %s (every lesson of the plan, this one marked new)" % show(rv["path"]))
     if st.get("opened") and not args.no_open:
@@ -830,6 +833,10 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
             say("REMAKE (the voice key works now; these lessons were made with the device voice): %s. Run make for "
                 "each, one by one, and tell the parent in one line that their films get the recorded voice."
                 % ", ".join(older))
+    say("TELL THE PARENT: ONE short message (at most 120 words, no paths, no list of files): what is ready, the next "
+        "step; a doubt only when the book's pages show it (one line; a match or order exercise is mixed up on purpose, "
+        "never a mistake in the book). Already said it in this conversation: say it is "
+        "done in 2 lines.")
     say("PACK OK %s" % show(idx))
     return res
 

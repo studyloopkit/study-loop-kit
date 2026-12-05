@@ -680,7 +680,8 @@ def auto_pick(outline: Dict[str, Any], lesson: Any, gender: Optional[str] = None
         if not asks and not used_topic["heartbeat"] and (PULSE.search(said) or PULSE.search(text_all)) and PULSE.search(said):
             m = BPM.search(raw)
             used_topic["heartbeat"] = True
-            want.append((3, i, "heartbeat", {"bpm": int(m.group(1))} if m and 40 <= int(m.group(1)) <= 180 else {}))
+            # the lesson's own rate, else only the heart: never the effect's default 80, a number the book may not give
+            want.append((3, i, "heartbeat", {"bpm": int(m.group(1))} if m and 40 <= int(m.group(1)) <= 180 else {"show_rate": False}))
             continue
         mv = None if asks else next(((mode, icon) for mode, rx, icon in MOVE if re.search(rx, said)), None)
         if not used_topic["walk_trail"] and mv:

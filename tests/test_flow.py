@@ -160,7 +160,7 @@ class SetupTest(unittest.TestCase):
                        "Study Loop: here are the pages of the next lesson", "never ask about looks, voices, storyboards",
                        # the voice key: told once in the first reply (setup's TELL block), never waited for or asked
                        "The voice key is TOLD once", "TELL THE PARENT ONCE", "card voice-key", "never wait for the key",
-                       "never ask again", "voice-key --stdin", "not in the chat", "/app/#voice", "REMAKE",
+                       "never ask again", "voice-key --stdin", "not in the chat", "Settings, then Voice", "READY voice page", "REMAKE",
                        "slk.py make", "Want a different look, a voice, or the storyboard first? Just ask."):
             self.assertIn(needed, text, needed)
         # the old flow asked about MP4 tools up front: now only when the parent asks for an MP4

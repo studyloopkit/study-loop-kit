@@ -56,7 +56,7 @@ def run(args: argparse.Namespace) -> int:
                 print("NOT SAVED: KIT/.env could not be written. Nothing was changed.")
             return 1
         print("SAVED: the voice key is in KIT/.env, on this computer only. The films record their voice from the next "
-              "make. For the questions read aloud in the app, it goes on the app's Voice page too: %s" % VK.voice_url())
+              "make. For the questions read aloud in the app, it goes on the app's Voice page too (in the app: Settings, then Voice).")
         block = VK.remake_block(ROOT)
         if block:
             print(block)

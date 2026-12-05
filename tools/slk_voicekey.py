@@ -150,15 +150,15 @@ def device_units(root: str = ROOT) -> List[str]:
 TELL = {
     "en": ("For a natural recorded voice in the films and in the questions read aloud, add a free key from Google AI "
            "Studio: 1) open {studio} and sign in with a Google account; 2) click “Create API key” and copy it; "
-           "3) paste it on the app’s Voice page, {url} (not here in the chat). Without it, everything works with the "
+           "3) paste it on the app’s Voice page{where} (not here in the chat). Without it, everything works with the "
            "device’s voice."),
     "fr": ("Pour une voix naturelle enregistrée dans les films et pour les questions lues à voix haute, ajoutez une "
            "clé gratuite de Google AI Studio : 1) ouvrez {studio} et connectez-vous avec un compte Google ; "
-           "2) cliquez sur « Create API key » et copiez la clé ; 3) collez-la sur la page Voix de l’appli, {url} "
+           "2) cliquez sur « Create API key » et copiez la clé ; 3) collez-la sur la page Voix de l’appli{where} "
            "(pas ici dans la conversation). Sans clé, tout fonctionne avec la voix de l’appareil."),
     "ar": ("لصوت طبيعي مسجَّل في الأفلام وفي قراءة الأسئلة، أضيفوا مفتاحًا مجانيًا من Google AI Studio: "
            "أوّلًا افتحوا {studio} وادخلوا بحساب Google، ثانيًا اضغطوا «Create API key» وانسخوا المفتاح، "
-           "ثالثًا ألصقوه في صفحة الصوت في التطبيق {url} (لا هنا في المحادثة). ودونه يعمل كلّ شيء بصوت الجهاز."),
+           "ثالثًا ألصقوه في صفحة الصوت في التطبيق{where} (لا هنا في المحادثة). ودونه يعمل كلّ شيء بصوت الجهاز."),
 }
 
 
@@ -167,8 +167,15 @@ def voice_url(app_url: Optional[str] = None) -> str:
     return u.split("#", 1)[0].rstrip("/") + "/#voice"
 
 
+# where the Voice page is: its link once the app runs (its port is picked when it starts: 8765, or any free one);
+# before that, where to find it in the app
+WHERE = {"en": ", under Settings, then Voice", "fr": ", sous Réglages, puis Voix", "ar": "، مِن الإعدادات ثمّ الصوت"}
+
+
 def tell_text(lang: str, app_url: Optional[str] = None) -> str:
-    return TELL.get(lang, TELL["en"]).format(studio=STUDIO, url=voice_url(app_url))
+    lang = lang if lang in TELL else "en"
+    where = (", " if lang != "ar" else " ") + voice_url(app_url) if app_url else WHERE[lang]
+    return TELL[lang].format(studio=STUDIO, where=where)
 
 
 def tell_block(app_url: Optional[str] = None, root: Optional[str] = None) -> str:
@@ -177,8 +184,8 @@ def tell_block(app_url: Optional[str] = None, root: Optional[str] = None) -> str
              "(never a question), then go on with the lesson at once; never wait for the key, never ask again:"]
     for lang in ("ar", "fr", "en"):
         lines.append("  %s: %s" % (lang, tell_text(lang, app_url)))
-    lines.append("  The page link works while the app runs (`make` and `app` start it); in the app: Settings, then "
-                 "the voice row. A key pasted in the chat anyway: save it with python3 %s voice-key --stdin (the key "
+    lines.append("  No link yet: the app picks its address when it starts (`make` prints it as READY voice page); "
+                 "never give a link made up from a port. A key pasted in the chat anyway: save it with python3 %s voice-key --stdin (the key "
                  "on stdin, e.g. printf '%%s' '<the key>' | python3 %s voice-key --stdin), never repeat it, say it "
                  "is saved." % (kit, kit))
     return "\n".join(lines)

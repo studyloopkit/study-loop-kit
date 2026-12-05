@@ -99,7 +99,8 @@ that needs a write your tool refuses: rule 7.
 **The voice key, told once.** With no key yet, setup prints a `TELL THE PARENT ONCE` block (the same text:
 `PY KIT/slk.py card voice-key`): give its note, in the parent's language, in your FIRST reply after the setup, as
 information, never as a question: a free key from Google AI Studio (https://aistudio.google.com/apikey, "Create API
-key", copy it), pasted on the app's Voice page (`http://127.0.0.1:8765/app/#voice`), not in the chat; without it
+key", copy it), pasted on the app's Voice page (Settings, then Voice: no link before the app runs, as its address is picked when it
+starts; `make` prints the real one as `READY voice page`), not in the chat; without it
 everything works with the device's voice. Then go on at once: never wait for the key, never ask again (a later
 conversation: `PY KIT/slk.py voice-key` says whether the parent was already told). The Voice page, served by the kit,
 writes the key into `KIT/.env` for the films too. A key pasted in the chat anyway: `PY KIT/slk.py voice-key --stdin`

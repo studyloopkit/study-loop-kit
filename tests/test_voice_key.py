@@ -116,7 +116,9 @@ class TellTextTest(unittest.TestCase):
             t = VK.tell_text(lang)
             self.assertIn("https://aistudio.google.com/apikey", t, lang)
             self.assertIn("Create API key", t, lang)
-            self.assertIn("http://127.0.0.1:8765/app/#voice", t, lang)
+            # no link before the app runs (its port is picked when it starts): where the page is in the app
+            self.assertNotIn("127.0.0.1", t, lang)
+            self.assertIn(VK.WHERE[lang], t, lang)
             self.assertIn("Google", t, lang)
             self.assertNotRegex(t, r"[?؟]", "information, never a question (%s)" % lang)
             self.assertNotRegex(t, r"[٠-٩]", "Western digits (%s)" % lang)
@@ -349,7 +351,8 @@ class DoctorTest(unittest.TestCase):
         try:
             c = D.check_voice(d)
             self.assertEqual(c["status"], "note")
-            self.assertIn("/app/#voice", c["note"])
+            self.assertIn("Settings, then Voice", c["note"])
+            self.assertNotIn("127.0.0.1", c["note"], "no link made up from a port the app may not get")
             self.assertIn("never ask again", c["note"])
             VK.save_key(d, FAKE)
             c = D.check_voice(d)

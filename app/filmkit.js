@@ -1068,7 +1068,7 @@
     "about": "A glossy heart beside the board beats at the given rate (a lub-dub swell per beat) and sends out rings; the rate under it in words (80 beats per minute).",
     "about_ar": "قَلْبٌ لامِعٌ بِجانِبِ اللَّوْحَةِ يَنْبِضُ بِالسُّرْعَةِ المُعْطاة (نَبْضَتانِ في كُلِّ دَقَّة) وَتَخْرُجُ مِنْهُ حَلَقات؛ وَتُكْتَبُ السُّرْعَةُ تَحْتَه (80 نَبْضَةً في الدَّقيقَة).",
     "about_fr": "Un cœur brillant à côté du tableau bat au rythme donné (un double battement par pulsation) et lance des ondes ; le rythme est écrit dessous (80 battements par minute).",
-    "when": "For the heart, the pulse, effort and rest (bpm: the rate the lesson gives, faster after effort), or any steady rhythm the lesson counts.",
+    "when": "For the heart, the pulse, effort and rest (bpm: the rate the lesson gives, faster after effort), or any steady rhythm the lesson counts. No rate in the lesson: show_rate false.",
     "params": {
       "type": "object",
       "properties": {
@@ -1085,6 +1085,10 @@
           "examples": [
             "نَبْضَةً في الدَّقيقَة"
           ]
+        },
+        "show_rate": {
+          "type": "boolean",
+          "default": true
         }
       }
     },
@@ -1100,7 +1104,8 @@
  * leaves it a column (effect.json "room": the end of the reading line); there a glossy heart beats params.bpm times a minute of
  * the beat (its length: ctx.secs, 8 s when unknown), each beat a quick double swell (lub-dub), and a ring leaves it
  * on each beat, growing and fading. Under it: the rate in words («80 نَبْضَةً في الدَّقيقَة», « 80 battements par
- * minute »; params.label replaces the words after the number). At p = 1 the heart
+ * minute »; params.label replaces the words after the number; params.show_rate false: no rate, only the heart, for a
+ * lesson that gives no number: a film never shows a rate the book does not). At p = 1 the heart
  * rests at its size, with no ring.
  */
 (function (root) {
@@ -1136,8 +1141,9 @@
     if (ctx.digits === "eastern") rate = rate.replace(/[0-9]/g, function (d) { return EAST.charAt(+d); });
     var hs = n(s * inn, 4);
     var html = rings + "<div class=\"fx-heartbeat\" style=\"left:" + (cx - 85) + "px;top:" + (cy - 85) + "px" + (hs !== "1" ? ";transform:scale(" + hs + ")" : "") + "\">" +
-      "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\">" + DEFS + HEART + "</svg></div>" +
-      "<div class=\"fx-heartbeat-rate\" style=\"left:" + (cx - 125) + "px;top:" + (cy + 96) + "px\" dir=\"" + X.esc(ctx.dir) + "\" lang=\"" + X.esc(ctx.lang) + "\">" +
+      "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\">" + DEFS + HEART + "</svg></div>";
+    if (P.show_rate === false) return { html: html };
+    html += "<div class=\"fx-heartbeat-rate\" style=\"left:" + (cx - 125) + "px;top:" + (cy + 96) + "px\" dir=\"" + X.esc(ctx.dir) + "\" lang=\"" + X.esc(ctx.lang) + "\">" +
       "<b>" + X.esc(rate) + "</b> <span>" + X.esc(label) + "</span></div>";
     return { html: html };
   };

@@ -282,8 +282,8 @@ def check_voice(root: str = ROOT) -> Dict[str, Any]:
     if VK.has_key(root):
         return _check("voice", "ok", "Voice", "a Gemini key is in KIT/.env: films get a recorded voice")
     return _check("voice", "note", "Voice", "no voice key yet: films and questions use the device's voice. The parent "
-                  "adds a free Google AI Studio key on the app's Voice page (%s): tell them once how (`slk.py card "
-                  "voice-key`), never wait for it, never ask again" % VK.voice_url())
+                  "adds a free Google AI Studio key on the app's Voice page (Settings, then Voice): tell them once how (`slk.py "
+                  "card voice-key`), never wait for it, never ask again")
 
 
 def check_pdf() -> Dict[str, Any]:
