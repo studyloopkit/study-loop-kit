@@ -833,6 +833,20 @@ def make(args: argparse.Namespace, say: Callable[[str], None] = print) -> Dict[s
             say("REMAKE (the voice key works now; these lessons were made with the device voice): %s. Run make for "
                 "each, one by one, and tell the parent in one line that their films get the recorded voice."
                 % ", ".join(older))
+    import slk_cmd_child as CH
+    yr = CH.grade_info(ROOT)
+    try:
+        with open(lesson_path, encoding="utf-8") as fh:
+            lg = json.load(fh).get("grade")
+    except (OSError, ValueError, AttributeError):
+        lg = None
+    if yr["known"] and lg and lg != yr["grade"]:
+        say("NOTE: lesson.json says \"grade\": \"%s\" but the child's year is %s (subjects/child.json): set it to \"%s\" "
+            "and make again, unless the parent said this book is from another year." % (lg, yr["grade"], yr["grade"]))
+    elif not yr["known"]:
+        say("NOTE: the child's year is not known (python3 %s child): \"grade\": \"%s\" is a guess; say so in one line "
+            "of your message; the parent's answer: python3 %s child --grade <id>." % (
+                os.path.join(ROOT, "slk.py"), lg, os.path.join(ROOT, "slk.py")))
     say("TELL THE PARENT: ONE short message (at most 120 words, no paths, no list of files): what is ready, the next "
         "step; a doubt only when the book's pages show it (one line; a match or order exercise is mixed up on purpose, "
         "never a mistake in the book). Already said it in this conversation: say it is "

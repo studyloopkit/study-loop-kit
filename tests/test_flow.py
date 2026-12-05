@@ -512,7 +512,7 @@ class EvalHarnessTest(unittest.TestCase):
             self.assertIn("follow its SETUP.md file", msgs[0])
             self.assertTrue(msgs[0].endswith("everything is in the folder " + d["folder"]))
             self.assertEqual(H.parent_messages("photos", dict(d, photo_list="a.jpg"))[1],
-                             "Here are the photos of the book pages: a.jpg")
+                             "My child is in the 3rd year of primary school. Here are the photos of the book pages: a.jpg")
             self.assertEqual(G.scenario_of(os.path.join(tmp, "m")), "folder")
             # the agent's kit: a digested library, a plan, the revision page
             kit = os.path.join(d["home"], "StudyLoop")

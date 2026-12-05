@@ -30,7 +30,7 @@ Set up, update: KIT/SETUP.md (step 6).
 | photos of an answered sheet; the app's file with answers | D |
 | book photos (chat, a folder, `inbox/`) not yet in a unit | B from 1 |
 | `subjects/<s>/<u>/lesson.json`, its `state.json` missing or not `"stage": "pack"` | B from 4 |
-| "open Study Loop", the ready lessons | `python3 slk.py app` (detached, opens it; never `serve` in the background) |
+| "open Study Loop", the ready lessons | `python3 slk.py app` (detached; never `serve` in the background) |
 | another look, a voice, storyboard first, MP4 | C |
 
 ## B. AUTO MODE, the default: the complete pack, no questions
@@ -38,7 +38,7 @@ Set up, update: KIT/SETUP.md (step 6).
 1. Unit folder in full, ASCII: `subjects/<subject>/<unit>`. `python3 slk.py make <unit> --photos <photos or
    folder>` copies them to `sources/`. Pasted, no path: ask which folder; never for photos in a folder.
 2. `slk.py card --index`, `card --lesson`, `card <names>` (adding: `card --for <lesson.json>`). Write
-   ONE `lesson.json` in the unit: each skill on the pages, the book's own words, 2+ question types per skill
+   ONE `lesson.json` in the unit (`grade`: `slk.py child`): each skill on the pages, the book's own words, 2+ question types per skill
    (sorting, choice, true/false, fill-in: the test uses another per skill).
    Per skill a `callout` rule + a trick; a book scheme or map: 1 `diagram`.
 3. `slk.py card script`; write `film-script.json`: teach each skill, then ask. Every beat SHOWS something: its
@@ -81,4 +81,4 @@ exam: [references/papers.md](references/papers.md). Older rounds: `skills/master
 - Never rewrite a whole lesson or round; new items get new ids.
 - Child data stays in `subjects/` and the reply, never in a lesson. No names: التلميذ(ة). Digits 0-9.
   Instructions in the first person (أُصَنِّفُ).
-- Write only inside KIT. A refused write: say so in one sentence; never work around it.
+- Write only inside KIT. A refused write: say so; never work around it.

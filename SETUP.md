@@ -121,7 +121,10 @@ their request.
 
 1. Read `KIT/AGENTS.md`, then `KIT/skills/study-loop/SKILL.md`, and follow its FIRST MATCH table.
 2. No book photos yet: ask for them in ONE sentence, nothing else (besides the voice-key note, once): "Please drag the photos of the book pages into
-   this chat (and the teacher's list if there is one), or tell me which folder they are in, for example Downloads."
+   this chat (and the teacher's list if there is one), or tell me which folder they are in, for example Downloads, and
+   which school year your child is in." The year only while `PY KIT/slk.py child` says `year: not known` (setup prints
+   it); save the answer with `PY KIT/slk.py child --grade <id>` (e.g. `3ap`): every lesson's `"grade"` is that year,
+   never a guess from the look of a page.
    A folder with ALL the books (PDF), exams and the teacher's list instead (the parent names it): the router's folder
    path, `KIT/skills/study-loop/references/folder.md` (digest, the plan, then a pack per lesson by itself), no question.
 3. With the photos, do router part B in one go, without asking anything: the lesson, the film with the book's own

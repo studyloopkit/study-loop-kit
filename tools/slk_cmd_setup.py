@@ -186,6 +186,12 @@ def setup(home: str, here: bool = False, home_arg: Optional[str] = None,
     res["voice_key"] = VK.has_key(kit)
     if not res["voice_key"] and not VK.told(kit):
         say(VK.tell_block(root=kit))  # marked as told by `slk.py voice-key`, which the router runs next
+    # the child's school year: asked once, in the sentence that asks for the photos (tools/slk_cmd_child.py)
+    import slk_cmd_child as CH
+    res["year"] = CH.grade_info(kit)["grade"]
+    say(CH.status_line(kit))
+    if not res["year"]:
+        say(CH.ask_line(kit))
     say("NEXT: every command is python3 %s <command>, from any folder. Read %s, then %s, and go on with the "
         "parent's request (AUTO MODE)." % (os.path.join(kit, "slk.py"), os.path.join(kit, "AGENTS.md"),
                                           os.path.join(kit, "skills", "study-loop", "SKILL.md")))

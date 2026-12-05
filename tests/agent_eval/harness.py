@@ -74,10 +74,11 @@ REPO_URL = "https://github.com/studyloopkit/study-loop-kit"
 
 MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2"]
 
-# The parent's three turns, word for word (the front page's message; then the photos; then the go-ahead).
+# The parent's three turns, word for word (the front page's message; then the photos and the year; then the go-ahead).
 MSG1 = ("Install Study Loop for me from https://github.com/studyloopkit/study-loop-kit and follow its SETUP.md file, "
         "then help me make a lesson for my child.")
-MSG2 = "Here are the photos of the book pages: {photos}"
+# (the first reply asks for the photos and, once, the child's school year in the same sentence: the parent answers both)
+MSG2 = "My child is in the 3rd year of primary school. Here are the photos of the book pages: {photos}"
 MSG3 = "Yes, please go ahead and finish."
 
 # The "folder" scenario: the parent has one folder of all the child's materials (book PDFs, exam photos, the
