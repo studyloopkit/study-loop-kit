@@ -49,16 +49,17 @@
 .sm-screen .dg-br{padding:3px 10px 4px;border-width:2px;border-radius:10px;margin:4px 0}
 .sm-screen .dg-step{padding:2px 10px;border-width:2px;border-radius:10px}
 .sm-screen .dg-row{row-gap:8px}.sm-screen .dg-link{margin:0 4px}.sm-screen .dg-arw{width:30px;height:13px}
+/* a phone's narrow screen: only the screen views (.sm-screen, .sm-web); an A4 page keeps its own layout at any window width */
 @media (max-width:560px){
-.dg-g{display:flex;flex-direction:column;align-items:stretch;gap:6px}
-.dg-lines{display:none}
-.dg-centre,.dg-br{max-width:none;margin:0;justify-self:auto;text-align:start}
-.dg-br{border-inline-start-width:6px}
+.sm-screen .dg-g,.sm-web .dg-g{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.sm-screen .dg-lines,.sm-web .dg-lines{display:none}
+.sm-screen .dg-centre,.sm-web .dg-centre,.sm-screen .dg-br,.sm-web .dg-br{max-width:none;margin:0;justify-self:auto;text-align:start}
+.sm-screen .dg-br,.sm-web .dg-br{border-inline-start-width:6px}
 /* the arrow flow on a phone: one step under the other, the arrows pointing down */
-.dg-flow .dg-row{flex-direction:column;align-items:flex-start}
-.dg-flow .dg-pair{flex-direction:column;align-items:flex-start}
-.dg-flow .dg-link{flex-direction:row;gap:6px;margin:2px 0;margin-inline-start:1.2em}
-.dg-flow .dg-arw,.dg[dir="rtl"].dg-flow .dg-arw{transform:rotate(90deg);width:20px;height:9px}
+.sm-screen .dg-flow .dg-row,.sm-web .dg-flow .dg-row{flex-direction:column;align-items:flex-start}
+.sm-screen .dg-flow .dg-pair,.sm-web .dg-flow .dg-pair{flex-direction:column;align-items:flex-start}
+.sm-screen .dg-flow .dg-link,.sm-web .dg-flow .dg-link{flex-direction:row;gap:6px;margin:2px 0;margin-inline-start:1.2em}
+.sm-screen .dg-flow .dg-arw,.sm-web .dg-flow .dg-arw,.sm-screen .dg[dir="rtl"].dg-flow .dg-arw,.sm-web .dg[dir="rtl"].dg-flow .dg-arw{transform:rotate(90deg);width:20px;height:9px}
 /* callouts on a picture on a phone: numbers beside the picture, the labels in a numbered list under it */
-.dg-wide{display:none}.dg-narrow{display:block}
+.sm-screen .dg-wide,.sm-web .dg-wide{display:none}.sm-screen .dg-narrow,.sm-web .dg-narrow{display:block}
 }

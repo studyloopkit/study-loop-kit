@@ -42,7 +42,8 @@
  * SLK.summary.blocks(data, {g, screen, assetUrl}) -> [html]  the header, then the lesson-wide blocks (`top`), then
  *   each skill as small blocks (its head with its first part, then each fact, view and line), so the paper shell
  *   packs the A4 pages tightly; every lesson text escaped
- * SLK.summary.html(data, {g, screen, assetUrl}) -> html     the blocks in one <div class="sm-doc"> (the screen view)
+ * SLK.summary.html(data, {g, screen, assetUrl}) -> html     the blocks in one <div class="sm-doc"> (a screen view: the
+ *   app gives it screen: false and the class sm-web, the PDF's design on one flowing web page)
  * SLK.summary.view(item, {lang, dir, digits, g, screen, assetUrl}) -> html | ""   one item's view as the summary
  *   places it (the components' golden `<case>.summary.html`); "" when its component draws none
  * SLK.summary.ctx(d, opts) -> the ctx a view gets: SLK.kit.ctx + {screen, words(key), more(list, one), arrow,
@@ -525,7 +526,15 @@
     ".sm-screen .sm-view{padding:8px 0 4px}",
     ".sm-screen .sm-sum,.sm-screen .sm-trap{padding:6px 12px;border-radius:10px;margin-bottom:8px}",
     ".sm-screen .sm-trap{border-width:2px;margin-top:8px}",
-    ".sm-screen .sm-view{overflow-wrap:anywhere}"
+    ".sm-screen .sm-view{overflow-wrap:anywhere}",
+    /* the web page (the app's summary screen, the summary file opened on a phone): the PAPER's own HTML (screen:
+       false: every list whole, the same boxes, map and colours as the PDF) on one white sheet that flows with the
+       window, no A4 pages; a little larger type than on paper */
+    ".sm-web{font-size:18px;line-height:1.5;color:#1d1a16;background:#fff;padding:26px 30px 22px;border-radius:8px;box-shadow:0 1px 2px rgba(43,38,32,.10),0 8px 28px rgba(43,38,32,.08)}",
+    ".sm-web[lang^=\"ar\"]{font-family:var(--book,serif);font-size:20px;line-height:1.55}",
+    ".sm-web .sm-skill.sm-last{margin-bottom:6mm}",
+    ".sm-web .sm-view{overflow-wrap:anywhere}",
+    "@media (max-width:560px){.sm-web{padding:16px 14px 14px;border-radius:0;box-shadow:none}.sm-web .sm-skill{padding-inline:3mm}.sm-web .sm-fig{flex-basis:46%}}"
   ].join("\n");
 
   // the core's styles + every component's summary.css (bundled as SLK.components.<name>.summaryCss), in name order

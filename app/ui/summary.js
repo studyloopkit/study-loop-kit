@@ -3,8 +3,10 @@
  * The data and the HTML come from SLK.summary (app/core/summary.js, pure). This file is the DOM part, in two places:
  *
  * In the app (hooks of app/ui/screens.js, nothing else names this file):
- *   - Lessons: each lesson's row gets «المُلَخَّص» (opens the summary on screen: large type, readable at 360 px, a
- *     Listen button per skill that the device voice reads, SLK.play.deviceVoice, the play shell's own Listen) and
+ *   - Lessons: each lesson's row gets «المُلَخَّص» (opens the summary on screen: the PDF's own design, the paper's
+ *     HTML with every list whole, as one web page that flows with the window (.sm-web, no A4 pages), readable at
+ *     360 px, a small Listen button at the end of each skill's name that the device voice reads,
+ *     SLK.play.deviceVoice, the play shell's own Listen) and
  *     «المُلَخَّصُ + وَرَقَة (PDF)» (Summary + sheet, the Download as PDF), next to «وَرَقَةُ تَدْريب» (the sheet alone).
  *   - Home: a quiet card "Read the summary first" before the first session of a lesson never played (one tap opens
  *     it; "Later" hides it; never blocks Start). A lesson whose summary was opened, or hidden, is not offered again
@@ -76,14 +78,17 @@
     ".smu-over{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg,#faf6ef);-webkit-overflow-scrolling:touch}",
     ".smu-bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 16px;background:var(--bg,#faf6ef);border-bottom:1px solid var(--line,#ddd3c3)}",
     ".smu-bar strong{flex:1 1 auto;font-size:1.05em}",
-    ".smu-body{max-width:720px;margin:0 auto;padding:16px 16px 48px}",
-    ".smu-listen{min-height:44px;margin:0 0 8px;font-size:17px}",
+    ".smu-body{max-width:880px;margin:0 auto;padding:18px 16px 48px}",
+    "@media (max-width:560px){.smu-body{padding:0 0 40px}}",
+    /* Listen: a small round button at the end of the skill's name (the name row is a flex row) */
+    ".smu-l{display:contents}",
+    ".smu-listen{margin-inline-start:auto;flex:none;min-width:44px;min-height:44px;padding:0 10px;border-radius:22px;font-size:18px;line-height:1}",
     ".smu-listen[aria-pressed=true]{border-color:var(--accent,#0b6e60);background:var(--accent-soft,#dff1ec)}",
-    ".smu-ask{margin:0 0 8px;font-size:17px;color:var(--muted,#6b6257)}",
+    ".smu-ask{margin:0 0 6px;font-family:var(--ui,sans-serif);font-size:15px;color:var(--muted,#6b6257)}",
     ".smu-page{background:#8f8a82;margin:0;min-height:100vh}",
     ".smu-page .paper-bar .btn{min-height:44px}",
     ".smu-phone{display:none}",
-    "@media screen and (max-width:700px){.smu-page .smu-phone{display:block;max-width:720px;margin:0 auto;padding:12px 16px 40px;background:var(--bg,#faf6ef)}" +
+    "@media screen and (max-width:700px){.smu-page .smu-phone{display:block;max-width:880px;margin:0 auto;padding:0 0 40px;background:var(--bg,#faf6ef)}" +
       ".smu-page #paper-pages{display:none}.smu-page{background:var(--bg,#faf6ef)}}",
     "@media print{.smu-phone{display:none!important}}",
     /* the kit's site under the summary on screen (SLK.kit.brand: none when app/config.js has no "pages") */
@@ -191,7 +196,9 @@
   // the device voice reads a skill (the play shell's Listen: SLK.play.deviceVoice), else "Ask a grown-up to read it"
   function listenButton(d, k, lang) {
     var wrap = el("div", "smu-l");
-    var b = el("button", "btn btn-small smu-listen", "🔊 " + T("listen", null, lang));
+    var b = el("button", "btn btn-small smu-listen", "🔊");
+    b.setAttribute("aria-label", T("listen", null, lang));
+    b.title = T("listen", null, lang);
     b.setAttribute("aria-pressed", "false");
     var ask = el("p", "smu-ask");
     ask.hidden = true;
@@ -241,12 +248,13 @@
     bar.appendChild(pdfB);
     over.appendChild(bar);
     var body = el("div", "smu-body");
-    body.innerHTML = SLK.summary.html(d, { g: appG(), screen: true, assetUrl: au }); // built from escaped text only (SLK.summary)
+    // the PDF's design as a web page: the paper's HTML (screen: false, every list whole) on one flowing sheet (sm-web)
+    body.innerHTML = SLK.summary.html(d, { g: appG(), screen: false, assetUrl: au }); // built from escaped text only (SLK.summary)
     var docEl = body.firstChild;
-    docEl.classList.add("sm-screen");
+    docEl.classList.add("sm-web");
     Array.prototype.forEach.call(docEl.querySelectorAll(".sm-skill.sm-first"), function (sec, k) {
-      var h2 = sec.querySelector(".sm-name");
-      sec.insertBefore(listenButton(d, k, lang), h2 ? h2.nextSibling : sec.firstChild);
+      var h2 = sec.querySelector(".sm-name"), lb = listenButton(d, k, lang), ask = lb.querySelector(".smu-ask");
+      if (h2) { h2.appendChild(lb.querySelector(".smu-listen")); sec.insertBefore(ask, h2.nextSibling); } else sec.insertBefore(lb, sec.firstChild);
     });
     var bf = brandFoot();
     if (bf) docEl.appendChild(bf);
@@ -355,9 +363,9 @@
     if (target && target.parentNode && !sheetOnly) {
       var phone = doc.createElement("div");
       phone.className = "smu-phone";
-      phone.innerHTML = SLK.summary.html(SLK.summary.data(L, { assetUrl: assetUrl }), { screen: true, assetUrl: assetUrl }); // escaped text only (SLK.summary)
+      phone.innerHTML = SLK.summary.html(SLK.summary.data(L, { assetUrl: assetUrl }), { screen: false, assetUrl: assetUrl }); // escaped text only (SLK.summary)
       if (phone.firstChild) {
-        phone.firstChild.classList.add("sm-screen");
+        phone.firstChild.classList.add("sm-web");
         var pf = brandFoot();
         if (pf) phone.firstChild.appendChild(pf);
       }

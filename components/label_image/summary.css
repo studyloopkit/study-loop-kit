@@ -10,4 +10,5 @@
 .smli-legend{margin:1mm 0 0;padding:0;list-style:none;counter-reset:li;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85em}
 .smli-legend li{counter-increment:li;display:inline-flex;gap:6px;align-items:baseline}
 .smli-legend li::before{content:counter(li);display:inline-flex;align-items:center;justify-content:center;min-width:1.4em;height:1.4em;border-radius:50%;background:var(--c,#0b6e60);color:#fff;font-family:var(--ui,sans-serif);font-size:.8em;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-@media (max-width:560px){.smli-wide{display:none}.smli-narrow{display:block}}
+/* a phone's narrow screen: only the screen views (.sm-screen, .sm-web); an A4 page keeps the wide figure at any window width */
+@media (max-width:560px){.sm-screen .smli-wide,.sm-web .smli-wide{display:none}.sm-screen .smli-narrow,.sm-web .smli-narrow{display:block}}

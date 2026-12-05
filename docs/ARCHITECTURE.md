@@ -890,7 +890,9 @@ static page's start) · `tools/slk_cmd_summary.py`; `SLK.native.print` (`app/ui/
   the PDF use `SLK.app.assetUrlFor(lesson)`, the static page its embedded pictures.
 - **Blocks**: the header, then each skill as small blocks (its name with its first part, then each fact, view and
   line), so `SLK.paper.layout` packs the A4 pages and splits nothing silently (history: 2 pages, maths: 1).
-- **In the app**: Lessons → «المُلَخَّص» (an overlay, 20-23 px type, a Listen button per skill read by
+- **In the app**: Lessons → «المُلَخَّص» (an overlay showing the PDF's own design as a web page: the paper's HTML,
+  `screen: false`, every list whole, on one white sheet that flows with the window, class `sm-web`, no A4 pages; the
+  summary file opened on a phone shows the same; 18-20 px type, a small Listen button at the end of each skill's name read by
   `SLK.play.deviceVoice`, numbers as words; no device voice → *Ask a grown-up to read it*) and «المُلَخَّصُ + وَرَقَة
   (PDF)» next to «وَرَقَةُ تَدْريب» (the sheet alone). Home: a quiet card *Read the summary first* for the first lesson
   never played whose summary was never opened (`localStorage["slk-summary-seen"]`, lesson ids, not in backups);
